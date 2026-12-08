@@ -334,6 +334,14 @@ export default function ArcadePage({
 
   const dailyRankedUsedToday = progression.dailyStreak.lastCompletedUtcDate === day;
 
+  // Signed-in players open the Daily Gauntlet ready for today's ranked board run.
+  const definitionId = definition?.id;
+  useEffect(() => {
+    if (definitionId === 'daily-gauntlet' && user && isBackendConfigured && !dailyRankedUsedToday) {
+      setRunMode('ranked');
+    }
+  }, [definitionId, user, dailyRankedUsedToday]);
+
   const begin = useCallback(
     async (withTutorial = false) => {
       if (!definition || starting) return;

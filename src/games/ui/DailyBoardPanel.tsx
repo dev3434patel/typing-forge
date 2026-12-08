@@ -81,7 +81,7 @@ export function DailyBoardPanel({
       )}
       {submit.kind === 'done' && (
         <p className="arcade-daily-board-note is-good" role="status">
-          {submit.notice} Score {submit.score.toLocaleString()}.
+          {submit.notice} Board score {submit.score.toLocaleString()}.
         </p>
       )}
       {submit.kind === 'error' && (
@@ -100,7 +100,7 @@ export function DailyBoardPanel({
             <tr>
               <th scope="col">#</th>
               <th scope="col">Player</th>
-              <th scope="col">Score</th>
+              <th scope="col">Board score</th>
               <th scope="col">WPM</th>
               <th scope="col">Accuracy</th>
             </tr>
@@ -132,7 +132,7 @@ export function DailyBoardPanel({
         </p>
       )}
       <p className="arcade-daily-board-foot">
-        Score = Net WPM × accuracy² × 10 + 5 per word. Every run is replayed on the server from its
+        Board score = Net WPM × accuracy² × 10 + 5 per word (separate from the in-game score). Every run is replayed on the server from its
         keystrokes; one ranked run per day counts.
       </p>
     </section>

@@ -29,12 +29,12 @@ describe('DailyBoardPanel', () => {
     expect(html).toContain('dev (you)');
     expect(html).toContain('1,483');
     expect(html).toContain('98.2%');
-    expect(html).toContain('Score = Net WPM × accuracy² × 10 + 5 per word');
+    expect(html).toContain('Board score = Net WPM × accuracy² × 10 + 5 per word');
     expect(html).not.toContain('Sign in</a> to put');
   });
   it('shows submission progress, success and failure in words', () => {
     expect(render({ submit: { kind: 'sending' } })).toContain('Sending your ranked run for a server replay');
-    expect(render({ submit: { kind: 'done', notice: 'Replayed on the server.', score: 1296 } })).toContain('Score 1,296.');
+    expect(render({ submit: { kind: 'done', notice: 'Replayed on the server.', score: 1296 } })).toContain('Board score 1,296.');
     expect(render({ submit: { kind: 'error', message: 'Closed.' } })).toContain('role="alert"');
   });
   it('invites signed-out players to sign in and handles an empty day', () => {
