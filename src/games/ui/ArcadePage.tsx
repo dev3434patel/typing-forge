@@ -41,6 +41,7 @@ import { GAME_THEME_TOKENS } from '../theme/tokens';
 import { GamePreview } from './GamePreview';
 import { DailyBoardPanel, type DailySubmitState } from './DailyBoardPanel';
 import { dailyGauntletApi, isBackendConfigured, type DailyBoard } from '@/services/php-api';
+import { dailyRankedUsed } from './daily-ranked';
 import {
   GAME_PRESENTATION,
   formatRelativePlayedAt,
@@ -333,15 +334,41 @@ export default function ArcadePage({
       : undefined;
   }, [history.records]);
 
-  const dailyRankedUsedToday = progression.dailyStreak.lastCompletedUtcDate === day;
+  const onlineDaily = Boolean(user) && isBackendConfigured;
+  const [serverRankedDate, setServerRankedDate] = useState<string | null>(null);
+  const [serverRankedChecked, setServerRankedChecked] = useState(false);
+  const dailyRankedUsedToday = dailyRankedUsed({
+    online: onlineDaily,
+    day,
+    serverRankedDate,
+    localLastCompletedDate: progression.dailyStreak.lastCompletedUtcDate,
+  });
 
   // Signed-in players open the Daily Gauntlet ready for today's ranked board run.
   const definitionId = definition?.id;
   useEffect(() => {
-    if (definitionId === 'daily-gauntlet' && user && isBackendConfigured && !dailyRankedUsedToday) {
+    if (definitionId !== 'daily-gauntlet' || !onlineDaily) return;
+    let cancelled = false;
+    setServerRankedChecked(false);
+    dailyGauntletApi
+      .board()
+      .then(({ board }) => {
+        if (!cancelled && board.you) setServerRankedDate(board.utcDate);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setServerRankedChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [definitionId, onlineDaily, dailyBoardRefresh]);
+
+  useEffect(() => {
+    if (definitionId === 'daily-gauntlet' && onlineDaily && serverRankedChecked && !dailyRankedUsedToday) {
       setRunMode('ranked');
     }
-  }, [definitionId, user, dailyRankedUsedToday]);
+  }, [definitionId, onlineDaily, serverRankedChecked, dailyRankedUsedToday]);
 
   const begin = useCallback(
     async (withTutorial = false) => {
@@ -527,6 +554,7 @@ export default function ArcadePage({
     try {
       const result = await dailyGauntletApi.submit(user.id, onlineDailyDate, evidence.session);
       setDailyBoard(result.board);
+      setServerRankedDate(result.accepted.utcDate);
       setDailySubmit({ kind: 'done', notice: result.notice, score: result.accepted.score });
     } catch (cause) {
       setDailySubmit({

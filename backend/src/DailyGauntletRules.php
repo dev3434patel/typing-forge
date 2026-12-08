@@ -115,6 +115,12 @@ final class DailyGauntletRules
             }
             $last = $offset;
         }
+        // The board ranks typing only: pasted, dropped, autocorrected or generated input is not eligible.
+        foreach ($candidate['events'] as $event) {
+            if (is_array($event) && in_array($event['provenance'] ?? null, ['paste', 'drop', 'autocorrect', 'generated'], true)) {
+                throw new ApiException(422, 'daily-assisted', 'Ranked Daily runs must be typed: pasted, autocorrected or generated input is not ranked.');
+            }
+        }
         $replay = $validator->replay($config, $candidate['events'], $elapsed, [
             'issuedTargetSegments' => $segments,
             'pauseIntervals' => $candidate['pauseIntervals'],

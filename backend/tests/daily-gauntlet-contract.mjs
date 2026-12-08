@@ -25,6 +25,9 @@ const cases = [
   { name: 'reject-other-game', date, secret: 'test', candidate: tamper(c => { c.configuration.settings.arcadeGame = 'word-invaders'; }) },
   { name: 'reject-free-scoring', date, secret: 'test', candidate: tamper(c => { c.configuration.scoringPolicy = 'free'; }) },
   { name: 'reject-too-short', date, secret: 'test', candidate: tamper(c => { c.elapsedMs = 1000; }) },
+  { name: 'reject-generated-input', date, secret: 'test', candidate: tamper(c => { for (const e of c.events) e.provenance = 'generated'; }) },
+  { name: 'reject-one-pasted-event', date, secret: 'test', candidate: tamper(c => { c.events[3].provenance = 'paste'; }) },
+  { name: 'reject-autocorrect-input', date, secret: 'test', candidate: tamper(c => { c.events[7].provenance = 'autocorrect'; }) },
   { name: 'reject-time-travel-events', date, secret: 'test', candidate: tamper(c => { c.events[5].offsetMs = -1; }) },
 ];
 const runtime = phpRuntime();
@@ -50,7 +53,7 @@ assert.ok(accepted.wpm > 60 && accepted.wpm < 200, `replayed WPM ${accepted.wpm}
 assert.ok(accepted.inputAccuracy > 90 && accepted.inputAccuracy < 100, `replayed accuracy ${accepted.inputAccuracy}`);
 assert.equal(accepted.score, Math.round(accepted.wpm * (accepted.inputAccuracy / 100) ** 2 * 10 + 64 * 5));
 
-const expectRejected = { 'reject-other-day': 'daily-words', 'reject-reordered-words': 'daily-words', 'reject-unfinished': 'daily-unfinished', 'reject-other-game': 'daily-configuration', 'reject-free-scoring': 'daily-configuration', 'reject-too-short': 'daily-duration' };
+const expectRejected = { 'reject-other-day': 'daily-words', 'reject-reordered-words': 'daily-words', 'reject-unfinished': 'daily-unfinished', 'reject-other-game': 'daily-configuration', 'reject-free-scoring': 'daily-configuration', 'reject-too-short': 'daily-duration', 'reject-generated-input': 'daily-assisted', 'reject-one-pasted-event': 'daily-assisted', 'reject-autocorrect-input': 'daily-assisted' };
 for (const [name, code] of Object.entries(expectRejected)) assert.equal(byName[name].errorCode, code, name);
 assert.ok(byName['reject-time-travel-events'].error, 'replay rejects non-monotonic events');
 console.log(JSON.stringify({ status: 'PASS', cases: cases.length }));
