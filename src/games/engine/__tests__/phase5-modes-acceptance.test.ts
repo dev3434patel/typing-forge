@@ -473,6 +473,31 @@ describe('Phase 5–11 Engine & Per-Mode Acceptance Suite (§8.1–§8.8, §9, �
       expect(machine.pool.count).toBeGreaterThanOrEqual(1);
       expect(machine.bridge.snapshot().metrics.insertionAttempts).toBe(attemptsBeforeIntermission);
     });
+
+    it('builds a lane tower with a single 1, 2 or 3 key press and refuses when scrap is short', () => {
+      const { machine, advance } = createRun('key-tower');
+      machine.scrap = 30;
+      for (let i = 0; i < 6; i++) {
+        if (!machine.pool.count) {
+          advance(5000);
+          machine.step(16);
+        }
+        const creep = machine.pool.nearest()!;
+        advance(80);
+        machine.edit(0, 0, creep.word);
+      }
+      expect(machine.canUpgrade).toBe(true);
+      const attempts = machine.bridge.snapshot().metrics.insertionAttempts;
+      const scrapBefore = machine.scrap;
+      machine.handleIntent({ kind: 'char', char: '2', code: null, t: 600, source: 'key' });
+      expect(machine.towers[1]).toBe(1);
+      expect(machine.scrap).toBe(scrapBefore - 15);
+      machine.scrap = 10;
+      machine.handleIntent({ kind: 'char', char: '3', code: null, t: 620, source: 'key' });
+      expect(machine.towers[2]).toBe(0);
+      expect(machine.notice).toMatch(/needs 15 scrap/);
+      expect(machine.bridge.snapshot().metrics.insertionAttempts).toBe(attempts);
+    });
   });
 
   describe('§8.6 — Snake Words: Auto-Steering Orb Pathfinding & 10,000-Seed Reachability', () => {
