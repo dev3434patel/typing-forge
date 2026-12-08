@@ -1761,7 +1761,7 @@ function ArcadeResult({
         Incorrect attempts: {metrics.incorrectAttempts}
         {evidence.gameId === 'word-invaders' ? ` · EMPs used: ${evidence.empsUsed ?? 0}` : ''} ·
         Deleted characters: {metrics.deletedUnits} · Consistency:{' '}
-        {canonical.consistency !== null ? `${formatNum(canonical.consistency)}%` : '—'} · Pauses:{' '}
+        {metrics.consistency !== null ? `${formatNum(metrics.consistency)}%` : '—'} · Pauses:{' '}
         {evidence.session.pauseIntervals.length}.
       </p>
 
