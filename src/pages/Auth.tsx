@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 import { authService, isBackendConfigured } from '@/services/php-api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,15 +8,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 import { BrandWordmark } from '@/components/brand/BrandMark';
-import { z } from 'zod';
-
-const authSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Enter your password').max(128, 'Password must be at most 128 characters'),
-});
+import { validateAuthFields } from '@/lib/form-validation';
 
 const Auth = () => {
-  const reducedMotion = useReducedMotion();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,26 +25,18 @@ const Auth = () => {
   }, [authLoading, user, navigate]);
 
   const validateForm = () => {
-    try {
-      authSchema.parse({ email, password });
-      const passwordBytes = new TextEncoder().encode(password).length;
-      if (passwordBytes > 128 || !isLogin && passwordBytes < 10) {
-        setErrors({ password: 'Use a password between 10 and 128 UTF-8 bytes.' });
-        return false;
-      }
-      setErrors({});
-      return true;
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        const newErrors: { email?: string; password?: string } = {};
-        error.issues.forEach((err) => {
-          if (err.path[0] === 'email') newErrors.email = err.message;
-          if (err.path[0] === 'password') newErrors.password = err.message;
-        });
-        setErrors(newErrors);
-      }
+    const fieldErrors = validateAuthFields(email, password);
+    if (fieldErrors.email || fieldErrors.password) {
+      setErrors(fieldErrors);
       return false;
     }
+    const passwordBytes = new TextEncoder().encode(password).length;
+    if (passwordBytes > 128 || !isLogin && passwordBytes < 10) {
+      setErrors({ password: 'Use a password between 10 and 128 UTF-8 bytes.' });
+      return false;
+    }
+    setErrors({});
+    return true;
   };
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -100,12 +85,7 @@ const Auth = () => {
 
   return (
     <main id="main-content" className="min-h-screen flex items-center justify-center bg-background p-4">
-      <motion.div
-        className="w-full min-w-0 max-w-md [&_input]:min-h-11 [&_button]:min-h-11"
-        initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={reducedMotion ? { duration: 0 } : undefined}
-      >
+      <div className="auth-card-enter w-full min-w-0 max-w-md [&_input]:min-h-11 [&_button]:min-h-11">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
             <BrandWordmark className="text-2xl" />
@@ -202,7 +182,7 @@ const Auth = () => {
             ← Back to typing
           </Link>
         </div>
-      </motion.div>
+      </div>
     </main>
   );
 };

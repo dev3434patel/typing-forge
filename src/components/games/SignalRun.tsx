@@ -54,7 +54,7 @@ import {
 } from "@/games/engine/audio";
 import { GameFeedbackBus } from "@/games/feedback/bus";
 import { FlashLimiter } from "@/games/feedback/flash-limiter";
-import { InputDebugOverlay, useTypingInput } from "@/games/input";
+import { LazyInputDebugOverlay, useTypingInput } from "@/games/input";
 import { buildThemeCssVariables } from "@/games/theme/tokens";
 import { SignalScene } from "./SignalScene";
 import "./games.css";
@@ -1205,7 +1205,7 @@ export function SignalRun({ owner }: { owner: string }) {
           >
             {notice}
           </p>
-          <InputDebugOverlay
+          <LazyInputDebugOverlay
             controller={signalController}
             layoutLabel={signalLayoutLabel}
           />

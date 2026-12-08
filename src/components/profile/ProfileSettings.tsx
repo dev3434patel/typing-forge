@@ -14,12 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { z } from 'zod';
-
-const usernameSchema = z.string()
-  .min(3, 'Username must be at least 3 characters')
-  .max(24, 'Handle must be at most 24 characters')
-  .regex(/^[a-z][a-z0-9_]{2,23}$/, 'Use lowercase letters, numbers and underscores, beginning with a letter');
+import { validateUsername } from '@/lib/form-validation';
 
 interface ProfileSettingsProps {
   profile: ProfileData;
@@ -37,9 +32,9 @@ export function ProfileSettings({ profile, onUpdate }: ProfileSettingsProps) {
   const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const handleSave = async () => {
-    const result = usernameSchema.safeParse(formData.username);
-    if (!result.success) {
-      setUsernameError(result.error.issues[0].message);
+    const usernameProblem = validateUsername(formData.username);
+    if (usernameProblem) {
+      setUsernameError(usernameProblem);
       return;
     }
     setUsernameError(null);

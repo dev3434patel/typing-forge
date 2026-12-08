@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ArcadeMachine } from '../engine/arcade-machine';
 import { gameBlurLeavesPlayer } from './native-game-guards';
 import {
-  InputDebugOverlay,
+  LazyInputDebugOverlay,
   useTypingInput,
   type GameLayoutId,
   type TypingInputController,
@@ -171,7 +171,7 @@ export function NativeGameInput({
       <p id="arcade-input-warning" role="status">
         {warning}
       </p>
-      <InputDebugOverlay controller={controller} layoutLabel={layoutLabel} />
+      <LazyInputDebugOverlay controller={controller} layoutLabel={layoutLabel} />
     </div>
   );
 }
