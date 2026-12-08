@@ -58,3 +58,25 @@ describe('canonical word split', () => {
     expect(m.wordsMissed).toBe(1);
   });
 });
+
+describe('canonical error distance with submitted targets', () => {
+  it('does not count untyped submit separators as uncorrected errors', async () => {
+    const { SessionController } = await import('@/lib/typing-core');
+    let t = 0;
+    const c = new SessionController({ clientSessionId: 's', ownerScope: 'guest', mode: 'zen', initialTarget: '',
+      scoringPolicy: 'prose', correctionPolicy: 'current-word', rejectIncorrect: true, language: 'en', script: 'Latin',
+      keyboardLayout: 'qwerty', inputMethod: 'keyboard', contentRevision: 't', generatorVersion: 't', seed: 's',
+      privacy: 'public-corpus', startImmediately: false, settings: {} } as never, { now: () => t, wallNow: () => t });
+    let at = 0;
+    for (const word of ['cat', 'dog']) {
+      c.appendTarget(`${word} `);
+      for (const ch of word) { t += 100; c.input({ type: 'replace', start: at, end: at, text: ch, provenance: 'keyboard' }); at++; }
+      t += 100; c.input({ type: 'submit', text: '' });
+    }
+    const m = fromSessionResult(c.finish('manual'));
+    expect(m.keystrokeAccuracy).toBe(100);
+    expect(m.INF).toBe(0);
+    expect(m.TER).toBe(0);
+    expect(m.UER).toBe(0);
+  });
+});

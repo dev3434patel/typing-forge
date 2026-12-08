@@ -386,12 +386,10 @@ export function runSimulatedTypist(config: SimulatedTypistConfig): SimulatedTypi
     : isSignalRun
       ? flatExpectedUnits.length
       : flatExpectedUnits.length;
-  const effectiveInf = isSignalRun
-    ? gtINF + Math.max(0, rawWords.length - 1)
-    : gtINF;
-  const effectiveMaxLen = isSignalRun
-    ? graphemes(normalizedPresented).length
-    : totalEvaluatedUnits;
+  // Signal Run ends each word with a commit event, so the separator spaces are never typed
+  // and are not counted as omitted characters (they earn no credit either).
+  const effectiveInf = gtINF;
+  const effectiveMaxLen = totalEvaluatedUnits;
   const gtC = effectiveMaxLen - effectiveInf;
   const denom = gtC + effectiveInf + gtIF;
   const gtTER = denom === 0 ? 0 : ((effectiveInf + gtIF) / denom) * 100;

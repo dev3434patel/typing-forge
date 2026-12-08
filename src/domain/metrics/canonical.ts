@@ -430,7 +430,24 @@ export function computeCanonicalMetrics(input: CanonicalMetricsInput): Canonical
       : buffer.map((item) => item.char);
   const transcribedCmp = transcribedRaw.map((u) => foldCase(u, caseSensitive));
 
-  const rates = soukoreffRates(presentedCmp, transcribedCmp, IF, F, charKeystrokes);
+  // A target ended by a submit event (arcade) has no typed separator in the transcript.
+  // Leave that untyped separator out of the presented side of the error distance as well,
+  // or every clean word boundary would count as an uncorrected error. No credit is granted.
+  const rateSubs = transcribedCmp.length === buffer.length ? submittedPositions : [];
+  let presentedForRates = presentedCmp;
+  if (rateSubs.length > 0 && !codeMode) {
+    const typedWords = splitWords(transcribedCmp, rateSubs);
+    presentedForRates = [];
+    let word = 0;
+    for (const unit of presentedCmp) {
+      if (unit === ' ') {
+        const typed = typedWords[word++];
+        if (typed?.submitted) continue;
+      }
+      presentedForRates.push(unit);
+    }
+  }
+  const rates = soukoreffRates(presentedForRates, transcribedCmp, IF, F, charKeystrokes);
   const keystrokeAccuracy =
     charKeystrokes === 0 ? null : (correctCharKeystrokes / charKeystrokes) * 100;
   const strayRate = charKeystrokes === 0 ? null : strayKeystrokes / charKeystrokes;

@@ -1,6 +1,6 @@
 {
   "id": "58-signal-run-commit-events",
-  "notes": "Hand math: Signal Run word-buffer commit mode. P=\"pulse wave sync\" (15 chars; words \"pulse\"(5),\"wave\"(4),\"sync\"(4)). Typed \"pulse\" + commit + \"wave\" + commit + \"sync\" + commit (13 char events at step 250ms => t=0..3000ms, transcribed buffer=\"pulsewavesync\"). MSD(\"pulse wave sync\",\"pulsewavesync\")=2 (the 2 omitted spaces) => INF=2, C=15-2=13, IF=0, F=0. Wait: in Signal Run each char event has expected matching target word letter => all 13 char keys correct (keystrokeAccuracy=100). All 3 words committed accurately => wordsCompleted=3, creditedWordChars=5+4+4=13 (no spaces typed) => netWpm=13*12000/3000=52, rawWpm=52. Full seconds s=0..2 each have 4 keys => consistency=100.",
+  "notes": "Hand math: Signal Run word-buffer commit mode. P=\"pulse wave sync\" (15 chars; words \"pulse\"(5),\"wave\"(4),\"sync\"(4)). Typed \"pulse\" + commit + \"wave\" + commit + \"sync\" + commit (13 char events at step 250ms => t=0..3000ms, transcribed buffer=\"pulsewavesync\"). Each word boundary is a commit event, so its separator space is never typed and is left out of the presented side of the error distance (decision 8 Dec 2026: untyped submit separators are not errors and earn no credit). MSD(\"pulsewavesync\",\"pulsewavesync\")=0 => INF=0, C=13, IF=0, F=0, TER=UER=0. Every char event matches its target letter => keystrokeAccuracy=100. All 3 words committed accurately => wordsCompleted=3, creditedWordChars=5+4+4=13 (no spaces typed) => netWpm=13*12000/3000=52, rawWpm=52. Full seconds s=0..2 each have 4 keys => consistency=100.",
   "presentedText": "pulse wave sync",
   "transcribedText": "pulsewavesync",
   "events": [
@@ -98,12 +98,12 @@
   "pausedMs": 0,
   "expected": {
     "C": 13,
-    "INF": 2,
+    "INF": 0,
     "IF": 0,
     "F": 0,
-    "TER": 13.333333333333334,
+    "TER": 0,
     "CER": 0,
-    "UER": 13.333333333333334,
+    "UER": 0,
     "KSPC": 1,
     "keystrokeAccuracy": 100,
     "netWpm": 52,
