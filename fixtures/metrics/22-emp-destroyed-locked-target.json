@@ -1,0 +1,91 @@
+{
+  "id": "22-emp-destroyed-locked-target",
+  "notes": "Hand math (§5.3 EMP while locked): Target t1=\"planet\" spawned at 0; player types \"p\"(0),\"l\"(500),\"a\"(1000) all matching expected; EMP clears t1 externally (completed=false, destroyedByEmp=true). Target t2=\"star\" spawned at 1200; player types \"s\"(1500),\"t\"(2000),\"a\"(2500),\"r\"(3000) completing t2 (completed=true). Partial letters p,l,a count in charKeystrokes (7) and correctCharKeystrokes (7 => keystrokeAccuracy=100) and rawWpm=7*12000/3000=28, while wordsCompleted=1 (\"star\" only, 4 chars) => netWpm=4*12000/3000=16. Retained completed text P=\"star\", T=\"star\" => C=4, INF=0, IF=0, F=0, TER=0, KSPC=7/4=1.75. Full seconds s=0(2), s=1(2), s=2(2) => consistency=100. Lock delays: t1->0ms, t2->300ms => medianTimeToLockMs=150.",
+  "presentedText": "star",
+  "transcribedText": "star",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "p",
+      "expected": "p",
+      "targetId": "t1"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "l",
+      "expected": "l",
+      "targetId": "t1"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t1"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t2"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "t",
+      "expected": "t",
+      "targetId": "t2"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t2"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "r",
+      "expected": "r",
+      "targetId": "t2"
+    }
+  ],
+  "arcadeTargets": [
+    {
+      "id": "t1",
+      "word": "planet",
+      "spawnedAt": 0,
+      "completed": false,
+      "destroyedByEmp": true
+    },
+    {
+      "id": "t2",
+      "word": "star",
+      "spawnedAt": 1200,
+      "completed": true
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 4,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1.75,
+    "keystrokeAccuracy": 100,
+    "netWpm": 16,
+    "rawWpm": 28,
+    "consistency": 100,
+    "burstWpm": null,
+    "wordsCompleted": 1,
+    "wordsMissed": 0,
+    "medianTimeToLockMs": 150
+  }
+}

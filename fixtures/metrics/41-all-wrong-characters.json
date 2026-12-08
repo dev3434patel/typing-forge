@@ -1,0 +1,49 @@
+{
+  "id": "41-all-wrong-characters",
+  "notes": "Hand math: P=\"hello\" (5), T=\"xxxxx\" (5) at step 500ms => t=0..2000ms. MSD=5 => INF=5, C=0, IF=0, F=0 => TER=100, CER=0, UER=100. KSPC=1, keystrokeAccuracy=0, netWpm=0, rawWpm=30, consistency=100.",
+  "presentedText": "hello",
+  "transcribedText": "xxxxx",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "x"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 0,
+    "INF": 5,
+    "IF": 0,
+    "F": 0,
+    "TER": 100,
+    "CER": 0,
+    "UER": 100,
+    "KSPC": 1,
+    "keystrokeAccuracy": 0,
+    "netWpm": 0,
+    "rawWpm": 30,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

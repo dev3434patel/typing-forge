@@ -1,5 +1,6 @@
 import { SessionController, type InputProvenance, type SessionResult, type SessionSnapshot } from '@/lib/typing-core';
 import { graphemes } from '@/lib/typing-core/transcript';
+import { MODE_INPUT_POLICIES } from '../input/intents';
 import type { GameOptions } from './types';
 import { ARCADE_VERSION } from './types';
 
@@ -12,8 +13,10 @@ export class CanonicalGameBridge {
   private wordAttempts = 0;
   private wordCorrect = 0;
   constructor(options: GameOptions) {
+    const backspacePolicy = MODE_INPUT_POLICIES[options.gameId].backspace;
+    const rejectIncorrect = backspacePolicy !== 'edit-buffer' && backspacePolicy !== 'boss-adaptive';
     this.controller = new SessionController({ clientSessionId: options.sessionId, ownerScope: options.owner,
-      mode: 'zen', initialTarget: '', scoringPolicy: 'prose', correctionPolicy: 'current-word', rejectIncorrect: true,
+      mode: 'zen', initialTarget: '', scoringPolicy: 'prose', correctionPolicy: 'current-word', rejectIncorrect,
       language: 'en', script: 'Latin', keyboardLayout: options.keyboardLayout ?? 'qwerty', inputMethod: 'keyboard',
       contentRevision: `${ARCADE_VERSION}:${options.gameId}:${options.difficulty}`, generatorVersion: ARCADE_VERSION,
       seed: options.seed, privacy: 'public-corpus', startImmediately: false,

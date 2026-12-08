@@ -1,0 +1,69 @@
+{
+  "id": "53-burst-below-5s-null",
+  "notes": "Hand math: P=\"nine char\" (9 chars) at t=0,600,1200,1800,2400,3000,3600,4200,4990 => activeDurationMs=4990ms < 5000ms => burstWpm=null! Full seconds s=0(2), s=1(2), s=2(1), s=3(2) => counts [2,2,1,2], wpms [24,24,12,24], mean=21, var=(9+9+81+9)/4=27, CV=sqrt(27)/21 => consistency=100*(1-sqrt(27)/21). netWpm=9*12000/4990=108000/4990, rawWpm=108000/4990.",
+  "presentedText": "nine char",
+  "transcribedText": "nine char",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 3600,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 4200,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 4990,
+      "kind": "char",
+      "char": "r"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 9,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 21.64328657314629,
+    "rawWpm": 21.64328657314629,
+    "consistency": 75.25641703473033,
+    "burstWpm": null
+  }
+}

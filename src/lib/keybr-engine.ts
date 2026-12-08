@@ -377,6 +377,29 @@ sessionRepository.subscribe(event => {
     }).catch(() => { /* Save failures remain visible through the repository's own save state. */ });
   }
 });
+/**
+ * Cheap pronounceability gate for generated drill words: at least three letters, no
+ * three vowels or three consonants in a row, no letter tripled, and at least one
+ * vowel and one consonant when the learner has both unlocked.
+ */
+export function isPronounceable(word: string, isVowel: ((char: string) => boolean) | null): boolean {
+  const chars = [...word];
+  if (chars.length < 3 || chars[0] === chars[1]) return false;
+  for (let i = 2; i < chars.length; i++) {
+    if (chars[i] === chars[i - 1] && chars[i] === chars[i - 2]) return false;
+  }
+  if (!isVowel) return true;
+  let vowelRun = 0;
+  let consonantRun = 0;
+  let sawVowel = false;
+  let sawConsonant = false;
+  for (const char of chars) {
+    if (isVowel(char)) { vowelRun++; consonantRun = 0; sawVowel = true; }
+    else { consonantRun++; vowelRun = 0; sawConsonant = true; }
+    if (vowelRun > 2 || consonantRun > 2) return false;
+  }
+  return sawVowel && sawConsonant;
+}
 export interface LessonGenerationOptions extends LearningOptions { seed?: string; focusLetters?: string[]; review?: boolean; targetWpm?: number; targeted?: boolean }
 /** Natural words plus original English Markov drills; other scripts retain bounded vowel/consonant patterns. */
 export function generateKeybrLesson(wordCount = 40, options: LessonGenerationOptions = {}): KeybrLesson {
@@ -398,11 +421,34 @@ export function generateKeybrLesson(wordCount = 40, options: LessonGenerationOpt
   const choose = (items: readonly string[]) => items[Math.floor(random() * items.length)];
   const markov = pack.id === 'en';
   const measured: KeyConfidence[] = markov ? getAllCharacterStats(options).map(item => ({ key: item.char, accuracy: item.accuracy / 100, smoothedMs: item.avgTimeMs || null, n: item.recentAttempts ?? item.occurrences })) : [];
+  const isVowel = (char: string) => vowels.includes(char);
+  // Build a consonant-vowel word around the focus letter: always sayable, never "eaee".
+  const syllableWord = () => {
+    const length = 3 + Math.floor(random() * 3);
+    const startWithVowel = random() < 0.25;
+    const chars = Array.from({ length }, (_, i) => {
+      const wantVowel = (i % 2 === 0) === startWithVowel;
+      const group = wantVowel ? vowels : consonants;
+      return choose(group.length ? group : availableLetters);
+    });
+    const slots = chars.map((char, i) => i).filter(i => isVowel(chars[i]) === isVowel(focus));
+    if (slots.length) chars[slots[Math.floor(random() * slots.length)]] = focus;
+    return chars.join('');
+  };
   const fallback = (index: number) => {
     if (markov) {
-      const chars = [...generateTrainingDrill({ seed: `${seed}:${index}`, keys: availableLetters, kind: 'keys', count: 1, weak: measured })];
-      chars[Math.floor(random() * chars.length)] = focus;
-      return chars.join('');
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const chars = [...generateTrainingDrill({ seed: `${seed}:${index}:${attempt}`, keys: availableLetters, kind: 'keys', count: 1, weak: measured })];
+        if (!chars.includes(focus)) {
+          // Swap a same-class letter for the focus so vowel/consonant shape is kept.
+          const slots = chars.map((char, i) => i).filter(i => isVowel(chars[i]) === isVowel(focus));
+          if (!slots.length) continue;
+          chars[slots[Math.floor(random() * slots.length)]] = focus;
+        }
+        const word = chars.join('');
+        if (isPronounceable(word, vowels.length > 0 && consonants.length > 0 ? isVowel : null)) return word;
+      }
+      return syllableWord();
     }
     const length = 3 + Math.floor(random() * 4);
     const chars = Array.from({ length }, (_, index) => {

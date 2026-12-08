@@ -1,0 +1,39 @@
+{
+  "id": "07-death-mid-word-first-word",
+  "notes": "Hand math (§5.3 death mid-word): P=\"planet\" (6), T=\"pla\" (3) at t=0,1500,3000 (activeDurationMs=3000ms). MSD(\"planet\",\"pla\")=3 => INF=3, C=6-3=3, IF=0, F=0. denom=6 => TER=3/6*100=50, CER=0, UER=50. KSPC=3/3=1. All 3 typed keys matched expected p,l,a => keystrokeAccuracy=100. Completed words=0 => netWpm=0*12000/3000=0, rawWpm=3*12000/3000=12. Full seconds [0,1000)->1, [1000,2000)->1, [2000,3000)->0 (excluded) => [12,12] => consistency=100. burstWpm=null.",
+  "presentedText": "planet",
+  "transcribedText": "pla",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "p"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "a"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 3,
+    "INF": 3,
+    "IF": 0,
+    "F": 0,
+    "TER": 50,
+    "CER": 0,
+    "UER": 50,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 0,
+    "rawWpm": 12,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

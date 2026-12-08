@@ -1,0 +1,44 @@
+{
+  "id": "51-consistency-single-active-second-null",
+  "notes": "Hand math: P=\"abcd\" (4), events at t=0,200,400 (s=0:3 keys) and t=5200 (relT=5200, outside fullSeconds=5 [0,5000)). Only 1 qualifying full second has >=1 keystroke => consistency=null. activeDurationMs=5200ms => netWpm=4*12000/5200=120/13, rawWpm=120/13. Windows: [0,5000) has 3 keys, (200,5200] has 2 keys (400,5200) => burstWpm=3*2.4=7.2.",
+  "presentedText": "abcd",
+  "transcribedText": "abcd",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 5200,
+      "kind": "char",
+      "char": "d"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 4,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 9.23076923076923,
+    "rawWpm": 9.23076923076923,
+    "consistency": null,
+    "burstWpm": 7.2
+  }
+}

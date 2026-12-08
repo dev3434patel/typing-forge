@@ -40,6 +40,14 @@ describe('arcade sound feedback from recorded insertion attempts', () => {
     expect(machine.edit(1, 1, 'at', 'composition', 'correct-ime')).toBe(true);
     expect(machine.words).toBe(1); expect(machine.bridge.snapshot().metrics.inputAccuracy).toBe(75);
   });
+  it('names the expected letter from the recorded mistake, even in a mixed composition', () => {
+    const { machine } = fixture();
+    machine.edit(0, 0, 'cxt', 'composition', 'mixed-hint');
+    const mistake = machine.bridge.controller.lastInputAttempts.find(attempt => !attempt.correct)!;
+    expect(machine.notice).toBe(`Pressed ${mistake.typed}. Expected ${mistake.expected}.`);
+    expect(machine.notice).toBe('Pressed x. Expected a.');
+    expect(machine.bridge.snapshot().metrics.incorrectAttempts).toBeGreaterThan(0);
+  });
   it('stays silent for input ignored while paused, finished or past the real deadline', () => {
     const f = fixture(); f.machine.edit(0, 0, 'c'); f.machine.pause();
     expect(f.machine.edit(1, 1, 'a')).toBeNull(); f.machine.resume(); f.advance(f.machine.durationMs);

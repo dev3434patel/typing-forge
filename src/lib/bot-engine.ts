@@ -1,5 +1,6 @@
 /** Local, visibly labelled race opponents. Clock and randomness can be deterministic in tests. */
-import { calculateWpm, calculateProgress } from './metrics-engine';
+import { computeWpmRate } from '@/domain/metrics/canonical';
+import { calculateProgress } from './metric-utils';
 
 export type BotLevel = 'beginner' | 'intermediate' | 'pro';
 export type BotDifficulty = BotLevel;
@@ -121,7 +122,7 @@ export function simulateKeystroke(bot: BotState, currentTime: number, random = M
   next.correctChars = Array.from(next.typedText).reduce((count, char, index) => count + Number(char === next.targetText[index]), 0);
   const insertions = next.keystrokes.filter(event => !event.isBackspace);
   next.accuracy = insertions.length ? insertions.filter(event => event.isCorrect).length / insertions.length * 100 : 100;
-  next.currentWpm = calculateWpm(next.correctChars, Math.max(0, currentTime - next.startTime));
+  next.currentWpm = Math.round(computeWpmRate(next.correctChars, Math.max(0, currentTime - next.startTime), 0) ?? 0);
   next.progress = calculateProgress(next.correctChars, next.targetText.length);
   next.isFinished = next.cursorIndex >= next.targetText.length && !next.pendingCorrection;
   return next;

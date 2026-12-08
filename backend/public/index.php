@@ -14,6 +14,7 @@ use SparowType\RaceStream;
 use SparowType\SocialService;
 use SparowType\ArenaService;
 use SparowType\RequestBody;
+use SparowType\DailyGauntletService;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -92,6 +93,10 @@ try {
         $result = $auth->signin($body);
     } elseif ($method === 'POST' && $path === '/auth/signout') {
         $result = $auth->signout($body);
+    } elseif ($method === 'GET' && $path === '/arcade/daily') {
+        $result = (new DailyGauntletService($db, $validator, $config))->today();
+    } elseif ($method === 'GET' && $path === '/arcade/daily/board') {
+        $result = (new DailyGauntletService($db, $validator, $config))->board($_GET, $auth->user());
     } elseif ($method === 'GET' && $path === '/leaderboards/cohorts') {
         $result = $data->cohorts();
     } elseif ($method === 'GET' && $path === '/leaderboards') {
@@ -158,6 +163,10 @@ try {
         } elseif ($method === 'POST' && preg_match('~^/race/(create|join|get|leave|quick-match|rematch|submit)$~D', $path, $match)) {
             Security::owner($body, $user['id'], false);
             $result = (new RaceService($db, $validator, $data))->handle($match[1], $body, $user);
+        } elseif ($method === 'POST' && $path === '/arcade/daily/submit') {
+            Security::owner($body, $user['id'], false);
+            Security::rate($db, $config, 'daily-gauntlet', 10, 60, $user['id']);
+            $result = (new DailyGauntletService($db, $validator, $config))->submit($user, $body);
         } elseif ($method === 'POST' && $path === '/challenges/issue') {
             Security::rate($db, $config, 'challenge', 10, 60, $user['id']);
             Security::owner($body, $user['id'], false);

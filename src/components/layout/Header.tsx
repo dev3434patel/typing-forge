@@ -26,7 +26,7 @@ const items = [
   { href: "/learn", label: "Learn", icon: GraduationCap, aliases: ["/typing-practice", "/practice"] },
   { href: "/lessons", label: "Lessons", icon: BookOpen },
   { href: "/race", label: "Race", icon: Swords },
-  { href: "/games", label: "Games", icon: Gamepad2 },
+  { href: "/games", label: "Games", icon: Gamepad2, aliases: ["/arcade"] },
   { href: "/stats", label: "Stats", icon: BarChart3 },
   { href: "/leaderboard", label: "Rankings", icon: Trophy },
   { href: "/keyboard-lab", label: "Keyboard Lab", icon: Keyboard },
@@ -42,7 +42,7 @@ export const Header = forwardRef<
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
   const active = (item: (typeof items)[number]) =>
     item.href === path ||
-    item.aliases?.includes(path) ||
+    item.aliases?.some(alias => path === alias || path.startsWith(alias + "/")) ||
     (item.href !== "/" && path.startsWith(item.href + "/"));
   const { preferences, updatePreferences } = usePreferences();
   const light = THEMES.find((theme) => theme.id === preferences.theme)?.light ?? false;

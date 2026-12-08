@@ -33,7 +33,7 @@ try {
         echo \SparowType\Database::json(['database' => $database, 'empty' => true, 'imported' => false]).PHP_EOL;
         exit;
     }
-    $sources = ['schema.sql', 'migrations/002-progression.sql', 'migrations/003_classroom.sql', 'migrations/004_social.sql', 'migrations/005_arena.sql'];
+    $sources = ['schema.sql', 'migrations/002-progression.sql', 'migrations/003_classroom.sql', 'migrations/004_social.sql', 'migrations/005_arena.sql', 'migrations/006_daily_gauntlet.sql'];
     $sql = [];
     foreach ($sources as $source) {
         $contents = file_get_contents(dirname(__DIR__).'/'.$source);

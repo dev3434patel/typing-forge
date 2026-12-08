@@ -1,0 +1,63 @@
+{
+  "id": "26-stray-and-locked-wrong-keys",
+  "notes": "Hand math: Arcade shooter (rejectIncorrect=true), P=\"ion\" (3), T=\"ion\". Events: stray \"z\"(0, expected=null), lock \"i\"(500, expected=\"i\", combo=1), wrong locked key \"p\"(1000, expected=\"o\", combo=0, not stray!), \"o\"(1500, expected=\"o\", combo=1), \"n\"(2000, expected=\"n\", combo=2). charKeys=5, correct=3 => keystrokeAccuracy=60. strayKeystrokes=1 => strayRate=0.2. C=3, INF=0, IF=0, F=0 => TER=0, KSPC=5/3. activeDurationMs=2000 => netWpm=18, rawWpm=30, consistency=100, peakCombo=2.",
+  "presentedText": "ion",
+  "transcribedText": "ion",
+  "rejectIncorrect": true,
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "z",
+      "expected": null,
+      "stray": true
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "i",
+      "expected": "i",
+      "targetId": "t1"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "p",
+      "expected": "o",
+      "targetId": "t1"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "o",
+      "expected": "o",
+      "targetId": "t1"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "n",
+      "expected": "n",
+      "targetId": "t1"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 3,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1.6666666666666667,
+    "keystrokeAccuracy": 60,
+    "netWpm": 18,
+    "rawWpm": 30,
+    "consistency": 100,
+    "burstWpm": null,
+    "strayKeystrokes": 1,
+    "strayRate": 0.2,
+    "peakCombo": 2
+  }
+}

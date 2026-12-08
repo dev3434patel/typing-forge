@@ -1,0 +1,67 @@
+{
+  "id": "21-backspace-past-word-boundary-clean-retype",
+  "notes": "Hand math: P=\"hi go\" (5). Typed h(0), i(400), \" \"(800), g(1200), then 2 backspaces at 1500,1700 deleting \"g\"(ok) and \" \"(ok) => IF=0, F=2; then typed \" \"(2000), g(2500), o(3000). T=\"hi go\". C=5, INF=0, IF=0, F=2 => TER=0, CER=0, UER=0. charKeys=7 (all 7 correct) => keystrokeAccuracy=100. KSPC=(7+2)/5=1.8. activeDurationMs=3000 => netWpm=20, rawWpm=28. Full seconds s=0 (0,400,800->3), s=1 (1200->1), s=2 (2000,2500->2) => counts [3,1,2], wpms [36,12,24], mean=24, var=(144+144+0)/3=96, CV=sqrt(96)/24.",
+  "presentedText": "hi go",
+  "transcribedText": "hi go",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 1500,
+      "kind": "backspace"
+    },
+    {
+      "t": 1700,
+      "kind": "backspace"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "o"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 5,
+    "INF": 0,
+    "IF": 0,
+    "F": 2,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1.8,
+    "keystrokeAccuracy": 100,
+    "netWpm": 20,
+    "rawWpm": 28,
+    "consistency": 59.17517095361371,
+    "burstWpm": null
+  }
+}

@@ -5,10 +5,6 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  calculateWPM,
-  calculateRawWPM,
-  calculateAccuracy,
-  calculateConsistency,
   getCharacterStates,
   saveTestResult,
   getTestHistory,
@@ -22,85 +18,6 @@ describe('Typing Engine', () => {
   beforeEach(() => {
     // Clear localStorage before each test
     localStorage.clear();
-  });
-
-  describe('calculateWPM', () => {
-    it('should return 0 for 0 elapsed time', () => {
-      expect(calculateWPM(50, 0)).toBe(0);
-    });
-
-    it('should calculate correct WPM (standard formula)', () => {
-      // 50 correct chars in 60 seconds (1 minute) = 10 WPM (50/5)
-      expect(calculateWPM(50, 60)).toBe(10);
-    });
-
-    it('should handle 30 second test', () => {
-      // 25 correct chars in 30 seconds (0.5 min) = 10 WPM
-      expect(calculateWPM(25, 30)).toBe(10);
-    });
-
-    it('should calculate high WPM correctly', () => {
-      // 400 correct chars in 60 seconds = 80 WPM
-      expect(calculateWPM(400, 60)).toBe(80);
-    });
-
-    it('should round WPM to integer', () => {
-      // 27 chars in 60 seconds = 5.4 WPM → 5
-      expect(calculateWPM(27, 60)).toBe(5);
-    });
-  });
-
-  describe('calculateRawWPM', () => {
-    it('should calculate raw WPM including errors', () => {
-      // 100 total chars in 60 seconds = 20 WPM
-      expect(calculateRawWPM(100, 60)).toBe(20);
-    });
-
-    it('should return 0 for 0 elapsed time', () => {
-      expect(calculateRawWPM(100, 0)).toBe(0);
-    });
-  });
-
-  describe('calculateAccuracy', () => {
-    it('should return 100% for perfect typing', () => {
-      expect(calculateAccuracy(100, 100)).toBe(100);
-    });
-
-    it('should calculate correct accuracy with errors', () => {
-      // 90 correct out of 100 total = 90%
-      expect(calculateAccuracy(90, 100)).toBe(90);
-    });
-
-    it('should return 100% for empty test', () => {
-      expect(calculateAccuracy(0, 0)).toBe(100);
-    });
-
-    it('should round accuracy to 2 decimal places', () => {
-      // 95.5% → 95.5 (canonical metrics-engine returns 2 decimal places)
-      expect(calculateAccuracy(955, 1000)).toBe(95.5);
-    });
-  });
-
-  describe('calculateConsistency', () => {
-    it('should return 100 for single WPM value', () => {
-      expect(calculateConsistency([50])).toBe(100);
-    });
-
-    it('should return 100 for perfectly consistent WPM', () => {
-      expect(calculateConsistency([50, 50, 50, 50])).toBe(100);
-    });
-
-    it('should return lower score for variable WPM', () => {
-      const consistency = calculateConsistency([20, 40, 60, 80, 100]);
-      expect(consistency).toBeLessThan(100);
-      expect(consistency).toBeGreaterThanOrEqual(0);
-    });
-
-    it('should clamp between 0 and 100', () => {
-      const consistency = calculateConsistency([1, 100, 1, 100, 1, 100]);
-      expect(consistency).toBeGreaterThanOrEqual(0);
-      expect(consistency).toBeLessThanOrEqual(100);
-    });
   });
 
   describe('getCharacterStates', () => {
@@ -267,91 +184,6 @@ describe('Typing Engine', () => {
       expect(best).not.toBeNull();
       expect(best?.wpm).toBe(70); // Highest WPM
       expect(best?.accuracy).toBe(98); // Highest accuracy
-    });
-  });
-
-  describe('Edge Cases - Weird Scenarios', () => {
-    it('should handle zero characters typed', () => {
-      expect(calculateWPM(0, 60)).toBe(0);
-      expect(calculateAccuracy(0, 0)).toBe(100);
-      expect(isFinite(calculateWPM(0, 60))).toBe(true);
-      expect(isFinite(calculateAccuracy(0, 0))).toBe(true);
-    });
-
-    it('should handle test shorter than 2 seconds', () => {
-      const wpm = calculateWPM(10, 1); // 10 chars in 1 second
-      expect(isFinite(wpm)).toBe(true);
-      expect(wpm).toBeGreaterThanOrEqual(0);
-      const accuracy = calculateAccuracy(10, 10);
-      expect(isFinite(accuracy)).toBe(true);
-      expect(accuracy).toBeGreaterThanOrEqual(0);
-      expect(accuracy).toBeLessThanOrEqual(100);
-    });
-
-    it('should handle very long session (30-minute equivalent)', () => {
-      // 30 minutes = 1800 seconds
-      // At 60 WPM = 300 correct chars per minute = 9000 chars in 30 minutes
-      const wpm = calculateWPM(9000, 1800);
-      expect(isFinite(wpm)).toBe(true);
-      expect(wpm).toBeGreaterThanOrEqual(0);
-      expect(wpm).toBeLessThanOrEqual(500); // Reasonable cap
-    });
-
-    it('should handle session with only mistakes (accuracy near 0%)', () => {
-      const accuracy = calculateAccuracy(0, 100); // 0 correct, 100 total
-      expect(accuracy).toBe(0);
-      expect(isFinite(accuracy)).toBe(true);
-      expect(accuracy).toBeGreaterThanOrEqual(0);
-    });
-
-    it('should handle heavy backspace usage', () => {
-      // Even with perfect final result, backspace affects accuracy calculation
-      // (handled by metrics-engine, typing-engine is simplified)
-      const accuracy = calculateAccuracy(100, 100);
-      expect(isFinite(accuracy)).toBe(true);
-      expect(accuracy).toBeGreaterThanOrEqual(0);
-      expect(accuracy).toBeLessThanOrEqual(100);
-    });
-
-    it('should ensure consistency stays within [0, 100]', () => {
-      const consistency1 = calculateConsistency([1, 200, 1, 200]); // Extreme variance
-      expect(consistency1).toBeGreaterThanOrEqual(0);
-      expect(consistency1).toBeLessThanOrEqual(100);
-      
-      const consistency2 = calculateConsistency([50, 50, 50]); // Perfect consistency
-      expect(consistency2).toBe(100);
-      
-      const consistency3 = calculateConsistency([0, 0, 0]); // All zeros
-      expect(consistency3).toBe(0); // Idle samples remain evidence of inactivity.
-    });
-
-    it('should ensure re-running same input yields identical results (determinism)', () => {
-      const wpm1 = calculateWPM(100, 60);
-      const wpm2 = calculateWPM(100, 60);
-      expect(wpm1).toBe(wpm2);
-      
-      const accuracy1 = calculateAccuracy(90, 100);
-      const accuracy2 = calculateAccuracy(90, 100);
-      expect(accuracy1).toBe(accuracy2);
-      
-      const consistency1 = calculateConsistency([50, 60, 70]);
-      const consistency2 = calculateConsistency([50, 60, 70]);
-      expect(consistency1).toBe(consistency2);
-    });
-
-    it('should never produce NaN, Infinity, or negative metrics', () => {
-      // Test various edge cases
-      expect(isFinite(calculateWPM(0, 0))).toBe(true);
-      expect(calculateWPM(0, 0)).toBe(0);
-      
-      expect(isFinite(calculateWPM(100, 0))).toBe(true);
-      expect(calculateWPM(100, 0)).toBe(0);
-      
-      expect(isFinite(calculateAccuracy(0, 0))).toBe(true);
-      expect(calculateAccuracy(0, 0)).toBe(100);
-      
-      expect(isFinite(calculateConsistency([]))).toBe(true);
-      expect(calculateConsistency([])).toBe(100);
     });
   });
 });

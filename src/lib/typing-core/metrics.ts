@@ -12,6 +12,61 @@ export function rate(units: number, elapsedMs: number): number | null {
   const value = Math.max(0, units) * 12000 / elapsedMs;
   return Number.isFinite(value) ? value : null;
 }
+/** Shared Wagner-Fischer minimum string distance on grapheme arrays with O(N) prefix/suffix trim. */
+export function levenshteinGraphemes(presented: readonly string[], transcribed: readonly string[]): number {
+  let start = 0;
+  let pEnd = presented.length;
+  let tEnd = transcribed.length;
+  while (start < pEnd && start < tEnd && presented[start] === transcribed[start]) start++;
+  while (pEnd > start && tEnd > start && presented[pEnd - 1] === transcribed[tEnd - 1]) {
+    pEnd--;
+    tEnd--;
+  }
+  const m = pEnd - start;
+  const n = tEnd - start;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  if (m < n) {
+    return levenshteinGraphemes(transcribed.slice(start, tEnd), presented.slice(start, pEnd));
+  }
+  let prev = new Array<number>(n + 1);
+  let curr = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    const pChar = presented[start + i - 1];
+    for (let j = 1; j <= n; j++) {
+      const cost = pChar === transcribed[start + j - 1] ? 0 : 1;
+      const del = prev[j] + 1;
+      const ins = curr[j - 1] + 1;
+      const sub = prev[j - 1] + cost;
+      curr[j] = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
+    }
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[n];
+}
+/** Shared Soukoreff & MacKenzie (CHI 2003) C, INF, IF, F, TER, CER, UER, and KSPC rates. */
+export function soukoreffRates(
+  presentedUnits: readonly string[],
+  transcribedUnits: readonly string[],
+  incorrectFixed: number,
+  fixes: number,
+  charKeystrokes: number,
+): { C: number; INF: number; IF: number; F: number; TER: number; CER: number; UER: number; KSPC: number | null } {
+  const INF = levenshteinGraphemes(presentedUnits, transcribedUnits);
+  const C = Math.max(presentedUnits.length, transcribedUnits.length) - INF;
+  const IF = Math.max(0, incorrectFixed);
+  const F = Math.max(0, fixes);
+  const denom = C + INF + IF;
+  const CER = denom === 0 ? 0 : (IF / denom) * 100;
+  const UER = denom === 0 ? 0 : (INF / denom) * 100;
+  const TER = denom === 0 ? 0 : ((INF + IF) / denom) * 100;
+  const KSPC = transcribedUnits.length === 0 ? null : (Math.max(0, charKeystrokes) + F) / transcribedUnits.length;
+  return { C, INF, IF, F, TER, CER, UER, KSPC };
+}
 function rhythm(attempts: Array<{ offsetMs: number }>, elapsedMs: number): { consistency: number | null; peakFiveSecondWpm: number | null } {
   if (elapsedMs < 5000) return { consistency: null, peakFiveSecondWpm: null };
   const counts = new Array<number>(Math.ceil(elapsedMs / 1000)).fill(0);

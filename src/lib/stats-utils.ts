@@ -3,7 +3,7 @@
  * Server-derived metric calculations for the Stats page
  */
 
-import { sanitizeMetric } from './metrics-engine';
+import { sanitizeMetric } from './metric-utils';
 
 export interface TestSession {
   id: string;

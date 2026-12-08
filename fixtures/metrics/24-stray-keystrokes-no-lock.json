@@ -1,0 +1,76 @@
+{
+  "id": "24-stray-keystrokes-no-lock",
+  "notes": "Hand math (§5.3 stray keystrokes with no lock): P=\"laser\" (5), T=\"laser\". Player hits 2 stray keys \"z\"(0), \"q\"(500) with expected=null, stray=true (neither buffers), then locks and types \"l\"(1000),\"a\"(1500),\"s\"(2000),\"e\"(2500),\"r\"(3000). charKeystrokes=7, correct=5 => keystrokeAccuracy=500/7. strayKeystrokes=2 => strayRate=2/7. C=5, INF=0, IF=0, F=0 => TER=0, CER=0, UER=0. KSPC=7/5=1.4. activeDurationMs=3000ms => netWpm=5*12000/3000=20, rawWpm=7*12000/3000=28. Full seconds s=0..2 each have 2 keys => consistency=100, peakCombo=5.",
+  "presentedText": "laser",
+  "transcribedText": "laser",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "z",
+      "expected": null,
+      "stray": true
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "q",
+      "expected": null,
+      "stray": true
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "l",
+      "expected": "l",
+      "targetId": "t1"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t1"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t1"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "e",
+      "expected": "e",
+      "targetId": "t1"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "r",
+      "expected": "r",
+      "targetId": "t1"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 5,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1.4,
+    "keystrokeAccuracy": 71.42857142857143,
+    "netWpm": 20,
+    "rawWpm": 28,
+    "consistency": 100,
+    "burstWpm": null,
+    "strayKeystrokes": 2,
+    "strayRate": 0.2857142857142857,
+    "peakCombo": 5
+  }
+}

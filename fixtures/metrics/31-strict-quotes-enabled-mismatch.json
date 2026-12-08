@@ -1,0 +1,50 @@
+{
+  "id": "31-strict-quotes-enabled-mismatch",
+  "notes": "Hand math: P=\"don’t\" (5), typed \"don't\" with strictQuotes=true at t=0,500,1000,1500,2000. Position 3 mismatches => INF=1, C=4, IF=0, F=0 => TER=20, CER=0, UER=20. keystrokeAccuracy=4/5*100=80. Word \"don't\" != \"don’t\" => netWpm=0, rawWpm=30, consistency=100.",
+  "presentedText": "don’t",
+  "transcribedText": "don't",
+  "strictQuotes": true,
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "'"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "t"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 4,
+    "INF": 1,
+    "IF": 0,
+    "F": 0,
+    "TER": 20,
+    "CER": 0,
+    "UER": 20,
+    "KSPC": 1,
+    "keystrokeAccuracy": 80,
+    "netWpm": 0,
+    "rawWpm": 30,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "06-exact-2p0s-threshold",
+  "notes": "Hand math: P=\"hello world\" (11 chars), T=\"hello world\", 11 chars at t=0,200,400,...,2000 => activeDurationMs=2000ms. C=11, INF=0, IF=0, F=0, KSPC=1, keystrokeAccuracy=100. Completed words=\"hello\"(5)+space(1)+\"world\"(5)=11 => netWpm=11*12000/2000=66, rawWpm=66. Full seconds s=0 [0,1000) has 5 keys (60 WPM), s=1 [1000,2000) has 5 keys (60 WPM) => CV=0 => consistency=100. activeDurationMs=2000 < 5000 => burstWpm=null.",
+  "presentedText": "hello world",
+  "transcribedText": "hello world",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "w"
+    },
+    {
+      "t": 1400,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "d"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 11,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 66,
+    "rawWpm": 66,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

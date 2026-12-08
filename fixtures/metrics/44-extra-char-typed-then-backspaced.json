@@ -1,0 +1,63 @@
+{
+  "id": "44-extra-char-typed-then-backspaced",
+  "notes": "Hand math: P=\"cat\" (3). Typed c(0), a(600), t(1200), s(1800, beyond target -> expected=null implicit, wrong), BS(2100 -> pops s, IF=1, F=1) -> wait last char keystroke was at 1800! Let P=\"cat go\" (6): c(0),a(400),t(800),\" \"(1200),g(1600),o(2000),s(2400,extra->wrong),BS(2800->IF=1,F=1). Last char keystroke at 2400ms => activeDurationMs=2400ms. T=\"cat go\". C=6, INF=0, IF=1, F=1 => denom=7 => TER=100/7, CER=100/7, UER=0. charKeys=7 (6 ok, 1 err) => keystrokeAccuracy=600/7. KSPC=(7+1)/6=4/3. netWpm=6*12000/2400=30, rawWpm=7*12000/2400=35. Full seconds s=0(3), s=1(2) => [36,24] => consistency=80.",
+  "presentedText": "cat go",
+  "transcribedText": "cat go",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "s"
+    },
+    {
+      "t": 2800,
+      "kind": "backspace"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 6,
+    "INF": 0,
+    "IF": 1,
+    "F": 1,
+    "TER": 14.285714285714285,
+    "CER": 14.285714285714285,
+    "UER": 0,
+    "KSPC": 1.3333333333333333,
+    "keystrokeAccuracy": 85.71428571428571,
+    "netWpm": 30,
+    "rawWpm": 35,
+    "consistency": 80,
+    "burstWpm": null
+  }
+}

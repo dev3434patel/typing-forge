@@ -1,0 +1,79 @@
+{
+  "id": "37-uncorrected-single-substitution",
+  "notes": "Hand math: P=\"quick brown\" (11), T=\"quxck brown\" (11) at step 250ms => t=0..2500ms. MSD=1 => INF=1, C=10, IF=0, F=0 => TER=1/11*100, CER=0, UER=1/11*100. KSPC=11/11=1, keystrokeAccuracy=10/11*100. First word \"quxck\" != \"quick\" (0 credit), second word \"brown\" exact (5 chars) => netWpm=5*12000/2500=24, rawWpm=11*12000/2500=52.8. Full seconds s=0(4), s=1(4) => consistency=100.",
+  "presentedText": "quick brown",
+  "transcribedText": "quxck brown",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "q"
+    },
+    {
+      "t": 250,
+      "kind": "char",
+      "char": "u"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "k"
+    },
+    {
+      "t": 1250,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 1750,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2250,
+      "kind": "char",
+      "char": "w"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "n"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 10,
+    "INF": 1,
+    "IF": 0,
+    "F": 0,
+    "TER": 9.090909090909092,
+    "CER": 0,
+    "UER": 9.090909090909092,
+    "KSPC": 1,
+    "keystrokeAccuracy": 90.9090909090909,
+    "netWpm": 24,
+    "rawWpm": 52.8,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "17-ime-emoji-zwj-clusters",
+  "notes": "Hand math: P=\"👨‍👩‍👧‍👦 👍🏽 ok\" => 5 graphemes [\"👨‍👩‍👧‍👦\",\" \",\"👍🏽\",\" \",\"o\",\"k\" -> wait 6 graphemes!]. Events at t=0,600,1200,1800,2400,3000 (3000ms). C=6, INF=0, IF=0, F=0, KSPC=6/6=1, keystrokeAccuracy=100. netWpm=6*12000/3000=24, rawWpm=24. Full seconds s=0 (0,600 -> 2), s=1 (1200,1800 -> 2), s=2 (2400 -> 1) => counts [2,2,1], wpms [24,24,12], mean=20, var=((16+16+64)/3)=32, CV=sqrt(32)/20 => consistency=100*(1-sqrt(32)/20).",
+  "presentedText": "👨‍👩‍👧‍👦 👍🏽 ok",
+  "transcribedText": "👨‍👩‍👧‍👦 👍🏽 ok",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "👨‍👩‍👧‍👦"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "👍🏽"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "k"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 6,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 24,
+    "rawWpm": 24,
+    "consistency": 71.7157287525381,
+    "burstWpm": null
+  }
+}

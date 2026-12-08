@@ -647,3 +647,13 @@ html[data-theme="high-contrast"] :focus-visible { outline: 3px solid #fff; outli
 html[data-theme="high-contrast"] .panel,
 html[data-theme="high-contrast"] .forge-input,
 html[data-theme="high-contrast"] .live-key { border-width: 2px; }
+
+/* Auth card entrance (CSS-only; replaces a framer-motion wrapper on the sign-in page). */
+@keyframes auth-card-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+.auth-card-enter { animation: auth-card-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card-enter { animation: none; }
+}

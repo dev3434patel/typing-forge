@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { accountApi, ApiError, authService, isBackendConfigured } from '@/services/php-api';
 import { useAuth } from './useAuth';
 import type { TestResult, TypingStats } from '@/lib/typing-engine';
-import type { Keystroke } from '@/lib/professional-accuracy';
+import type { Keystroke } from '@/lib/typing-engine';
 import type { SessionResult } from '@/lib/typing-core/types';
 import { EVIDENCE_TTL_MS, payloadIdentity, sessionRepository, type SaveState, type SessionRecord } from '@/services/session-repository';
 import { SessionSync } from '@/services/session-sync';

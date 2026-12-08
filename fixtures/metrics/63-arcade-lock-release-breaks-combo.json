@@ -1,0 +1,63 @@
+{
+  "id": "63-arcade-lock-release-breaks-combo",
+  "notes": "Hand math: P=\"abcdefg\" (7 chars) at step 400ms (t=0..2400ms), all 7 keys correct, with lockReleaseTimestamps=[1000] (between c at 800 and d at 1200). Streak 1: a,b,c (3); lock release resets combo to 0; Streak 2: d,e,f,g (4) => peakCombo=4! C=7, INF=0, keystrokeAccuracy=100, netWpm=7*12000/2400=35, rawWpm=35. Full seconds s=0(3), s=1(2) => [36,24] => consistency=80.",
+  "presentedText": "abcdefg",
+  "transcribedText": "abcdefg",
+  "lockReleaseTimestamps": [
+    1000
+  ],
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "f"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "g"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 7,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 35,
+    "rawWpm": 35,
+    "consistency": 80,
+    "burstWpm": null,
+    "peakCombo": 4
+  }
+}

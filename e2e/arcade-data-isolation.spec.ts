@@ -25,7 +25,7 @@ test('cross-tab arcade deletion discards the active run without resurrecting bes
   await page.keyboard.type('cannotrestore');
   expect(await page.evaluate(value => localStorage.getItem(value), key)).toBeNull();
   expect(await page.evaluate(value => localStorage.getItem(value), otherKey)).toBe('other-owner-kept');
-  await page.reload(); await expect(page.getByRole('region', { name: 'Local arcade leaderboard', exact: true })).toContainText('No local best yet.');
+  await page.reload(); await expect(page.getByRole('region', { name: 'Local arcade leaderboard', exact: true })).toContainText('No runs yet. Your first game starts the collection.');
   expect(await page.evaluate(value => localStorage.getItem(value), key)).toBeNull();
   await info.attach('arcade-owner-delete-evidence', { contentType: 'application/json', body: JSON.stringify({ sameBrowserContext: true, realStorageEvent: true, activeRunDiscarded: true, foreignOwnerPreserved: true, persistedAfterReload: false, backend: 'guest API fixture' }) });
   await other.close();
@@ -36,7 +36,7 @@ test('deleting an ordinary canonical session in another tab stops only the selec
   await page.goto('/'); await page.getByRole('group', { name: 'Test mode', exact: true }).getByRole('button', { name: 'Words', exact: true }).click(); await page.getByRole('button', { name: /10\s*words/i }).click();
   const practiceInput = await focusTyping(page), passage = (await page.getByTestId('typing-target').textContent())!; await practiceInput.pressSequentially(passage, { delay: 20 });
   await expect(page.getByRole('region', { name: 'Session results', exact: true })).toBeVisible();
-  await page.goto('/arcade/ghost-gp'); const choice = page.getByRole('combobox', { name: 'Own canonical ghost replay', exact: true });
+  await page.goto('/arcade/ghost-gp'); const choice = page.getByRole('combobox', { name: 'Your saved ghost run', exact: true });
   await expect.poll(() => choice.locator('option').count()).toBeGreaterThan(1); const sourceId = (await choice.locator('option').nth(1).getAttribute('value'))!;
   expect(await page.evaluate(() => localStorage.getItem('sparowtype.arcade.v1:guest'))).toBeNull();
   await choice.selectOption(sourceId); await page.getByRole('button', { name: 'Play Ghost GP', exact: true }).click();
@@ -46,6 +46,6 @@ test('deleting an ordinary canonical session in another tab stops only the selec
   await expect(other.getByText('No sessions saved in this workspace yet.', { exact: true })).toBeVisible();
   await expect(page.getByText('The selected replay was deleted or expired. The in-progress ghost run was discarded.', { exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Arcade typing input', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('combobox', { name: 'Own canonical ghost replay', exact: true }).locator(`option[value="${sourceId}"]`)).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Your saved ghost run', exact: true }).locator(`option[value="${sourceId}"]`)).toHaveCount(0);
   await info.attach('canonical-ghost-source-deletion', { contentType: 'application/json', body: JSON.stringify({ realIndexedDbHistory: true, realCrossTabRemoval: true, ordinaryPracticeSource: true, neverDuplicatedInArcadeStorage: true, sourceId, selectedGhostDiscarded: true }) }); await other.close();
 });

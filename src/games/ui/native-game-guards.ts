@@ -10,6 +10,7 @@ export function attachGameInputGuard(element: EventTarget, state: GameInputGuard
   const beforeInput = (raw: Event) => {
     const event = raw as InputEvent;
     if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') { event.preventDefault(); state.transferBlocked(); return; }
+    if ((event.inputType === 'insertLineBreak' || event.inputType === 'insertParagraph') && !event.isComposing && !state.composing()) { event.preventDefault(); return; }
     if (event.inputType === 'deleteContentBackward' && !event.isComposing && !state.composing() && state.playable() && state.empty()) { event.preventDefault(); state.unlock(); }
   };
   element.addEventListener('beforeinput', beforeInput);

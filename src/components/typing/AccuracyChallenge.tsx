@@ -1,20 +1,42 @@
+import { Link, useInRouterContext } from "react-router-dom";
 import {
   ACCURACY_CHALLENGE_GOAL,
   type AccuracyChallengeState,
+  type AccuracyChallengeSummary,
 } from "@/lib/accuracy-challenge";
+
+function formatGlyph(value: string): string {
+  if (value === " ") return "space";
+  if (value === "\n") return "enter";
+  if (value === "\t") return "tab";
+  return value.replace(/ /g, "␣");
+}
+
+function formatErrorRate(rate: number): string {
+  if (!Number.isFinite(rate) || rate <= 0) return "0.0%";
+  const pct = rate * 100;
+  if (pct < 100 && pct >= 99.95) return "99.9%";
+  return `${pct.toFixed(1)}%`;
+}
+
+export interface AccuracyChallengeProps {
+  state: AccuracyChallengeState;
+  finished?: boolean;
+  summary?: AccuracyChallengeSummary | null;
+}
 
 export function AccuracyChallenge({
   state,
   finished = false,
-}: {
-  state: AccuracyChallengeState;
-  finished?: boolean;
-}) {
+  summary = null,
+}: AccuracyChallengeProps) {
+  const inRouter = useInRouterContext();
   const count = state.completed
     ? ACCURACY_CHALLENGE_GOAL
     : finished
       ? state.best
       : state.current;
+
   return (
     <section
       aria-label="Accuracy challenge"
@@ -25,7 +47,7 @@ export function AccuracyChallenge({
           <h2 className="text-sm font-medium">
             Accuracy challenge
             <span className="ml-2 text-xs font-normal text-muted-foreground">
-              local practice
+              {summary ? "untimed local practice" : "local practice"}
             </span>
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -68,6 +90,148 @@ export function AccuracyChallenge({
           ? "Your typing accuracy and race score use the original attempt evidence."
           : "Errors restart the chain. Deleting does not undo an attempt."}
       </p>
+
+      {summary && (
+        <div
+          className="mt-4 border-t border-border pt-4"
+          data-testid="accuracy-challenge-analysis"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              No time limit · {summary.correctAttempts} of {summary.totalAttempts}{" "}
+              characters matched ({summary.totalErrors}{" "}
+              {summary.totalErrors === 1 ? "error" : "errors"})
+            </span>
+            {summary.totalErrors > 0 && summary.learnHref && (
+              inRouter ? (
+                <Link
+                  to={summary.learnHref}
+                  data-testid="accuracy-challenge-learn-link"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  Practice weak keys ({summary.focusKeys.map(formatGlyph).join(", ")}) in Learn
+                </Link>
+              ) : (
+                <a
+                  href={summary.learnHref}
+                  data-testid="accuracy-challenge-learn-link"
+                  className="font-medium text-primary underline underline-offset-4"
+                >
+                  Practice weak keys ({summary.focusKeys.map(formatGlyph).join(", ")}) in Learn
+                </a>
+              )
+            )}
+          </div>
+
+          {summary.errors.length > 0 && (
+            <div className="mt-3" data-testid="accuracy-challenge-errors">
+              <h3 className="text-xs font-medium text-foreground">
+                Recorded errors (typed vs expected)
+              </h3>
+              <ul className="mt-2 space-y-1 text-xs">
+                {summary.errors.map((err, idx) => (
+                  <li
+                    key={`${err.index}-${idx}`}
+                    data-testid="accuracy-challenge-error-item"
+                    className="flex flex-wrap items-baseline gap-1.5 font-mono"
+                  >
+                    <span className="text-muted-foreground">
+                      #{err.index + 1}
+                    </span>
+                    <span className="text-destructive">
+                      Typed <kbd>{formatGlyph(err.typed)}</kbd>
+                    </span>
+                    <span className="text-muted-foreground">·</span>
+                    <span>
+                      expected <kbd>{formatGlyph(err.expected)}</kbd>
+                    </span>
+                    {err.prevExpected !== null && (
+                      <span className="text-muted-foreground">
+                        (after <kbd>{formatGlyph(err.prevExpected)}</kbd>)
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {summary.perKey.length > 0 && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <h3 className="text-xs font-medium text-foreground">
+                  Per-key error table
+                </h3>
+                <table
+                  aria-label="Per-key error table"
+                  data-testid="accuracy-challenge-key-table"
+                  className="mt-2 w-full text-left text-xs tabular-nums"
+                >
+                  <thead>
+                    <tr className="border-b border-border text-muted-foreground">
+                      <th className="py-1 pr-2 font-normal">Key</th>
+                      <th className="py-1 pr-2 font-normal">Errors</th>
+                      <th className="py-1 pr-2 font-normal">Attempts</th>
+                      <th className="py-1 font-normal">Error rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.perKey.map((row) => (
+                      <tr
+                        key={row.key}
+                        data-key-stat={row.key}
+                        className="border-b border-border/50 font-mono"
+                      >
+                        <td className="py-1 pr-2">{formatGlyph(row.key)}</td>
+                        <td className="py-1 pr-2">{row.errors}</td>
+                        <td className="py-1 pr-2">{row.attempts}</td>
+                        <td className="py-1">{formatErrorRate(row.errorRate)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {summary.perBigram.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-medium text-foreground">
+                    Per-bigram error table
+                  </h3>
+                  <table
+                    aria-label="Per-bigram error table"
+                    data-testid="accuracy-challenge-bigram-table"
+                    className="mt-2 w-full text-left text-xs tabular-nums"
+                  >
+                    <thead>
+                      <tr className="border-b border-border text-muted-foreground">
+                        <th className="py-1 pr-2 font-normal">Bigram</th>
+                        <th className="py-1 pr-2 font-normal">Errors</th>
+                        <th className="py-1 pr-2 font-normal">Attempts</th>
+                        <th className="py-1 font-normal">Error rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {summary.perBigram.map((row) => (
+                        <tr
+                          key={row.bigram}
+                          data-bigram-stat={row.bigram}
+                          className="border-b border-border/50 font-mono"
+                        >
+                          <td className="py-1 pr-2">{formatGlyph(row.bigram)}</td>
+                          <td className="py-1 pr-2">{row.errors}</td>
+                          <td className="py-1 pr-2">{row.attempts}</td>
+                          <td className="py-1">{formatErrorRate(row.errorRate)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <span role="status" aria-live="polite" className="sr-only">
         {state.completed ? "Accuracy goal complete." : ""}
       </span>

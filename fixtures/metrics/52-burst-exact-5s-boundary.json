@@ -1,0 +1,74 @@
+{
+  "id": "52-burst-exact-5s-boundary",
+  "notes": "Hand math: P=\"ten chars!\" (10 chars) at t=0,500,1000,1500,2000,2500,3000,3500,4000,5000 => activeDurationMs=5000ms. [0,5000) has 9 keys (0..4000), (0,5000] has 9 keys (500..5000) => burstWpm=9*2.4=21.6. Full seconds counts=[2,2,2,2,1], wpms=[24,24,24,24,12], mean=21.6, var=(4*5.76 + 92.16)/5=23.04, stdev=4.8, CV=4.8/21.6=2/9 => consistency=100*(7/9). netWpm=10*12000/5000=24, rawWpm=24.",
+  "presentedText": "ten chars!",
+  "transcribedText": "ten chars!",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 3500,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 4000,
+      "kind": "char",
+      "char": "s"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "!"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 10,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 24,
+    "rawWpm": 24,
+    "consistency": 77.77777777777779,
+    "burstWpm": 21.6
+  }
+}

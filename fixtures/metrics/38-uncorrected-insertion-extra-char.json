@@ -1,0 +1,64 @@
+{
+  "id": "38-uncorrected-insertion-extra-char",
+  "notes": "Hand math: P=\"cat dog\" (7), T=\"cats dog\" (8) at step 400ms => t=0..2800ms. MSD(\"cat dog\",\"cats dog\")=1 => INF=1, C=max(7,8)-1=7, IF=0, F=0 => TER=1/8*100=12.5, CER=0, UER=12.5. Note in linear cursor comparison against P=\"cat dog\" without explicit expected: c=c(ok),a=a(ok),t=t(ok),s!=\" \"(err),\" \"!=d(err),d!=o(err),o!=g(err),g!=null(err) => 3/8=37.5% keystrokeAccuracy. Word 0 \"cats\"!=\"cat\" (0), Word 1 \"dog\"==\"dog\" (3 chars) => netWpm=3*12000/2800=90/7, rawWpm=8*12000/2800=240/7. Full seconds s=0(3), s=1(2) => [36,24] => consistency=80.",
+  "presentedText": "cat dog",
+  "transcribedText": "cats dog",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "s"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2800,
+      "kind": "char",
+      "char": "g"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 7,
+    "INF": 1,
+    "IF": 0,
+    "F": 0,
+    "TER": 12.5,
+    "CER": 0,
+    "UER": 12.5,
+    "KSPC": 1,
+    "keystrokeAccuracy": 37.5,
+    "netWpm": 12.857142857142858,
+    "rawWpm": 34.285714285714285,
+    "consistency": 80,
+    "burstWpm": null
+  }
+}

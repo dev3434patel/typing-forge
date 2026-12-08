@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -453,11 +453,338 @@ try {
       arenaWireChecks.push({ name: pair.name, pass: false, message: error.message });
     }
   }
+
+  // §5.4 & §5.6 Canonical Metrics Golden Fixtures (>= 60 cases) & Plausibility TS <-> PHP Parity
+  const canonicalSourceRaw = await readFile(path.join(root, 'src/domain/metrics/canonical.ts'), 'utf8');
+  const canonicalSourceRewritten = canonicalSourceRaw.replace(
+    /from ['"][^'"]*\/(types|transcript|metrics|session)\.ts['"]/g,
+    (_, target) => `from './${target}.mjs'`,
+  );
+  await writeFile(
+    path.join(temporary, 'canonical-metrics.mjs'),
+    ts.transpileModule(canonicalSourceRewritten, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+    }).outputText,
+  );
+  const {
+    computeCanonicalMetrics,
+    formatAccuracyDisplay,
+    formatWpmDisplay,
+  } = await import(pathToFileURL(path.join(temporary, 'canonical-metrics.mjs')));
+
+  const metricsFixturesDir = path.join(root, 'fixtures/metrics');
+  const metricsFixtureFiles = (await readdir(metricsFixturesDir))
+    .filter((file) => file.endsWith('.json'))
+    .sort();
+  assert.ok(
+    metricsFixtureFiles.length >= 60,
+    `Expected >= 60 fixtures/metrics/*.json cases, found ${metricsFixtureFiles.length}`,
+  );
+  const metricsFixtures = await Promise.all(
+    metricsFixtureFiles.map(async (file) =>
+      JSON.parse(await readFile(path.join(metricsFixturesDir, file), 'utf8')),
+    ),
+  );
+
+  const plausibilitySuites = [
+    {
+      name: 'verified-human-run',
+      input: {
+        events: Array.from({ length: 40 }, (_, i) => ({
+          t: i * 140 + ((i * 19) % 37),
+          kind: 'char',
+          char: 'a',
+          holdMs: 65 + ((i * 11) % 23),
+          provenance: 'keyboard',
+        })),
+        netWpm: 78,
+        ranked: true,
+      },
+      expectedVerified: true,
+      expectedCodes: [],
+    },
+    {
+      name: 'flag-sustained-subhuman-iki',
+      input: {
+        events: Array.from({ length: 210 }, (_, i) => ({
+          t: i * 24 + ((i * 7) % 9),
+          kind: 'char',
+          char: 'a',
+          holdMs: 40 + (i % 13),
+          provenance: 'keyboard',
+        })),
+        netWpm: 250,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['sustained_subhuman_iki'],
+    },
+    {
+      name: 'flag-implausibly-low-iki-variance',
+      input: {
+        events: Array.from({ length: 35 }, (_, i) => ({
+          t: i * 100,
+          kind: 'char',
+          char: 'a',
+          holdMs: 60 + (i % 9),
+          provenance: 'keyboard',
+        })),
+        netWpm: 120,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['implausibly_low_iki_variance'],
+    },
+    {
+      name: 'flag-zero-hold-time-variation',
+      input: {
+        events: Array.from({ length: 25 }, (_, i) => ({
+          t: i * 150 + ((i * 23) % 41),
+          kind: 'char',
+          char: 'a',
+          holdMs: 50,
+          provenance: 'keyboard',
+        })),
+        netWpm: 72,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['zero_hold_time_variation'],
+    },
+    {
+      name: 'flag-wpm-above-cap',
+      input: {
+        events: Array.from({ length: 12 }, (_, i) => ({
+          t: i * 180 + ((i * 17) % 29),
+          kind: 'char',
+          char: 'a',
+          provenance: 'keyboard',
+        })),
+        netWpm: 325.5,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['wpm_above_cap'],
+    },
+    {
+      name: 'flag-non-monotonic-timestamps',
+      input: {
+        events: [
+          { t: 100, kind: 'char', char: 'a', provenance: 'keyboard' },
+          { t: 250, kind: 'char', char: 'b', provenance: 'keyboard' },
+          { t: 220, kind: 'char', char: 'c', provenance: 'keyboard' },
+        ],
+        netWpm: 60,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['non_monotonic_timestamps'],
+    },
+    {
+      name: 'flag-paste-in-ranked-run',
+      input: {
+        events: [
+          { t: 100, kind: 'char', char: 'a', provenance: 'keyboard' },
+          { t: 260, kind: 'char', char: 'b', provenance: 'paste' },
+          { t: 430, kind: 'char', char: 'c', provenance: 'keyboard' },
+        ],
+        netWpm: 65,
+        ranked: true,
+      },
+      expectedVerified: false,
+      expectedCodes: ['paste_in_ranked_run'],
+    },
+  ];
+
+  const phpMetricsDriverPath = path.join(temporary, 'canonical-metrics-driver.php');
+  await writeFile(
+    phpMetricsDriverPath,
+    `<?php
+declare(strict_types=1);
+$root = ${JSON.stringify(root.replaceAll('\\', '/'))};
+spl_autoload_register(static function (string $class) use ($root): void {
+    $prefix = 'SparowType\\\\';
+    if (!str_starts_with($class, $prefix)) return;
+    $name = substr($class, strlen($prefix));
+    if (preg_match('/^[A-Za-z][A-Za-z0-9]*$/D', $name)) {
+        require_once $root . '/backend/src/' . $name . '.php';
+    }
+});
+require_once $root . '/backend/src/Metrics/Canonical.php';
+require_once $root . '/backend/src/Metrics/Plausibility.php';
+
+$payload = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+$fixtureResults = [];
+foreach ($payload['fixtures'] as $fx) {
+    $computed = \\SparowType\\Metrics\\Canonical::compute($fx);
+    $computed['perCodeMedianLatencyMs'] = (object)$computed['perCodeMedianLatencyMs'];
+    $allCorrect = ($computed['charKeystrokes'] > 0) && ($computed['correctCharKeystrokes'] === $computed['charKeystrokes']);
+    $fixtureResults[] = [
+        'id' => $fx['id'],
+        'computed' => $computed,
+        'accuracyDisplay' => \\SparowType\\Metrics\\Canonical::formatAccuracyDisplay($computed['keystrokeAccuracy'], $allCorrect),
+        'netWpmDisplay' => \\SparowType\\Metrics\\Canonical::formatWpmDisplay($computed['netWpm'], $computed['activeDurationMs'], 0),
+    ];
+}
+$plausibilityResults = [];
+foreach ($payload['plausibility'] as $item) {
+    $plausibilityResults[] = [
+        'name' => $item['name'],
+        'result' => \\SparowType\\Metrics\\Plausibility::evaluate($item['input']),
+    ];
+}
+$validator = new \\SparowType\\SessionValidator();
+$sampleValidated = $validator->validate($payload['validatorSample']['candidate'], $payload['validatorSample']['owner'], true, false, false, true);
+
+// Verify DataService::preferencePatch signed-in arcadeProgression contract without DB connection
+$dataRef = new \\ReflectionClass(\\SparowType\\DataService::class);
+$dataInstance = $dataRef->newInstanceWithoutConstructor();
+$patchMethod = $dataRef->getMethod('preferencePatch');
+$validProg = [
+    'schemaVersion' => 1,
+    'ownerId' => 'alice-uid',
+    'updatedAt' => 1760100000000,
+    'personalBests' => ['word-invaders:normal' => ['slotKey' => 'word-invaders:normal', 'runId' => 'r1', 'score' => 9400]],
+    'pbGhosts' => ['word-invaders:normal' => ['slotKey' => 'word-invaders:normal', 'runId' => 'r1', 'keystrokeLog' => [['t' => 0, 'kind' => 'char', 'char' => 'a']]]],
+    'runHistory' => [['runId' => 'r1', 'gameId' => 'word-invaders', 'score' => 9400]],
+    'historicalWeakKeys' => ['q', 'z'],
+    'dailyStreak' => ['currentStreak' => 3, 'longestStreak' => 3, 'notificationsEnabled' => false],
+    'achievements' => [],
+    'cosmeticPreferences' => ['turretSkin' => 'vector-classic'],
+    'lastSyncedAt' => null,
+];
+$acceptedProgPatch = $patchMethod->invoke($dataInstance, ['arcadeProgression' => $validProg], 'alice-uid');
+$clearedProgPatch = $patchMethod->invoke($dataInstance, ['arcadeProgression' => null], 'alice-uid');
+$rejectedSpoof = false;
+try {
+    $patchMethod->invoke($dataInstance, ['arcadeProgression' => $validProg], 'bob-uid');
+} catch (\\SparowType\\ApiException $e) {
+    $rejectedSpoof = ($e->status === 422);
+}
+$rejectedNotif = false;
+try {
+    $badNotif = $validProg;
+    $badNotif['dailyStreak']['notificationsEnabled'] = true;
+    $patchMethod->invoke($dataInstance, ['arcadeProgression' => $badNotif], 'alice-uid');
+} catch (\\SparowType\\ApiException $e) {
+    $rejectedNotif = ($e->status === 422);
+}
+
+echo json_encode([
+    'fixtures' => $fixtureResults,
+    'plausibility' => $plausibilityResults,
+    'validatorPlausibility' => $sampleValidated['plausibility'] ?? null,
+    'arcadeProgressionContract' => [
+        'acceptedOwner' => $acceptedProgPatch['arcadeProgression']['ownerId'] ?? null,
+        'hasSyncedAt' => is_int($acceptedProgPatch['arcadeProgression']['lastSyncedAt'] ?? null),
+        'clearedIsNull' => array_key_exists('arcadeProgression', $clearedProgPatch) && $clearedProgPatch['arcadeProgression'] === null,
+        'rejectedSpoof' => $rejectedSpoof,
+        'rejectedNotif' => $rejectedNotif,
+    ],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+`,
+  );
+
+  const metricsChild = spawnSync(
+    php,
+    [...args, phpMetricsDriverPath],
+    {
+      input: JSON.stringify({
+        fixtures: metricsFixtures,
+        plausibility: plausibilitySuites,
+        validatorSample: { candidate: good.candidate, owner },
+      }),
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    },
+  );
+  assert.equal(
+    metricsChild.status,
+    0,
+    metricsChild.stderr || metricsChild.stdout || metricsChild.error?.message,
+  );
+  const phpMetricsOutput = JSON.parse(metricsChild.stdout);
+
+  const canonicalFixtureChecks = [];
+  for (let i = 0; i < metricsFixtures.length; i++) {
+    const fx = metricsFixtures[i];
+    const tsComputed = computeCanonicalMetrics(fx);
+    const phpRow = phpMetricsOutput.fixtures[i];
+    try {
+      assert.equal(phpRow.id, fx.id, `Fixture order mismatch at ${i}`);
+      // 1. TS vs PHP full canonical result parity
+      compare(tsComputed, phpRow.computed, `metrics-fixture:${fx.id}.ts-vs-php`);
+      // 2. Both TS and PHP vs hand-computed expected values
+      for (const key of Object.keys(fx.expected)) {
+        compare(fx.expected[key], tsComputed[key], `metrics-fixture:${fx.id}.expected-ts.${key}`);
+        compare(fx.expected[key], phpRow.computed[key], `metrics-fixture:${fx.id}.expected-php.${key}`);
+      }
+      // 3. Display formatting parity
+      const allCorrect =
+        tsComputed.charKeystrokes > 0 &&
+        tsComputed.correctCharKeystrokes === tsComputed.charKeystrokes;
+      const tsAccDisplay = formatAccuracyDisplay(tsComputed.keystrokeAccuracy, { allCorrect });
+      const tsWpmDisplay = formatWpmDisplay(tsComputed.netWpm, tsComputed.activeDurationMs, 0);
+      assert.equal(phpRow.accuracyDisplay, tsAccDisplay, `metrics-fixture:${fx.id}.accuracyDisplay`);
+      assert.equal(phpRow.netWpmDisplay, tsWpmDisplay, `metrics-fixture:${fx.id}.netWpmDisplay`);
+      canonicalFixtureChecks.push({ id: fx.id, pass: true });
+    } catch (error) {
+      mismatches.push(error.message);
+      canonicalFixtureChecks.push({ id: fx.id, pass: false, message: error.message });
+    }
+  }
+
+  const plausibilityChecks = [];
+  for (let i = 0; i < plausibilitySuites.length; i++) {
+    const spec = plausibilitySuites[i];
+    const actualRow = phpMetricsOutput.plausibility[i];
+    try {
+      assert.equal(actualRow.result.verified, spec.expectedVerified, `plausibility:${spec.name}.verified`);
+      assert.equal(
+        actualRow.result.status,
+        spec.expectedVerified ? 'verified' : 'needs_review',
+        `plausibility:${spec.name}.status`,
+      );
+      const codes = actualRow.result.flags.map((f) => f.code);
+      for (const expectedCode of spec.expectedCodes) {
+        assert.ok(
+          codes.includes(expectedCode),
+          `plausibility:${spec.name} missing flag ${expectedCode} (got ${JSON.stringify(codes)})`,
+        );
+      }
+      plausibilityChecks.push({ name: spec.name, pass: true, status: actualRow.result.status, codes });
+    } catch (error) {
+      mismatches.push(error.message);
+      plausibilityChecks.push({ name: spec.name, pass: false, message: error.message });
+    }
+  }
+  try {
+    assert.ok(
+      phpMetricsOutput.validatorPlausibility &&
+        typeof phpMetricsOutput.validatorPlausibility.verified === 'boolean' &&
+        ['verified', 'needs_review'].includes(phpMetricsOutput.validatorPlausibility.status),
+      'SessionValidator opt-in plausibility must return canonical verification envelope',
+    );
+    assert.deepEqual(
+      phpMetricsOutput.arcadeProgressionContract,
+      {
+        acceptedOwner: 'alice-uid',
+        hasSyncedAt: true,
+        clearedIsNull: true,
+        rejectedSpoof: true,
+        rejectedNotif: true,
+      },
+      'DataService::preferencePatch signed-in arcadeProgression contract must pass',
+    );
+  } catch (error) {
+    mismatches.push(error.message);
+  }
+
   for (const message of mismatches) console.error(message);
   const sourceHashes = {};
-  for (const file of ['src/lib/typing-core/types.ts','src/lib/typing-core/transcript.ts','src/lib/typing-core/metrics.ts','src/lib/typing-core/session.ts','src/lib/learning-evidence.ts','supabase/functions/_shared/validation.ts','backend/src/SessionValidator.php','backend/tests/replay-driver.php','backend/tests/replay-chart-projection-driver.php','backend/tests/checkpoint-validation-driver.php','backend/tests/CheckpointReferenceValidatorSource33.php','backend/tests/LegacyStablePayload.php','backend/tests/serialization-contract.php']) sourceHashes[file] = createHash('sha256').update(await readFile(path.join(root, file))).digest('hex');
+  for (const file of ['src/lib/typing-core/types.ts','src/lib/typing-core/transcript.ts','src/lib/typing-core/metrics.ts','src/lib/typing-core/session.ts','src/domain/metrics/canonical.ts','src/lib/learning-evidence.ts','supabase/functions/_shared/validation.ts','backend/src/SessionValidator.php','backend/src/Metrics/Canonical.php','backend/src/Metrics/Plausibility.php','backend/tests/replay-driver.php','backend/tests/replay-chart-projection-driver.php','backend/tests/checkpoint-validation-driver.php','backend/tests/CheckpointReferenceValidatorSource33.php','backend/tests/LegacyStablePayload.php','backend/tests/serialization-contract.php']) sourceHashes[file] = createHash('sha256').update(await readFile(path.join(root, file))).digest('hex');
   sourceHashes['src/domain/arena.ts'] = createHash('sha256').update(arenaSource).digest('hex');
-  const report = { date: new Date().toISOString(), scope: 'Pure canonical portable/native PHP differential replay; class-only loaders, no private configuration/HTTP/database mutation', cases: cases.length, uniqueCases: cases.length, phpDriverRows: legacyCases.length + arenaWireCases.length, legacyFullPayloadCases: legacyCaseCount, arenaWireCompatibility: { pairs: arenaWirePairs.length, driverRows: arenaWireCases.length, repeatedFullRows: arenaWirePairs.length, additionalCompactRows: arenaWirePairs.length, checks: arenaWireChecks, mismatches: arenaWireChecks.filter(check => !check.pass).length }, validReferenceCases: reference.filter(c => c.ok).length, rejectionCases: cases.filter(c => c.reject).length, mismatches: mismatches.length, phpBinary: php, unicode: 'ASCII controls/CRLF/Latin/NFC/Arabic/Devanagari/Gujarati/Bengali/emoji', seed: '0x571930ab', serializationCompatibility: { submittedCandidates: actual.length, canonicalCandidatesAndHashes: actual.filter(row => row.ok).length, mismatches: actual.filter(row => !row.serialization.submittedBytesIdentical || row.ok && (!row.serialization.canonicalBytesIdentical || !row.serialization.payloadHashUnchanged)).length, nestedEdges: serializationEdges }, checkpointCompatibility: { driverRows: checkpointChecks.length, batches: checkpointInputs, mismatches: checkpointMismatches.length, checks: checkpointChecks, overflowChecks: checkpointOverflowChecks, memoryLimitRaised: false, originalChildrenUnchanged: true }, chartProjectionCompatibility: { driverRows: chartProjectionChecks.length, batches: chartProjectionInputs, mismatches: chartProjectionMismatches.length, checks: chartProjectionChecks, memoryLimitRaised: false, originalChildrenUnchanged: true }, sourceHashes };
+  const report = { date: new Date().toISOString(), scope: 'Pure canonical portable/native PHP differential replay; class-only loaders, no private configuration/HTTP/database mutation', cases: cases.length, uniqueCases: cases.length, phpDriverRows: legacyCases.length + arenaWireCases.length, legacyFullPayloadCases: legacyCaseCount, arenaWireCompatibility: { pairs: arenaWirePairs.length, driverRows: arenaWireCases.length, repeatedFullRows: arenaWirePairs.length, additionalCompactRows: arenaWirePairs.length, checks: arenaWireChecks, mismatches: arenaWireChecks.filter(check => !check.pass).length }, validReferenceCases: reference.filter(c => c.ok).length, rejectionCases: cases.filter(c => c.reject).length, mismatches: mismatches.length, phpBinary: php, unicode: 'ASCII controls/CRLF/Latin/NFC/Arabic/Devanagari/Gujarati/Bengali/emoji', seed: '0x571930ab', canonicalMetricsFixtures: { total: metricsFixtures.length, passed: canonicalFixtureChecks.filter((c) => c.pass).length, mismatches: canonicalFixtureChecks.filter((c) => !c.pass).length }, plausibilityParity: { total: plausibilityChecks.length, passed: plausibilityChecks.filter((c) => c.pass).length, mismatches: plausibilityChecks.filter((c) => !c.pass).length }, serializationCompatibility: { submittedCandidates: actual.length, canonicalCandidatesAndHashes: actual.filter(row => row.ok).length, mismatches: actual.filter(row => !row.serialization.submittedBytesIdentical || row.ok && (!row.serialization.canonicalBytesIdentical || !row.serialization.payloadHashUnchanged)).length, nestedEdges: serializationEdges }, checkpointCompatibility: { driverRows: checkpointChecks.length, batches: checkpointInputs, mismatches: checkpointMismatches.length, checks: checkpointChecks, overflowChecks: checkpointOverflowChecks, memoryLimitRaised: false, originalChildrenUnchanged: true }, chartProjectionCompatibility: { driverRows: chartProjectionChecks.length, batches: chartProjectionInputs, mismatches: chartProjectionChecks.filter(c => !c.pass).length, checks: chartProjectionChecks, memoryLimitRaised: false, originalChildrenUnchanged: true }, sourceHashes };
   if (process.env.SPAROWTYPE_PHP_PARITY_REPORT) {
     const reportPath = path.resolve(process.env.SPAROWTYPE_PHP_PARITY_REPORT);
     await mkdir(path.dirname(reportPath), { recursive: true });

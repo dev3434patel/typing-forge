@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ACCURACY_CHALLENGE_GOAL,
+  AccuracyChallengeAnalyzer,
   advanceAccuracyChallenge,
+  advanceAccuracyChallengeFromIntent,
+  buildAccuracyChallengeLearnLink,
+  buildAccuracyChallengeSummary,
   createAccuracyChallenge,
+  type AccuracyChallengeProgress,
   type AccuracyChallengeState,
 } from "../accuracy-challenge";
 import { SessionController, type SessionSnapshot } from "../typing-core";
@@ -253,5 +258,160 @@ describe("optional local accuracy challenge", () => {
     expect(advanceAccuracyChallenge(state, "one", 0, attempts).current).toBe(1);
     expect(state.current).toBe(0);
     expect(attempts).toEqual([{ correct: true, eventSequence: 0 }]);
+  });
+});
+
+describe("§8.10 untimed accuracy challenge session analysis", () => {
+  it("records { index, typed, expected, prevExpected } for every mistake and computes sorted per-key and per-bigram tables", () => {
+    // Target: "the then"
+    // Typing: 't' (ok), 'x' (err on 'h' after 't'), 'e' (ok), ' ' (ok),
+    //         't' (ok), 'z' (err on 'h' after 't'), 'q' (err on 'e' after 'h'), 'n' (ok)
+    const analyzer = new AccuracyChallengeAnalyzer({
+      targetText: "the then",
+      language: "en",
+      layout: "qwerty",
+    });
+
+    const progress: AccuracyChallengeProgress = createAccuracyChallenge("s1");
+    expect(
+      advanceAccuracyChallengeFromIntent(
+        progress,
+        "s1",
+        0,
+        { kind: "char", char: "t", code: "KeyT", t: 10, source: "key" },
+        "t",
+      ).current,
+    ).toBe(1);
+
+    const typedSeq = ["t", "x", "e", " ", "t", "z", "q", "n"];
+    const expectedSeq = [..."the then"];
+    typedSeq.forEach((typed, index) => {
+      analyzer.record({ index, typed, expected: expectedSeq[index] });
+    });
+
+    expect(analyzer.getErrors()).toEqual([
+      { index: 1, typed: "x", expected: "h", prevExpected: "t" },
+      { index: 5, typed: "z", expected: "h", prevExpected: "t" },
+      { index: 6, typed: "q", expected: "e", prevExpected: "h" },
+    ]);
+
+    const summary = analyzer.summary();
+    expect(summary.untimed).toBe(true);
+    expect(summary.totalAttempts).toBe(8);
+    expect(summary.correctAttempts).toBe(5);
+    expect(summary.totalErrors).toBe(3);
+
+    // Per-key table: 'h' has 2/2 errors (rate 1.0), 'e' has 1/2 errors (rate 0.5),
+    // followed by 0-error keys ('t' 2 attempts, ' ' 1, 'n' 1)
+    expect(summary.perKey.slice(0, 2)).toEqual([
+      { key: "h", attempts: 2, errors: 2, errorRate: 1 },
+      { key: "e", attempts: 2, errors: 1, errorRate: 0.5 },
+    ]);
+    expect(summary.perKey.slice(2).every((entry) => entry.errors === 0)).toBe(
+      true,
+    );
+
+    // Per-bigram table: 'th' has 2/2 errors, 'he' has 1/2 errors
+    expect(summary.perBigram.slice(0, 2)).toEqual([
+      { bigram: "th", attempts: 2, errors: 2, errorRate: 1 },
+      { bigram: "he", attempts: 2, errors: 1, errorRate: 0.5 },
+    ]);
+
+    // Targeted Learn deep-link starts with /learn?focusKeys=...
+    expect(summary.focusKeys).toEqual(["h", "e"]);
+    expect(summary.learnHref).toBe(
+      "/learn?focusKeys=h,e&keys=he&language=en&layout=qwerty",
+    );
+    expect(summary.heatmap.h).toEqual({
+      attempts: 2,
+      errors: 2,
+      errorRate: 1,
+    });
+  });
+
+  it("supports sortBy errorRate and omits learnHref when zero errors occur", () => {
+    const clean = buildAccuracyChallengeSummary([
+      { index: 0, typed: "c", expected: "c" },
+      { index: 1, typed: "a", expected: "a", prevExpected: "c" },
+      { index: 2, typed: "t", expected: "t", prevExpected: "a" },
+    ]);
+    expect(clean.totalErrors).toBe(0);
+    expect(clean.errors).toEqual([]);
+    expect(clean.focusKeys).toEqual([]);
+    expect(clean.learnHref).toBeNull();
+    expect(buildAccuracyChallengeLearnLink([])).toBeNull();
+
+    // Key 'z' has 1 error in 1 attempt (100% rate); key 'e' has 2 errors in 10 attempts (20% rate)
+    const obs = [
+      { index: 0, typed: "x", expected: "z", prevExpected: null },
+      ...Array.from({ length: 10 }, (_, idx) => ({
+        index: idx + 1,
+        typed: idx < 2 ? "r" : "e",
+        expected: "e",
+        prevExpected: idx === 0 ? "z" : "e",
+      })),
+    ];
+    const byCount = buildAccuracyChallengeSummary(obs, { sortBy: "errors" });
+    expect(byCount.perKey.slice(0, 2).map((item) => item.key)).toEqual([
+      "e",
+      "z",
+    ]);
+
+    const byRate = buildAccuracyChallengeSummary(obs, { sortBy: "errorRate" });
+    expect(byRate.perKey.slice(0, 2).map((item) => item.key)).toEqual([
+      "z",
+      "e",
+    ]);
+  });
+
+  it("integrates with SessionController attempts and InputIntents without double-counting sequences", () => {
+    const controller = new SessionController(
+      {
+        clientSessionId: "untimed-analysis",
+        mode: "custom",
+        initialTarget: "cat dog",
+      },
+      { now: () => 0, wallNow: () => 1_700_000_000_000 },
+    );
+    const analyzer = new AccuracyChallengeAnalyzer({
+      targetText: "cat dog",
+    });
+
+    const s1 = controller.input({ type: "insert", text: "cxt" }, 0);
+    const added1 = analyzer.recordSessionAttempts(
+      s1.events.at(-1)?.sequence,
+      controller.lastInputAttempts,
+    );
+    expect(added1).toEqual([
+      { index: 1, typed: "x", expected: "a", prevExpected: "c" },
+    ]);
+    // Re-feeding the same sequence is a no-op
+    expect(
+      analyzer.recordSessionAttempts(
+        s1.events.at(-1)?.sequence,
+        controller.lastInputAttempts,
+      ),
+    ).toEqual([]);
+
+    // Non-char intents are ignored; char intents record mistakes
+    expect(
+      analyzer.recordIntent({ kind: "backspace", t: 20 }, 2, "t", "a"),
+    ).toBeNull();
+    const intentErr = analyzer.recordIntent(
+      { kind: "char", char: "z", code: "KeyZ", t: 30, source: "key" },
+      3,
+      " ",
+      "t",
+    );
+    expect(intentErr).toEqual({
+      index: 3,
+      typed: "z",
+      expected: " ",
+      prevExpected: "t",
+    });
+
+    analyzer.reset("ok");
+    expect(analyzer.getErrors()).toEqual([]);
+    expect(analyzer.getObservations()).toEqual([]);
   });
 });

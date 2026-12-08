@@ -1,0 +1,44 @@
+{
+  "id": "15-ime-dead-key-nfc-accent",
+  "notes": "Hand math (§5.3 dead-key NFC): Presented uses NFD \"cafe\\u0301\" (normalizes to NFC \"café\", 4 graphemes); transcribed & events use NFC \"café\" at t=0,1000,2000,3000 (3000ms). C=4, INF=0, IF=0, F=0, TER=0, CER=0, UER=0, KSPC=1, keystrokeAccuracy=100, netWpm=16, rawWpm=16. Full seconds s=0,1,2 each have 1 key => consistency=100.",
+  "presentedText": "café",
+  "transcribedText": "café",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "f"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "é"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 4,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 16,
+    "rawWpm": 16,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

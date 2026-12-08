@@ -1,0 +1,63 @@
+{
+  "id": "09-death-mid-word-after-corrected-typo",
+  "notes": "Hand math: P=\"code run\" (8), typed c,x,BS,o,d,e,\" \",r => T=\"code r\" (6). Events: 7 chars + 1 BS over 0..3500ms (step 500ms => last char at 3500ms). MSD(\"code run\",\"code r\")=2 => INF=2, C=8-2=6, IF=1, F=1. denom=6+2+1=9 => TER=3/9*100=33.333333333333336, CER=1/9*100=11.11111111111111, UER=2/9*100=22.22222222222222. KSPC=(7+1)/6=8/6=1.3333333333333333. Correct char keys=6/7 => keystrokeAccuracy=600/7. Credited=\"code \"(5) => netWpm=5*12000/3500=120/7, rawWpm=7*12000/3500=24. Char timestamps: 0,500 (s=0:2), 1500 (s=1:1), 2000,2500 (s=2:2) for fullSeconds=3 => counts [2,1,2] => wpms [24,12,24], mean=20, var=((16+64+16)/3)=32, cv=sqrt(32)/20 => consistency=100*(1-sqrt(32)/20).",
+  "presentedText": "code run",
+  "transcribedText": "code r",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 1000,
+      "kind": "backspace"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 3500,
+      "kind": "char",
+      "char": "r"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 6,
+    "INF": 2,
+    "IF": 1,
+    "F": 1,
+    "TER": 33.33333333333333,
+    "CER": 11.11111111111111,
+    "UER": 22.22222222222222,
+    "KSPC": 1.3333333333333333,
+    "keystrokeAccuracy": 85.71428571428571,
+    "netWpm": 17.142857142857142,
+    "rawWpm": 24,
+    "consistency": 71.7157287525381,
+    "burstWpm": null
+  }
+}

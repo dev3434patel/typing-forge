@@ -1,0 +1,116 @@
+{
+  "id": "61-arcade-time-to-lock-even-count",
+  "notes": "Hand math: 5 targets: 4 hit with delays [150, 210, 290, 400] => median=(210+290)/2=250ms; 1 target t5=\"void\" missed (missed=true, never hit) => wordsCompleted=4, wordsMissed=1. Hit words: \"ao\",\"bi\",\"cu\",\"de\" (8 chars total). Events at t=150,400, 1210,1460, 2290,2540, 3400,3650 => activeDurationMs=3650-150=3500ms. Rel times: 0,250 (s=0:2), 1060,1310 (s=1:2), 2140,2390 (s=2:2) => fullSeconds=3, counts [2,2,2] => consistency=100! netWpm=8*12000/3500=192/7, rawWpm=192/7.",
+  "presentedText": "aobicude",
+  "transcribedText": "aobicude",
+  "arcadeTargets": [
+    {
+      "id": "t1",
+      "word": "ao",
+      "spawnedAt": 0,
+      "completed": true
+    },
+    {
+      "id": "t2",
+      "word": "bi",
+      "spawnedAt": 1000,
+      "completed": true
+    },
+    {
+      "id": "t3",
+      "word": "cu",
+      "spawnedAt": 2000,
+      "completed": true
+    },
+    {
+      "id": "t4",
+      "word": "de",
+      "spawnedAt": 3000,
+      "completed": true
+    },
+    {
+      "id": "t5",
+      "word": "void",
+      "spawnedAt": 2500,
+      "completed": false,
+      "missed": true
+    }
+  ],
+  "events": [
+    {
+      "t": 150,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t1"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "o",
+      "expected": "o",
+      "targetId": "t1"
+    },
+    {
+      "t": 1210,
+      "kind": "char",
+      "char": "b",
+      "expected": "b",
+      "targetId": "t2"
+    },
+    {
+      "t": 1460,
+      "kind": "char",
+      "char": "i",
+      "expected": "i",
+      "targetId": "t2"
+    },
+    {
+      "t": 2290,
+      "kind": "char",
+      "char": "c",
+      "expected": "c",
+      "targetId": "t3"
+    },
+    {
+      "t": 2540,
+      "kind": "char",
+      "char": "u",
+      "expected": "u",
+      "targetId": "t3"
+    },
+    {
+      "t": 3400,
+      "kind": "char",
+      "char": "d",
+      "expected": "d",
+      "targetId": "t4"
+    },
+    {
+      "t": 3650,
+      "kind": "char",
+      "char": "e",
+      "expected": "e",
+      "targetId": "t4"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 8,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 27.428571428571427,
+    "rawWpm": 27.428571428571427,
+    "consistency": 100,
+    "burstWpm": null,
+    "wordsCompleted": 4,
+    "wordsMissed": 1,
+    "medianTimeToLockMs": 250
+  }
+}

@@ -116,7 +116,7 @@ For the cross-engine matrix, install the official Playwright browsers with `npx 
 - [Metrics contract](docs/METRICS.md)
 - [Data, deployment and backend verification](docs/DATA_AND_DEPLOYMENT.md)
 - [Implementation decisions](docs/DECISIONS.md)
-- [Research and full implementation specification](typing-forge-master-prompt.md)
-- [Original audit of the pre-v3 application](CURRENT_PROJECT_AUDIT_2026-10-15.md)
+- [Research and full implementation specification](docs/archive/root-reports/typing-forge-master-prompt.md)
+- [Original audit of the pre-v3 application](docs/archive/root-reports/CURRENT_PROJECT_AUDIT_2026-10-15.md)
 
 The PHP package must be configured on the destination host; no hosting deployment is performed automatically. The setup guide and current audit list environment-dependent checks. Historical Supabase migrations and Edge sources are retained as reference. Historical audit and accuracy reports in the root describe older code and are retained as historical evidence; the implementation ledger records current verification.

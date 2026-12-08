@@ -169,3 +169,14 @@ export const accountApi = {
   cohorts: () => apiRequest<{ cohorts: RankedCohort[] }>("/leaderboards/cohorts"),
   rankings: (comparisonKey: string, period: "alltime" | "day" | "week", offset: number) => apiRequest<{ entries: RankedEntry[]; total: number }>(`/leaderboards?${new URLSearchParams({ comparisonKey, period, limit: "25", offset: String(offset) })}`),
 };
+
+export interface DailyGauntletToday { utcDate: string; version: string; text: string; stageBoundaries: number[]; resetsAt: string }
+export interface DailyBoardEntry { rank: number; handle: string; score: number; wpm: number; accuracy: number; completedWords: number; elapsedMs: number; isYou: boolean }
+export interface DailyBoard { utcDate: string; entries: DailyBoardEntry[]; players: number; you: { rank: number | null; score: number; wpm: number; accuracy: number; completedWords: number; status: 'verified' | 'review' } | null }
+export interface DailySubmission { accepted: { utcDate: string; score: number; wpm: number; accuracy: number; completedWords: number; status: 'verified' | 'review' }; notice: string; board: DailyBoard }
+/** Online Daily Gauntlet: server-issued words, server replay and a shared board. */
+export const dailyGauntletApi = {
+  today: () => apiRequest<DailyGauntletToday>("/arcade/daily"),
+  board: (utcDate?: string) => apiRequest<{ board: DailyBoard }>(`/arcade/daily/board${utcDate ? `?${new URLSearchParams({ date: utcDate })}` : ""}`),
+  submit: (owner: string, utcDate: string, candidate: unknown) => apiRequest<DailySubmission>("/arcade/daily/submit", { method: "POST", body: { utcDate, candidate }, expectedOwner: owner }),
+};

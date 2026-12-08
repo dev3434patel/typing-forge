@@ -1,0 +1,65 @@
+{
+  "id": "30-curly-vs-straight-double-quotes",
+  "notes": "Hand math: P=\"“vector”\" (8), typed ASCII \"\\\"vector\\\"\" over t=0..2800 (step 400ms => 7*400=2800ms). Curly quotes fold to ASCII => C=8, INF=0, KSPC=1, keystrokeAccuracy=100, netWpm=8*12000/2800=240/7, rawWpm=240/7. Full seconds s=0 (0,400,800->3), s=1 (1200,1600->2) => [36,24], mean=30, stdev=6, CV=0.2 => consistency=80.",
+  "presentedText": "“vector”",
+  "transcribedText": "\"vector\"",
+  "strictQuotes": false,
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "\""
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "v"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 2800,
+      "kind": "char",
+      "char": "\""
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 8,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 34.285714285714285,
+    "rawWpm": 34.285714285714285,
+    "consistency": 80,
+    "burstWpm": null
+  }
+}
