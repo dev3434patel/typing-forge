@@ -327,6 +327,29 @@ export default function ArcadePlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Background music: rhythm-typing has its own beat track, every other game gets
+  // the procedural loop. Intensity follows the combo so the music builds with you.
+  const musicComboLevel = view.combo >= 25 ? 2 : view.combo >= 10 ? 1 : 0;
+  const syncMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const phase = machine.phase;
+    if (options.gameId === 'rhythm-typing' || audio.settings.muted || (phase !== 'playing' && phase !== 'paused')) {
+      audio.stopMusic();
+      return;
+    }
+    if (!audio.musicPlaying && phase === 'playing') audio.startMusic(definition.motif);
+    audio.pauseMusic(phase === 'paused');
+  }, [machine, options.gameId, definition.motif]);
+
+  useEffect(() => {
+    syncMusic();
+  }, [syncMusic, view.phase, audioSettings.muted]);
+
+  useEffect(() => {
+    audioRef.current?.setMusicIntensity(musicComboLevel);
+  }, [musicComboLevel]);
+
   useEffect(() => {
     if (audioRef.current) audioRef.current.settings = audioSettings;
     try {
@@ -343,8 +366,9 @@ export default function ArcadePlayer({
       audioRef.current.settings = next;
       await audioRef.current.unlock();
       if (!next.muted) audioRef.current.motif(definition.motif);
+      syncMusic();
     }
-  }, [audioSettings, definition.motif]);
+  }, [audioSettings, definition.motif, syncMusic]);
 
   // §7: `M` toggles mute when not typing inside `#arcade-native-input`
   useEffect(() => {
@@ -990,8 +1014,8 @@ export default function ArcadePlayer({
           '--game-accent': GAME_THEME_TOKENS[options.gameId].accentHex,
         } as CSSProperties
       }
-      onPointerDown={() => void audioRef.current?.unlock()}
-      onKeyDownCapture={() => void audioRef.current?.unlock()}
+      onPointerDown={() => void audioRef.current?.unlock().then(syncMusic)}
+      onKeyDownCapture={() => void audioRef.current?.unlock().then(syncMusic)}
     >
       <div className={view.phase !== 'finished' ? 'arcade-cockpit-bezel' : 'arcade-result-topbar'}>
         <div className="arcade-toolbar">

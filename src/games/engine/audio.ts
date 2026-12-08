@@ -24,6 +24,13 @@ export type CoreSfxId = (typeof CORE_SFX_IDS)[number];
 
 export const MAX_STREAK_SEMITONES = 7;
 export const MUSIC_DUCK_DB = -6;
+export type MusicIntensity = 0 | 1 | 2;
+export const MUSIC_DEFAULT_BPM = 112;
+const MUSIC_LOOKAHEAD_SEC = 0.25;
+const MUSIC_TICK_MS = 60;
+/** Bar roots in semitones: i – VI – III – VII, a common driving minor loop. */
+const MUSIC_PROGRESSION = [0, 8, 3, 10] as const;
+const MUSIC_ARP = [0, 3, 7, 10, 12, 10, 7, 3] as const;
 export const MUSIC_DUCK_LINEAR = Math.pow(10, MUSIC_DUCK_DB / 20); // ~0.501187
 
 const SFX_COMP_THRESHOLD_DB = -14;
@@ -596,7 +603,118 @@ export class ArcadeAudio {
     return scheduledAt;
   }
 
+  // ---------------------------------------------------------------------------
+  // Procedural background music: a lookahead step sequencer on the music bus.
+  // Three stems fade in with intensity: 0 = bass pulse, 1 = + arpeggio, 2 = + hats.
+  // ---------------------------------------------------------------------------
+  private musicTimer: ReturnType<typeof setTimeout> | null = null;
+  private musicStep = 0;
+  private musicNextSec = 0;
+  private musicRootHz = 110;
+  private musicBpm = MUSIC_DEFAULT_BPM;
+  private _musicIntensity: MusicIntensity = 0;
+  private musicPaused = false;
+
+  get musicPlaying(): boolean {
+    return this.musicTimer !== null;
+  }
+
+  get musicIntensity(): MusicIntensity {
+    return this._musicIntensity;
+  }
+
+  /** Start (or restart) the loop. `motif[0]` sets the key; pure data, no assets. */
+  startMusic(motif: readonly number[], bpm = MUSIC_DEFAULT_BPM): void {
+    const context = this.getActiveContext();
+    if (!context || typeof context.createOscillator !== 'function') return;
+    this.ensureGraph(context);
+    this.stopMusic();
+    const root = motif.length && Number.isFinite(motif[0]) ? motif[0] : 220;
+    // Drop the motif's first note into the bass register (55–110 Hz).
+    let bass = root;
+    while (bass > 110) bass /= 2;
+    this.musicRootHz = bass;
+    this.musicBpm = Math.max(60, Math.min(180, bpm));
+    this.musicStep = 0;
+    this.musicPaused = false;
+    this.musicNextSec = context.currentTime + 0.08;
+    this.tickMusic();
+  }
+
+  setMusicIntensity(level: number): void {
+    this._musicIntensity = (level >= 2 ? 2 : level >= 1 ? 1 : 0) as MusicIntensity;
+  }
+
+  pauseMusic(paused: boolean): void {
+    this.musicPaused = paused;
+    if (!paused && this.context) this.musicNextSec = Math.max(this.musicNextSec, this.context.currentTime + 0.05);
+  }
+
+  stopMusic(): void {
+    if (this.musicTimer !== null) clearTimeout(this.musicTimer);
+    this.musicTimer = null;
+  }
+
+  private tickMusic = (): void => {
+    const context = this.context;
+    if (!context || !this.musicBusGain) {
+      this.musicTimer = null;
+      return;
+    }
+    const stepSec = 60 / this.musicBpm / 4; // sixteenth notes
+    const horizon = context.currentTime + MUSIC_LOOKAHEAD_SEC;
+    if (this.musicPaused || this.settings.muted) {
+      this.musicNextSec = Math.max(this.musicNextSec, context.currentTime + 0.05);
+    } else {
+      // Never schedule into the past after a tab sleep; skip ahead instead.
+      if (this.musicNextSec < context.currentTime - stepSec) this.musicNextSec = context.currentTime + 0.02;
+      let guard = 0;
+      while (this.musicNextSec < horizon && guard++ < 64) {
+        this.scheduleMusicStep(context, this.musicStep % 32, this.musicNextSec, stepSec);
+        this.musicStep++;
+        this.musicNextSec += stepSec;
+      }
+    }
+    this.musicTimer = setTimeout(this.tickMusic, MUSIC_TICK_MS);
+  };
+
+  private scheduleMusicStep(context: AudioContext, step: number, at: number, stepSec: number): void {
+    const bus = this.musicBusGain;
+    if (!bus) return;
+    const voice = (freq: number, len: number, gainPeak: number, type: OscillatorType) => {
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      osc.connect(gain).connect(bus);
+      this.active.add(osc);
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+        this.active.delete(osc);
+      };
+      osc.start(at);
+      osc.stop(at + len + 0.02);
+    };
+    const bar = Math.floor(step / 16);
+    const progression = MUSIC_PROGRESSION[bar % MUSIC_PROGRESSION.length];
+    const root = this.musicRootHz * Math.pow(2, progression / 12);
+    // Stem 0: driving eighth-note bass.
+    if (step % 2 === 0) voice(step % 8 === 0 ? root : root * 2, stepSec * 1.6, step % 8 === 0 ? 0.16 : 0.09, 'triangle');
+    // Stem 1: minor-pentatonic arpeggio.
+    if (this._musicIntensity >= 1 && step % 2 === 1) {
+      const semis = MUSIC_ARP[(step >> 1) % MUSIC_ARP.length];
+      voice(root * 4 * Math.pow(2, semis / 12), stepSec * 0.9, 0.035, 'square');
+    }
+    // Stem 2: noise-free "hat" made from a high, very short sine tick.
+    if (this._musicIntensity >= 2 && step % 2 === 1) voice(7200, 0.025, 0.018, 'sine');
+  }
+
   dispose(): void {
+    this.stopMusic();
     for (const node of this.active) {
       try {
         node.stop();

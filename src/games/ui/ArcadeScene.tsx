@@ -44,6 +44,54 @@ export interface ArcadeSceneHandle {
 }
 
 const TAU = Math.PI * 2;
+
+/** Deterministic three-depth starfield for the space games (positions in 0..1 space). */
+interface Star { readonly x: number; readonly y: number; readonly layer: 0 | 1 | 2; readonly size: number; readonly twinkle: number }
+const STAR_LAYER_SPEED_PX_PER_MS = [0.006, 0.016, 0.034] as const;
+const STAR_LAYER_ALPHA = [0.35, 0.55, 0.85] as const;
+const STARFIELD: readonly Star[] = (() => {
+  let seed = 0x9e3779b9;
+  const next = () => {
+    seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0;
+    return seed / 0x100000000;
+  };
+  return Array.from({ length: 96 }, (_, i) => {
+    const layer = (i % 3) as 0 | 1 | 2;
+    return { x: next(), y: next(), layer, size: 0.6 + layer * 0.5 + next() * 0.6, twinkle: next() * TAU };
+  });
+})();
+
+function drawSpaceBackdrop(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  at: number,
+  accentHex: string,
+  animate: boolean,
+): void {
+  // Two soft nebula glows in the game accent.
+  ctx.save();
+  for (const [cx, cy, r, a] of [[0.22, 0.28, 0.55, 0.13], [0.8, 0.12, 0.42, 0.09]] as const) {
+    const g = ctx.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, Math.max(w, h) * r);
+    g.addColorStop(0, accentHex);
+    g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = a;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+  // Parallax stars drifting toward the player.
+  ctx.save();
+  ctx.fillStyle = '#FFFFFF';
+  for (const star of STARFIELD) {
+    const drift = animate ? at * STAR_LAYER_SPEED_PX_PER_MS[star.layer] : 0;
+    const y = (star.y * h + drift) % h;
+    const flicker = animate ? 0.75 + 0.25 * Math.sin(at * 0.004 + star.twinkle) : 1;
+    ctx.globalAlpha = STAR_LAYER_ALPHA[star.layer] * flicker;
+    ctx.fillRect(star.x * w, y, star.size, star.size * (animate && star.layer === 2 ? 2.2 : 1));
+  }
+  ctx.restore();
+}
 const COLLISION_SCRATCH_CAPACITY = 64;
 
 function drawRoundRect(
@@ -156,7 +204,9 @@ function drawEnemySilhouette(
   ctx.strokeStyle = accentHex;
   ctx.fillStyle = plateHex;
   ctx.lineWidth = locked ? 2 : 1.5;
-  ctx.globalAlpha = locked ? 0.98 : 0.72;
+  ctx.globalAlpha = locked ? 0.98 : 0.8;
+  ctx.shadowColor = accentHex;
+  ctx.shadowBlur = locked ? 14 : 7;
 
   ctx.beginPath();
   switch (kind) {
@@ -434,17 +484,21 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           ctx.translate(-w * 0.5, -h * 0.5);
         }
 
-        // Subtle single-hue parallax reference lines (static under reducedMotion/focusMode)
-        const scrollPhase = suppressed || !machine.hasStarted ? 0 : (at * 0.028) % 36;
-        ctx.strokeStyle = NEUTRAL_SWATCHES.step2.hex;
-        ctx.lineWidth = 1;
-        ctx.globalAlpha = focusMode ? 0.25 : 0.5;
-        for (let gy = (scrollPhase % 36) - 36; gy < h; gy += 36) {
-          if (gy < 0) continue;
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
+        if (game === 'word-invaders' || game === 'boss-duel') {
+          drawSpaceBackdrop(ctx, w, h, at, theme.accentHex, !suppressed && machine.hasStarted);
+        } else {
+          // Subtle single-hue parallax reference lines (static under reducedMotion/focusMode)
+          const scrollPhase = suppressed || !machine.hasStarted ? 0 : (at * 0.028) % 36;
+          ctx.strokeStyle = NEUTRAL_SWATCHES.step2.hex;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = focusMode ? 0.25 : 0.5;
+          for (let gy = (scrollPhase % 36) - 36; gy < h; gy += 36) {
+            if (gy < 0) continue;
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(w, gy);
+            ctx.stroke();
+          }
         }
         ctx.globalAlpha = 1;
 
@@ -474,6 +528,16 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           ctx.globalAlpha = 1;
 
           if (game === 'word-invaders') {
+            // Engine glow under the ship.
+            const engine = ctx.createRadialGradient(w * 0.5, h - 12, 0, w * 0.5, h - 12, 34);
+            engine.addColorStop(0, theme.accentHex);
+            engine.addColorStop(1, 'transparent');
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = suppressed ? 0.35 : 0.45 + 0.15 * Math.sin(at * 0.02);
+            ctx.fillStyle = engine;
+            ctx.fillRect(w * 0.5 - 34, h - 46, 68, 46);
+            ctx.restore();
             drawTurret(
               ctx,
               w * 0.5,
@@ -945,8 +1009,20 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
 
         if (game === 'boss-duel') {
           const bx = w * 0.5;
-          const by = Math.max(34, h * 0.27);
+          const by = Math.max(34, h * 0.27) + (suppressed ? 0 : Math.sin(at * 0.0026) * 4);
           const r = Math.min(40, h * 0.14);
+
+          // Reactor aura: breathes slowly, flares while the boss is ahead of the player.
+          const bossAhead = view ? view.bossProgress > view.playerProgress : false;
+          const aura = ctx.createRadialGradient(bx, by, r * 0.4, bx, by, r * 3.2);
+          aura.addColorStop(0, theme.accentHex);
+          aura.addColorStop(1, 'transparent');
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = (bossAhead ? 0.32 : 0.18) + (suppressed ? 0 : 0.06 * Math.sin(at * 0.004));
+          ctx.fillStyle = aura;
+          ctx.fillRect(bx - r * 3.2, by - r * 3.2, r * 6.4, r * 6.4);
+          ctx.restore();
 
           // Flank sentinel wing pylons
           ctx.strokeStyle = theme.accentHex;
@@ -1012,6 +1088,25 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             ctx.fillStyle = NEUTRAL_SWATCHES.step3.hex;
             ctx.fillText(`${Math.round(prog * 100)}%`, barX + barW + 8, barY + 3);
           }
+        }
+
+        // Expanding kill rings
+        if (!suppressed) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < feedbackBus.shockwaves.length; i++) {
+            const ring = feedbackBus.shockwaves[i];
+            if (!ring.active) continue;
+            const t = Math.min(1, ring.ageMs / ring.lifeMs);
+            const eased = 1 - (1 - t) * (1 - t);
+            ctx.globalAlpha = (1 - t) * 0.7;
+            ctx.strokeStyle = ring.colorHex;
+            ctx.lineWidth = 2.5 * (1 - t) + 0.5;
+            ctx.beginPath();
+            ctx.arc(ring.x, ring.y, 4 + ring.maxRadiusPx * eased, 0, TAU);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
 
         // Pooled additive explosion particles (strictly additive 'lighter' per §6.1 & §7)

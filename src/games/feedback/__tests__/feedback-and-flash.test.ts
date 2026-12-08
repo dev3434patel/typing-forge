@@ -437,3 +437,27 @@ describe('GameFeedbackBus §7 table & Gate 4 150-WPM 60-second stress test', () 
     expect(bus.peakShakeRotationDeg).toBe(0);
   });
 });
+
+describe('GameFeedbackBus kill shockwave rings', () => {
+  it('spawns a pooled ring per destroyed word that expires and clears on reset', () => {
+    const bus = new GameFeedbackBus({ seed: 'unit-shockwave' });
+    const live = () => bus.shockwaves.filter((ring) => ring.active).length;
+    expect(live()).toBe(0);
+    bus.emit({ kind: 'word-destroyed', t: 10, x: 100, y: 80, wordLength: 4, scoreDelta: 40 });
+    expect(live()).toBe(1);
+    const ring = bus.shockwaves.find((r) => r.active)!;
+    expect(ring.maxRadiusPx).toBeGreaterThanOrEqual(26);
+    expect(ring.maxRadiusPx).toBeLessThanOrEqual(64);
+    for (let i = 0; i < 40; i++) {
+      bus.emit({ kind: 'word-destroyed', t: 20 + i, x: 100, y: 80, wordLength: 30, scoreDelta: 40 });
+    }
+    // Fixed pool: a burst never allocates beyond capacity.
+    expect(bus.shockwaves.length).toBe(16);
+    expect(bus.shockwaves.every((r) => r.maxRadiusPx <= 64)).toBe(true);
+    bus.step(400);
+    expect(live()).toBe(0);
+    bus.emit({ kind: 'word-destroyed', t: 500, x: 10, y: 10, wordLength: 5, scoreDelta: 10 });
+    bus.reset();
+    expect(live()).toBe(0);
+  });
+});

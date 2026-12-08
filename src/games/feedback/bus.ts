@@ -35,6 +35,19 @@ export type EffectsIntensity = 'off' | 'low' | 'full';
 export const MIN_PARTICLE_POOL_CAPACITY = 256;
 export const SCORE_POP_POOL_CAPACITY = 32;
 export const STATIC_MARKER_POOL_CAPACITY = 32;
+/** Expanding kill rings drawn under the particles (motion-allowed only). */
+export const SHOCKWAVE_POOL_CAPACITY = 16;
+export const SHOCKWAVE_DURATION_MS = 320;
+
+export interface ShockwaveSlot {
+  active: boolean;
+  x: number;
+  y: number;
+  maxRadiusPx: number;
+  ageMs: number;
+  lifeMs: number;
+  colorHex: string;
+}
 
 export const MAX_WORLD_SHAKE_PX = 8;
 export const MAX_WORLD_SHAKE_DEG = 0.6;
@@ -179,7 +192,9 @@ export class GameFeedbackBus {
   readonly particles: readonly AdditiveParticleSlot[];
   readonly scorePops: readonly ScorePopSlot[];
   readonly staticMarkers: readonly StaticBurstMarkerSlot[];
+  readonly shockwaves: readonly ShockwaveSlot[];
   readonly flashLimiter: FlashLimiter;
+  private shockwaveCursor = 0;
 
   /** World-only camera transform updated in place (zero allocation). */
   readonly worldTransform: LayerShakeTransform = {
@@ -260,6 +275,16 @@ export class GameFeedbackBus {
       scoreDelta: 0,
       ageMs: 0,
       lifeMs: SCORE_POP_DURATION_MS,
+    }));
+
+    this.shockwaves = Array.from({ length: SHOCKWAVE_POOL_CAPACITY }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      maxRadiusPx: 0,
+      ageMs: 0,
+      lifeMs: SHOCKWAVE_DURATION_MS,
+      colorHex: '#FFFFFF',
     }));
 
     this.staticMarkers = Array.from({ length: STATIC_MARKER_POOL_CAPACITY }, () => ({
@@ -434,6 +459,9 @@ export class GameFeedbackBus {
       this.particles[i].active = false;
     }
     this._activeParticleCount = 0;
+    for (let i = 0; i < this.shockwaves.length; i++) {
+      this.shockwaves[i].active = false;
+    }
     for (let i = 0; i < this.scorePops.length; i++) {
       this.scorePops[i].vy = 0;
     }
@@ -516,6 +544,18 @@ export class GameFeedbackBus {
       spawned++;
       this.particleCursor = (idx + 1) % cap;
     }
+  }
+
+  private spawnShockwave(x: number, y: number, wordLength: number, colorHex: string): void {
+    const slot = this.shockwaves[this.shockwaveCursor % SHOCKWAVE_POOL_CAPACITY];
+    this.shockwaveCursor = (this.shockwaveCursor + 1) % SHOCKWAVE_POOL_CAPACITY;
+    slot.active = true;
+    slot.x = x;
+    slot.y = y;
+    slot.maxRadiusPx = clamp(22 + wordLength * 4, 26, 64) * (this._effectsIntensity === 'low' ? 0.7 : 1);
+    slot.ageMs = 0;
+    slot.lifeMs = SHOCKWAVE_DURATION_MS;
+    slot.colorHex = colorHex;
   }
 
   private spawnScorePop(x: number, y: number, scoreDelta: number): void {
@@ -606,6 +646,7 @@ export class GameFeedbackBus {
           this.spawnStaticMarker(event.x, event.y);
         } else if (this._effectsIntensity !== 'off') {
           this.spawnExplosionParticles(event.x, event.y, wl, event.colorHex ?? '#FFFFFF');
+          this.spawnShockwave(event.x, event.y, wl, event.colorHex ?? '#FFFFFF');
           // §7: Trauma 0.1–0.2 scaled by word length.
           const traumaDelta = clamp(0.1 + (wl - 3) * 0.014, 0.1, 0.2);
           this.addTrauma(traumaDelta);
@@ -814,6 +855,14 @@ export class GameFeedbackBus {
       this._activeScorePopCount = alivePops;
     }
 
+    // 5b. Kill shockwave rings
+    for (let i = 0; i < this.shockwaves.length; i++) {
+      const ring = this.shockwaves[i];
+      if (!ring.active) continue;
+      ring.ageMs += dtMs;
+      if (ring.ageMs >= ring.lifeMs) ring.active = false;
+    }
+
     // 6. Static reduced-motion markers
     for (let i = 0; i < this.staticMarkers.length; i++) {
       const m = this.staticMarkers[i];
@@ -860,5 +909,6 @@ export class GameFeedbackBus {
     for (let i = 0; i < this.scorePops.length; i++) this.scorePops[i].active = false;
     this._activeScorePopCount = 0;
     for (let i = 0; i < this.staticMarkers.length; i++) this.staticMarkers[i].active = false;
+    for (let i = 0; i < this.shockwaves.length; i++) this.shockwaves[i].active = false;
   }
 }

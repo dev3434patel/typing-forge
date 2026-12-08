@@ -69,6 +69,9 @@ const MISSILE_LETTERS: readonly string[] = 'abcdefghjklmnoprstuvwxyz'.split('');
 const BOSS_TELEGRAPH_LEAD_MS = 1_500;
 
 /** Original local arcade simulation. Display scores never enter typing metrics. */
+/** Minimum gap between floor top-up spawns so targets never arrive in a burst. */
+const MIN_FLOOR_SPAWN_GAP_MS = 650;
+
 export class ArcadeMachine {
   static readonly maxAttempts = 20_000;
   readonly pool: EntityPool;
@@ -107,6 +110,7 @@ export class ArcadeMachine {
   visualNitro = false; visualDraft = false;
   private nitroUntil = 0;
   private upgradeUntil = 0;
+  private lastFloorSpawnAt = Number.NEGATIVE_INFINITY;
   private intermissionBuffer = '';
   private baseScore = 0;
   private waveAccuracyFactor = 1;
@@ -300,6 +304,9 @@ export class ArcadeMachine {
     }
     return this.cachedDecomp;
   }
+
+  /** Live-target floor for the field games: Easy 1, Normal 2, Hard 3. */
+  private minimumLiveTargets(): number { return this.level + 1; }
 
   private sequential(): boolean { return !['word-invaders', 'key-tower'].includes(this.options.gameId); }
 
@@ -886,6 +893,16 @@ export class ArcadeMachine {
     if (!this.sequential() && this.elapsed >= this.nextSpawn && !this.canUpgrade) {
       this.spawn();
       this.nextSpawn = this.elapsed + this.spawnInterval();
+    } else if (
+      !this.sequential() &&
+      !this.canUpgrade &&
+      this.pool.count < this.minimumLiveTargets() &&
+      this.elapsed - this.lastFloorSpawnAt >= MIN_FLOOR_SPAWN_GAP_MS
+    ) {
+      // Never leave the playfield empty: top up to a small floor of live targets.
+      this.lastFloorSpawnAt = this.elapsed;
+      this.spawn();
+      this.nextSpawn = Math.max(this.nextSpawn, this.elapsed + this.spawnInterval() * 0.5);
     }
     if (this.options.gameId === 'snake-words' && this.elapsed >= this.nextSnake) {
       this.moveSnake();
