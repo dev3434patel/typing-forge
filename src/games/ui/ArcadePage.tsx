@@ -606,11 +606,11 @@ export default function ArcadePage({
           <>
             <div className="arcade-heading arcade-collection-heading">
               <div className="arcade-heading-copy">
-                <p className="eyebrow">VECTOR INSTRUMENT ARCADE · KEYS 1–9</p>
+                <p className="eyebrow">ARCADE · PRESS 1–9 TO JUMP IN</p>
                 <h1>Eight ways to find your flow.</h1>
                 <p>
-                  Deterministic target lock, canonical keystroke telemetry, and adaptive pressure
-                  calibrated to your hands.
+                  Quick typing games that get harder as you get faster. Every run trains your
+                  weakest keys and counts toward your real speed and accuracy.
                 </p>
               </div>
               <div className="arcade-daily-callout" aria-label="Daily Gauntlet status">
@@ -677,8 +677,8 @@ export default function ArcadePage({
             </section>
 
             <div className="arcade-collection-label">
-              <h2>Select instrument bay</h2>
-              <span>Arrows + Enter or keys 1–8 · [9] Signal Run · local telemetry</span>
+              <h2>Pick a game</h2>
+              <span>Arrow keys + Enter, or press 1–8 · 9 opens Signal Run</span>
             </div>
 
             <div className="arcade-catalog">
@@ -705,7 +705,7 @@ export default function ArcadePage({
                       <div className="arcade-card-meta-top">
                         <span className="arcade-scope">
                           {isFlagship
-                            ? `FLAGSHIP BAY · ${GAME_PRESENTATION[game.id].genre}`
+                            ? `FEATURED · ${GAME_PRESENTATION[game.id].genre}`
                             : GAME_PRESENTATION[game.id].genre}
                         </span>
                         <span className="arcade-card-last">
@@ -918,7 +918,7 @@ export default function ArcadePage({
                       <label>
                         Your own replay
                         <select
-                          aria-label="Own canonical ghost replay"
+                          aria-label="Your saved ghost run"
                           value={ghostId}
                           onChange={(event) => setGhostId(event.target.value)}
                         >
@@ -1091,8 +1091,8 @@ export default function ArcadePage({
         )}
 
         <p className="arcade-footnote">
-          English targets · {preferences.layout.toUpperCase()} · local canonical telemetry. Every
-          character keystroke counts toward accuracy.
+          English words · {preferences.layout.toUpperCase()} layout · results saved on this device.
+          Every key you press counts toward accuracy, including mistakes you fix.
         </p>
       </main>
       <Footer />

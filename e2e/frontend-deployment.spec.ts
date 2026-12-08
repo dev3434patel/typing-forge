@@ -246,10 +246,10 @@ for (const directory of outputs)
         await expect(input).toHaveValue("");
         await page.getByRole("button", { name: "End run", exact: true }).click();
         const result = page.getByRole("region", { name: "Arcade result", exact: true });
-        await expect(result).toContainText("LOCAL PRACTICE");
+        await expect(result).toContainText("PRACTICE");
         await expect(result).toContainText("A local score is not a verified ranking.");
         const pending = page.waitForEvent("download");
-        await result.getByRole("button", { name: "Export canonical game JSON", exact: true }).click();
+        await result.getByRole("button", { name: "Download run data (JSON)", exact: true }).click();
         const download = await pending, file = await download.path(); expect(file).not.toBeNull();
         const evidence = JSON.parse(await readFile(file!, "utf8")) as GameEvidence;
         expect(evidence.gameId).toBe(game.id); expect(evidence.verification).toBe("local-unverified");

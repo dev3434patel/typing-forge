@@ -53,7 +53,7 @@ for (const [index, game] of GAMES.entries()) {
     await page.getByRole('button', { name: 'End run', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Arcade result', exact: true })).toBeVisible();
     const downloading = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Export canonical game JSON', exact: true }).click();
+    await page.getByRole('button', { name: 'Download run data (JSON)', exact: true }).click();
     const download = await downloading, path = await download.path(); expect(path).not.toBeNull();
     const evidence = JSON.parse(await readFile(path!, 'utf8')) as GameEvidence;
     expect(evidence.verification).toBe('local-unverified'); expect(evidence.gameId).toBe(game.id);

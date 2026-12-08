@@ -965,6 +965,16 @@ export class ArcadeMachine {
     for (const rawUnit of graphemes(text)) {
       const ch = rawUnit.normalize('NFC').toLowerCase();
       if (!/^[a-z0-9]$/.test(ch)) continue;
+      // One-key shortcuts: 1, 2 or 3 build in that lane when no word command is in progress.
+      if (!this.intermissionBuffer && (ch === '1' || ch === '2' || ch === '3')) {
+        const lane = Number(ch) - 1;
+        if (this.scrap < 15 || this.towers[lane] >= 3) {
+          this.notice = `Lane ${ch} needs 15 scrap and can reach level 3. Type ready to launch.`;
+        } else {
+          this.upgrade(lane);
+        }
+        continue;
+      }
       this.intermissionBuffer += ch;
       if (!KEY_TOWER_COMMANDS.some(cmd => cmd.startsWith(this.intermissionBuffer))) {
         this.intermissionBuffer = KEY_TOWER_COMMANDS.some(cmd => cmd.startsWith(ch)) ? ch : '';
@@ -999,7 +1009,7 @@ export class ArcadeMachine {
         this.notice = 'Next wave deployed.';
         return;
       } else if (this.intermissionBuffer) {
-        this.notice = `Command "${this.intermissionBuffer}" — type lane1/left, lane2/mid, lane3/right, or ready/skip.`;
+        this.notice = `"${this.intermissionBuffer}"… press 1, 2 or 3 to build, or type ready to launch.`;
       }
     }
   }
@@ -1072,7 +1082,7 @@ export class ArcadeMachine {
         this.handleKeyTowerIntermission(text);
         return null;
       }
-      this.notice = 'Between waves: type lane1, lane2, lane3 to upgrade, or ready to launch.';
+      this.notice = 'Between waves: press 1, 2 or 3 to build a tower in that lane, or type ready to launch.';
       return null;
     }
 
@@ -1422,7 +1432,7 @@ export class ArcadeMachine {
         this.intermissionBuffer = '';
         this.upgradeUntil = this.elapsed + 5000;
         this.nextSpawn = this.upgradeUntil;
-        this.notice = 'Five seconds between waves. Spend earned scrap on a lane tower.';
+        this.notice = 'Five seconds between waves. Press 1, 2 or 3 to build a tower.';
       }
     }
     if (this.words % 10 === 0) this.powerups.bomb = Math.min(2, this.powerups.bomb + 1);
@@ -1474,7 +1484,7 @@ export class ArcadeMachine {
 
   upgrade(lane: number): void {
     if (!this.canUpgrade || !Number.isInteger(lane) || lane < 0 || lane > 2 || this.scrap < 15 || this.towers[lane] >= 3) return;
-    this.scrap -= 15; this.towers[lane]++; this.record('upgrade', undefined, lane); this.notice = `Lane ${lane + 1} tower upgraded using in-run scrap.`;
+    this.scrap -= 15; this.towers[lane]++; this.record('upgrade', undefined, lane); this.notice = `Lane ${lane + 1} tower upgraded.`;
   }
 
   private snakeDirection(word: string): string {

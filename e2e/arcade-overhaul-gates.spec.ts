@@ -572,7 +572,7 @@ test.describe('Gate 9: LiveKeyboard heatmap legend parity and 3 layouts x 2 them
     await expect(legend).toBeVisible();
 
     const downloading = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Export canonical game JSON', exact: true }).click();
+    await page.getByRole('button', { name: 'Download run data (JSON)', exact: true }).click();
     const download = await downloading;
     const downloadPath = await download.path();
     expect(downloadPath).not.toBeNull();
@@ -706,7 +706,7 @@ test.describe('Gate 10: WCAG 2.2 AA audit across all screens, reduced-motion zer
       .getByRole('dialog', { name: 'Game paused', exact: true })
       .getByRole('button', { name: 'Settings', exact: true })
       .click();
-    await expect(page.getByText('In-run instrument settings', { exact: true })).toBeVisible();
+    await expect(page.getByText('Game settings', { exact: true })).toBeVisible();
     expect(await runWcag22AaAudit(page)).toEqual([]);
 
     // 5. Results (with heatmap + expanded canonical breakdown)

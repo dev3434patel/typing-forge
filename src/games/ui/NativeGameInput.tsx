@@ -126,7 +126,7 @@ export function NativeGameInput({
             machine.phase === 'paused'
               ? 'Paused — resume to keep typing…'
               : machine.canUpgrade
-                ? 'Between waves — type lane1, lane2, lane3, or ready…'
+                ? 'Between waves: press 1, 2 or 3 to build, or type ready…'
                 : 'Type a target word…'
           }
           enterKeyHint="next"

@@ -7,7 +7,7 @@ import type { Difficulty, GameEvidence, GameId } from '../engine/types';
  * §6.2, §10 & §13 — Game-World Presentation Copy, Grade Formula & Results Guard Helpers
  *
  * Copy rules (§6.2 & §10):
- * - Concrete game-world verbs and telemetry nouns ("Intercept descending carriers", "Hold thermal clearance").
+ * - Plain player language: say what to do and why it matters ("Type the falling words to blast them").
  * - Zero motivational filler, zero stock slogans, zero emoji icons.
  */
 
@@ -20,83 +20,83 @@ export interface GamePresentationSpec {
 
 export const GAME_PRESENTATION: Readonly<Record<GameId, GamePresentationSpec>> = {
   'word-invaders': {
-    genre: 'Vector interceptor',
-    goal: 'Lock descending threats on first letter. Hold perimeter integrity.',
+    genre: 'Space shooter',
+    goal: 'Type the falling words to blast them before they reach you.',
     openingTarget: 'Clear Wave 3 · 95.0% accuracy',
     tutorialSteps: [
-      'Type any live ship’s first letter to lock the nearest threat.',
-      'Finish the locked word to fire. Backspace on an empty lock releases it.',
-      'Press Enter to discharge EMP (3 charges; zero WPM credit).',
+      'Type the first letter of any enemy to target it.',
+      'Finish the word to fire. Backspace on an empty word lets go of the target.',
+      'Press Enter for an EMP blast that clears the screen (3 per run).',
     ],
   },
   'ghost-gp': {
-    genre: 'Telemetry circuit',
-    goal: 'Advance strictly on clean text. Fix errors with Backspace.',
+    genre: 'Ghost racer',
+    goal: 'Beat your own best lap. Only correct letters move your car.',
     openingTarget: 'Finish clean · 96.0% accuracy',
     tutorialSteps: [
-      'Type the circuit passage word by word; cars advance on credited letters only.',
-      'Mistakes stall pace — press Backspace to clear red characters.',
-      'Race your saved PB ghost or calibrated pace bots to the finish line.',
+      'Type the track words. Every correct letter pushes your car forward.',
+      'A mistake stalls your car until you fix it with Backspace.',
+      'Race the ghost of your best run, or practice bots, to the line.',
     ],
   },
   'daily-gauntlet': {
-    genre: 'UTC 3-stage trial',
-    goal: 'One shared UTC seed across accuracy, speed, and survival stages.',
+    genre: 'Daily challenge',
+    goal: 'Today’s three stages: accuracy, speed, survival. Same words for everyone.',
     openingTarget: 'Complete all 3 stages · 95.0% accuracy',
     tutorialSteps: [
-      'Every player receives the identical UTC passage sequence today.',
-      'Progress moves through Stage 1 Accuracy, Stage 2 Speed, Stage 3 Survival.',
-      'Backspace fixes errors; first Ranked run records your daily mark.',
+      'Everyone gets the same words today. New ones arrive at midnight UTC.',
+      'Clear Stage 1 Accuracy, Stage 2 Speed, then Stage 3 Survival.',
+      'Backspace fixes mistakes. Your first Ranked run sets today’s score.',
     ],
   },
   'rhythm-typing': {
-    genre: 'Audio-synced pulse',
-    goal: 'Finish each word on the beat marker. Visual staves match audio.',
+    genre: 'Rhythm game',
+    goal: 'Finish each word on the beat to build your combo.',
     openingTarget: 'Hold 15 beat streak · 95.0% accuracy',
     tutorialSteps: [
-      'Watch the beat ring and horizontal staves converge at the center line.',
-      'Complete the final letter on the pulse: ±45ms Exact, ±90ms Great, ±135ms Good.',
-      'Backspace is disabled; use Calibrate Offset if audio feels early or late.',
+      'Words slide toward the center line in time with the beat.',
+      'Hit the last letter on the beat: Perfect, Great or Good.',
+      'No Backspace here. If the beat feels off, use Calibrate.',
     ],
   },
   'key-tower': {
-    genre: '3-lane bastion',
-    goal: 'Clear lane creeps for scrap. Type lane1, lane2, or lane3 between waves.',
+    genre: 'Tower defense',
+    goal: 'Hold three lanes. Between waves, press 1, 2 or 3 to build towers.',
     openingTarget: 'Hold 3 lanes to Wave 4 · 94.0% accuracy',
     tutorialSteps: [
-      'Type a creep’s first letter to lock its lane turret onto that target.',
-      'Runners sprint, shielded tanks absorb hits, splitters divide on clear.',
-      'Between waves, type lane1, lane2, lane3, or ready without touching the mouse.',
+      'Type an enemy’s first letter to aim that lane’s turret at it.',
+      'Runners are fast, tanks are tough, splitters break into two.',
+      'Between waves, press 1, 2 or 3 to build, then type ready.',
     ],
   },
   'snake-words': {
-    genre: 'Lattice pathfinder',
-    goal: 'Complete the beacon word to steer along a clear vector route.',
+    genre: 'Snake',
+    goal: 'Type the word on the food to steer. Eat, grow, don’t crash.',
     openingTarget: 'Reach length 12 · 96.0% accuracy',
     tutorialSteps: [
-      'No arrow keys needed — type the food beacon’s word to steer toward it.',
-      'Each collected beacon lengthens the hull and raises grid velocity.',
-      'Food labels stay above the grid so your next word is never occluded.',
+      'No arrow keys: type the word on the food to steer toward it.',
+      'Each food makes the snake longer and a little faster.',
+      'The next word always stays visible above the board.',
     ],
   },
   'lava-rise': {
-    genre: 'Vertical ascent',
-    goal: 'Type each ledge word to climb. Clean streaks charge the heat shield.',
+    genre: 'Climber',
+    goal: 'Type each ledge word to climb. Clean streaks charge your heat shield.',
     openingTarget: 'Climb 15 ledges · 95.0% accuracy',
     tutorialSteps: [
-      'Complete the active ledge word to step upward; next 3 ledges stay in sight.',
-      'Sustained accuracy charges the heat shield and slows thermal rise.',
-      'Missed keys accelerate the lava line — keep a steady cadence.',
+      'Finish the ledge word to step up. You can see the next three.',
+      'Stay accurate to charge your shield and slow the lava.',
+      'Mistakes speed the lava up. Keep a steady rhythm.',
     ],
   },
   'boss-duel': {
-    genre: '3-phase phrase combat',
-    goal: 'Read 1-second attack telegraphs. Counter phrases above 95% accuracy.',
+    genre: 'Boss fight',
+    goal: 'Watch for the boss’s warnings and out-type it with 95% accuracy.',
     openingTarget: 'Outpace boss baseline · 95.0% accuracy',
     tutorialSteps: [
-      'Watch the top telegraph banner 1.0s before each boss phase mechanic.',
-      'Counter normal phrases with Backspace; glitch phrases lock Backspace.',
-      'Finish 90 seconds ahead of boss progress at 95.0% or higher accuracy.',
+      'A warning banner appears one second before each boss attack.',
+      'Normal phrases let you fix mistakes. Glitch phrases lock Backspace.',
+      'After 90 seconds, be ahead of the boss with 95% accuracy or better.',
     ],
   },
 };

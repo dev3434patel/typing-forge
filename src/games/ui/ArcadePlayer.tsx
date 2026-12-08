@@ -1155,7 +1155,7 @@ export default function ArcadePlayer({
                   ) : pauseSettingsOpen ? (
                     <div className="arcade-pause-settings-panel">
                       <div className="arcade-pause-settings-head">
-                        <strong>In-run instrument settings</strong>
+                        <strong>Game settings</strong>
                         <button
                           type="button"
                           className="forge-button-secondary"
@@ -1665,7 +1665,7 @@ function ArcadeResult({
   return (
     <section className="arcade-result" aria-label="Arcade result">
       <p className="eyebrow">
-        RUN COMPLETE · {evidence.runMode ? evidence.runMode.toUpperCase() : 'LOCAL PRACTICE'}
+        RUN COMPLETE · {evidence.runMode ? evidence.runMode.toUpperCase() : 'PRACTICE'}
       </p>
       <h2 ref={headingRef} tabIndex={-1}>
         {evidence.outcome.replace('canonical report', 'typing report')}
@@ -1897,7 +1897,7 @@ function ArcadeResult({
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             }}
           >
-            Export canonical game JSON
+            Download run data (JSON)
           </button>
 
           <button type="button" className="forge-button-secondary" onClick={onShare}>
