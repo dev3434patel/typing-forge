@@ -17,8 +17,8 @@ try {
     if (($config['database']['name'] ?? null) !== $database) throw new RuntimeException('The explicit database must match the configuration.');
     $db = \SparowType\Database::connect($config);
     $versions = array_map('intval', $db->query('SELECT version FROM schema_metadata')->fetchAll(PDO::FETCH_COLUMN));
-    if (!in_array(1, $versions, true) || max($versions) > 5) throw new RuntimeException('This tool requires a supported initialized schema. It never imports the initial schema.');
-    $sources = [2=>'002-progression.sql', 3=>'003_classroom.sql', 4=>'004_social.sql', 5=>'005_arena.sql'];
+    if (!in_array(1, $versions, true) || max($versions) > 6) throw new RuntimeException('This tool requires a supported initialized schema. It never imports the initial schema.');
+    $sources = [2=>'002-progression.sql', 3=>'003_classroom.sql', 4=>'004_social.sql', 5=>'005_arena.sql', 6=>'006_daily_gauntlet.sql'];
     $pending = array_diff_key($sources, array_fill_keys($versions, true));
     $sql = [];
     foreach ($pending as $version => $source) {

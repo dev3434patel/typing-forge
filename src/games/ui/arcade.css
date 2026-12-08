@@ -2330,3 +2330,65 @@
   outline: none;
   box-shadow: none;
 }
+
+/* Online Daily Gauntlet board */
+.arcade-daily-board {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--arc-neutral-2);
+  border-radius: 6px;
+  background-color: var(--arc-neutral-1);
+  color: var(--arc-neutral-4);
+}
+.arcade-daily-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.arcade-daily-board h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.arcade-daily-board-head span,
+.arcade-daily-board-foot {
+  font-size: 12px;
+  color: var(--arc-neutral-3);
+}
+.arcade-daily-board-note {
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--arc-neutral-3);
+}
+.arcade-daily-board-note.is-good { color: var(--arc-correct); }
+.arcade-daily-board-note.is-bad { color: var(--arc-error); }
+.arcade-daily-board-note a { color: var(--arc-neutral-4); text-decoration: underline; }
+.arcade-daily-board-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.arcade-daily-board-table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--arc-neutral-3);
+  border-bottom: 1px solid var(--arc-neutral-2);
+}
+.arcade-daily-board-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--arc-neutral-2);
+}
+.arcade-daily-board-table th:nth-child(n + 3),
+.arcade-daily-board-table td:nth-child(n + 3) { text-align: right; }
+.arcade-daily-board-table tr[data-you='true'] td {
+  color: #C6FF3D;
+  font-weight: 600;
+}
+.arcade-daily-board-foot { margin-top: 10px; }

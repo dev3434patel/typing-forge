@@ -38,6 +38,8 @@ import type {
 } from '../progression/arcade-progression';
 import { GAME_THEME_TOKENS } from '../theme/tokens';
 import { GamePreview } from './GamePreview';
+import { DailyBoardPanel, type DailySubmitState } from './DailyBoardPanel';
+import { dailyGauntletApi, isBackendConfigured, type DailyBoard } from '@/services/php-api';
 import {
   GAME_PRESENTATION,
   formatRelativePlayedAt,
@@ -133,6 +135,11 @@ export default function ArcadePage({
   >(null);
   const [runNumber, setRunNumber] = useState(0);
   const [starting, setStarting] = useState(false);
+  // Online Daily Gauntlet: the UTC day whose server-issued words the active run uses.
+  const [onlineDailyDate, setOnlineDailyDate] = useState<string | null>(null);
+  const [dailySubmit, setDailySubmit] = useState<DailySubmitState>({ kind: 'idle' });
+  const [dailyBoard, setDailyBoard] = useState<DailyBoard | null>(null);
+  const [dailyBoardRefresh, setDailyBoardRefresh] = useState(0);
   const [error, setError] = useState('');
   const [stored, setStored] = useState(() => ({
     owner,
@@ -335,12 +342,27 @@ export default function ArcadePage({
       setPreRunCalibrating(false);
       setForceTutorialNext(withTutorial);
       try {
-        const daily =
-          definition.id === 'daily-gauntlet' ? await dailyChallenge(utcDate()) : undefined;
         const effectiveMode: RunMode =
           definition.id === 'daily-gauntlet' && runMode === 'ranked' && dailyRankedUsedToday
             ? 'practice'
             : runMode;
+        let daily: { seed: string; text: string } | undefined;
+        let onlineDate: string | null = null;
+        if (definition.id === 'daily-gauntlet') {
+          // Signed-in ranked runs use the server's words so the board can replay them.
+          if (effectiveMode === 'ranked' && user && isBackendConfigured) {
+            try {
+              const today = await dailyGauntletApi.today();
+              daily = { seed: `online-daily:${today.utcDate}`, text: today.text };
+              onlineDate = today.utcDate;
+            } catch {
+              daily = undefined;
+            }
+          }
+          daily ??= await dailyChallenge(utcDate());
+        }
+        setOnlineDailyDate(onlineDate);
+        setDailySubmit({ kind: 'idle' });
         const injectWeak =
           effectiveMode !== 'ranked' && definition.id !== 'daily-gauntlet' && trainWeakKeys;
 
@@ -376,6 +398,7 @@ export default function ArcadePage({
       starting,
       runMode,
       dailyRankedUsedToday,
+      user,
       trainWeakKeys,
       difficulty,
       variant,
@@ -487,9 +510,29 @@ export default function ArcadePage({
     return () => window.removeEventListener('keydown', onPreRunKey);
   }, [definition, active, starting, preRunCalibrating, begin]);
 
+  const submitOnlineDaily = async (evidence: GameEvidence) => {
+    if (!onlineDailyDate || !user || evidence.gameId !== 'daily-gauntlet' || evidence.runMode !== 'ranked') return;
+    setDailySubmit({ kind: 'sending' });
+    try {
+      const result = await dailyGauntletApi.submit(user.id, onlineDailyDate, evidence.session);
+      setDailyBoard(result.board);
+      setDailySubmit({ kind: 'done', notice: result.notice, score: result.accepted.score });
+    } catch (cause) {
+      setDailySubmit({
+        kind: 'error',
+        message:
+          cause instanceof Error
+            ? `${cause.message} Your run is still saved on this device.`
+            : 'The board could not accept this run. It is still saved on this device.',
+      });
+      setDailyBoardRefresh((value) => value + 1);
+    }
+  };
+
   const completed = async (evidence: GameEvidence) => {
     await saveSession(evidence.session, { localOnly: true });
     refreshProgression();
+    void submitOnlineDaily(evidence);
     await onCompleted?.(evidence);
   };
 
@@ -1033,6 +1076,14 @@ export default function ArcadePage({
                   )}
                 </section>
               </>
+            )}
+            {definition.id === 'daily-gauntlet' && (
+              <DailyBoardPanel
+                signedIn={Boolean(user)}
+                refreshKey={dailyBoardRefresh}
+                submit={dailySubmit}
+                seededBoard={dailyBoard}
+              />
             )}
           </>
         )}
