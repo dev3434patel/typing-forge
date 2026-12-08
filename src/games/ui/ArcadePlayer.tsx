@@ -1153,7 +1153,7 @@ export default function ArcadePlayer({
 
               {!view.clockStarted && view.phase === 'playing' && (
                 <div className="arcade-ready-hint">
-                  <span>YOUR FIRST MOVE</span>
+                  <span>READY</span>
                   <p>Type your first character to start the clock and moving targets.</p>
                 </div>
               )}
@@ -1441,7 +1441,7 @@ export default function ArcadePlayer({
           {options.gameId === 'key-tower' && (
             <div className="arcade-tools">
               <span>
-                In-run scrap: {view.scrap} · type lane1–lane3 or click between waves
+                In-run scrap: {view.scrap} · press 1, 2 or 3 or click between waves
               </span>
               {view.towers.map((level, lane) => (
                 <button

@@ -369,8 +369,8 @@ describe('Phase 5–11 Engine & Per-Mode Acceptance Suite (§8.1–§8.8, §9, �
       const practiceEv = clientNightUtc.machine.finish();
       expect(rankedEv.runMode).toBe('ranked');
       expect(practiceEv.runMode).toBe('practice');
-      expect(rankedEv.outcome).toContain('Ranked Daily Gauntlet');
-      expect(practiceEv.outcome).toContain('PRACTICE');
+      expect(rankedEv.outcome).toContain('ranked Daily Gauntlet');
+      expect(practiceEv.outcome).toContain('practice run');
     });
   });
 

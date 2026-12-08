@@ -1469,10 +1469,10 @@ export class ArcadeMachine {
     if (this.options.gameId !== 'boss-duel' && this.options.variant === 'mission' && this.words >= missionWords) {
       const finishMsg =
         this.options.gameId === 'daily-gauntlet' && this.options.runMode === 'ranked'
-          ? 'Mission complete. Ranked Daily Gauntlet recorded for verification.'
+          ? 'Mission complete. Your ranked Daily Gauntlet run is being verified.'
           : this.options.gameId === 'daily-gauntlet' && this.options.runMode === 'practice'
-            ? 'Mission complete. Daily Gauntlet PRACTICE attempt.'
-            : 'Mission complete. LOCAL practice result.';
+            ? 'Mission complete. Daily Gauntlet practice run.'
+            : 'Mission complete. Run saved on this device.';
       this.finish(finishMsg);
     } else if (this.sequential()) {
       this.spawn();

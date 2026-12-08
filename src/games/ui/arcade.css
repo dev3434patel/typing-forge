@@ -1048,15 +1048,22 @@
 .arcade-canvas {
   display: block;
   width: 100%;
-  height: clamp(200px, calc(var(--arcade-viewport-height, 100dvh) - 318px), 536px);
+  --arcade-canvas-h: clamp(200px, calc(var(--arcade-viewport-height, 100dvh) - 318px), 536px);
+  height: calc(var(--arcade-canvas-h) - var(--arcade-tutorial-inset, 0px));
   background-color: var(--arc-world-bg, var(--arc-neutral-0));
 }
 
 /* 20s First-Play Interactive Coach Strip (zero extra layout height) */
+/* The coach strip sits above the playfield instead of covering its top rows; the
+   canvas gives up the same height while it shows, so the page never shifts. */
+.arcade-scene-shell:has(> .arcade-tutorial-strip) {
+  --arcade-tutorial-inset: 33px;
+}
+
 .arcade-tutorial-strip {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
+  position: relative;
+  box-sizing: border-box;
+  height: 33px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -1118,20 +1125,35 @@
 
 .arcade-ready-hint {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  max-width: min(340px, calc(100% - 20px));
-  padding: 5px 10px;
-  border: 1px solid var(--arc-neutral-2);
-  border-radius: 4px;
-  background-color: var(--arc-neutral-0);
-  text-align: right;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 5px 14px;
+  border: 1px solid color-mix(in srgb, var(--arc-accent) 45%, var(--arc-neutral-2));
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--arc-neutral-0) 88%, transparent);
+  text-align: center;
+  white-space: nowrap;
   pointer-events: none;
   z-index: 2;
+  animation: arcade-ready-breathe 2.4s ease-in-out infinite;
 }
 
 .arcade-tutorial-strip ~ .arcade-ready-hint {
-  top: 38px;
+  top: 43px;
+}
+
+@keyframes arcade-ready-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--arc-accent) 0%, transparent); }
+  50% { box-shadow: 0 0 18px 0 color-mix(in srgb, var(--arc-accent) 28%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-ready-hint { animation: none; }
 }
 
 .arcade-ready-hint > span {
@@ -1145,7 +1167,8 @@
 .arcade-ready-hint p {
   font-size: 11px;
   line-height: 1.35;
-  margin-top: 1px;
+  margin-top: 0;
+  white-space: normal;
   color: var(--arc-neutral-3);
 }
 
@@ -2155,7 +2178,7 @@
     display: none;
   }
   .arcade-canvas {
-    height: clamp(140px, calc(var(--arcade-viewport-height, 100dvh) - 548px), 340px);
+    --arcade-canvas-h: clamp(140px, calc(var(--arcade-viewport-height, 100dvh) - 548px), 340px);
   }
   .arcade-typing-dock {
     padding: 8px 12px;
@@ -2243,7 +2266,7 @@
     padding-block: 4px;
   }
   .is-in-game .arcade-canvas {
-    height: 144px;
+    --arcade-canvas-h: 144px;
   }
   .is-in-game .arcade-ready-hint {
     bottom: 6px;
@@ -2299,4 +2322,11 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The result heading receives programmatic focus for screen readers; it is not a control. */
+.arcade-result h2[tabindex='-1']:focus,
+.arcade-result h2[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

@@ -165,7 +165,7 @@ export function NativeGameInput({
         {machine.options.gameId === 'word-invaders'
           ? 'No Space needed · Enter fires EMP · Backspace unlocks · Esc pauses'
           : machine.options.gameId === 'key-tower'
-            ? 'No Space needed · Type lane1–lane3 between waves · Esc pauses'
+            ? 'No Space needed · Press 1, 2 or 3 between waves to build · Esc pauses'
             : 'No Space needed · Backspace edits/unlocks · Esc pauses'}
       </p>
       <p id="arcade-input-warning" role="status">
