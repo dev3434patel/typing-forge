@@ -1,0 +1,61 @@
+{
+  "id": "19-triple-error-same-position",
+  "notes": "Hand math: P=\"go\" (2). Events: q(0,err), BS(300), w(600,err), BS(900), e(1200,err), BS(1500), g(1800,ok), o(2400,ok). T=\"go\". C=2, INF=0, IF=3, F=3. denom=5 => TER=60, CER=60, UER=0. charKeys=5, correct=2 => keystrokeAccuracy=40. KSPC=(5+3)/2=4. activeDurationMs=2400ms => netWpm=2*12000/2400=10, rawWpm=5*12000/2400=25. Char times: 0,600 (s=0:2), 1200,1800 (s=1:2) => [24,24] => consistency=100.",
+  "presentedText": "go",
+  "transcribedText": "go",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "q"
+    },
+    {
+      "t": 300,
+      "kind": "backspace"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "w"
+    },
+    {
+      "t": 900,
+      "kind": "backspace"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1500,
+      "kind": "backspace"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "o"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 2,
+    "INF": 0,
+    "IF": 3,
+    "F": 3,
+    "TER": 60,
+    "CER": 60,
+    "UER": 0,
+    "KSPC": 4,
+    "keystrokeAccuracy": 40,
+    "netWpm": 10,
+    "rawWpm": 25,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

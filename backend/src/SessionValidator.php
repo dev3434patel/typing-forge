@@ -530,7 +530,14 @@ final class SessionValidator
         return $this->validate($candidate, $owner, false, true, true);
     }
 
-    public function validate(array $candidate, string $owner, bool $cloudConsent = false, bool $interim = false, bool $checkpointOnly = false): array
+    /** Evaluate §5.6 anti-cheat plausibility flags without rejecting valid replay evidence. */
+    public function assessPlausibility(array $candidate, ?array $replay = null, ?bool $ranked = null): array
+    {
+        require_once __DIR__ . '/Metrics/Plausibility.php';
+        return \SparowType\Metrics\Plausibility::assess($candidate, $replay, $ranked);
+    }
+
+    public function validate(array $candidate, string $owner, bool $cloudConsent = false, bool $interim = false, bool $checkpointOnly = false, bool $includePlausibility = false): array
     {
         self::check(($candidate['schemaVersion'] ?? null) === 3 && ($candidate['metricsVersion'] ?? null) === 'forge-v3', 'Unsupported session version.');
         self::check(is_string($candidate['clientSessionId'] ?? null) && (bool)preg_match('/^[A-Za-z0-9:_-]{1,128}$/D', $candidate['clientSessionId']), 'Invalid client session ID.');
@@ -616,9 +623,10 @@ final class SessionValidator
             return ['candidate' => $candidate, 'checkpointOnly' => true];
         }
         $keys = $this->deriveKeys($candidate, $replay['attempts']);
+        $plausibility = $includePlausibility ? $this->assessPlausibility($candidate, $replay) : null;
         // Persist canonical server projections, including the chart, rather than client chart values.
         $candidate['metrics'] = $replay['metrics']; $candidate['timeSeries'] = $replay['timeSeries']; $candidate['characters'] = $replay['characters']; $candidate['cursor'] = $replay['cursor'];
-        return ['candidate' => $candidate, 'replay' => $replay, 'metrics' => $replay['metrics'], 'timeSeries' => $replay['timeSeries'], 'comparisonKey' => $comparison, 'keySummaries' => $keys, 'learningEvidence' => $this->learningEvidence($candidate, $replay['attempts']), 'lateTargetExtension' => $late, 'personalBestEligible' => $eligible, 'payloadHash' => 'sha256:' . hash('sha256', self::stablePayload($candidate)), ...($course === null ? [] : ['course' => CourseAssessment::assess($candidate, $replay['metrics'], $course)])];
+        return ['candidate' => $candidate, 'replay' => $replay, 'metrics' => $replay['metrics'], 'timeSeries' => $replay['timeSeries'], 'comparisonKey' => $comparison, 'keySummaries' => $keys, 'learningEvidence' => $this->learningEvidence($candidate, $replay['attempts']), 'lateTargetExtension' => $late, 'personalBestEligible' => $eligible, 'payloadHash' => 'sha256:' . hash('sha256', self::stablePayload($candidate)), ...($course === null ? [] : ['course' => CourseAssessment::assess($candidate, $replay['metrics'], $course)]), ...($plausibility === null ? [] : ['plausibility' => $plausibility])];
     }
 
     private function deriveKeys(array $candidate, array $attempts): array

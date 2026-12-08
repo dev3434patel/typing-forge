@@ -1,0 +1,129 @@
+{
+  "id": "49-consistency-extreme-burst-clamped-zero",
+  "notes": "Hand math: 21 chars over 5000ms. Counts [16,1,1,1,1] => mean=4*12=48, stdev=6*12=72, CV=1.5 => clamp(1.5,0,1)=1 => consistency=0! [0,5000) has 20 keys => burstWpm=48. netWpm=21*12000/5000=50.4, rawWpm=50.4.",
+  "presentedText": "alpha bravo charlie!!",
+  "transcribedText": "alpha bravo charlie!!",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 50,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 100,
+      "kind": "char",
+      "char": "p"
+    },
+    {
+      "t": 150,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 250,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 300,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 350,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 450,
+      "kind": "char",
+      "char": "v"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 550,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 650,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 700,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 3500,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "!"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "!"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 21,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 50.4,
+    "rawWpm": 50.4,
+    "consistency": 0,
+    "burstWpm": 48
+  }
+}

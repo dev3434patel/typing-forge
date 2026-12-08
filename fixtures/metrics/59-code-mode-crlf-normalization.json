@@ -1,0 +1,115 @@
+{
+  "id": "59-code-mode-crlf-normalization",
+  "notes": "Hand math: codeMode=true, P=\"let x = 1;\\r\\nx += 2;\" normalizes CRLF to LF (18 chars: \"let x = 1;\\nx += 2;\"). Typed cleanly at step 200ms => t=0..3400ms (activeDurationMs=3400ms). C=18, INF=0, IF=0, F=0, TER=0, KSPC=1, keystrokeAccuracy=100. Credited=18 => netWpm=18*12000/3400=1080/17, rawWpm=1080/17. Full seconds s=0,1,2 each have 5 keys => consistency=100.",
+  "presentedText": "let x = 1;\r\nx += 2;",
+  "transcribedText": "let x = 1;\nx += 2;",
+  "codeMode": true,
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "="
+    },
+    {
+      "t": 1400,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "1"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": ";"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "\n"
+    },
+    {
+      "t": 2200,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2600,
+      "kind": "char",
+      "char": "+"
+    },
+    {
+      "t": 2800,
+      "kind": "char",
+      "char": "="
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 3200,
+      "kind": "char",
+      "char": "2"
+    },
+    {
+      "t": 3400,
+      "kind": "char",
+      "char": ";"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 18,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 63.529411764705884,
+    "rawWpm": 63.529411764705884,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

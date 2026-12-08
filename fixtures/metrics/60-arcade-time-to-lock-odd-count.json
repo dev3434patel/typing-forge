@@ -1,0 +1,110 @@
+{
+  "id": "60-arcade-time-to-lock-odd-count",
+  "notes": "Hand math: 3 targets: t1=\"sun\" (spawned 0, first hit 250 -> delay 250), t2=\"sky\" (spawned 1000, first hit 1180 -> delay 180), t3=\"sea\" (spawned 2000, first hit 2420 -> delay 420). Sorted delays=[180,250,420] => medianTimeToLockMs=250. Total 9 chars from t=250 to t=2920 => activeDurationMs=2670ms. C=9, INF=0, wordsCompleted=3 => netWpm=9*12000/2670, rawWpm=9*12000/2670.",
+  "presentedText": "sunskysea",
+  "transcribedText": "sunskysea",
+  "arcadeTargets": [
+    {
+      "id": "t1",
+      "word": "sun",
+      "spawnedAt": 0,
+      "completed": true
+    },
+    {
+      "id": "t2",
+      "word": "sky",
+      "spawnedAt": 1000,
+      "completed": true
+    },
+    {
+      "id": "t3",
+      "word": "sea",
+      "spawnedAt": 2000,
+      "completed": true
+    }
+  ],
+  "events": [
+    {
+      "t": 250,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t1"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "u",
+      "expected": "u",
+      "targetId": "t1"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "n",
+      "expected": "n",
+      "targetId": "t1"
+    },
+    {
+      "t": 1180,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t2"
+    },
+    {
+      "t": 1430,
+      "kind": "char",
+      "char": "k",
+      "expected": "k",
+      "targetId": "t2"
+    },
+    {
+      "t": 1680,
+      "kind": "char",
+      "char": "y",
+      "expected": "y",
+      "targetId": "t2"
+    },
+    {
+      "t": 2420,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t3"
+    },
+    {
+      "t": 2670,
+      "kind": "char",
+      "char": "e",
+      "expected": "e",
+      "targetId": "t3"
+    },
+    {
+      "t": 2920,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t3"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 9,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 40.449438202247194,
+    "rawWpm": 40.449438202247194,
+    "consistency": 66.66666666666666,
+    "burstWpm": null,
+    "wordsCompleted": 3,
+    "wordsMissed": 0,
+    "medianTimeToLockMs": 250
+  }
+}

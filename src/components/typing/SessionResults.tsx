@@ -32,6 +32,10 @@ import { ResultEvidence } from "./ResultEvidence";
 import { SessionInsightsPanel } from "@/components/analytics/SessionInsightsPanel";
 import { privateShareProjection } from "@/domain/analytics/dashboard";
 import { renderShareCard } from "@/domain/analytics/share-card";
+import {
+  formatAccuracyDisplay,
+  formatWpmDisplay,
+} from "@/domain/metrics/canonical";
 const display = (value: number | null, digits = 0) =>
   value === null ? "—" : value.toFixed(digits);
 function exportResult(result: SessionResult) {
@@ -246,7 +250,7 @@ export function SessionResults({
         <div>
           <p className="eyebrow">Words per minute</p>
           <div className="font-mono font-medium text-primary tracking-tighter text-6xl sm:text-8xl mt-3">
-            {display(m.wpm)}
+            {formatWpmDisplay(m.wpm, result.elapsedMs)}
           </div>
           <p className="text-xs text-muted-foreground mt-3">
             {config.scoringPolicy === "code"
@@ -259,7 +263,12 @@ export function SessionResults({
         <div>
           <p className="eyebrow">Input accuracy</p>
           <div className="font-mono font-medium tracking-tighter text-5xl sm:text-7xl mt-5">
-            {display(m.inputAccuracy, 1)}
+            {m.inputAccuracy === null
+              ? "—"
+              : formatAccuracyDisplay(m.inputAccuracy, {
+                  allCorrect:
+                    m.insertionAttempts > 0 && m.incorrectAttempts === 0,
+                }).replace(/%$/, "")}
             {m.inputAccuracy !== null && (
               <span className="text-2xl text-muted-foreground">%</span>
             )}
@@ -274,9 +283,22 @@ export function SessionResults({
           <h2 className="font-medium">Matched practice retest</h2>
           <p className="text-muted-foreground mt-2">
             Same passage and settings. WPM:{" "}
-            {display(sourceResult.metrics.wpm, 1)} → {display(m.wpm, 1)}. Input
-            accuracy: {display(sourceResult.metrics.inputAccuracy, 1)}% →{" "}
-            {display(m.inputAccuracy, 1)}%.
+            {formatWpmDisplay(
+              sourceResult.metrics.wpm,
+              sourceResult.elapsedMs,
+              1,
+            )}{" "}
+            → {formatWpmDisplay(m.wpm, result.elapsedMs, 1)}. Input accuracy:{" "}
+            {formatAccuracyDisplay(sourceResult.metrics.inputAccuracy, {
+              allCorrect:
+                sourceResult.metrics.insertionAttempts > 0 &&
+                sourceResult.metrics.incorrectAttempts === 0,
+            })}{" "}
+            →{" "}
+            {formatAccuracyDisplay(m.inputAccuracy, {
+              allCorrect: m.insertionAttempts > 0 && m.incorrectAttempts === 0,
+            })}
+            .
           </p>
           <p className="text-xs text-muted-foreground mt-2">
             This is a repeated passage. A change here does not establish an
@@ -436,15 +458,16 @@ export function SessionResults({
           <div className="stat-card min-w-0 !p-4" key={label}>
             <p className="stat-label">{label}</p>
             <p className="font-mono text-2xl mt-3 break-words">
-              {display(
-                value,
-                label === "Duration" ||
-                  (label === "Final accuracy" &&
-                    value !== null &&
-                    !Number.isInteger(value))
-                  ? 1
-                  : 0,
-              )}
+              {label === "Final accuracy"
+                ? value === null
+                  ? "—"
+                  : formatAccuracyDisplay(value, {
+                      allCorrect:
+                        m.incorrect === 0 && m.extra === 0 && m.missed === 0,
+                    }).replace(/%$/, "")
+                : label === "Correct-character WPM" || label === "Raw WPM"
+                  ? formatWpmDisplay(value, result.elapsedMs, 0)
+                  : display(value, label === "Duration" ? 1 : 0)}
               {["Consistency", "Final accuracy"].includes(label) &&
               value !== null ? (
                 <span className="text-sm text-muted-foreground">%</span>

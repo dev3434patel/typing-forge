@@ -1,0 +1,69 @@
+{
+  "id": "50-consistency-with-idle-middle-seconds",
+  "notes": "Hand math: 9 chars over 5000ms. Full seconds counts=[4,0,0,0,4]. Using only full seconds with >=1 keystroke (§5.2) gives [48,48] => CV=0 => consistency=100. [0,5000) has 8 keys => burstWpm=8*2.4=19.2. netWpm=9*12000/5000=21.6, rawWpm=21.6.",
+  "presentedText": "fast end!",
+  "transcribedText": "fast end!",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "f"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "s"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 4100,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 4300,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 4700,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "!"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 9,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 21.6,
+    "rawWpm": 21.6,
+    "consistency": 100,
+    "burstWpm": 19.2
+  }
+}

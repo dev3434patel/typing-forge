@@ -1,0 +1,132 @@
+{
+  "id": "23-emp-destroyed-two-partial-targets",
+  "notes": "Hand math: t1=\"comet\" (typed \"co\" at 0,500 -> EMP), t2=\"beam\" (completed at 1000,1500,2000,2500), t3=\"shield\" (typed \"sh\" at 3000,3500 -> EMP), t4=\"arc\" (completed at 4000,4500,5000). Total charKeys=11 (all correct => keystrokeAccuracy=100). Completed words: \"beam\"(4)+\"arc\"(3)=7 chars, wordsCompleted=2. activeDurationMs=5000ms => netWpm=7*12000/5000=16.8, rawWpm=11*12000/5000=26.4. P=\"beamarc\", T=\"beamarc\" => C=7, INF=0, KSPC=11/7. Full seconds s=0..4 each have 2 keys => consistency=100, burstWpm=10*2.4=24.",
+  "presentedText": "beamarc",
+  "transcribedText": "beamarc",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c",
+      "expected": "c",
+      "targetId": "t1"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "o",
+      "expected": "o",
+      "targetId": "t1"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "b",
+      "expected": "b",
+      "targetId": "t2"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "e",
+      "expected": "e",
+      "targetId": "t2"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t2"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "m",
+      "expected": "m",
+      "targetId": "t2"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "s",
+      "expected": "s",
+      "targetId": "t3"
+    },
+    {
+      "t": 3500,
+      "kind": "char",
+      "char": "h",
+      "expected": "h",
+      "targetId": "t3"
+    },
+    {
+      "t": 4000,
+      "kind": "char",
+      "char": "a",
+      "expected": "a",
+      "targetId": "t4"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "r",
+      "expected": "r",
+      "targetId": "t4"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "c",
+      "expected": "c",
+      "targetId": "t4"
+    }
+  ],
+  "arcadeTargets": [
+    {
+      "id": "t1",
+      "word": "comet",
+      "spawnedAt": 0,
+      "completed": false,
+      "destroyedByEmp": true
+    },
+    {
+      "id": "t2",
+      "word": "beam",
+      "spawnedAt": 800,
+      "completed": true
+    },
+    {
+      "id": "t3",
+      "word": "shield",
+      "spawnedAt": 2700,
+      "completed": false,
+      "destroyedByEmp": true
+    },
+    {
+      "id": "t4",
+      "word": "arc",
+      "spawnedAt": 3600,
+      "completed": true
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 7,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1.5714285714285714,
+    "keystrokeAccuracy": 100,
+    "netWpm": 16.8,
+    "rawWpm": 26.4,
+    "consistency": 100,
+    "burstWpm": 24,
+    "wordsCompleted": 2,
+    "wordsMissed": 0,
+    "medianTimeToLockMs": 250
+  }
+}

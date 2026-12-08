@@ -1,0 +1,94 @@
+{
+  "id": "43-heavy-corrections-clean-final",
+  "notes": "Hand math: P=\"hello\" (5). Each letter preceded by a typo + BS: x,BS,h, x,BS,e, x,BS,l, x,BS,l, x,BS,o at step 200ms (15 events at t=0,200,...,2800; first char at 0, last char at 2800 => activeDurationMs=2800ms). T=\"hello\". C=5, INF=0, IF=5, F=5 => denom=10 => TER=50, CER=50, UER=0. charKeys=10 (5 ok, 5 err) => keystrokeAccuracy=50. KSPC=(10+5)/5=3. netWpm=5*12000/2800=150/7, rawWpm=10*12000/2800=300/7. Char times: 0,400,600 (s=0:3), 1000,1200,1600,1800 (s=1:4) => [36,48], mean=42, stdev=6, CV=1/7 => consistency=100*(1-1/7).",
+  "presentedText": "hello",
+  "transcribedText": "hello",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 200,
+      "kind": "backspace"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 800,
+      "kind": "backspace"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 1400,
+      "kind": "backspace"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 2000,
+      "kind": "backspace"
+    },
+    {
+      "t": 2200,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 2600,
+      "kind": "backspace"
+    },
+    {
+      "t": 2800,
+      "kind": "char",
+      "char": "o"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 5,
+    "INF": 0,
+    "IF": 5,
+    "F": 5,
+    "TER": 50,
+    "CER": 50,
+    "UER": 0,
+    "KSPC": 3,
+    "keystrokeAccuracy": 50,
+    "netWpm": 21.428571428571427,
+    "rawWpm": 42.857142857142854,
+    "consistency": 85.71428571428571,
+    "burstWpm": null
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "10-pause-resume-mid-word-scalar",
+  "notes": "Hand math (§5.3 pause/resume mid-word): P=\"nebula drift\" (12 chars, wait 11 chars: \"nebula drif\" -> let P=\"nebula core\" = 11 chars). Typed at t=0,500,1000 (\"neb\"), then 3000ms pause, resumed at t=4500,5000,5500,6000,6500,7000,7500,8000 (\"ula core\"). Raw span=8000ms, pausedMs=3000ms => activeDurationMs=5000ms, active timestamps=0,500,1000,1500,...,5000. C=11, INF=0, IF=0, F=0, TER=0, CER=0, UER=0, KSPC=1, keystrokeAccuracy=100. Credited=11 => netWpm=11*12000/5000=26.4, rawWpm=26.4. Full seconds s=0..4 each have 2 keys => consistency=100. Window [0,5000) has 10 keys, (0,5000] has 10 keys => burstWpm=10*2.4=24.",
+  "presentedText": "nebula core",
+  "transcribedText": "nebula core",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "u"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 5500,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 6000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 6500,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 7000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 7500,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 8000,
+      "kind": "char",
+      "char": "e"
+    }
+  ],
+  "pausedMs": 3000,
+  "expected": {
+    "C": 11,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 26.4,
+    "rawWpm": 26.4,
+    "consistency": 100,
+    "burstWpm": 24
+  }
+}

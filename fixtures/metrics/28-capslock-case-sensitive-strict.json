@@ -1,0 +1,80 @@
+{
+  "id": "28-capslock-case-sensitive-strict",
+  "notes": "Hand math: P=\"solar flare\" (11), user types \"SOLAR FLARE\" with caseSensitive=true over t=0..2000. 10 letters mismatch case, 1 space matches => MSD=10 => INF=10, C=1, IF=0, F=0 => TER=10/11*100, UER=10/11*100, CER=0. keystrokeAccuracy=1/11*100 (only space matched). 0 words exact => netWpm=0, rawWpm=66, consistency=100.",
+  "presentedText": "solar flare",
+  "transcribedText": "SOLAR FLARE",
+  "caseSensitive": true,
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "S"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "O"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "L"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "A"
+    },
+    {
+      "t": 800,
+      "kind": "char",
+      "char": "R"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "F"
+    },
+    {
+      "t": 1400,
+      "kind": "char",
+      "char": "L"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "A"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "R"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "E"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 1,
+    "INF": 10,
+    "IF": 0,
+    "F": 0,
+    "TER": 90.9090909090909,
+    "CER": 0,
+    "UER": 90.9090909090909,
+    "KSPC": 1,
+    "keystrokeAccuracy": 9.090909090909092,
+    "netWpm": 0,
+    "rawWpm": 66,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

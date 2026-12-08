@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  formatAccuracyDisplay,
+  formatWpmDisplay,
+  fromSessionResult,
+} from "@/domain/metrics/canonical";
+import {
   inspectSessionEvidence,
   metricLedger,
   replayAtActiveTime,
@@ -334,34 +339,50 @@ function Inspection({ result }: { result: SessionResult }) {
 
 export function ResultEvidence({ result }: { result: SessionResult }) {
   const [expanded, setExpanded] = useState(false);
+  const [howMeasuredOpen, setHowMeasuredOpen] = useState(false);
   const m = result.metrics,
-    ledger = metricLedger(result);
+    ledger = metricLedger(result),
+    canonical = useMemo(() => fromSessionResult(result), [result]);
+  const formattedInputAccuracy = formatAccuracyDisplay(m.inputAccuracy, {
+    allCorrect: m.incorrectAttempts === 0,
+  });
+  const formattedFinalAccuracy = formatAccuracyDisplay(m.finalTextAccuracy, {
+    allCorrect: m.incorrect === 0 && m.extra === 0 && m.missed === 0,
+  });
+  const formattedNetWpm = formatWpmDisplay(m.wpm, result.elapsedMs, 1);
+  const formattedRawWpm = formatWpmDisplay(m.rawWpm, result.elapsedMs, 1);
   const formulas = [
     [
       "Input accuracy",
       ledger.isTargeted && m.insertionAttempts
-        ? `${m.correctAttempts} correct ÷ ${m.insertionAttempts} insertion attempts × 100 = ${value(m.inputAccuracy, "%")}`
+        ? `${m.correctAttempts} correct ÷ ${m.insertionAttempts} insertion attempts × 100 = ${formattedInputAccuracy}`
         : "No target accuracy is available.",
     ],
     [
       "Final text accuracy",
       ledger.isTargeted && ledger.finalDenominator
-        ? `${m.correct} correct ÷ ${ledger.finalDenominator} processed positions × 100 = ${value(m.finalTextAccuracy, "%")}`
+        ? `${m.correct} correct ÷ ${ledger.finalDenominator} processed positions × 100 = ${formattedFinalAccuracy}`
         : "No processed target positions.",
     ],
     [
       "Credited WPM",
       m.wpm === null
         ? "No target speed is available."
-        : `${m.creditedUnits} credited characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.wpm)} WPM`,
+        : `${m.creditedUnits} credited characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedNetWpm === "—" ? "— (< 2.0s)" : `${formattedNetWpm} WPM`}`,
     ],
     [
       "Raw WPM",
-      `${m.retainedUnits} retained characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.rawWpm)} WPM`,
+      `${m.retainedUnits} retained characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedRawWpm === "—" ? "— (< 2.0s)" : `${formattedRawWpm} WPM`}`,
     ],
     [
       "Attempt rate",
       `${m.insertionAttempts} inserted characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.attemptRate)} WPM`,
+    ],
+    [
+      "KSPC (keystrokes per character)",
+      canonical.KSPC !== null
+        ? `(${canonical.charKeystrokes} character keystrokes + ${canonical.F} fixes) ÷ ${m.retainedUnits} retained characters = ${canonical.KSPC.toFixed(2)}`
+        : "No retained characters.",
     ],
   ];
   return (
@@ -415,13 +436,70 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
         not an accuracy score or directly interchangeable with another site’s
         consistency.
       </p>
-      <button
-        className="forge-button-secondary mt-5"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? "Hide session evidence" : "Inspect session evidence"}
-      </button>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          type="button"
+          className="forge-button-secondary"
+          aria-expanded={howMeasuredOpen}
+          onClick={() => setHowMeasuredOpen(!howMeasuredOpen)}
+        >
+          How was this measured?
+        </button>
+        <button
+          type="button"
+          className="forge-button-secondary"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "Hide session evidence" : "Inspect session evidence"}
+        </button>
+      </div>
+      {howMeasuredOpen && (
+        <div
+          className="mt-5 border-t pt-5 space-y-3"
+          aria-label="Soukoreff and MacKenzie error breakdown"
+        >
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Canonical error taxonomy follows Soukoreff &amp; MacKenzie (CHI
+            2003), separating corrected errors from uncorrected errors in the
+            final text so <code>TER = CER + UER</code>. Accuracy display uses{" "}
+            <code>formatAccuracyDisplay</code> (values below 100 never round up
+            to 100%).
+          </p>
+          <dl className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <dt className="text-xs font-medium">Total Error Rate (TER)</dt>
+              <dd className="text-xs font-mono text-muted-foreground mt-1">
+                {canonical.TER.toFixed(2)}% (INF {canonical.INF} + IF{" "}
+                {canonical.IF}) ÷ {canonical.C + canonical.INF + canonical.IF}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium">
+                Corrected Error Rate (CER)
+              </dt>
+              <dd className="text-xs font-mono text-muted-foreground mt-1">
+                {canonical.CER.toFixed(2)}% ({canonical.IF} fixed errors)
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium">
+                Uncorrected Error Rate (UER)
+              </dt>
+              <dd className="text-xs font-mono text-muted-foreground mt-1">
+                {canonical.UER.toFixed(2)}% ({canonical.INF} remaining in text)
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium">KSPC</dt>
+              <dd className="text-xs font-mono text-muted-foreground mt-1">
+                {canonical.KSPC !== null ? canonical.KSPC.toFixed(2) : "—"} (C=
+                {canonical.C}, F={canonical.F})
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
       {expanded && <Inspection result={result} />}
     </section>
   );

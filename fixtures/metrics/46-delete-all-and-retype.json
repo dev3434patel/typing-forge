@@ -1,0 +1,94 @@
+{
+  "id": "46-delete-all-and-retype",
+  "notes": "Hand math: P=\"right\" (5). Typed \"wrong\" (5 wrong chars at 0,250,500,750,1000), 5 backspaces at 1100..1500 (F=5, IF=5), then \"right\" (5 correct chars at 2000,2250,2500,2750,3000). T=\"right\". C=5, INF=0, IF=5, F=5 => TER=50, CER=50, UER=0. charKeys=10, correct=5 => keystrokeAccuracy=50, KSPC=15/5=3. activeDurationMs=3000 => netWpm=20, rawWpm=40. Char times: s=0(0,250,500,750->4), s=1(1000->1), s=2(2000,2250,2500,2750->4) => [48,12,48], mean=36, var=(144+576+144)/3=288, CV=sqrt(288)/36.",
+  "presentedText": "right",
+  "transcribedText": "right",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "w"
+    },
+    {
+      "t": 250,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 1100,
+      "kind": "backspace"
+    },
+    {
+      "t": 1200,
+      "kind": "backspace"
+    },
+    {
+      "t": 1300,
+      "kind": "backspace"
+    },
+    {
+      "t": 1400,
+      "kind": "backspace"
+    },
+    {
+      "t": 1500,
+      "kind": "backspace"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 2250,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "g"
+    },
+    {
+      "t": 2750,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "t"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 5,
+    "INF": 0,
+    "IF": 5,
+    "F": 5,
+    "TER": 50,
+    "CER": 50,
+    "UER": 0,
+    "KSPC": 3,
+    "keystrokeAccuracy": 50,
+    "netWpm": 20,
+    "rawWpm": 40,
+    "consistency": 52.859547920896844,
+    "burstWpm": null
+  }
+}

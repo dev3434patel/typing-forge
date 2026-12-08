@@ -4,7 +4,11 @@ import { ArrowUpRight, Crown, ShieldCheck, Trophy } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { isBackendConfigured, accountApi } from "@/services/php-api";
-import { cohortLabel, metricLabel } from "@/services/history-model";
+import {
+  accuracyMetricLabel,
+  cohortLabel,
+  metricLabel,
+} from "@/services/history-model";
 
 interface Cohort {
   comparison_key: string;
@@ -19,6 +23,26 @@ interface RankedEntry {
   test_count: number;
   total_entries: number;
   is_own: boolean;
+  status?: "verified" | "needs_review";
+  plausibility_status?: "verified" | "needs_review";
+  needsReview?: boolean;
+  needs_review?: boolean;
+  plausibility?: {
+    verified?: boolean;
+    status?: "verified" | "needs_review";
+    flags?: { code: string; reason: string }[];
+  };
+}
+
+function isEntryNeedsReview(entry: RankedEntry): boolean {
+  return (
+    entry.needsReview === true ||
+    entry.needs_review === true ||
+    entry.status === "needs_review" ||
+    entry.plausibility_status === "needs_review" ||
+    entry.plausibility?.status === "needs_review" ||
+    entry.plausibility?.verified === false
+  );
 }
 type RankingPeriod = "alltime" | "day" | "week";
 const PERIODS: { value: RankingPeriod; label: string; explanation: string }[] =
@@ -320,12 +344,21 @@ export default function Leaderboard() {
                                 YOU
                               </span>
                             )}
+                            {isEntryNeedsReview(entry) && (
+                              <span
+                                className="ml-2 inline-flex items-center rounded border border-destructive/40 bg-destructive/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-destructive"
+                                data-testid="leaderboard-unverified-badge"
+                                title="Flagged for plausibility review"
+                              >
+                                Unverified
+                              </span>
+                            )}
                           </td>
                           <td className="px-6 py-5 font-mono text-primary text-lg">
                             {metricLabel(entry.best_wpm)}
                           </td>
                           <td className="px-6 py-5 font-mono">
-                            {metricLabel(entry.avg_accuracy)}%
+                            {accuracyMetricLabel(entry.avg_accuracy)}%
                           </td>
                           <td className="px-6 py-5 font-mono text-muted-foreground">
                             {entry.test_count}

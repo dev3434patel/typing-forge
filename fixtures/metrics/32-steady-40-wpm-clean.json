@@ -1,0 +1,129 @@
+{
+  "id": "32-steady-40-wpm-clean",
+  "notes": "Hand math: P=\"alpha bravo charlie!!\" (21 chars) at step 300ms => t=0..6000ms (activeDurationMs=6000ms). C=21, INF=0, IF=0, F=0, KSPC=1, keystrokeAccuracy=100. netWpm=21*12000/6000=42, rawWpm=42. Full seconds s=0(0,300,600,900->4), s=1(1200,1500,1800->3), s=2(2100,2400,2700->3), s=3(3000,3300,3600,3900->4), s=4(4200,4500,4800->3), s=5(5100,5400,5700->3) => counts [4,3,3,4,3,3], wpms [48,36,36,48,36,36], mean=40, var=(2*64+4*16)/6=32, CV=sqrt(32)/40 => consistency=100*(1-sqrt(32)/40). Windows: [0,5000) has 0..4800=17 keys, [1000,6000) has 1200..5700=16 keys, (1000,6000] has 1200..6000=17 keys => burstWpm=17*2.4=40.8.",
+  "presentedText": "alpha bravo charlie!!",
+  "transcribedText": "alpha bravo charlie!!",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 300,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "p"
+    },
+    {
+      "t": 900,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 2100,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 2700,
+      "kind": "char",
+      "char": "v"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 3300,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 3600,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 3900,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 4200,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 4800,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 5100,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 5400,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 5700,
+      "kind": "char",
+      "char": "!"
+    },
+    {
+      "t": 6000,
+      "kind": "char",
+      "char": "!"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 21,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 42,
+    "rawWpm": 42,
+    "consistency": 85.85786437626905,
+    "burstWpm": 40.8
+  }
+}

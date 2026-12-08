@@ -1,5 +1,6 @@
 import type { SessionRecord } from './session-repository';
 import type { SessionResult,SessionMetricValues } from '@/lib/typing-core/types';
+import { formatAccuracyDisplay } from '@/domain/metrics/canonical';
 export function sessionView(record:SessionRecord) {
   const candidate=record.candidate as SessionResult|undefined;
   const accepted=record.accepted as {metrics?:SessionMetricValues;comparisonKey?:string;eligibility?:{eligible:boolean;reasons?:string[]}}|undefined;
@@ -12,3 +13,8 @@ export function cohortLabel(key:string) {
   try {const c=JSON.parse(key);return [c.mode,c.durationMs?`${c.durationMs/1000}s`:c.words?`${c.words} words`:null,c.language,c.layout,c.method,c.policy,c.correctionPolicy,c.punctuation?'punctuation':null,c.numbers?'numbers':null,c.repeated?'repeated':null].filter(Boolean).join(' · ');} catch{return key;}
 }
 export const metricLabel=(value:number|null|undefined,digits=1)=>value===null||value===undefined||!Number.isFinite(value)?'—':value.toFixed(digits);
+export const accuracyMetricLabel=(value:number|null|undefined,allCorrect=value!==null&&value!==undefined&&value>=100)=>{
+  if(value===null||value===undefined||!Number.isFinite(value))return '—';
+  const formatted=formatAccuracyDisplay(value,{allCorrect});
+  return formatted==='100%'?'100.0':formatted.replace(/%$/,'');
+};

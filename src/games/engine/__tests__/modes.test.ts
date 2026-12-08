@@ -115,4 +115,15 @@ describe('distinct original game rules', () => {
   it.each([0, 1, 2, 3, 4])('keeps labelled modelled bot%s progress monotonic', index => {
     let last = 0; for (let at = 0; at < 180000; at += 100) { const units = botUnits(index, at, 35); expect(units).toBeGreaterThanOrEqual(last); last = units; }
   });
+  it('reuses the already-assigned nearest target after an unmatched first key without duplicating missed slots', () => {
+    const { game, advance } = fixture('word-invaders');
+    const word = game.pool.nearest()!.word;
+    advance(100); game.edit(0, 0, '#');
+    advance(100); game.edit(0, 0, word);
+    const result = game.finish().session;
+    expect(result.targetText).toBe(`${word} `);
+    expect(result.metrics.incorrectAttempts).toBe(1);
+    expect(result.metrics.inputAccuracy).toBeCloseTo(100 * word.length / (word.length + 1));
+    expect(result.metrics.correct).toBe(word.length);
+  });
 });

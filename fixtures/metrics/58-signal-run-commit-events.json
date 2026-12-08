@@ -1,0 +1,116 @@
+{
+  "id": "58-signal-run-commit-events",
+  "notes": "Hand math: Signal Run word-buffer commit mode. P=\"pulse wave sync\" (15 chars; words \"pulse\"(5),\"wave\"(4),\"sync\"(4)). Typed \"pulse\" + commit + \"wave\" + commit + \"sync\" + commit (13 char events at step 250ms => t=0..3000ms, transcribed buffer=\"pulsewavesync\"). MSD(\"pulse wave sync\",\"pulsewavesync\")=2 (the 2 omitted spaces) => INF=2, C=15-2=13, IF=0, F=0. Wait: in Signal Run each char event has expected matching target word letter => all 13 char keys correct (keystrokeAccuracy=100). All 3 words committed accurately => wordsCompleted=3, creditedWordChars=5+4+4=13 (no spaces typed) => netWpm=13*12000/3000=52, rawWpm=52. Full seconds s=0..2 each have 4 keys => consistency=100.",
+  "presentedText": "pulse wave sync",
+  "transcribedText": "pulsewavesync",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "p",
+      "expected": "p"
+    },
+    {
+      "t": 250,
+      "kind": "char",
+      "char": "u",
+      "expected": "u"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "l",
+      "expected": "l"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "s",
+      "expected": "s"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "e",
+      "expected": "e"
+    },
+    {
+      "t": 1100,
+      "kind": "commit"
+    },
+    {
+      "t": 1250,
+      "kind": "char",
+      "char": "w",
+      "expected": "w"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": "a",
+      "expected": "a"
+    },
+    {
+      "t": 1750,
+      "kind": "char",
+      "char": "v",
+      "expected": "v"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "e",
+      "expected": "e"
+    },
+    {
+      "t": 2100,
+      "kind": "commit"
+    },
+    {
+      "t": 2250,
+      "kind": "char",
+      "char": "s",
+      "expected": "s"
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "y",
+      "expected": "y"
+    },
+    {
+      "t": 2750,
+      "kind": "char",
+      "char": "n",
+      "expected": "n"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "c",
+      "expected": "c"
+    },
+    {
+      "t": 3100,
+      "kind": "commit"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 13,
+    "INF": 2,
+    "IF": 0,
+    "F": 0,
+    "TER": 13.333333333333334,
+    "CER": 0,
+    "UER": 13.333333333333334,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 52,
+    "rawWpm": 52,
+    "consistency": 100,
+    "burstWpm": null,
+    "wordsCompleted": 3,
+    "wordsMissed": 0
+  }
+}

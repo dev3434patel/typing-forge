@@ -1,0 +1,69 @@
+{
+  "id": "12-two-pauses-across-words",
+  "notes": "Hand math: P=\"one two\" (7 chars). Active times desired: 0,500,1000,1500,2000,2500,3000 (activeDurationMs=3000ms). Pause 1: [1100,3100] (2000ms), Pause 2: [4200,5700] (1500ms), total pausedMs=3500ms. Raw times: 0,500,1000, 3500,4000, 6000,6500. Active offsets: 0,500,1000,1500,2000,2500,3000 => span=3000ms. C=7, INF=0, IF=0, F=0, KSPC=1, keystrokeAccuracy=100. netWpm=7*12000/3000=28, rawWpm=28. Full seconds s=0,1,2 each have 2 keys => consistency=100, burstWpm=null.",
+  "presentedText": "one two",
+  "transcribedText": "one two",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 3500,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 4000,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 6000,
+      "kind": "char",
+      "char": "w"
+    },
+    {
+      "t": 6500,
+      "kind": "char",
+      "char": "o"
+    }
+  ],
+  "pausedMs": 3500,
+  "pauseIntervals": [
+    {
+      "startMs": 1100,
+      "endMs": 3100
+    },
+    {
+      "startMs": 4200,
+      "endMs": 5700
+    }
+  ],
+  "expected": {
+    "C": 7,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 28,
+    "rawWpm": 28,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

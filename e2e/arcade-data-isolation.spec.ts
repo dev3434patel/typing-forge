@@ -25,7 +25,7 @@ test('cross-tab arcade deletion discards the active run without resurrecting bes
   await page.keyboard.type('cannotrestore');
   expect(await page.evaluate(value => localStorage.getItem(value), key)).toBeNull();
   expect(await page.evaluate(value => localStorage.getItem(value), otherKey)).toBe('other-owner-kept');
-  await page.reload(); await expect(page.getByRole('region', { name: 'Local arcade leaderboard', exact: true })).toContainText('No local best yet.');
+  await page.reload(); await expect(page.getByRole('region', { name: 'Local arcade leaderboard', exact: true })).toContainText('No runs yet. Your first game starts the collection.');
   expect(await page.evaluate(value => localStorage.getItem(value), key)).toBeNull();
   await info.attach('arcade-owner-delete-evidence', { contentType: 'application/json', body: JSON.stringify({ sameBrowserContext: true, realStorageEvent: true, activeRunDiscarded: true, foreignOwnerPreserved: true, persistedAfterReload: false, backend: 'guest API fixture' }) });
   await other.close();

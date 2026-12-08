@@ -1,0 +1,68 @@
+{
+  "id": "42-mixed-cer-and-uer",
+  "notes": "Hand math: P=\"cat dog\" (7). Typed c(0), z(300, err1), BS(600, F=1, IF=1), a(900), t(1200), \" \"(1500), d(1800), x(2100, err2 left unfixed), g(2400) => T=\"cat dxg\" (7). MSD=1 => INF=1, C=6, IF=1, F=1. denom=6+1+1=8 => CER=1/8*100=12.5, UER=1/8*100=12.5, TER=2/8*100=25 (TER=CER+UER!). charKeys=8 (6 ok, 2 err) => keystrokeAccuracy=75. KSPC=(8+1)/7=9/7. Word \"cat \"(4) credited, \"dxg\"(0) => netWpm=4*12000/2400=20, rawWpm=8*12000/2400=40. Char times: s=0(0,300,900->3), s=1(1200,1500,1800->3) => [36,36] => consistency=100.",
+  "presentedText": "cat dog",
+  "transcribedText": "cat dxg",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 300,
+      "kind": "char",
+      "char": "z"
+    },
+    {
+      "t": 600,
+      "kind": "backspace"
+    },
+    {
+      "t": 900,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 1500,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 2100,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "g"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 6,
+    "INF": 1,
+    "IF": 1,
+    "F": 1,
+    "TER": 25,
+    "CER": 12.5,
+    "UER": 12.5,
+    "KSPC": 1.2857142857142858,
+    "keystrokeAccuracy": 75,
+    "netWpm": 20,
+    "rawWpm": 40,
+    "consistency": 100,
+    "burstWpm": null
+  }
+}

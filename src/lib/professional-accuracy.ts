@@ -1,10 +1,16 @@
 /**
  * Historical final-text report adapter (legacy-v2).
- * New results use forge-v3 from ./typing-core and label input accuracy separately.
+ * Delegates rate, consistency, median, and Soukoreff breakdown math to `@/domain/metrics/canonical`
+ * while preserving the legacy ProfessionalAccuracyReport return shape.
  */
 
+import {
+  computeCanonicalMetrics,
+  computeMedian,
+  graphemes,
+  type KeystrokeEvent,
+} from '@/domain/metrics/canonical';
 import { calculateWpm, calculateRawWpm, calculateConsistency } from './metrics-engine';
-import { graphemes } from './typing-core';
 
 export interface Keystroke {
   key: string;
@@ -170,10 +176,7 @@ function getCharType(char: string): 'letters' | 'numbers' | 'spaces' | 'punctuat
 }
 
 function calculateMedian(arr: number[]): number {
-  if (arr.length === 0) return 0;
-  const sorted = [...arr].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return computeMedian(arr) ?? 0;
 }
 
 function calculateStdDev(arr: number[]): number {
@@ -407,8 +410,25 @@ export function generateProfessionalAccuracyReport(
   // Formula: Raw WPM = (totalTypedChars / 5) / (elapsedMs / 60000)
   // Net WPM matches canonical definition: correctChars only (same as WPM in metrics-engine)
   const durationMs = durationSeconds * 1000;
+  const canonicalEvents: KeystrokeEvent[] = keystrokeLog.map((ks) =>
+    ks.key === 'Backspace' || ks.char === ''
+      ? { t: ks.timestamp, kind: 'backspace' as const }
+      : { t: ks.timestamp, kind: 'char' as const, char: ks.char, expected: ks.expected ?? null },
+  );
+  const canonicalBreakdown = computeCanonicalMetrics({
+    presentedText: isTimeBasedTest ? targetUnits.slice(0, typedUnits.length).join('') : targetText,
+    transcribedText: typedText,
+    events: canonicalEvents,
+    caseSensitive: true,
+    strictQuotes: true,
+    explicitActiveDurationMs: durationMs,
+    minWpmDurationMs: 0,
+  });
   const wpm = calculateWpm(correctChars, durationMs);
-  const rawWpm = calculateRawWpm(totalTypedChars, durationMs);
+  const rawWpm =
+    canonicalBreakdown.rawWpm !== null && typedUnits.length === canonicalBreakdown.charKeystrokes
+      ? Math.round(canonicalBreakdown.rawWpm)
+      : calculateRawWpm(totalTypedChars, durationMs);
   // Net WPM = correctChars / 5 / durationMinutes (matches computeSessionMetrics canonical definition)
   const netWpm = calculateWpm(correctChars, durationMs);
   const charsPerSecond = durationSeconds > 0 ? Math.round((totalTypedChars / durationSeconds) * 100) / 100 : 0;

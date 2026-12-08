@@ -111,29 +111,26 @@
 .live-keyboard-board {
   /* Layout only: no size or paint containment. */
   contain: layout;
+  --live-row-gap: clamp(3px, 0.6vw, 6px);
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: clamp(7px, 1.6vw, 13px);
-  background: linear-gradient(
-    160deg,
-    var(--forge-raised),
-    var(--forge-surface)
-  );
+  padding: clamp(8px, 1.7vw, 14px);
+  background-color: color-mix(in srgb, var(--forge-bg) 74%, var(--forge-surface));
   border: 1px solid var(--forge-borderStrong);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow:
-    0 4px 0 var(--forge-surface),
-    0 8px 18px rgb(0 0 0 / 9%);
+    inset 0 1px 0 rgb(255 255 255 / 4%),
+    0 2px 0 color-mix(in srgb, var(--forge-bg) 78%, black);
 }
 .live-keyboard-row {
   display: flex;
   flex-wrap: nowrap;
-  gap: clamp(2px, 0.55vw, 5px);
+  gap: clamp(3px, 0.55vw, 5px);
   width: 100%;
 }
 .live-keyboard-row + .live-keyboard-row {
-  margin-top: clamp(3px, 0.6vw, 6px);
+  margin-top: var(--live-row-gap);
 }
 .live-key {
   position: relative;
@@ -145,14 +142,48 @@
   padding: 0 1px 2px;
   border: 1px solid var(--forge-borderStrong);
   border-bottom-width: 3px;
-  border-radius: clamp(4px, 0.7vw, 7px);
-  color: var(--forge-secondary);
-  background: var(--forge-surface);
-  font: 400 clamp(10px, 1.8vw, 13px) var(--font-mono);
+  border-bottom-color: color-mix(in srgb, var(--forge-bg) 68%, black);
+  border-radius: clamp(5px, 0.75vw, 8px);
+  color: var(--forge-text);
+  background-color: var(--forge-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+  font: 500 clamp(10px, 1.8vw, 13px) var(--font-mono);
   line-height: 1;
-  transition: transform 55ms ease;
+  transition: transform 55ms ease, box-shadow 55ms ease, border-color 110ms ease, background-color 110ms ease;
+}
+.live-key:has(.live-key-label-wide) {
+  color: var(--forge-secondary);
+  background-color: color-mix(in srgb, var(--forge-surface) 90%, var(--forge-bg));
+}
+.live-key-iso-enter-top {
+  flex: var(--key-units) 1 0;
+  min-width: 0;
+  height: clamp(26px, 5.8vw, 43px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.live-key[data-iso-enter="true"] {
+  z-index: 1;
+  border-top-right-radius: 0;
+}
+.live-key[data-iso-enter="true"]::before {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: calc(100% - 1px);
+  width: calc((100% + 2px) * 1.2);
+  height: calc(100% + var(--live-row-gap) + 4px);
+  background-color: inherit;
+  background-image: inherit;
+  border: inherit;
+  border-bottom-width: 1px;
+  border-radius: clamp(5px, 0.75vw, 8px);
+  border-bottom-right-radius: 0;
+  box-shadow: inherit;
 }
 .live-key-label {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -178,17 +209,137 @@
 .live-key-label [data-selected="true"] {
   color: inherit;
 }
+/* Finger zones: distinct geometric pattern + subtle colorblind-safe Okabe-Ito tint */
+.live-key[data-finger-zone="pinky"] {
+  background-color: color-mix(in srgb, #56b4e9 9%, var(--forge-surface));
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, #56b4e9 18%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+  border-top-color: color-mix(in srgb, #56b4e9 52%, var(--forge-borderStrong));
+}
+.live-key[data-finger-zone="ring"] {
+  background-color: color-mix(in srgb, #009e73 9%, var(--forge-surface));
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, #009e73 18%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  border-top-color: color-mix(in srgb, #009e73 52%, var(--forge-borderStrong));
+}
+.live-key[data-finger-zone="middle"] {
+  background-color: color-mix(in srgb, #e69f00 9%, var(--forge-surface));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, #e69f00 24%, transparent) 0.9px,
+    transparent 1px
+  );
+  background-size: 5px 5px;
+  border-top-color: color-mix(in srgb, #e69f00 52%, var(--forge-borderStrong));
+}
+.live-key[data-finger-zone="left-index"] {
+  background-color: color-mix(in srgb, #d55e00 9%, var(--forge-surface));
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, #d55e00 18%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  border-top-color: color-mix(in srgb, #d55e00 52%, var(--forge-borderStrong));
+}
+.live-key[data-finger-zone="right-index"] {
+  background-color: color-mix(in srgb, #cc79a7 9%, var(--forge-surface));
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, #cc79a7 18%, transparent) 0 1px,
+    transparent 1px 5px
+  );
+  border-top-color: color-mix(in srgb, #cc79a7 52%, var(--forge-borderStrong));
+}
+.live-key[data-finger-zone="thumb"] {
+  background-color: color-mix(in srgb, #56b4e9 7%, var(--forge-surface));
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, #56b4e9 15%, transparent) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, #56b4e9 15%, transparent) 0 1px, transparent 1px 6px);
+  border-top-color: color-mix(in srgb, #56b4e9 46%, var(--forge-borderStrong));
+}
+/* Sequential 5-bin error-rate heatmap (matte, no glow) */
+.live-key[data-heatmap-bin="0"],
+.live-heatmap-swatch[data-heatmap-bin="0"] {
+  background-color: color-mix(in srgb, var(--forge-success) 10%, var(--forge-surface));
+  border-color: color-mix(in srgb, var(--forge-success) 38%, var(--forge-borderStrong));
+}
+.live-key[data-heatmap-bin="1"],
+.live-heatmap-swatch[data-heatmap-bin="1"] {
+  background-color: color-mix(in srgb, #e69f00 14%, var(--forge-surface));
+  border-color: color-mix(in srgb, #e69f00 45%, var(--forge-borderStrong));
+}
+.live-key[data-heatmap-bin="2"],
+.live-heatmap-swatch[data-heatmap-bin="2"] {
+  background-color: color-mix(in srgb, #e69f00 26%, var(--forge-surface));
+  border-color: color-mix(in srgb, #e69f00 68%, var(--forge-borderStrong));
+}
+.live-key[data-heatmap-bin="3"],
+.live-heatmap-swatch[data-heatmap-bin="3"] {
+  background-color: color-mix(in srgb, #d55e00 32%, var(--forge-surface));
+  border-color: color-mix(in srgb, #d55e00 78%, var(--forge-borderStrong));
+}
+.live-key[data-heatmap-bin="4"],
+.live-heatmap-swatch[data-heatmap-bin="4"] {
+  background-color: color-mix(in srgb, var(--forge-error) 36%, var(--forge-surface));
+  border-color: var(--forge-error);
+}
+.live-key-rate {
+  position: absolute;
+  bottom: 1px;
+  left: 2px;
+  right: 2px;
+  z-index: 1;
+  text-align: center;
+  font: 500 8px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--forge-secondary);
+  pointer-events: none;
+}
+.live-keyboard-board[data-heatmap="true"] .live-key-label {
+  transform: translateY(-3px);
+}
+/* Learner touch mode & enlarged expected hitbox */
+.live-keyboard-board[data-virtual-keys="true"] .live-key[data-virtual-char],
+.live-keyboard-board[data-virtual-keys="true"] .live-character {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.live-key[data-enlarge-hitbox="true"],
+.live-character[data-enlarge-hitbox="true"] {
+  z-index: 3;
+}
+.live-key-hitbox {
+  position: absolute;
+  inset: -7px -6px;
+  z-index: 3;
+  border-radius: 10px;
+  cursor: pointer;
+}
 .live-key[data-locked="true"],
 .live-character[data-locked="true"] {
   border-style: dashed;
   background: transparent;
 }
+/* Focus illumination ONLY on [data-expected-key="true"] per §6.2 */
 .live-key[data-expected-key="true"],
 .live-character[data-expected-key="true"] {
   color: var(--forge-accent);
+  background-color: color-mix(in srgb, var(--forge-accent) 14%, var(--forge-surface));
+  background-image: none;
   border-color: var(--forge-accent);
-  outline: 1px solid var(--forge-accent);
-  outline-offset: 1px;
+  border-bottom-color: color-mix(in srgb, var(--forge-accent) 62%, black);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 0 0 1px color-mix(in srgb, var(--forge-accent) 32%, transparent),
+    0 0 10px color-mix(in srgb, var(--forge-accent) 20%, transparent);
 }
 .live-key[data-shift-guide="true"] {
   color: var(--forge-accent);
@@ -199,11 +350,14 @@
   color: var(--forge-accent);
   border-color: var(--forge-accent);
 }
-.live-key[data-pressed-key="true"] {
+.live-key[data-pressed-key="true"],
+.live-character[data-pressed-key="true"] {
   /* Keep each keycap style's border geometry; the press only moves its surface. */
   color: var(--forge-accentInk);
-  background: var(--forge-accent);
+  background-color: var(--forge-accent);
+  background-image: none;
   border-color: var(--forge-accent);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 26%);
   transform: translateY(2px);
 }
 .live-key[data-pressed-key="true"] .live-key-alternate {
@@ -212,8 +366,10 @@
 .live-key[data-incorrect-key="true"],
 .live-character[data-incorrect-key="true"] {
   color: var(--forge-error);
-  background: var(--forge-errorSurface);
+  background-color: color-mix(in srgb, var(--forge-error) 18%, var(--forge-surface));
+  background-image: none;
   border-color: var(--forge-error);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--forge-error) 30%, transparent);
 }
 .live-key[data-pressed-key="true"][data-incorrect-key="true"] {
   box-shadow: inset 0 0 0 1px var(--forge-error);
@@ -221,12 +377,15 @@
 .live-key-home {
   position: absolute;
   bottom: 4px;
-  width: 24%;
-  max-width: 10px;
+  width: 26%;
+  max-width: 11px;
   height: 2px;
-  border-radius: 1px;
+  border-radius: 99px;
   background: currentColor;
-  opacity: 0.7;
+  opacity: 0.75;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 45%),
+    0 -0.5px 0 rgb(255 255 255 / 20%);
 }
 .live-key-mastered {
   position: absolute;
@@ -324,6 +483,31 @@
 .live-legend-error {
   background: var(--forge-error);
 }
+.live-keyboard-heatmap-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.live-heatmap-bin-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.live-heatmap-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--forge-borderStrong);
+  border-radius: 2px;
+}
+.live-heatmap-count,
+.live-heatmap-totals,
+.live-keyboard-zone-legend {
+  color: var(--forge-secondary);
+  font-family: var(--font-mono);
+}
 .live-keyboard[data-reduced-motion="true"] .live-key {
   transition: none;
   transform: none;
@@ -343,12 +527,14 @@
     margin-bottom: 4px;
   }
   .live-keyboard-board {
+    --live-row-gap: 4px;
     padding: 10px;
   }
   .live-keyboard-row + .live-keyboard-row {
-    margin-top: 4px;
+    margin-top: var(--live-row-gap);
   }
-  .live-keyboard .live-keyboard-board .live-key {
+  .live-keyboard .live-keyboard-board .live-key,
+  .live-keyboard .live-keyboard-board .live-key-iso-enter-top {
     height: clamp(26px, 3.6svh, 43px);
     font-size: clamp(11px, 1.5svh, 13px);
   }
@@ -368,10 +554,11 @@
     margin-top: 4px;
   }
   .live-keyboard-board {
+    --live-row-gap: 3px;
     padding: 8px;
   }
   .live-keyboard-row + .live-keyboard-row {
-    margin-top: 3px;
+    margin-top: var(--live-row-gap);
   }
 }
 @media (prefers-reduced-motion: reduce) {

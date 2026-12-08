@@ -293,7 +293,11 @@ final class RaceService
                 return $this->settle($room, $now);
             }
             if ((bool) $previous['finalized']) {
-                if ($finish) $this->data->commitValidated($user, $candidate, $validated, ['raceId' => $room['id'], 'personalBestEligible' => false]);
+                if ($finish) {
+                    require_once __DIR__ . '/Metrics/Plausibility.php';
+                    $racePlausibility = \SparowType\Metrics\Plausibility::assess($candidate, $validated['replay'] ?? null, true);
+                    $this->data->commitValidated($user, $candidate, $validated, ['raceId' => $room['id'], 'personalBestEligible' => false, 'plausibility' => $racePlausibility]);
+                }
                 return $this->settle($room, $now);
             }
             if (!$finish && count($events) <= (int) $previous['sequence']) return $this->settle($room, $now);
@@ -318,9 +322,12 @@ final class RaceService
         $progress = min(100.0, $correct / strlen($room['expected_text']) * 100);
         $exact = $finish && $replay['finalText'] === $room['expected_text'] && $now <= $deadline;
         if ($finish) {
+            require_once __DIR__ . '/Metrics/Plausibility.php';
+            $racePlausibility = \SparowType\Metrics\Plausibility::assess($candidate, $replay, true);
             $this->data->commitValidated($user, $candidate, $validated, [
                 'raceId' => $room['id'], 'elapsedMs' => $scoreElapsed, 'metrics' => $metrics, 'timeSeries' => $replay['timeSeries'],
                 'finishedAtWall' => $now, 'personalBestEligible' => false,
+                'plausibility' => $racePlausibility,
                 'eligibility' => ['eligible' => false, 'reasons' => ['race-outcomes-have-a-separate-comparison'], 'verification' => 'php-race-replayed'],
             ]);
         }

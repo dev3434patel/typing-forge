@@ -1,0 +1,85 @@
+{
+  "id": "11-pause-resume-mid-word-intervals",
+  "notes": "Hand math (§5.3 pauseIntervals): Same 11-char run \"nebula core\" with explicit pauseIntervals=[{startMs:1200, endMs:4200}] (3000ms). Active timestamps=0,500,1000,1500,...,5000 => activeDurationMs=5000ms. Exact match with scalar pausedMs: netWpm=26.4, rawWpm=26.4, consistency=100, burstWpm=24.",
+  "presentedText": "nebula core",
+  "transcribedText": "nebula core",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "n"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 4500,
+      "kind": "char",
+      "char": "u"
+    },
+    {
+      "t": 5000,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 5500,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 6000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 6500,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 7000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 7500,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 8000,
+      "kind": "char",
+      "char": "e"
+    }
+  ],
+  "pausedMs": 3000,
+  "pauseIntervals": [
+    {
+      "startMs": 1200,
+      "endMs": 4200
+    }
+  ],
+  "expected": {
+    "C": 11,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 26.4,
+    "rawWpm": 26.4,
+    "consistency": 100,
+    "burstWpm": 24
+  }
+}

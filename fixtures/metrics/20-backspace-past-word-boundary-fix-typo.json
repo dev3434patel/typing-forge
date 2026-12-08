@@ -1,0 +1,86 @@
+{
+  "id": "20-backspace-past-word-boundary-fix-typo",
+  "notes": "Hand math (§5.3 backspace past word boundary): P=\"cat dog\" (7). Typed c(0,ok), x(300,err), t(600,ok), \" \"(900,ok), then 3 backspaces at 1100,1300,1500 deleting \" \"(ok), \"t\"(ok), \"x\"(err -> IF=1), then typed a(1800), t(2100), \" \"(2400), d(2700), o(3000), g(3300). T=\"cat dog\". C=7, INF=0, IF=1 (only \"x\" was an error!), F=3. denom=7+0+1=8 => TER=12.5, CER=12.5, UER=0. charKeys=10 (9 ok, 1 err) => keystrokeAccuracy=90. KSPC=(10+3)/7=13/7. activeDurationMs=3300ms => netWpm=7*12000/3300=280/11, rawWpm=10*12000/3300=400/11. Full seconds s=0 (0,300,600,900 -> 4), s=1 (1800 -> 1), s=2 (2100,2400,2700 -> 3) => counts [4,1,3], wpms [48,12,36], mean=32, var=((256+400+16)/3)=224, CV=sqrt(224)/32 => consistency=100*(1-sqrt(224)/32).",
+  "presentedText": "cat dog",
+  "transcribedText": "cat dog",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 300,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 600,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 900,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1100,
+      "kind": "backspace"
+    },
+    {
+      "t": 1300,
+      "kind": "backspace"
+    },
+    {
+      "t": 1500,
+      "kind": "backspace"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 2100,
+      "kind": "char",
+      "char": "t"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2700,
+      "kind": "char",
+      "char": "d"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 3300,
+      "kind": "char",
+      "char": "g"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 7,
+    "INF": 0,
+    "IF": 1,
+    "F": 3,
+    "TER": 12.5,
+    "CER": 12.5,
+    "UER": 0,
+    "KSPC": 1.8571428571428572,
+    "keystrokeAccuracy": 90,
+    "netWpm": 25.454545454545453,
+    "rawWpm": 36.36363636363637,
+    "consistency": 53.22928266532574,
+    "burstWpm": null
+  }
+}

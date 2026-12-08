@@ -1,0 +1,72 @@
+{
+  "id": "62-arcade-per-code-median-latency",
+  "notes": "Hand math: P=\"asa dad\" (7 chars). Events: a(0,KeyA), s(200,KeyS -> delta 200), a(500,KeyA -> delta 300), \" \"(900,Space -> delta 400), d(1200,KeyD -> delta 300), a(1600,KeyA -> delta 400), d(2100,KeyD -> delta 500). Per-code deltas: KeyA=[300,400]->350, KeyD=[300,500]->400, KeyS=[200]->200, Space=[400]->400. activeDurationMs=2100ms => netWpm=7*12000/2100=40, rawWpm=40. Full seconds s=0(4), s=1(2) => [48,24], mean=36, stdev=12, CV=1/3 => consistency=66.66666666666667.",
+  "presentedText": "asa dad",
+  "transcribedText": "asa dad",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a",
+      "code": "KeyA"
+    },
+    {
+      "t": 200,
+      "kind": "char",
+      "char": "s",
+      "code": "KeyS"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "a",
+      "code": "KeyA"
+    },
+    {
+      "t": 900,
+      "kind": "char",
+      "char": " ",
+      "code": "Space"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "d",
+      "code": "KeyD"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "a",
+      "code": "KeyA"
+    },
+    {
+      "t": 2100,
+      "kind": "char",
+      "char": "d",
+      "code": "KeyD"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 7,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 40,
+    "rawWpm": 40,
+    "consistency": 66.66666666666666,
+    "burstWpm": null,
+    "perCodeMedianLatencyMs": {
+      "KeyA": 350,
+      "KeyD": 400,
+      "KeyS": 200,
+      "Space": 400
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "48-consistency-mild-variation",
+  "notes": "Hand math: 21 chars over 4000ms. Full seconds s=0..3 have counts [4,5,6,5] => wpms [48,60,72,60], mean=60, var=(144+0+144+0)/4=72, stdev=sqrt(72), CV=sqrt(72)/60 => consistency=100*(1-sqrt(72)/60). netWpm=21*12000/4000=63, rawWpm=63.",
+  "presentedText": "alpha bravo charlie!!",
+  "transcribedText": "alpha bravo charlie!!",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 250,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 500,
+      "kind": "char",
+      "char": "p"
+    },
+    {
+      "t": 750,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 1400,
+      "kind": "char",
+      "char": "b"
+    },
+    {
+      "t": 1600,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 1800,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "v"
+    },
+    {
+      "t": 2150,
+      "kind": "char",
+      "char": "o"
+    },
+    {
+      "t": 2300,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2450,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 2600,
+      "kind": "char",
+      "char": "h"
+    },
+    {
+      "t": 2750,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 3000,
+      "kind": "char",
+      "char": "r"
+    },
+    {
+      "t": 3200,
+      "kind": "char",
+      "char": "l"
+    },
+    {
+      "t": 3400,
+      "kind": "char",
+      "char": "i"
+    },
+    {
+      "t": 3600,
+      "kind": "char",
+      "char": "e"
+    },
+    {
+      "t": 3800,
+      "kind": "char",
+      "char": "!"
+    },
+    {
+      "t": 4000,
+      "kind": "char",
+      "char": "!"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 21,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 63,
+    "rawWpm": 63,
+    "consistency": 85.85786437626905,
+    "burstWpm": null
+  }
+}

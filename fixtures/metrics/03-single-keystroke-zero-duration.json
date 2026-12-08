@@ -1,0 +1,29 @@
+{
+  "id": "03-single-keystroke-zero-duration",
+  "notes": "Hand math: P=\"a\", T=\"a\", 1 char event at t=100. C=1, INF=0, IF=0, F=0 => TER=0, CER=0, UER=0. KSPC=1/1=1. keystrokeAccuracy=1/1*100=100. Only 1 char keystroke => activeDurationMs=0 < 2000 => netWpm=null, rawWpm=null, consistency=null, burstWpm=null.",
+  "presentedText": "a",
+  "transcribedText": "a",
+  "events": [
+    {
+      "t": 100,
+      "kind": "char",
+      "char": "a"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 1,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": null,
+    "rawWpm": null,
+    "consistency": null,
+    "burstWpm": null
+  }
+}

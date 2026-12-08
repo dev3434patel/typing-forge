@@ -59,7 +59,7 @@ final class DataService
         Security::owner($body, $user['id']);
         $version = $body['expectedVersion'] ?? null;
         if (!is_int($version) || $version < 0) throw new ApiException(422, 'version', 'A nonnegative preference version is required.');
-        $patch = $this->preferencePatch($body['patch'] ?? null);
+        $patch = $this->preferencePatch($body['patch'] ?? null, $user['id']);
         $this->db->beginTransaction();
         try {
             $this->lockOwner($user['id']);
@@ -69,6 +69,9 @@ final class DataService
                 return $current + ['conflict' => true];
             }
             $values = array_replace((array) $current['preferences'], $patch);
+            if (array_key_exists('arcadeProgression', $values) && $values['arcadeProgression'] === null) {
+                unset($values['arcadeProgression']);
+            }
             $statement = $this->db->prepare('INSERT INTO user_preferences(user_id,preferences_json,version) VALUES(?,?,1) ON DUPLICATE KEY UPDATE preferences_json=VALUES(preferences_json),version=version+1,updated_at=CURRENT_TIMESTAMP(3)');
             $statement->execute([$user['id'], Database::json($values ?: new \stdClass())]);
             $this->db->commit();
@@ -198,12 +201,16 @@ final class DataService
                 foreach ($candidate['events'] as $event) if ($event['provenance'] !== 'keyboard') { $reasons[] = 'assisted-or-composition-input'; break; }
             }
             $learning = in_array($config['mode'], ['learn', 'learning'], true) && ($config['privacy'] ?? null) !== 'private-custom' ? ($validated['learningEvidence'] ?? null) : null;
+            require_once __DIR__ . '/Metrics/Plausibility.php';
+            $effectiveRanked = isset($overrides['eligibility']['eligible']) ? ((bool) $overrides['eligibility']['eligible']) : $ranked;
+            $plausibility = $overrides['plausibility'] ?? ($validated['plausibility'] ?? \SparowType\Metrics\Plausibility::assess($candidate, $validated['replay'] ?? null, $effectiveRanked));
             $accepted = array_replace([
                 'schemaVersion' => 3, 'metricsVersion' => 'forge-v3', 'clientSessionId' => $clientId,
                 'payloadHash' => $hash, 'mode' => $config['mode'], 'comparisonKey' => $validated['comparisonKey'],
                 'elapsedMs' => $candidate['elapsedMs'], 'metrics' => $validated['metrics'], 'timeSeries' => $validated['timeSeries'],
                 'personalBestEligible' => $validated['personalBestEligible'], 'finishedAtWall' => $candidate['finishedAtWall'],
                 'eligibility' => ['eligible' => $ranked, 'reasons' => $reasons, 'verification' => 'php-replayed', 'automationRisk' => 'Browser transcripts cannot prove human input.'],
+                'plausibility' => $plausibility,
                 'challengeId' => $challengeId, 'learningEvidence' => $learning, 'acceptedAt' => Database::iso(Database::timestamp()),
                 ...(isset($validated['course']) ? ['course' => $validated['course']] : []),
             ], $overrides);
@@ -247,6 +254,7 @@ final class DataService
             $raceEvidence = $this->db->prepare('UPDATE race_outcomes SET transcript_events=NULL WHERE user_id=? AND client_session_id=?');
             $raceEvidence->execute([$user['id'], $clientId]);
             $this->clearArenaEvidence('UPDATE arena_members SET events_json=NULL,evidence_json=NULL WHERE user_id=? AND client_session_id=?', [$user['id'], $clientId]);
+            $this->pruneArcadeProgressionSession($user['id'], $clientId);
             $this->bumpVersion($user['id']);
             $this->db->commit();
             return ['deleted' => true];
@@ -299,19 +307,29 @@ final class DataService
             $where .= ' AND s.created_at>=?';
             $params[] = $start;
         }
-        $sql = 'WITH scores AS (SELECT s.user_id,u.handle,MAX(s.wpm) best_wpm,AVG(s.input_accuracy) avg_accuracy,COUNT(*) test_count FROM typing_sessions s JOIN users u ON u.id=s.user_id WHERE '.$where.' GROUP BY s.user_id,u.handle), ranked AS (SELECT RANK() OVER(ORDER BY best_wpm DESC,avg_accuracy DESC) position,scores.*,COUNT(*) OVER() total_entries FROM scores) SELECT * FROM ranked ORDER BY best_wpm DESC,avg_accuracy DESC,handle ASC,user_id ASC LIMIT ? OFFSET ?';
+        $sql = 'WITH scores AS (SELECT s.user_id,u.handle,MAX(s.wpm) best_wpm,AVG(s.input_accuracy) avg_accuracy,COUNT(*) test_count,MAX(CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(s.accepted_json,\'$.plausibility.status\'))=\'needs_review\' THEN 1 ELSE 0 END) needs_review FROM typing_sessions s JOIN users u ON u.id=s.user_id WHERE '.$where.' GROUP BY s.user_id,u.handle), ranked AS (SELECT RANK() OVER(ORDER BY best_wpm DESC,avg_accuracy DESC) position,scores.*,COUNT(*) OVER() total_entries FROM scores) SELECT * FROM ranked ORDER BY best_wpm DESC,avg_accuracy DESC,handle ASC,user_id ASC LIMIT ? OFFSET ?';
         $statement = $this->db->prepare($sql);
         foreach ($params as $index => $parameter) $statement->bindValue($index + 1, $parameter);
         $statement->bindValue(count($params) + 1, $limit, PDO::PARAM_INT);
         $statement->bindValue(count($params) + 2, $offset, PDO::PARAM_INT);
         $statement->execute();
         $rows = $statement->fetchAll();
-        $entries = array_map(static fn(array $row): array => [
-            'position' => (int) $row['position'], 'user_id' => $row['user_id'], 'handle' => $row['handle'],
-            'best_wpm' => (float) $row['best_wpm'], 'avg_accuracy' => (float) $row['avg_accuracy'],
-            'test_count' => (int) $row['test_count'], 'total_entries' => (int) $row['total_entries'],
-            'is_own' => $row['user_id'] === ($user['id'] ?? null),
-        ], $rows);
+        require_once __DIR__ . '/Metrics/Plausibility.php';
+        $entries = array_map(static function (array $row) use ($user): array {
+            $bestWpm = (float) $row['best_wpm'];
+            $capCheck = \SparowType\Metrics\Plausibility::assess(['wpm' => $bestWpm, 'ranked' => true]);
+            $needsReview = ((int) ($row['needs_review'] ?? 0) === 1) || ($capCheck['status'] === 'needs_review');
+            $status = $needsReview ? 'needs_review' : 'verified';
+            return [
+                'position' => (int) $row['position'], 'user_id' => $row['user_id'], 'handle' => $row['handle'],
+                'best_wpm' => $bestWpm, 'avg_accuracy' => (float) $row['avg_accuracy'],
+                'test_count' => (int) $row['test_count'], 'total_entries' => (int) $row['total_entries'],
+                'is_own' => $row['user_id'] === ($user['id'] ?? null),
+                'status' => $status,
+                'needsReview' => $needsReview,
+                'plausibility' => ['verified' => !$needsReview, 'status' => $status],
+            ];
+        }, $rows);
         $total = $rows ? (int) $rows[0]['total_entries'] : 0;
         if (!$rows && $offset > 0) {
             $count = $this->db->prepare('SELECT COUNT(DISTINCT s.user_id) FROM typing_sessions s WHERE '.$where);
@@ -392,9 +410,42 @@ final class DataService
         return (int) $value;
     }
 
-    private function preferencePatch(mixed $patch): array
+    private function pruneArcadeProgressionSession(string $owner, string $clientId): void
     {
-        if (!is_array($patch) || array_is_list($patch) && $patch !== [] || strlen(Database::json($patch)) > 32768) throw new ApiException(422, 'preferences', 'Preference patch must be an object under 32 KB.');
+        $prefRow = $this->db->prepare('SELECT preferences_json FROM user_preferences WHERE user_id=? FOR UPDATE');
+        $prefRow->execute([$owner]);
+        $raw = $prefRow->fetchColumn();
+        if (!is_string($raw) || !str_contains($raw, $clientId)) return;
+        $decoded = Database::decode($raw);
+        if (!is_array($decoded) || !is_array($decoded['arcadeProgression'] ?? null)) return;
+        $prog = $decoded['arcadeProgression'];
+        $changed = false;
+        if (is_array($prog['runHistory'] ?? null)) {
+            $filtered = array_values(array_filter($prog['runHistory'], static fn(mixed $item): bool => !is_array($item) || ($item['runId'] ?? null) !== $clientId));
+            if (count($filtered) !== count($prog['runHistory'])) { $prog['runHistory'] = $filtered; $changed = true; }
+        }
+        foreach (['personalBests', 'pbGhosts'] as $mapKey) {
+            if (!is_array($prog[$mapKey] ?? null)) continue;
+            foreach ($prog[$mapKey] as $slot => $entry) {
+                if (is_array($entry) && ($entry['runId'] ?? null) === $clientId) {
+                    unset($prog[$mapKey][$slot]);
+                    $changed = true;
+                }
+            }
+        }
+        if (!$changed) return;
+        $decoded['arcadeProgression'] = $prog;
+        $update = $this->db->prepare('UPDATE user_preferences SET preferences_json=?,version=version+1,updated_at=CURRENT_TIMESTAMP(3) WHERE user_id=?');
+        $update->execute([Database::json($decoded), $owner]);
+    }
+
+    private function preferencePatch(mixed $patch, string $ownerId = ''): array
+    {
+        $hasArcade = is_array($patch) && array_key_exists('arcadeProgression', $patch);
+        $maxBytes = $hasArcade ? 524288 : 32768;
+        if (!is_array($patch) || array_is_list($patch) && $patch !== [] || strlen(Database::json($patch)) > $maxBytes) {
+            throw new ApiException(422, 'preferences', $hasArcade ? 'Arcade progression patch must be an object under 512 KB.' : 'Preference patch must be an object under 32 KB.');
+        }
         $enum = [
             'theme' => ['sparow-dark','sparow-light','graphite','midnight-blue','ember','mono-ink','paper','aurora','skyline','lavender','rose','citrus','mint','ocean','peach','iris','forge-amber','orchid','ice','sand','high-contrast'],
             'language' => ['en','es','fr','de','pt','it','ru','hi','ar','gu-Latn'],
@@ -405,6 +456,12 @@ final class DataService
         $numbers = ['targetWpm'=>[10,200], 'fontSize'=>[18,40], 'volume'=>[0,1], 'dailyGoalMinutes'=>[1,120]];
         $booleans = ['smoothCaret','sound','reducedMotion','liveStats','focusMode','paceCaret','showKeyboard','showFingerGuide'];
         foreach ($patch as $key => $value) {
+            if ($key === 'arcadeProgression') {
+                if ($value !== null) {
+                    $patch[$key] = $this->validateArcadeProgression($value, $ownerId);
+                }
+                continue;
+            }
             if ($key === 'theme') {
                 if ($value === 'forge-dark') $patch[$key] = $value = 'sparow-dark';
                 if ($value === 'forge-light') $patch[$key] = $value = 'sparow-light';
@@ -415,5 +472,52 @@ final class DataService
             throw new ApiException(422, 'preferences', 'Invalid preference: '.(string) $key.'.');
         }
         return $patch;
+    }
+
+    private function validateArcadeProgression(mixed $value, string $ownerId): array
+    {
+        if (!is_array($value) || array_is_list($value)) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade progression payload must be an object.');
+        }
+        if (($value['schemaVersion'] ?? null) !== 1 || ($value['ownerId'] ?? null) !== $ownerId) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade progression schema version or owner does not match this account.');
+        }
+        $updatedAt = $value['updatedAt'] ?? null;
+        if ((!is_int($updatedAt) && !is_float($updatedAt)) || !is_finite((float) $updatedAt) || $updatedAt < 0) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade progression timestamp must be nonnegative.');
+        }
+        foreach (['personalBests' => 64, 'pbGhosts' => 64, 'achievements' => 32, 'cosmeticPreferences' => 16] as $mapField => $limit) {
+            if (!is_array($value[$mapField] ?? null) || count($value[$mapField]) > $limit) {
+                throw new ApiException(422, 'arcade-progression', 'Invalid arcade progression field: '.$mapField.'.');
+            }
+        }
+        if (!is_array($value['runHistory'] ?? null) || !array_is_list($value['runHistory']) || count($value['runHistory']) > 360) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade run history exceeds bounds.');
+        }
+        if (!is_array($value['historicalWeakKeys'] ?? null) || !array_is_list($value['historicalWeakKeys']) || count($value['historicalWeakKeys']) > 32) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade weak-key list exceeds bounds.');
+        }
+        $streak = $value['dailyStreak'] ?? null;
+        if (!is_array($streak) || ($streak['notificationsEnabled'] ?? null) !== false) {
+            throw new ApiException(422, 'arcade-progression', 'Arcade daily streak state is invalid.');
+        }
+        foreach ($value['pbGhosts'] as $ghost) {
+            if (!is_array($ghost) || !is_array($ghost['keystrokeLog'] ?? null) || !array_is_list($ghost['keystrokeLog']) || count($ghost['keystrokeLog']) > 2500) {
+                throw new ApiException(422, 'arcade-progression', 'Arcade PB ghost log exceeds bounds.');
+            }
+        }
+        return [
+            'schemaVersion' => 1,
+            'ownerId' => $ownerId,
+            'updatedAt' => $updatedAt,
+            'personalBests' => $value['personalBests'] ?: new \stdClass(),
+            'pbGhosts' => $value['pbGhosts'] ?: new \stdClass(),
+            'runHistory' => $value['runHistory'],
+            'historicalWeakKeys' => $value['historicalWeakKeys'],
+            'dailyStreak' => $streak,
+            'achievements' => $value['achievements'] ?: new \stdClass(),
+            'cosmeticPreferences' => $value['cosmeticPreferences'] ?: new \stdClass(),
+            'lastSyncedAt' => (int) floor(microtime(true) * 1000),
+        ];
     }
 }

@@ -1,0 +1,57 @@
+{
+  "id": "18-double-error-same-position",
+  "notes": "Hand math (§5.3 error then correct same position twice): P=\"cat\" (3). Events: c(0), x(400, err1), BS(800, F=1,IF=1), z(1200, err2), BS(1600, F=2,IF=2), a(2000), t(2400). T=\"cat\". C=3, INF=0, IF=2, F=2. denom=3+0+2=5 => TER=2/5*100=40, CER=40, UER=0. charKeystrokes=5 (c,x,z,a,t), correct=3 => keystrokeAccuracy=60. KSPC=(5+2)/3=7/3. activeDurationMs=2400ms => netWpm=3*12000/2400=15, rawWpm=5*12000/2400=25. Char times: 0,400 (s=0:2), 1200 (s=1:1) for fullSeconds=2 => [24,12], mean=18, stdev=6, CV=1/3 => consistency=66.66666666666667.",
+  "presentedText": "cat",
+  "transcribedText": "cat",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "c"
+    },
+    {
+      "t": 400,
+      "kind": "char",
+      "char": "x"
+    },
+    {
+      "t": 800,
+      "kind": "backspace"
+    },
+    {
+      "t": 1200,
+      "kind": "char",
+      "char": "z"
+    },
+    {
+      "t": 1600,
+      "kind": "backspace"
+    },
+    {
+      "t": 2000,
+      "kind": "char",
+      "char": "a"
+    },
+    {
+      "t": 2400,
+      "kind": "char",
+      "char": "t"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 3,
+    "INF": 0,
+    "IF": 2,
+    "F": 2,
+    "TER": 40,
+    "CER": 40,
+    "UER": 0,
+    "KSPC": 2.3333333333333335,
+    "keystrokeAccuracy": 60,
+    "netWpm": 15,
+    "rawWpm": 25,
+    "consistency": 66.66666666666666,
+    "burstWpm": null
+  }
+}

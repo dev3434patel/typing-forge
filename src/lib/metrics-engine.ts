@@ -1,8 +1,14 @@
 /**
  * Legacy v2 adapters retained for historical records and old consumers.
- * New sessions and validation use ./typing-core (forge-v3). These records do not
- * contain normalized edit evidence or a reliable full session duration.
+ * Delegates shared rate, consistency, and keystroke breakdown math to `@/domain/metrics/canonical`
+ * while preserving the legacy-v2 return contract.
  */
+import {
+  computeCanonicalMetrics,
+  computeSeriesConsistency,
+  computeWpmRate,
+  type KeystrokeEvent,
+} from '@/domain/metrics/canonical';
 
 export interface KeystrokeRecord {
   user_id?: string;
@@ -59,19 +65,17 @@ const WPM_WINDOW_SIZE_MS = 5000;
 const WPM_WINDOW_STEP_MS = 1000;
 
 /**
- * Calculate WPM from correct characters and elapsed time
+ * Calculate WPM from correct characters and elapsed time via canonical rate helper.
  * Formula: (correctChars / 5) / (elapsedMs / 60000)
  */
 export function calculateWpm(correctChars: number, elapsedMs: number): number {
-  if (!Number.isFinite(correctChars) || !Number.isFinite(elapsedMs) || correctChars < 0 || elapsedMs <= 0) return 0;
-  const durationMinutes = elapsedMs / 60000;
-  const words = correctChars / 5;
-  const value = words / durationMinutes;
-  return Number.isFinite(value) ? Math.round(value) : 0;
+  if (!Number.isFinite(correctChars) || correctChars < 0) return 0;
+  const value = computeWpmRate(correctChars, elapsedMs, 0);
+  return value !== null ? Math.round(value) : 0;
 }
 
 /**
- * Calculate Raw WPM from total typed characters
+ * Calculate Raw WPM from total typed characters via canonical rate helper.
  * Formula: (totalTypedChars / 5) / (elapsedMs / 60000)
  */
 export function calculateRawWpm(totalTypedChars: number, elapsedMs: number): number {
@@ -115,30 +119,32 @@ export function calculateAccuracy(
 }
 
 /**
- * Calculate consistency from WPM windows
- * Formula: 100 - (CV * 100) where CV = std(wpmWindows) / mean(wpmWindows)
- * Clamped to [0, 100]
+ * Calculate consistency from WPM windows via canonical CV consistency helper.
+ * Formula: 100 * (1 - clamp(CV, 0, 1)) where CV = std(wpmWindows) / mean(wpmWindows)
  */
 export function calculateConsistency(wpmWindows: number[]): number {
   if (wpmWindows.length < 2) return 100;
+  const score = computeSeriesConsistency(wpmWindows);
+  if (score === null) return 100;
+  return Number.isFinite(score) ? Math.round(score * 10) / 10 : 0;
+}
 
-  // Zero activity is observed time, and must remain in the rhythm calculation.
-  const validWpms = wpmWindows.filter(w => w >= 0 && Number.isFinite(w));
-  if (validWpms.length < 2) return 100;
-
-  const mean = validWpms.reduce((a, b) => a + b, 0) / validWpms.length;
-  if (mean <= 0) return 0;
-
-  const variance = validWpms.reduce((sum, wpm) => sum + Math.pow(wpm - mean, 2), 0) / validWpms.length;
-  const stdDev = Math.sqrt(variance);
-
-  // Coefficient of Variation
-  const cv = stdDev / mean;
-
-  // Convert to 0-100 scale (100 = perfectly consistent)
-  const consistency = Math.max(0, Math.min(100, 100 - (cv * 100)));
-
-  return Number.isFinite(consistency) ? Math.round(consistency * 10) / 10 : 0;
+export function keystrokeRecordsToCanonicalEvents(keystrokes: readonly KeystrokeRecord[]): KeystrokeEvent[] {
+  const events: KeystrokeEvent[] = [];
+  for (const ks of keystrokes) {
+    if (ks.event_type !== 'keydown') continue;
+    if (ks.is_backspace) {
+      events.push({ t: ks.timestamp_ms, kind: 'backspace' });
+    } else if (ks.char_typed) {
+      events.push({
+        t: ks.timestamp_ms,
+        kind: 'char',
+        char: ks.char_typed,
+        expected: ks.char_expected || null,
+      });
+    }
+  }
+  return events;
 }
 
 /**
@@ -269,9 +275,19 @@ export function computeSessionMetrics(
 
   const totalTypedChars = finalTypedText.length;
 
-  // Count backspaces
+  // Count backspaces via canonical event projection
+  const canonicalEvents = keystrokeRecordsToCanonicalEvents(keystrokes);
+  const canonicalSummary = computeCanonicalMetrics({
+    presentedText: isTimeBasedTest ? targetText.slice(0, finalTypedText.length) : targetText,
+    transcribedText: finalTypedText,
+    events: canonicalEvents,
+    caseSensitive: true,
+    strictQuotes: true,
+    explicitActiveDurationMs: Math.max(0, durationMs),
+    minWpmDurationMs: 0,
+  });
   const backspaceCount = keystrokes.filter(ks => ks.is_backspace).length;
-  const backspaceUsed = backspaceCount > 0;
+  const backspaceUsed = canonicalSummary.F > 0 || backspaceCount > 0;
 
   // Calculate WPM windows for consistency
   const wpmWindows = calculateWpmWindows(keystrokes);

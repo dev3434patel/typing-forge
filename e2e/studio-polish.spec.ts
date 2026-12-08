@@ -5,9 +5,13 @@ import axe from 'axe-core';
 import { settlePageVisuals, focusTyping } from './helpers';
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('sparowtype.opening-animation.enabled', 'false')); });
-test('studio themes, local JSON and Hindi navigation survive reload without network fonts', async ({ page }) => {
+test('studio themes, local JSON and Hindi navigation survive reload without network fonts', async ({ page, baseURL }) => {
   const foreign: string[] = [];
-  page.on('request', request => { const url = new URL(request.url()); if (url.protocol.startsWith('http') && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') foreign.push(url.origin); });
+  const applicationOrigin = new URL(baseURL!).origin;
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.origin !== applicationOrigin) foreign.push(url.origin);
+  });
   await page.goto('/studio');
   await page.getByRole('button', { name: 'Skyline', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'skyline');

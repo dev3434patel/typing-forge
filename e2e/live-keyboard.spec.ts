@@ -333,6 +333,7 @@ test("five-row keyboard fits 320px and its key text stays readable across every 
     expect(receipt.contrast, theme.name).toBeGreaterThanOrEqual(4.5);
     await page.keyboard.down("1");
     await expect(typingInput).toHaveValue("1");
+    await settlePageVisuals(page);
     const heldContrast = await board
       .locator('[data-key-code="Digit1"]')
       .evaluate((element) => {

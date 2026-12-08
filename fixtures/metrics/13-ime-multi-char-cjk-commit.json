@@ -1,0 +1,39 @@
+{
+  "id": "13-ime-multi-char-cjk-commit",
+  "notes": "Hand math (§5.3 IME multi-char commit): P=\"日本語 入力\" (6 graphemes). Events: multi-char IME commit \"日本語\" at t=0 (3 graphemes), space at t=1000, multi-char IME commit \"入力\" at t=2500 (2 graphemes). Total charKeystrokes=6, activeDurationMs=2500ms. C=6, INF=0, IF=0, F=0, TER=0, CER=0, UER=0, KSPC=6/6=1, keystrokeAccuracy=100. Credited=6 => netWpm=6*12000/2500=28.8, rawWpm=28.8. Full seconds: s=0 [0,1000) has 3 keys (36 WPM), s=1 [1000,2000) has 1 key (12 WPM) => mean=24, stdev=12, CV=0.5 => consistency=50. burstWpm=null.",
+  "presentedText": "日本語 入力",
+  "transcribedText": "日本語 入力",
+  "events": [
+    {
+      "t": 0,
+      "kind": "char",
+      "char": "日本語"
+    },
+    {
+      "t": 1000,
+      "kind": "char",
+      "char": " "
+    },
+    {
+      "t": 2500,
+      "kind": "char",
+      "char": "入力"
+    }
+  ],
+  "pausedMs": 0,
+  "expected": {
+    "C": 6,
+    "INF": 0,
+    "IF": 0,
+    "F": 0,
+    "TER": 0,
+    "CER": 0,
+    "UER": 0,
+    "KSPC": 1,
+    "keystrokeAccuracy": 100,
+    "netWpm": 28.8,
+    "rawWpm": 28.8,
+    "consistency": 50,
+    "burstWpm": null
+  }
+}

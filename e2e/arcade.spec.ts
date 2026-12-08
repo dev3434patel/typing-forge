@@ -16,6 +16,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 test('arcade catalog exposes eight original local games without loading the player before interaction', async ({ page }) => {
   await page.goto('/arcade');
   await expect(page.getByRole('heading', { name: 'Eight ways to find your flow.', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Games', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.arcade-card')).toHaveCount(8);
   for (const game of GAMES) await expect(page.getByRole('link', { name: `Open ${game.name}`, exact: true })).toHaveAttribute('href', `/arcade/${game.id}`);
   expect(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /ArcadePlayer[-.]/.test(entry.name)))).toBe(false);
@@ -26,11 +27,17 @@ for (const [index, game] of GAMES.entries()) {
     await page.setViewportSize(index % 2 ? { width: 844, height: 390 } : { width: 390, height: 844 });
     await page.goto(`/arcade/${game.id}`);
     await expect(page.getByRole('heading', { name: game.name, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Games', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('combobox', { name: 'Arcade difficulty', exact: true }).locator('option')).toHaveText(['Easy', 'Normal', 'Hard']);
     await page.getByRole('combobox', { name: 'Arcade difficulty', exact: true }).selectOption('easy');
     await page.getByRole('button', { name: `Play ${game.name}`, exact: true }).click();
     const input = page.getByRole('textbox', { name: 'Arcade typing input', exact: true });
     await expect(input).toBeEnabled();
+    await settlePageVisuals(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const arena = await page.locator('.arcade-canvas').boundingBox(), typingField = await input.boundingBox();
+    expect(arena!.y + arena!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(typingField!.y + typingField!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     await page.locator('.arcade-target-alternative summary').click();
     const word = (await page.locator('.arcade-target-alternative li').first().textContent())!.split(' · ')[0];
     expect(word).toMatch(/^[a-z]+$/);
@@ -92,7 +99,7 @@ test('game pause, mobile word-delete fallback and reduced-motion mode keep actua
     element.dispatchEvent(event); return { constructor: event.constructor.name, inputType: event.inputType, prevented: event.defaultPrevented };
   });
   expect(native).toEqual({ constructor: 'InputEvent', inputType: 'deleteContentBackward', prevented: true });
-  await expect(page.locator('.arcade-key-feedback')).toContainText('choose a visible word');
+  await expect(page.locator('.arcade-key-feedback')).toContainText(/choose a visible word/i);
   await input.pressSequentially(word); await page.getByRole('button', { name: 'End run', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Arcade result', exact: true })).toBeVisible();
   await info.attach('actual-native-input-event-vs-generic-event', { contentType: 'application/json', body: JSON.stringify({ generic, native, preservedDraftAfterPause: word.slice(0, 1), nativeEmptyDeletionUnlocked: true }) });
