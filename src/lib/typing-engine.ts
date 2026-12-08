@@ -16,54 +16,18 @@ export interface CharacterState {
   typed?: string;
 }
 
-// Legacy display helpers. New session metrics are owned by ./typing-core.
-import { calculateWpm as canonicalWpm, calculateRawWpm as canonicalRawWpm, calculateAccuracy as canonicalAccuracy, calculateConsistency as canonicalConsistency, sanitizeMetric } from './metrics-engine';
-
-/**
- * Calculate WPM from correct characters and elapsed time (in seconds)
- * Delegates to canonical metrics-engine for consistency
- * Formula: (correctChars / 5) / (elapsedTimeSeconds / 60)
- */
-export function calculateWPM(correctChars: number, elapsedTimeSeconds: number): number {
-  if (elapsedTimeSeconds === 0) return 0;
-  const elapsedMs = elapsedTimeSeconds * 1000;
-  return sanitizeMetric(canonicalWpm(correctChars, elapsedMs));
+/** Logged keystroke attached to a legacy-shaped result for history and replay. */
+export interface Keystroke {
+  key: string;
+  char: string;
+  timestamp: number;
+  position: number;
+  expected?: string;
+  isCorrect?: boolean;
 }
 
-/**
- * Calculate Raw WPM from total typed characters and elapsed time (in seconds)
- * Delegates to canonical metrics-engine for consistency
- * Formula: (totalChars / 5) / (elapsedTimeSeconds / 60)
- */
-export function calculateRawWPM(totalChars: number, elapsedTimeSeconds: number): number {
-  if (elapsedTimeSeconds === 0) return 0;
-  const elapsedMs = elapsedTimeSeconds * 1000;
-  return sanitizeMetric(canonicalRawWpm(totalChars, elapsedMs));
-}
-
-/**
- * Calculate accuracy percentage
- * NOTE: This is a simplified version for backward compatibility.
- * For full accuracy calculation with missed/extra chars and backspace handling,
- * use metrics-engine.calculateAccuracy directly.
- * 
- * This function assumes: incorrectChars = totalChars - correctChars
- * For time-based tests where not all text is typed, use metrics-engine instead.
- */
-export function calculateAccuracy(correctChars: number, totalChars: number): number {
-  if (totalChars === 0) return 100;
-  // Use canonical engine with simplified inputs (no missed/extra, no backspace info)
-  return sanitizeMetric(canonicalAccuracy(correctChars, totalChars - correctChars, 0, 0, false));
-}
-
-/**
- * Calculate consistency from WPM history
- * Delegates to canonical metrics-engine for consistency
- * Formula: 100 - (CV * 100) where CV = stdDev(wpmWindows) / mean(wpmWindows)
- */
-export function calculateConsistency(wpmHistory: number[]): number {
-  return sanitizeMetric(canonicalConsistency(wpmHistory));
-}
+// Display metrics (WPM, accuracy, consistency) are owned by ./typing-core and
+// src/domain/metrics/canonical.ts; this module only keeps shared result shapes.
 
 export function getCharacterStates(
   targetText: string,
