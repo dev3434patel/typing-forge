@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  attemptsFromKeystrokes, calculatePerCharMetrics, generateKeybrLesson, getAllCharacterStats, getCharacterData,
+  attemptsFromKeystrokes, calculatePerCharMetrics, generateKeybrLesson, isPronounceable, getAllCharacterStats, getCharacterData,
   getCharacterHistory, getLearningSessions, getLockedLetters, getUnlockedLetters, getWeakLetters,
   LEARNING_VERSION, mergeLearningSessions, reconcileLearningSessions, recordLearningSession, removeLearningSession, resetKeybrProgress,
   saveCharacterData, type Keystroke, type LearningSessionEvidence,
@@ -265,6 +265,24 @@ describe('Seeded adaptive lesson generation', () => {
       expect(units.length).toBeLessThanOrEqual(12);
       expect(units.every(char => lesson.availableLetters.includes(char))).toBe(true);
       expect(units).toContain(lesson.focusLetters[0]);
+    }
+  });
+});
+
+describe('pronounceable generated drill words', () => {
+  const vowelSet = new Set(['a', 'e', 'i', 'o', 'u', 'y']);
+  const isV = (c: string) => vowelSet.has(c);
+  it('rejects vowel soup, consonant clusters, triples and two-letter fragments', () => {
+    for (const bad of ['eaee', 'teaio', 'ee', 'nntea', 'strn', 'teee']) expect(isPronounceable(bad, isV)).toBe(false);
+    for (const good of ['tone', 'oneti', 'nenen', 'aitte', 'tea']) expect(isPronounceable(good, isV)).toBe(true);
+  });
+  it('never emits vowel runs of three or more in an early-stage English lesson', () => {
+    for (const seed of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']) {
+      const lesson = generateKeybrLesson(60, { seed });
+      for (const word of lesson.text.split(' ')) {
+        expect(word, `${seed}: ${word}`).not.toMatch(/[aeiouy]{3}/);
+        expect(word.length, `${seed}: ${word}`).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 });
