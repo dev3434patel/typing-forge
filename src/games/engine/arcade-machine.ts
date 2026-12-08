@@ -1307,6 +1307,9 @@ export class ArcadeMachine {
 
   unlock(): void {
     if (this.bridge.draft) return;
+    // Backspace after a rejected first letter: nothing is locked, so keep the
+    // provisional target instead of abandoning it as an empty, missed word.
+    if (!this.lockedId) return;
     if (this.bridge.target) this.bridge.submit();
     if (this.lockedId) this.record('unlock', this.lockedId);
     this.lockedId = null; this.notice = 'Target unlocked. Type a matching first letter.';

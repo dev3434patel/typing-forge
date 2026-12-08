@@ -195,14 +195,22 @@ interface WordToken {
 
 function splitWords(units: readonly string[], submissions: readonly number[] = []): WordToken[] {
   if (units.length === 0 && submissions.length === 0) return [];
-  const subSet = new Set<number>(submissions);
+  // Count submissions per position: two submits at one index (e.g. an arcade target
+  // abandoned with nothing typed, then the next one) are two word boundaries.
+  const subCount = new Map<number, number>();
+  for (const pos of submissions) subCount.set(pos, (subCount.get(pos) ?? 0) + 1);
+  const subSet = { has: (pos: number) => subCount.has(pos) };
   const tokens: WordToken[] = [];
   let current: string[] = [];
-  for (let i = 0; i < units.length; i++) {
-    if (subSet.has(i)) {
+  const flushSubmissions = (pos: number) => {
+    const count = subCount.get(pos) ?? 0;
+    for (let k = 0; k < count; k++) {
       tokens.push({ chars: current, hasTrailingSpace: false, submitted: true });
       current = [];
     }
+  };
+  for (let i = 0; i < units.length; i++) {
+    if (subSet.has(i)) flushSubmissions(i);
     if (units[i] === ' ') {
       tokens.push({ chars: current, hasTrailingSpace: true, submitted: false });
       current = [];
@@ -211,7 +219,7 @@ function splitWords(units: readonly string[], submissions: readonly number[] = [
     }
   }
   if (subSet.has(units.length)) {
-    tokens.push({ chars: current, hasTrailingSpace: false, submitted: true });
+    flushSubmissions(units.length);
   } else if (current.length > 0 || (units.length > 0 && units[units.length - 1] === ' ')) {
     if (current.length > 0) {
       tokens.push({ chars: current, hasTrailingSpace: false, submitted: false });
