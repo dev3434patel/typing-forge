@@ -873,7 +873,16 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             ctx.globalAlpha = 1;
           }
 
-          // Top & bottom circuit kerbs
+          // Asphalt band with a soft vertical sheen
+          const asphalt = ctx.createLinearGradient(0, roadTop, 0, roadTop + roadHeight);
+          asphalt.addColorStop(0, 'rgba(255,255,255,0.035)');
+          asphalt.addColorStop(0.5, 'rgba(255,255,255,0.012)');
+          asphalt.addColorStop(1, 'rgba(255,255,255,0.035)');
+          ctx.fillStyle = asphalt;
+          ctx.fillRect(startX - 14, roadTop, w - 26 - (startX - 14), roadHeight);
+
+          // Top & bottom rumble-strip kerbs; they scroll as you gain ground.
+          const kerbScroll = suppressed ? 0 : (playerProgress * spanX * 3) % 24;
           ctx.strokeStyle = NEUTRAL_SWATCHES.step2.hex;
           ctx.lineWidth = 1.4;
           ctx.beginPath();
@@ -882,6 +891,28 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           ctx.moveTo(14, roadTop + roadHeight);
           ctx.lineTo(w - 17, roadTop + roadHeight);
           ctx.stroke();
+          if (!compact) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(startX - 14, roadTop - 4, w - 26 - (startX - 14), roadHeight + 8);
+            ctx.clip();
+            for (let kx = startX - 14 - 24 - kerbScroll; kx < w - 26; kx += 24) {
+              ctx.fillStyle = theme.accentHex;
+              ctx.globalAlpha = 0.5;
+              ctx.fillRect(kx, roadTop - 3, 12, 3);
+              ctx.fillRect(kx, roadTop + roadHeight, 12, 3);
+              ctx.fillStyle = NEUTRAL_SWATCHES.step4.hex;
+              ctx.globalAlpha = 0.35;
+              ctx.fillRect(kx + 12, roadTop - 3, 12, 3);
+              ctx.fillRect(kx + 12, roadTop + roadHeight, 12, 3);
+            }
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          }
+
+          // Live race order, so you always know where you stand.
+          const playerTrackProgress = tracks[0]?.progress ?? 0;
+          const position = 1 + tracks.slice(1).filter((t) => t.progress > playerTrackProgress).length;
 
           for (let lane = 0; lane < rows; lane++) {
             const track = tracks[lane];
@@ -889,13 +920,23 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             ctx.strokeStyle = NEUTRAL_SWATCHES.step2.hex;
             ctx.lineWidth = 1;
             ctx.setLineDash([6, 6]);
+            ctx.lineDashOffset = kerbScroll;
             ctx.beginPath();
             ctx.moveTo(startX - 14, ty);
             ctx.lineTo(w - 26, ty);
             ctx.stroke();
             ctx.setLineDash([]);
+            ctx.lineDashOffset = 0;
 
             const cx = startX + Math.max(0, Math.min(1, track.progress)) * spanX;
+            if (lane === 0 && !suppressed) {
+              // Headlight / slipstream glow under the player's car
+              const glow = ctx.createRadialGradient(cx + 6, ty, 2, cx + 6, ty, 34);
+              glow.addColorStop(0, theme.accentHex + '55');
+              glow.addColorStop(1, theme.accentHex + '00');
+              ctx.fillStyle = glow;
+              ctx.fillRect(cx - 30, ty - 34, 70, 68);
+            }
             ctx.globalAlpha = track.ghost ? 0.68 : lane === 0 ? 1 : 0.76;
             drawRaceChassis(
               ctx,
@@ -911,21 +952,18 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = lane === 0 ? theme.accentHex : NEUTRAL_SWATCHES.step3.hex;
-            ctx.fillText(track.name, 14, ty);
+            ctx.fillText(lane === 0 && !compact ? `${track.name}  P${position}/${rows}` : track.name, 14, ty);
           }
 
-          // Double finish line
-          ctx.strokeStyle = NEUTRAL_SWATCHES.step4.hex;
-          ctx.globalAlpha = 0.7;
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(w - 22, roadTop);
-          ctx.lineTo(w - 22, roadTop + roadHeight);
-          ctx.moveTo(w - 17, roadTop);
-          ctx.lineTo(w - 17, roadTop + roadHeight);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          // Chequered finish line
+          const cell = 5;
+          for (let row = 0; row * cell < roadHeight; row++) {
+            for (let col = 0; col < 2; col++) {
+              ctx.fillStyle = (row + col) % 2 === 0 ? NEUTRAL_SWATCHES.step4.hex : NEUTRAL_SWATCHES.step1.hex;
+              ctx.globalAlpha = 0.75;
+              ctx.fillRect(w - 27 + col * cell, roadTop + row * cell, cell, Math.min(cell, roadHeight - row * cell));
+            }
+          }
           ctx.globalAlpha = 1;
         }
 
