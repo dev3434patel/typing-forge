@@ -149,7 +149,7 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
   font: 500 clamp(10px, 1.8vw, 13px) var(--font-mono);
   line-height: 1;
-  transition: transform 55ms ease, box-shadow 55ms ease, border-color 110ms ease, background-color 110ms ease;
+  transition: transform 55ms ease, box-shadow 55ms ease; /* state colours snap; only the press moves */
 }
 .live-key:has(.live-key-label-wide) {
   color: var(--forge-secondary);
@@ -366,7 +366,7 @@
 .live-key[data-incorrect-key="true"],
 .live-character[data-incorrect-key="true"] {
   color: var(--forge-error);
-  background-color: color-mix(in srgb, var(--forge-error) 18%, var(--forge-surface));
+  background-color: var(--forge-errorSurface);
   background-image: none;
   border-color: var(--forge-error);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--forge-error) 30%, transparent);

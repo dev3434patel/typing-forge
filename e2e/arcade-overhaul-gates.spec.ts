@@ -433,7 +433,7 @@ test.describe('Gate 8: Personal Best, PB Ghost persistence, and Daily Gauntlet s
       `Beat ${persisted.ls.personalBests['ghost-gp:normal'].score.toLocaleString()}`,
     );
     await expect(
-      page.getByRole('combobox', { name: 'Own canonical ghost replay', exact: true }).locator('option'),
+      page.getByRole('combobox', { name: 'Your saved ghost run', exact: true }).locator('option'),
     ).toHaveCount(2);
   });
 

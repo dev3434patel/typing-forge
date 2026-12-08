@@ -15,7 +15,7 @@ test("results explain both accuracy denominators and replay corrections without 
     proof.getByText(/3 correct ÷ 4 insertion attempts × 100 = 75.0%/),
   ).toBeVisible();
   await expect(
-    proof.getByText(/3 correct ÷ 3 processed positions × 100 = 100.0%/),
+    proof.getByText(/3 correct ÷ 3 processed positions × 100 = 100%/),
   ).toBeVisible();
   await proof.getByRole("button", { name: "Inspect session evidence" }).click();
   await expect(

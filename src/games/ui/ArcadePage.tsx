@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -423,8 +424,10 @@ export default function ArcadePage({
     ],
   );
 
-  // §10: Hub keyboard navigation (Arrows + Enter, 1–8 for Arcade modes, 9 for Signal Run)
-  useEffect(() => {
+  // §10: Hub keyboard navigation (Arrows + Enter, 1–8 for Arcade modes, 9 for Signal Run).
+  // A layout effect attaches the listener before the cards can be seen, so a key pressed
+  // the instant the hub appears is never lost.
+  useLayoutEffect(() => {
     if (!isHubView) return;
     const onHubKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
