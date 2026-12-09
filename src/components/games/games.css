@@ -1228,3 +1228,110 @@
 .signal-game[data-reduced-motion="true"] .signal-btn-icon {
   transition: none;
 }
+
+/* ───────────────── Phase 6D: Signal Run, full width ─────────────────
+   The stage spans the page; rules and the local best sit underneath as two
+   quiet panels. Sentence-case labels, no outlined telemetry boxes. */
+.signal-title {
+  margin: 0;
+  font: 700 clamp(30px, 3.4vw, 42px)/1.05 "Chakra Petch", sans-serif;
+  letter-spacing: -0.01em;
+}
+.signal-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+.signal-page-links {
+  display: flex;
+  gap: 4px;
+}
+.signal-page-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+.signal-page-links a:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+}
+.signal-game {
+  grid-template-columns: minmax(0, 1fr);
+}
+.signal-instrument-panel {
+  border: 0;
+  border-radius: 14px;
+}
+.signal-topbar {
+  padding: 10px 20px;
+  border-bottom: 0;
+  background: transparent;
+}
+.signal-topbar-title {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.signal-topbar-tag {
+  letter-spacing: 0;
+}
+.signal-status-pip {
+  border-radius: 50%;
+}
+.signal-metrics {
+  border-block: 0;
+  padding: 4px 0 12px;
+}
+.signal-metric-label {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.signal-metric-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+.signal-aside {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.signal-aside > * {
+  margin-top: 0 !important;
+}
+.signal-aside .signal-contract-note {
+  grid-column: 1 / -1;
+}
+.signal-aside-heading {
+  font-size: 18px;
+}
+.signal-aside-copy {
+  font-size: 14px;
+}
+.signal-protocol-list {
+  font-size: 14px;
+}
+.signal-gate-header,
+.signal-stage-index,
+.signal-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .signal-aside { grid-template-columns: minmax(0, 1fr); }
+}
+.signal-scene {
+  border-color: transparent;
+  border-radius: 10px;
+}
+.signal-play-body > .signal-scene .signal-landscape {
+  display: block;
+  width: 100%;
+  height: auto;
+}

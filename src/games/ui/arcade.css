@@ -2952,3 +2952,138 @@
   .arcade-hub-hero .arcade-card, .arcade-catalog .arcade-card, .arcade-signal-card { transition: none; }
   .arcade-card[data-focused="true"], .arcade-catalog .arcade-card:hover { transform: none; }
 }
+
+/* ───────────────── Phase 6D: game setup ─────────────────
+   One stage, one panel: art and goal on the left, choices on the right.
+   No outlined boxes inside boxes; rules fold into "How to play". */
+.arcade-genre {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--game-accent, hsl(var(--primary)));
+}
+.arcade-game-heading > p {
+  max-width: 420px;
+  font-size: 15px;
+}
+.arcade-setup {
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 0;
+  border: 0;
+  border-radius: 14px;
+}
+.arcade-setup-world {
+  padding: 0;
+  border-right: 0;
+  gap: 0;
+  background: var(--arc-neutral-0);
+}
+.arcade-setup-world > .arcade-preview {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border: 0;
+  border-radius: 0;
+}
+.arcade-setup-goal-banner {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 18px 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--arc-neutral-3);
+}
+.arcade-setup-goal-banner strong {
+  font: 600 15px/1.4 "Inter Variable", Inter, sans-serif;
+  color: var(--game-accent);
+}
+.arcade-rules {
+  padding: 0 24px 20px;
+}
+.arcade-rules summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--arc-neutral-4);
+  list-style: none;
+}
+.arcade-rules summary::-webkit-details-marker { display: none; }
+.arcade-rules summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 120ms ease;
+}
+.arcade-rules[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+.arcade-rules ol {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.arcade-setup-controls {
+  gap: 16px;
+  padding: 28px 28px 24px;
+}
+.arcade-setup-controls h2 {
+  font-size: 22px;
+}
+.arcade-setup-controls > p {
+  font-size: 14px;
+}
+.arcade-setup-controls label {
+  font-size: 13px;
+  color: var(--arc-neutral-3);
+}
+.arcade-setup-controls select {
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--arc-neutral-2);
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.arcade-setup-toggles {
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+.arcade-checkbox {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 4px;
+  font-size: 14px;
+  color: var(--arc-neutral-4);
+}
+.arcade-checkbox:hover {
+  background: var(--arc-neutral-2);
+}
+.arcade-setup-actions {
+  margin-top: 8px;
+}
+.arcade-setup-actions > .forge-button {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--game-accent);
+  color: #140800;
+}
+.arcade-setup .arcade-setup-secondary-actions > button {
+  min-height: 48px;
+  border-color: transparent;
+  background: var(--arc-neutral-2);
+}
+.arcade-local-board {
+  border: 0 !important;
+  border-radius: 14px !important;
+}
+@media (max-width: 860px) {
+  .arcade-setup { grid-template-columns: minmax(0, 1fr); }
+}

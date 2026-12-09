@@ -1,4 +1,3 @@
-import { Gamepad2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SignalRun } from "@/components/games/SignalRun";
@@ -14,17 +13,13 @@ export default function Games() {
       <main id="main-content" className="forge-main signal-main">
         <div className="signal-page-heading">
           <div>
-            <p className="eyebrow inline-flex items-center gap-2">
-              <Gamepad2 size={15} /> A TYPING JOURNEY
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Signal Run
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Eighteen words. Three horizons. Bring the network back to life.
-            </p>
+            <h1 className="signal-title">Signal Run</h1>
+            <p className="signal-subtitle">Eighteen words. Three horizons. Bring the network back to life.</p>
           </div>
-          <div className="flex flex-wrap gap-2"><Link className="forge-button-secondary" to="/arcade">Explore the arcade <span aria-hidden="true">↗</span></Link><Link className="forge-button-secondary" to="/progression">Your daily quests</Link></div>
+          <nav className="signal-page-links" aria-label="More games">
+            <Link to="/arcade">All arcade games</Link>
+            <Link to="/progression">Daily quests</Link>
+          </nav>
         </div>
         <SignalRun key={owner} owner={owner} />
       </main>

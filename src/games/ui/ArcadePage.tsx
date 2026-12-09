@@ -883,7 +883,7 @@ export default function ArcadePage({
             {active?.gameId !== definition.id && (
               <div className="arcade-heading arcade-game-heading">
                 <div>
-                  <p className="eyebrow">{GAME_PRESENTATION[definition.id].genre}</p>
+                  <p className="arcade-genre">{GAME_PRESENTATION[definition.id].genre}</p>
                   <h1>{definition.name}</h1>
                 </div>
                 <p>{GAME_PRESENTATION[definition.id].goal}</p>
@@ -921,26 +921,26 @@ export default function ArcadePage({
                   <div className="arcade-setup-world">
                     <GamePreview game={definition.id} />
                     <div className="arcade-setup-goal-banner">
-                      <span className="arcade-scope">RUN GOAL</span>
+                      <span>Run goal</span>
                       <strong>
                         {selectedSlotBest
                           ? `Beat ${selectedSlotBest.score.toLocaleString()}${selectedSlotBest.accuracy !== null ? ` · ${formatAccuracyDisplay(selectedSlotBest.accuracy)}` : ''}`
                           : GAME_PRESENTATION[definition.id].openingTarget}
                       </strong>
                     </div>
-                    <div>
-                      <h2>Operating rules</h2>
+                    <details className="arcade-rules">
+                      <summary>How to play</summary>
                       <ol>
                         {definition.instructions.map((instruction) => (
                           <li key={instruction}>{instruction}</li>
                         ))}
                       </ol>
-                    </div>
+                    </details>
                   </div>
 
                   <div className="arcade-setup-controls">
-                    <h2>Configure run</h2>
-                    <p>Clock holds until your first character. Press Space or Enter to launch.</p>
+                    <h2>Your run</h2>
+                    <p>The clock starts on your first key. Space or Enter launches.</p>
 
                     <div className="arcade-setup-select-row">
                       <label>

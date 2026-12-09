@@ -579,7 +579,7 @@ export function SignalRun({ owner }: { owner: string }) {
 
   return (
     <div
-      className="signal-game grid gap-5 lg:grid-cols-[minmax(0,1fr)_18.5rem]"
+      className="signal-game grid gap-5"
       data-reduced-motion={effectiveReducedMotion}
       style={SIGNAL_THEME_STYLE}
     >
@@ -593,16 +593,15 @@ export function SignalRun({ owner }: { owner: string }) {
         <div className="signal-topbar">
           <div className="signal-topbar-title">
             <span className="signal-status-pip" data-phase={game.phase} />
-            <span>SIGNAL RUN</span>
             <span className="signal-topbar-tag">
-              STAGE 0{stage + 1} ·{" "}
+              Stage {stage + 1} of 3 ·{" "}
               {game.cleanStreak > 0
-                ? `CLEAN SIGNAL ×${game.cleanStreak}`
-                : "CARRIER STANDBY"}
+                ? `Clean signal ×${game.cleanStreak}`
+                : "Carrier standby"}
             </span>
           </div>
           <div className="signal-topbar-controls">
-            <span className="signal-topbar-meta">LOCAL PLAY · UNRANKED</span>
+            
             <button
               type="button"
               className="signal-keyboard-toggle"
@@ -1214,8 +1213,7 @@ export function SignalRun({ owner }: { owner: string }) {
 
       <aside className="signal-aside space-y-4">
         <section className="signal-instrument-panel p-4 sm:p-5">
-          <p className="signal-eyebrow">RELAY PROTOCOL</p>
-          <h2 className="signal-aside-heading mt-2">Reconnect the horizon.</h2>
+          <h2 className="signal-aside-heading">How to play</h2>
           <p className="signal-aside-copy mt-2">
             Route a carrier signal across three sectors by opening 18 English
             word gates. Obstacle relays scale word length as your gate pace
@@ -1245,8 +1243,7 @@ export function SignalRun({ owner }: { owner: string }) {
           className="signal-instrument-panel p-4 sm:p-5"
           aria-label="Local game best"
         >
-          <p className="signal-eyebrow">THIS BROWSER · UNVERIFIED</p>
-          <h2 className="signal-aside-heading mt-2">
+                    <h2 className="signal-aside-heading mt-2">
             Your {game.mode === "calm" ? "calm" : "paced"} best
           </h2>
           {best ? (
