@@ -78,7 +78,8 @@ export function spread(values: readonly number[]): Spread | null {
 /**
  * Method-of-moments ex-Gaussian fit. Splits response times into a Gaussian
  * part (mu, sigma) and an exponential tail (tau). Returns null below
- * MIN_EX_GAUSSIAN_SAMPLES or for degenerate data. With no positive skew the
+ * MIN_EX_GAUSSIAN_SAMPLES, for degenerate data, and when the moments have no
+ * valid ex-Gaussian solution (skew of 2 or more, or a non-positive mu). With no positive skew the
  * tail is zero and the fit is a plain Gaussian.
  */
 export function fitExGaussian(values: readonly number[]): ExGaussianFit | null {
@@ -92,11 +93,15 @@ export function fitExGaussian(values: readonly number[]): ExGaussianFit | null {
   if (!(variance > 0)) return null;
   const sd = Math.sqrt(variance);
   const skew = (m3 / n) / Math.pow(m2 / n, 1.5);
-  // The ex-Gaussian's skew is bounded by 2; clamp so sigma stays real.
-  const boundedSkew = Math.min(Math.max(skew, 0), 1.99);
-  const tau = sd * Math.cbrt(boundedSkew / 2);
+  // An ex-Gaussian's skew is below 2. Higher skew (a few long hesitations in an
+  // otherwise steady run) has no valid moment solution: report no fit rather
+  // than a physically impossible steady time.
+  if (skew >= 2) return null;
+  const tau = sd * Math.cbrt(Math.max(skew, 0) / 2);
   const sigma = Math.sqrt(Math.max(variance - tau * tau, 0));
-  return { mu: mean - tau, sigma, tau, n, method: 'moments' };
+  const mu = mean - tau;
+  if (!(mu > 0)) return null;
+  return { mu, sigma, tau, n, method: 'moments' };
 }
 
 /**

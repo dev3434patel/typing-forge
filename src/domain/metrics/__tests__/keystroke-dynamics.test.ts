@@ -107,6 +107,10 @@ describe('statistics', () => {
     expect(fitExGaussian([100, 120, 140])).toBeNull();
     expect(fitExGaussian(Array(40).fill(100))).toBeNull();
   });
+  it('reports no fit when the moments have no valid solution', () => {
+    // A steady run with one long hesitation: skew above 2 would give mu ≈ -152 ms.
+    expect(fitExGaussian([...Array(39).fill(100), 2000])).toBeNull();
+  });
   it('keeps robust consistency stable under one outlier', () => {
     const steady = [80, 82, 78, 81, 79, 80, 83, 77];
     expect(computeRobustConsistency(steady)!).toBeGreaterThan(95);
