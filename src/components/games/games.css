@@ -1335,3 +1335,9 @@
   width: 100%;
   height: auto;
 }
+/* Landscape phones keep the compact 52px strip so the word entry stays on screen. */
+@media (max-height: 500px) {
+  .signal-play-body > .signal-scene .signal-landscape {
+    height: 52px;
+  }
+}

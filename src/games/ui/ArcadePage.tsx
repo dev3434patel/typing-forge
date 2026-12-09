@@ -489,7 +489,7 @@ export default function ArcadePage({
         event.key === 'ArrowUp'
       ) {
         event.preventDefault();
-        const total = GAMES.length;
+        const total = GAMES.length + 1; // the eight arcade games plus the Signal Run tile
         setFocusedCardIdx((prev) => {
           let next = prev;
           if (prev < 0) {
@@ -518,7 +518,7 @@ export default function ArcadePage({
         !(target instanceof HTMLButtonElement)
       ) {
         event.preventDefault();
-        navigate(`/arcade/${GAMES[focusedCardIdx].id}`);
+        navigate(focusedCardIdx >= GAMES.length ? '/games' : `/arcade/${GAMES[focusedCardIdx].id}`);
       }
     };
     window.addEventListener('keydown', onHubKeyDown);
@@ -838,6 +838,7 @@ export default function ArcadePage({
                     {GAMES.slice(1).map((game, offset) => renderCard(game, offset + 1))}
                     <article
                       className="arcade-signal-card"
+                      data-focused={focusedCardIdx === GAMES.length ? 'true' : undefined}
                       style={{ '--game-accent': '#3FE0D0' } as CSSProperties}
                     >
                       <div className="arcade-card-art">
@@ -862,7 +863,14 @@ export default function ArcadePage({
                           <kbd className="arcade-card-index" aria-hidden="true">9</kbd>
                         </div>
                       </div>
-                      <Link className="arcade-card-link" to="/games">
+                      <Link
+                        ref={(el) => {
+                          cardLinksRef.current[GAMES.length] = el;
+                        }}
+                        className="arcade-card-link"
+                        to="/games"
+                        onFocus={() => setFocusedCardIdx(GAMES.length)}
+                      >
                         <span className="sr-only">Open Signal Run</span>
                       </Link>
                     </article>
