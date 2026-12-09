@@ -2392,3 +2392,104 @@
   font-weight: 600;
 }
 .arcade-daily-board-foot { margin-top: 10px; }
+
+/* ===========================================================================
+ * IMMERSIVE (FULL-SCREEN) PLAY
+ * The playfield takes the whole window. The metric bezel becomes a thin HUD,
+ * the typing dock collapses to a one-line target strip, and the textarea stays
+ * focusable but drawn as nothing: the canvas already shows every letter typed.
+ * ========================================================================= */
+.arcade-player.is-immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--arc-world-bg, var(--arc-neutral-0));
+}
+
+.arcade-player.is-immersive > .arcade-cockpit-bezel {
+  border: 0;
+  border-bottom: 1px solid var(--arc-neutral-2);
+  border-radius: 0;
+  padding: 4px 12px;
+}
+
+.arcade-player.is-immersive .arcade-metrics dd {
+  font-size: 15px;
+}
+
+.arcade-player.is-immersive > .arcade-board {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.arcade-player.is-immersive .arcade-scene-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.arcade-player.is-immersive .arcade-canvas {
+  /* The first-play coach strip sits in flow above the canvas; give up its height. */
+  height: calc(100% - var(--arcade-tutorial-inset, 0px));
+  min-height: 160px;
+}
+
+.arcade-player.is-immersive .arcade-typing-dock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  padding: 4px 16px;
+}
+
+.arcade-player.is-immersive .arcade-typing-dock > .arcade-key-feedback {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.arcade-player.is-immersive .arcade-last-key,
+.arcade-player.is-immersive .arcade-input-shell > label,
+.arcade-player.is-immersive #arcade-input-help,
+.arcade-player.is-immersive .arcade-input-focus {
+  display: none;
+}
+
+.arcade-player.is-immersive .arcade-input-shell {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.arcade-player.is-immersive .arcade-input-row {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.arcade-player.is-immersive #arcade-input-warning:empty {
+  display: none;
+}
+
+.arcade-player.is-immersive ~ .arcade-target-alternative,
+.arcade-player.is-immersive .arcade-target-alternative,
+.arcade-player.is-immersive .arcade-learner-keyboard,
+.arcade-player.is-immersive .arcade-tools,
+.arcade-player.is-immersive .arcade-suggestion {
+  display: none;
+}
+
+.arcade-immersive-toggle[aria-pressed="true"] {
+  border-color: var(--arc-accent);
+  color: var(--arc-accent);
+}

@@ -360,6 +360,8 @@ export interface DrawAtlasWordLabelParams {
   readonly reducedMotion?: boolean;
   readonly plateHex?: string;
   readonly plateAlpha?: number;
+  /** Opacity of already-typed letters (default 0.78). Lower when typed letters burn away as effects. */
+  readonly typedAlpha?: number;
   readonly worldBgHex?: string;
   readonly borderHex?: string;
   readonly out?: WordLabelMetricsOut;
@@ -423,6 +425,7 @@ export function drawAtlasWordLabel(params: DrawAtlasWordLabelParams): WordLabelM
     reducedMotion = false,
     plateHex = NEUTRAL_SWATCHES.step1.hex,
     plateAlpha = 0.92,
+    typedAlpha = 0.78,
     worldBgHex = NEUTRAL_SWATCHES.step0.hex,
     borderHex = NEUTRAL_SWATCHES.step2.hex,
   } = params;
@@ -525,7 +528,7 @@ export function drawAtlasWordLabel(params: DrawAtlasWordLabelParams): WordLabelM
     const glyphCenterY = centerY;
 
     // Typed letters are slightly dimmed accent; next & remaining stay crisp full opacity.
-    ctx.globalAlpha = (state === 'typed' ? 0.78 : 1) * labelOpacity;
+    ctx.globalAlpha = (state === 'typed' ? typedAlpha : 1) * labelOpacity;
 
     if (atlas.rasterized && atlas.surface && typeof ctx.drawImage === 'function' && slot >= 0) {
       const dw = cellW * scale;

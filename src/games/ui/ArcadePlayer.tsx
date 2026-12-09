@@ -125,6 +125,25 @@ function readUiSettings(): StoredUiSettings {
   }
 }
 
+export const IMMERSIVE_STORAGE_KEY = 'sparowtype.arcade.immersive.v1';
+
+/** Full-screen play is a per-device choice; it defaults off so the page layout stays familiar. */
+function readImmersivePreference(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(IMMERSIVE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeImmersivePreference(value: boolean): void {
+  try {
+    localStorage.setItem(IMMERSIVE_STORAGE_KEY, value ? '1' : '0');
+  } catch {
+    // Storage can be unavailable (private mode); the toggle still works for this run.
+  }
+}
+
 export interface ArcadePlayerProps {
   options: Omit<GameOptions, 'now' | 'wallNow' | 'sessionId'>;
   definition: GameDefinition;
@@ -249,6 +268,25 @@ export default function ArcadePlayer({
   const inputControllerRef = useRef<TypingInputController | null>(null);
   const resumeGraceUntilRef = useRef(0);
   const playerRef = useRef<HTMLElement>(null);
+  const [immersive, setImmersive] = useState(readImmersivePreference);
+  const toggleImmersive = useCallback(() => {
+    const next = !immersive;
+    setImmersive(next);
+    writeImmersivePreference(next);
+    const element = playerRef.current;
+    if (typeof document !== 'undefined') {
+      // Browser full screen is a bonus on top of the in-page layout; refusals (iframes, iOS) are fine.
+      if (next && element && !document.fullscreenElement && typeof element.requestFullscreen === 'function') {
+        void element.requestFullscreen({ navigationUI: 'hide' }).catch(() => undefined);
+      } else if (!next && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        void document.exitFullscreen().catch(() => undefined);
+      }
+    }
+    // Keep typing without a click: return focus to the game input after the layout change.
+    requestAnimationFrame(() =>
+      (document.getElementById('arcade-native-input') as HTMLTextAreaElement | null)?.focus({ preventScroll: true }),
+    );
+  }, [immersive]);
   const dockRef = useRef<HTMLDivElement>(null);
   const attemptSeqRef = useRef(0);
 
@@ -1006,7 +1044,8 @@ export default function ArcadePlayer({
   return (
     <section
       ref={playerRef}
-      className="arcade-player"
+      className={immersive && view.phase !== 'finished' ? 'arcade-player is-immersive' : 'arcade-player'}
+      data-immersive={immersive && view.phase !== 'finished' ? 'true' : 'false'}
       aria-label={`${definition.name} local practice`}
       style={
         {
@@ -1033,6 +1072,16 @@ export default function ArcadePlayer({
             <summary>Game options</summary>
             {renderSettingsFields('menu')}
           </details>
+          {view.phase !== 'finished' && (
+            <button
+              type="button"
+              className="forge-button-secondary arcade-immersive-toggle"
+              aria-pressed={immersive}
+              onClick={toggleImmersive}
+            >
+              {immersive ? 'Exit full screen' : 'Full screen'}
+            </button>
+          )}
           {view.phase === 'playing' && (
             <button type="button" className="forge-button-secondary" onClick={pause}>
               Pause

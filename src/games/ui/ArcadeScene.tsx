@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, type MutableRefObject } from 'react';
+import { GameFeelLayer, LetterShotTracker, type LockedWordGeometry } from '../engine/game-feel';
 import type { ArcadeMachine } from '../engine/arcade-machine';
 import type { ArcadeView, EntityKind } from '../engine/types';
 import {
@@ -401,6 +402,11 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
     errorLetterNudgePx: 0,
   });
 
+  const feelRef = useRef<GameFeelLayer | null>(null);
+  if (!feelRef.current) feelRef.current = new GameFeelLayer();
+  const shotTrackerRef = useRef<LetterShotTracker | null>(null);
+  if (!shotTrackerRef.current) shotTrackerRef.current = new LetterShotTracker();
+
   const lastHitAtRef = useRef(-1000);
   const prevHitCountRef = useRef(0);
   const lastErrorAtRef = useRef(-1000);
@@ -429,7 +435,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
   useImperativeHandle(
     reference,
     () => ({
-      draw(_frameMs: number, alpha = 1) {
+      draw(frameMs: number, alpha = 1) {
         const element = canvasRef.current;
         const ctx = element?.getContext('2d');
         if (!ctx) return;
@@ -442,10 +448,19 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
         const at = machine.elapsedMs;
         const interpAlpha = suppressed || machine.phase !== 'playing' ? 1 : Math.max(0, Math.min(1, alpha));
 
+        let hitThisFrame = false;
         if (prevHitCountRef.current !== machine.hitCount) {
+          hitThisFrame = machine.hitCount > prevHitCountRef.current;
           prevHitCountRef.current = machine.hitCount;
           lastHitAtRef.current = at;
         }
+
+        // Per-letter game feel: keep in step with the motion settings, and pause with the game.
+        const feel = feelRef.current!;
+        feel.reducedMotion = suppressed || feedbackBus.reducedMotion;
+        feel.effectsIntensity = feedbackBus.effectsIntensity;
+        if (!feel.enabled) feel.clear();
+        else if (machine.phase === 'playing') feel.update(frameMs);
         if (machine.incorrectKey && !wasErrorRef.current) {
           lastErrorAtRef.current = at;
         }
@@ -1209,6 +1224,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
         let lockedTargetX = w * 0.5;
         let lockedTargetY = h * 0.4;
         let lockedTargetLane = 1;
+        let lockedGeometry: LockedWordGeometry | null = null;
         const isDefense = game === 'word-invaders' || game === 'key-tower';
 
         if (game === 'lava-rise') {
@@ -1496,6 +1512,17 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
                 : entity.word;
             const savedLen = entity.typedProgress ?? 0;
             const draftLen = locked ? countGraphemePrefix(machine.bridge.draft) : 0;
+            if (locked && isDefense) {
+              lockedGeometry = {
+                id: entity.id,
+                word: displayWord,
+                typed: Math.min(displayWord.length, savedLen + draftLen),
+                savedTyped: Math.min(displayWord.length, savedLen),
+                startX: item.resolvedX - (displayWord.length * atlas.glyphAdvanceCss) * 0.5,
+                centerY: item.resolvedY + recoilY,
+                advance: atlas.glyphAdvanceCss,
+              };
+            }
 
             drawAtlasWordLabel({
               ctx,
@@ -1506,6 +1533,8 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
               typedCount: Math.min(displayWord.length, savedLen + draftLen),
               locked,
               anyTargetLocked: machine.lockedId !== null,
+              // Typed letters burn off as effects, leaving only a faint scorch where they were.
+              typedAlpha: locked && isDefense && feel.enabled ? 0.28 : undefined,
               errorOnNext: locked && machine.incorrectKey,
               errorElapsedMs,
               pulsePhaseRad,
@@ -1525,8 +1554,33 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           }
         }
 
-        // Additive weapon beam from active turret to locked target (Word Invaders / Key Tower)
-        if (firing && isDefense && machine.lockedId !== null) {
+        // Per-letter bolts: one shot per newly typed letter, landing on that letter's cell,
+        // which then burns away off the plate (Word Invaders / Key Tower).
+        const shotTracker = shotTrackerRef.current!;
+        if (isDefense && machine.phase === 'playing') {
+          const shots = shotTracker.observe(lockedGeometry, hitThisFrame);
+          if (feel.enabled) {
+            const originX = game === 'key-tower' ? ((lockedTargetLane + 0.5) / 3) * w : w * 0.5;
+            const originY = game === 'key-tower' ? h - 43 - (machine.towers[lockedTargetLane] ?? 0) * 3 : h - 38;
+            for (const shot of shots) {
+              feel.fireBolt({
+                originX,
+                originY,
+                targetX: shot.x,
+                targetY: shot.y,
+                glyph: shot.glyph,
+                glyphSizePx: atlas.fontSizePx,
+                colorHex: theme.accentHex,
+              });
+            }
+          }
+        } else if (!isDefense) {
+          shotTracker.reset();
+        }
+
+        // Continuous beam is the fallback when per-letter bolts are disabled (effects "off").
+        // `firing` is already false whenever reduced motion or focus mode suppresses motion.
+        if (firing && isDefense && machine.lockedId !== null && !feel.enabled) {
           const originX = game === 'key-tower' ? ((lockedTargetLane + 0.5) / 3) * w : w * 0.5;
           const originY = game === 'key-tower' ? h - 43 - (machine.towers[lockedTargetLane] ?? 0) * 3 : h - 38;
           ctx.save();
@@ -1547,6 +1601,8 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           ctx.stroke();
           ctx.restore();
         }
+
+        if (feel.enabled) feel.draw(ctx);
 
         // Key Tower inter-wave typed upgrade prompt (§8.5)
         if (game === 'key-tower' && machine.canUpgrade) {
