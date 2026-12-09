@@ -3086,4 +3086,13 @@
 }
 @media (max-width: 860px) {
   .arcade-setup { grid-template-columns: minmax(0, 1fr); }
+/* The Signal Run tile clips its art (overflow: hidden), so its full-card link
+   cannot draw an outer focus ring; the card itself carries the indicator. */
+.arcade-signal-card .arcade-card-link:focus-visible {
+  outline: none;
+}
+.arcade-signal-card:focus-within:has(.arcade-card-link:focus-visible),
+.arcade-signal-card[data-focused="true"]:focus-within {
+  outline: 2px solid var(--game-accent, #3FE0D0);
+  outline-offset: 2px;
 }
