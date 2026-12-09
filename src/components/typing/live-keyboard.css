@@ -167,7 +167,7 @@
 .live-key:has(.live-key-label-wide) {
   place-items: end start;
   padding: 0 clamp(5px, 0.9vw, 10px) clamp(5px, 0.8vw, 9px);
-  color: var(--forge-muted);
+  color: var(--forge-secondary);
   background-color: var(--key-cap-mod);
 }
 .live-key-iso-enter-top {
@@ -323,7 +323,7 @@
 /* Not introduced yet: the cap recedes instead of turning into a dashed outline. */
 .live-key[data-locked="true"],
 .live-character[data-locked="true"] {
-  color: color-mix(in srgb, var(--forge-muted) 70%, transparent);
+  color: var(--forge-muted);
   background-color: color-mix(in srgb, var(--forge-surface) 60%, var(--forge-background));
   box-shadow: none;
 }
