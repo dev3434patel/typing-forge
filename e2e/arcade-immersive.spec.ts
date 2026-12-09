@@ -73,4 +73,12 @@ test('full screen works on a phone in landscape without hiding the input from as
   const canvas = await page.locator('.arcade-canvas').boundingBox();
   expect(canvas!.y + canvas!.height).toBeLessThanOrEqual(390);
   expect(canvas!.height).toBeGreaterThanOrEqual(160);
+  // Power-ups and the on-screen keyboard button stay reachable in full screen.
+  await expect(page.locator('.arcade-tools')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Focus typing / open mobile keyboard', exact: true })).toBeVisible();
+  // Tapping the playfield returns focus to typing.
+  await input.blur();
+  await expect(input).not.toBeFocused();
+  await page.locator('.arcade-canvas').click({ position: { x: 40, y: 40 } });
+  await expect(input).toBeFocused();
 });
