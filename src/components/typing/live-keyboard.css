@@ -158,7 +158,7 @@
   color: var(--forge-text);
   background-color: var(--key-cap);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 6%),
+    inset 0 1px 0 var(--key-highlight, rgb(255 255 255 / 6%)),
     0 2px 0 var(--key-skirt);
   font: 600 clamp(11px, 1.75vw, 15px) "Inter Variable", Inter, system-ui, sans-serif;
   line-height: 1;
@@ -622,8 +622,6 @@ html:not(.dark) .live-keyboard-board {
   --key-cap-mod: color-mix(in srgb, var(--forge-raised) 55%, var(--forge-surface));
   --key-skirt: color-mix(in srgb, var(--forge-borderStrong) 40%, var(--forge-raised));
   background-color: var(--forge-raised);
+  --key-highlight: rgb(255 255 255 / 90%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), 0 1px 0 rgb(16 24 40 / 12%);
-}
-html:not(.dark) .live-key {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 2px 0 var(--key-skirt);
 }
