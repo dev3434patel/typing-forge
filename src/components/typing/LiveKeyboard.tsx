@@ -646,7 +646,7 @@ export const LiveKeyboard = memo(function LiveKeyboard({
             )}
             {known && (
               <span>
-                Dashed keys: not introduced
+                Dimmed keys: not introduced yet
                 {mastered.size > 0 ? " · dot: mastered" : ""}
               </span>
             )}
