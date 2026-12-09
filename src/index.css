@@ -109,22 +109,9 @@
     @apply w-full min-w-0 max-w-6xl mx-auto px-5 sm:px-8 py-10 md:py-14 flex-1;
   }
   /* Forge Signal section label: a stamped plate code, not a tagline. */
+  /* Section label: plain sentence case. The old mono caps + marker read as a template. */
   .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[.14em] font-medium text-muted-foreground;
-  }
-  .eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 8px;
-    vertical-align: 0;
-    background: hsl(var(--primary));
-    clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 100%);
-  }
-  .eyebrow.flex::before {
-    margin-right: 0;
-    flex: none;
+    @apply text-[13px] font-medium text-muted-foreground;
   }
   .panel {
     @apply rounded-md border border-border bg-card;
@@ -134,8 +121,7 @@
   }
   /* Machined plate: one chamfered corner, used for hero and HUD surfaces. */
   .plate {
-    @apply border border-border bg-card;
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    @apply rounded-lg border border-border bg-card;
   }
   .plate-raised {
     @apply border border-border bg-popover;
@@ -422,7 +408,7 @@
   font-variant-numeric: tabular-nums;
 }
 .typing-hud .eyebrow {
-  font-size: 0.6rem;
+  font-size: 0.75rem;
 }
 .typing-hud > div {
   gap: 1.25rem;
@@ -704,4 +690,24 @@ html[data-theme="high-contrast"] .live-key { border-width: 2px; }
 .auth-card-enter { animation: auth-card-enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .auth-card-enter { animation: none; }
+}
+
+/* Phase 6F: progress bars are thin, square-ended tracks in the theme colours,
+   not the browser's grey default. */
+progress.accent-primary {
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: hsl(var(--secondary));
+  color: hsl(var(--primary));
+}
+progress.accent-primary::-webkit-progress-bar {
+  background: hsl(var(--secondary));
+}
+progress.accent-primary::-webkit-progress-value {
+  background: hsl(var(--primary));
+}
+progress.accent-primary::-moz-progress-bar {
+  background: hsl(var(--primary));
 }
