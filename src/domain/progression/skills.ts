@@ -12,6 +12,11 @@ function observe(map: Record<string, SkillStatistic>, key: string, sample: Skill
 export function applySkillObservations(skills: SkillMap, samples: SkillObservation[]): void {
   for (const sample of samples) { if (!sample.key) continue; observe(skills.keys, sample.key, sample); if (sample.finger) observe(skills.fingers, sample.finger, sample); if (sample.bigram) observe(skills.bigrams, sample.bigram, sample); if (sample.trigram) observe(skills.trigrams, sample.trigram, sample); }
 }
+/**
+ * Reward-ledger rule for weak-key quests. It is mirrored byte-for-byte in
+ * backend/src/ProgressionQuests.php and replayed from receipts, so it must not change
+ * without a versioned migration. Practice recommendations use `domain/skill-model` instead.
+ */
 export function problemKeys(skills: SkillMap): string[] { return Object.keys(skills.keys).filter(key => skills.keys[key].n >= 20 && skills.keys[key].accuracy < .92).sort((a, b) => skills.keys[a].accuracy - skills.keys[b].accuracy || a.localeCompare(b)); }
 /** Session sufficient statistics do not preserve the ordered typed passage. */
 export function aggregateSkills(samples: SkillObservation[]): SkillContribution[] {
