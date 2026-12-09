@@ -2555,8 +2555,7 @@
 
 .arcade-player.is-immersive .arcade-last-key,
 .arcade-player.is-immersive .arcade-input-shell > label,
-.arcade-player.is-immersive #arcade-input-help,
-.arcade-player.is-immersive .arcade-input-focus {
+.arcade-player.is-immersive #arcade-input-help {
   display: none;
 }
 
@@ -2565,10 +2564,23 @@
   margin: 0;
 }
 
+/* The textarea is drawn as nothing, but the keyboard button stays so touch players can
+   always summon the on-screen keyboard (tapping the playfield does the same). */
 .arcade-player.is-immersive .arcade-input-row {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.arcade-player.is-immersive .arcade-input-row textarea {
   position: absolute;
+  inset: 0 auto auto 0;
   width: 1px;
+  min-height: 0;
   height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
   overflow: hidden;
   clip-path: inset(50%);
 }
@@ -2580,9 +2592,16 @@
 .arcade-player.is-immersive ~ .arcade-target-alternative,
 .arcade-player.is-immersive .arcade-target-alternative,
 .arcade-player.is-immersive .arcade-learner-keyboard,
-.arcade-player.is-immersive .arcade-tools,
 .arcade-player.is-immersive .arcade-suggestion {
   display: none;
+}
+
+/* Power-ups (and Key Tower builds) stay reachable as a compact strip under the playfield. */
+.arcade-player.is-immersive .arcade-tools {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 4px 12px;
+  border-top: 1px solid var(--arc-neutral-2);
 }
 
 .arcade-immersive-toggle[aria-pressed="true"] {
