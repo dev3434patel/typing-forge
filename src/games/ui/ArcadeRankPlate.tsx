@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dateInZone } from '@/domain/progression/calendar';
 import type { Profile } from '@/domain/progression/types';
@@ -17,7 +17,27 @@ function localZone(): string {
  * progression as practice. Reads only; storage loads lazily after first paint.
  */
 export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
-  const [model, setModel] = useState<RankPlateModel | null>(null);
+  // The loaded profile is kept with the owner it belongs to, so a stale read for a
+  // previous account is never shown while the new owner's read is in flight.
+  const [loaded, setLoaded] = useState<{ readonly owner: string; readonly profile: Profile } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    // Recompute "today" across midnight and when the tab comes back, so daily XP and
+    // season days left never stay on yesterday's date.
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,11 +47,9 @@ export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
         const storage = await import('@/services/progression-storage');
         const stored = await storage.readProgression(owner);
         if (cancelled) return;
-        const profile: Profile = stored.profile;
-        const today = dateInZone(Date.now(), profile.streak?.zone ?? localZone());
-        setModel(rankPlateModel(profile, today));
+        setLoaded({ owner, profile: stored.profile });
       } catch {
-        if (!cancelled) setModel(null);
+        if (!cancelled) setLoaded(null);
       }
     };
     void load();
@@ -48,6 +66,13 @@ export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
       unsubscribe?.();
     };
   }, [owner]);
+
+  const profile = loaded && loaded.owner === owner ? loaded.profile : null;
+  const today = profile ? dateInZone(now, profile.streak?.zone ?? localZone()) : null;
+  const model = useMemo<RankPlateModel | null>(
+    () => (profile && today ? rankPlateModel(profile, today) : null),
+    [profile, today],
+  );
 
   if (!model) return null;
   const { season } = model;

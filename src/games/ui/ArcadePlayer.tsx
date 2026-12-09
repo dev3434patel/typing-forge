@@ -1166,7 +1166,15 @@ export default function ArcadePlayer({
               </span>
             </div>
 
-            <div className="arcade-scene-shell">
+            <div
+              className="arcade-scene-shell"
+              onClick={() => {
+                // In full screen the input is invisible: a tap on the playfield opens typing,
+                // inside the user gesture so phones raise their keyboard.
+                if (!immersive || view.phase !== 'playing') return;
+                (document.getElementById('arcade-native-input') as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
+              }}
+            >
               <ArcadeTutorial
                 gameId={options.gameId}
                 active={tutorialActive && view.phase !== 'paused'}
