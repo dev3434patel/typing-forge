@@ -10,7 +10,7 @@ import { GAME_THEME_TOKENS, NEUTRAL_SWATCHES } from '../theme/tokens';
  *   world backdrop (`worldBgHex`) with matte `#131519` word plates and `1.5–2 px` vector geometry.
  * - Zero blurred blobs, zero multi-hue gradients, zero stock icons.
  */
-export function GamePreview({ game }: { game: GameId }) {
+export function GamePreview({ game, cover = false }: { game: GameId; cover?: boolean }) {
   const theme = GAME_THEME_TOKENS[game];
   const plateFill = NEUTRAL_SWATCHES.step1.hex;
   const ruleHex = NEUTRAL_SWATCHES.step2.hex;
@@ -21,6 +21,7 @@ export function GamePreview({ game }: { game: GameId }) {
     <svg
       className={`arcade-preview preview-${game}`}
       viewBox="0 0 480 240"
+      preserveAspectRatio={cover ? 'xMidYMid slice' : undefined}
       fill="none"
       aria-hidden="true"
       focusable="false"

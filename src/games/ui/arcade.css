@@ -2608,3 +2608,347 @@
   border-color: var(--arc-accent);
   color: var(--arc-accent);
 }
+
+/* ───────────────── Phase 6C: arcade hub as a games shelf ─────────────────
+   Posters, not boxes. No eyebrow labels, no outlines; one hero row, a slim
+   progress strip, then a four-up grid. Whole cards are the click target. */
+.arcade-hub-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 24px;
+}
+.arcade-hub-head h1 {
+  font: 700 clamp(30px, 3.4vw, 42px)/1.05 "Chakra Petch", sans-serif;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.arcade-hub-head p {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 15px;
+}
+.arcade-hub-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.arcade-hub-hero .arcade-card,
+.arcade-catalog .arcade-card,
+.arcade-signal-card {
+  position: relative;
+  grid-column: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--arc-neutral-1);
+  color: var(--arc-neutral-4);
+  clip-path: none;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
+}
+.arcade-hub-hero .arcade-card:hover,
+.arcade-catalog .arcade-card:hover,
+.arcade-signal-card:hover,
+.arcade-card[data-focused="true"] {
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1.5px var(--game-accent);
+}
+.arcade-hub-hero .arcade-card .arcade-card-art,
+.arcade-catalog .arcade-card-art,
+.arcade-signal-card .arcade-card-art {
+  position: relative;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border: 0;
+  background: var(--arc-neutral-0);
+}
+.arcade-catalog .arcade-card-art .arcade-preview,
+.arcade-signal-card .arcade-card-art .arcade-preview,
+.arcade-hub-hero .arcade-card-art .arcade-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.arcade-hub-hero .arcade-card-copy,
+.arcade-catalog .arcade-card-copy,
+.arcade-signal-card .arcade-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 18px;
+  flex: 1;
+}
+.arcade-hub-hero .arcade-card h2,
+.arcade-catalog .arcade-card h2,
+.arcade-signal-card h2 {
+  font: 600 18px/1.25 "Chakra Petch", sans-serif;
+  letter-spacing: -0.005em;
+  margin: 0;
+  color: var(--arc-neutral-4);
+}
+.arcade-hub-hero .arcade-card p,
+.arcade-catalog .arcade-card p,
+.arcade-signal-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--arc-neutral-3);
+}
+.arcade-hub-hero .arcade-card-record,
+.arcade-catalog .arcade-card-record,
+.arcade-signal-card .arcade-card-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  font: 500 13px/1.4 "Inter Variable", Inter, sans-serif;
+  color: var(--game-accent);
+}
+.arcade-card-last {
+  color: var(--arc-neutral-3);
+  font-size: 13px;
+}
+.arcade-hub-hero .arcade-card-index,
+.arcade-catalog .arcade-card-index,
+.arcade-signal-card .arcade-card-index {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--arc-neutral-2);
+  color: var(--arc-neutral-4);
+  font: 600 12px/1 "JetBrains Mono Variable", monospace;
+}
+.arcade-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.arcade-card-link:focus-visible {
+  outline: 2px solid var(--game-accent, hsl(var(--primary)));
+  outline-offset: 3px;
+}
+.arcade-card-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--game-accent, #FFD166);
+}
+
+/* Featured poster: the art fills the card and the copy sits on it. */
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] {
+  display: block;
+  min-height: 380px;
+  background: var(--game-world, var(--arc-neutral-0));
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-art {
+  background: transparent;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-art {
+  position: absolute;
+  inset: 0 0 0 40%;
+  aspect-ratio: auto;
+  height: 100%;
+  order: 0;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-art .arcade-preview {
+  object-fit: cover;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  right: auto;
+  width: min(520px, 62%);
+  justify-content: flex-end;
+  padding: 32px;
+  gap: 10px;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] h2 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] p {
+  flex: none;
+  max-width: 440px;
+  font-size: 16px;
+  color: #D9D2C6;
+}
+.arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-record {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.arcade-card-play {
+  align-self: flex-start;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 8px;
+  background: var(--game-accent);
+  color: #140800;
+  font: 700 16px/1 "Inter Variable", Inter, sans-serif;
+}
+
+/* Daily poster beside the featured game. */
+.arcade-hub-hero .arcade-daily-callout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  min-height: 380px;
+  padding: 28px;
+  border: 0;
+  border-radius: 12px;
+  background: #14110A;
+  box-shadow: inset 0 3px 0 #FFD166;
+  color: var(--arc-neutral-4);
+  clip-path: none;
+}
+.arcade-hub-hero .arcade-daily-callout-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.arcade-hub-hero .arcade-daily-callout h2 {
+  margin: 0;
+  font: 700 clamp(24px, 2.2vw, 30px)/1.1 "Chakra Petch", sans-serif;
+  color: var(--arc-neutral-4);
+}
+.arcade-daily-streak {
+  font-size: 13px;
+  color: var(--arc-neutral-3);
+}
+.arcade-daily-streak strong {
+  font: 600 13px/1.4 "Inter Variable", Inter, sans-serif;
+  color: #FFD166;
+}
+.arcade-daily-run {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: #FFD166;
+  color: #1A1200;
+  font-weight: 700;
+  font-size: 15px;
+}
+.arcade-daily-run:hover {
+  filter: brightness(1.06);
+}
+
+/* Progress strip: one calm row instead of three boxed cells. */
+.arcade-rank-plate {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  border: 0;
+  border-radius: 12px;
+  clip-path: none;
+  margin-bottom: 16px;
+}
+.arcade-rank-plate > div {
+  border-left: 0;
+  padding: 14px 20px;
+}
+.arcade-rank-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  clip-path: none;
+  font-size: 17px;
+}
+.arcade-rank-bar {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.arcade-rank-bar > span {
+  border-radius: 2px;
+}
+.arcade-rank-plate .arcade-scope {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--arc-neutral-4);
+}
+.arcade-rank-today strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+}
+.arcade-rank-today a {
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.arcade-weekly-strip {
+  border: 0;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.arcade-weekly-strip > div {
+  border-left: 0;
+  padding: 14px 20px;
+}
+.arcade-weekly-strip > div > span {
+  font-size: 13px;
+  color: var(--arc-neutral-3);
+}
+
+.arcade-collection-label {
+  margin: 32px 0 16px;
+}
+.arcade-collection-label h2 {
+  font: 600 24px/1.2 "Chakra Petch", sans-serif;
+  letter-spacing: -0.01em;
+}
+.arcade-collection-label > span {
+  font-size: 13px;
+}
+.arcade-catalog {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .arcade-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-hub-hero { grid-template-columns: minmax(0, 1fr); }
+  .arcade-hub-hero .arcade-daily-callout { min-height: 0; }
+  .arcade-rank-plate { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .arcade-catalog { grid-template-columns: minmax(0, 1fr); }
+  .arcade-hub-hero .arcade-card[data-card-span="flagship"] { display: flex; min-height: 0; }
+  .arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-copy { position: static; width: auto; padding: 18px 20px 20px; }
+  .arcade-hub-hero .arcade-card[data-card-span="flagship"] .arcade-card-art { position: relative; inset: auto; aspect-ratio: 2 / 1; height: auto; }
+  .arcade-card-play { height: 44px; }
+  .arcade-weekly-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-hub-hero .arcade-card, .arcade-catalog .arcade-card, .arcade-signal-card { transition: none; }
+  .arcade-card[data-focused="true"], .arcade-catalog .arcade-card:hover { transform: none; }
+}

@@ -658,6 +658,7 @@ export default function ArcadePage({
       <Header />
       <main id="main-content" className="forge-main arcade-main">
         <div className="arcade-top-chrome">
+          {!isHubView && (
           <nav className="arcade-breadcrumb" aria-label="Arcade navigation">
             <Link to="/games">
               Signal Run
@@ -674,6 +675,7 @@ export default function ArcadePage({
               </>
             )}
           </nav>
+          )}
 
           {definition && active?.gameId === definition.id && (
             <div className="arcade-heading arcade-game-heading arcade-inline-heading">
@@ -688,154 +690,186 @@ export default function ArcadePage({
 
         {isHubView ? (
           <>
-            <div className="arcade-heading arcade-collection-heading">
-              <div className="arcade-heading-copy">
-                <p className="eyebrow">ARCADE · PRESS 1–9 TO JUMP IN</p>
-                <h1>The Arcade</h1>
-                <p>
-                  Quick typing games that get harder as you get faster. Every run trains your
-                  weakest keys and counts toward your real speed and accuracy.
-                </p>
-              </div>
-              <div className="arcade-daily-callout" aria-label="Daily Gauntlet status">
-                <div className="arcade-daily-callout-top">
-                  <span className="arcade-scope">DAILY GAUNTLET · {day} UTC</span>
-                  <strong>Streak {progression.dailyStreak.currentStreak}d</strong>
-                  <span>
-                    {progression.dailyStreak.freezesRemainingThisWeek === 1
-                      ? '✓ Weekly streak freeze ready (1/wk)'
-                      : 'Weekly streak freeze active'}
-                  </span>
-                </div>
-                <Link className="forge-button-secondary" to="/arcade/daily-gauntlet">
-                  Run today’s seed
-                  <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
+            <div className="arcade-hub-head">
+              <h1>The Arcade</h1>
+              <p>Nine typing games. Every run trains your weakest keys.</p>
             </div>
 
-            <Suspense fallback={null}>
-              <ArcadeRankPlate owner={owner} />
-            </Suspense>
-
-            <section className="arcade-weekly-strip" aria-label="Weekly personal summary">
-              <div>
-                <span className="arcade-scope">7-DAY RUNS</span>
-                <strong>{weeklySummary.current7Days.runCount}</strong>
-              </div>
-              <div>
-                <span className="arcade-scope">7-DAY ACCURACY</span>
-                <strong>
-                  {formatAccuracyDisplay(weeklySummary.current7Days.meanAccuracy)}
-                  {weeklySummary.accuracyDelta !== null && (
-                    <small>
-                      {weeklySummary.accuracyDelta >= 0
-                        ? ` +${weeklySummary.accuracyDelta.toFixed(1)}%`
-                        : ` −${Math.abs(weeklySummary.accuracyDelta).toFixed(1)}%`}
-                    </small>
-                  )}
-                </strong>
-              </div>
-              <div>
-                <span className="arcade-scope">MEDIAN PACE</span>
-                <strong>
-                  {weeklySummary.current7Days.medianWpm !== null
-                    ? `${Math.round(weeklySummary.current7Days.medianWpm)} WPM`
-                    : medianWpm
-                      ? `${Math.round(medianWpm)} WPM`
-                      : '—'}
-                </strong>
-              </div>
-              <div>
-                <span className="arcade-scope">WEAKEST KEYS TREND</span>
-                <strong>
-                  {weeklySummary.weakestKeysTrend.length > 0
-                    ? weeklySummary.weakestKeysTrend
-                        .slice(0, 3)
-                        .map((k) => k.key.toUpperCase())
-                        .join(' · ')
-                    : measuredWeakKeys.length > 0
-                      ? measuredWeakKeys
-                          .slice(0, 3)
-                          .map((k) => k.toUpperCase())
-                          .join(' · ')
-                      : 'Calibrating'}
-                </strong>
-              </div>
-            </section>
-
-            <div className="arcade-collection-label">
-              <h2>Pick a game</h2>
-              <span>Arrow keys + Enter, or press 1–8 · 9 opens Signal Run</span>
-            </div>
-
-            <div className="arcade-catalog">
-              {GAMES.map((game, index) => {
+            {(() => {
+              const renderCard = (game: (typeof GAMES)[number], index: number) => {
                 const stats = bestByGame.get(game.id);
                 const theme = GAME_THEME_TOKENS[game.id];
                 const isFlagship = index === 0;
-                const span = isFlagship ? 'flagship' : 'standard';
+                const played = formatRelativePlayedAt(stats?.finishedAt, nowWall);
                 return (
                   <article
                     className="arcade-card"
                     key={game.id}
-                    data-card-span={span}
+                    data-card-span={isFlagship ? 'flagship' : 'standard'}
                     data-focused={focusedCardIdx === index ? 'true' : undefined}
-                    style={{ '--game-accent': theme.accentHex } as CSSProperties}
+                    style={{ '--game-accent': theme.accentHex, '--game-world': theme.worldBgHex } as CSSProperties}
                   >
                     <div className="arcade-card-art">
-                      <span className="arcade-card-index" aria-hidden="true">
-                        [{index + 1}]
-                      </span>
                       <GamePreview game={game.id} />
                     </div>
                     <div className="arcade-card-copy">
-                      <div className="arcade-card-meta-top">
-                        <span className="arcade-scope">
-                          {isFlagship
-                            ? `FEATURED · ${GAME_PRESENTATION[game.id].genre}`
-                            : GAME_PRESENTATION[game.id].genre}
-                        </span>
-                        <span className="arcade-card-last">
-                          {formatRelativePlayedAt(stats?.finishedAt, nowWall)}
-                        </span>
-                      </div>
+                      {isFlagship && <span className="arcade-card-kicker">Featured</span>}
                       <h2>{game.name}</h2>
-                      <p>
-                        {isFlagship
-                          ? 'Six distinct threat silhouettes, unique first-letter targeting, three EMP charges, and an adaptive flow director that scales without plateau.'
-                          : GAME_PRESENTATION[game.id].goal}
-                      </p>
+                      <p>{game.subtitle}</p>
                       <div className="arcade-card-record">
                         <span>
                           {stats
                             ? `Best ${stats.score.toLocaleString()}${stats.accuracy !== null ? ` · ${formatAccuracyDisplay(stats.accuracy)}` : ''}`
-                            : 'No local best yet'}
+                            : 'New'}
+                          {stats?.delta !== null && stats?.delta !== undefined && (
+                            <span className="arcade-card-delta">
+                              {stats.delta >= 0
+                                ? ` +${stats.delta.toLocaleString()}`
+                                : ` −${Math.abs(stats.delta).toLocaleString()}`}
+                            </span>
+                          )}
+                          {stats && played !== 'Unplayed' && (
+                            <span className="arcade-card-last"> · {played}</span>
+                          )}
                         </span>
-                        {stats?.delta !== null && stats?.delta !== undefined && (
-                          <span className="arcade-card-delta">
-                            {stats.delta >= 0
-                              ? `+${stats.delta.toLocaleString()}`
-                              : `−${Math.abs(stats.delta).toLocaleString()}`}
-                          </span>
-                        )}
+                        <kbd className="arcade-card-index" aria-hidden="true">
+                          {index + 1}
+                        </kbd>
                       </div>
-                      <Link
-                        ref={(el) => {
-                          cardLinksRef.current[index] = el;
-                        }}
-                        className={isFlagship ? 'forge-button' : 'forge-button-secondary'}
-                        to={`/arcade/${game.id}`}
-                        onFocus={() => setFocusedCardIdx(index)}
-                      >
-                        Open {game.name}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
+                      {isFlagship && (
+                        <span className="arcade-card-play" aria-hidden="true">
+                          Play
+                        </span>
+                      )}
                     </div>
+                    <Link
+                      ref={(el) => {
+                        cardLinksRef.current[index] = el;
+                      }}
+                      className="arcade-card-link"
+                      to={`/arcade/${game.id}`}
+                      onFocus={() => setFocusedCardIdx(index)}
+                    >
+                      <span className="sr-only">Open {game.name}</span>
+                    </Link>
                   </article>
                 );
-              })}
-            </div>
+              };
+              return (
+                <>
+                  <div className="arcade-hub-hero">
+                    {renderCard(GAMES[0], 0)}
+                    <section className="arcade-daily-callout" aria-label="Daily Gauntlet status">
+                      <div className="arcade-daily-callout-top">
+                        <span className="arcade-card-kicker">Daily Gauntlet · {day}</span>
+                        <h2>Same words for everyone today</h2>
+                        <span className="arcade-daily-streak">
+                          <strong>Streak {progression.dailyStreak.currentStreak}d</strong>
+                          {' · '}
+                          {progression.dailyStreak.freezesRemainingThisWeek === 1
+                            ? 'Weekly streak freeze ready (1/wk)'
+                            : 'Weekly streak freeze active'}
+                        </span>
+                      </div>
+                      <Link className="arcade-daily-run" to="/arcade/daily-gauntlet">
+                        Run today’s seed
+                      </Link>
+                    </section>
+                  </div>
+
+                  <Suspense fallback={null}>
+                    <ArcadeRankPlate owner={owner} />
+                  </Suspense>
+
+                  {weeklySummary.current7Days.runCount > 0 && (
+                    <section className="arcade-weekly-strip" aria-label="Weekly personal summary">
+                      <div>
+                        <span>Runs this week</span>
+                        <strong>{weeklySummary.current7Days.runCount}</strong>
+                      </div>
+                      <div>
+                        <span>Accuracy</span>
+                        <strong>
+                          {formatAccuracyDisplay(weeklySummary.current7Days.meanAccuracy)}
+                          {weeklySummary.accuracyDelta !== null && (
+                            <small>
+                              {weeklySummary.accuracyDelta >= 0
+                                ? ` +${weeklySummary.accuracyDelta.toFixed(1)}%`
+                                : ` −${Math.abs(weeklySummary.accuracyDelta).toFixed(1)}%`}
+                            </small>
+                          )}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Median pace</span>
+                        <strong>
+                          {weeklySummary.current7Days.medianWpm !== null
+                            ? `${Math.round(weeklySummary.current7Days.medianWpm)} WPM`
+                            : medianWpm
+                              ? `${Math.round(medianWpm)} WPM`
+                              : '—'}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Keys to work on</span>
+                        <strong>
+                          {weeklySummary.weakestKeysTrend.length > 0
+                            ? weeklySummary.weakestKeysTrend
+                                .slice(0, 3)
+                                .map((k) => k.key.toUpperCase())
+                                .join(' · ')
+                            : measuredWeakKeys.length > 0
+                              ? measuredWeakKeys
+                                  .slice(0, 3)
+                                  .map((k) => k.toUpperCase())
+                                  .join(' · ')
+                              : 'None yet'}
+                        </strong>
+                      </div>
+                    </section>
+                  )}
+
+                  <div className="arcade-collection-label">
+                    <h2>All games</h2>
+                    <span>Arrow keys and Enter, or press a number</span>
+                  </div>
+
+                  <div className="arcade-catalog">
+                    {GAMES.slice(1).map((game, offset) => renderCard(game, offset + 1))}
+                    <article
+                      className="arcade-signal-card"
+                      style={{ '--game-accent': '#3FE0D0' } as CSSProperties}
+                    >
+                      <div className="arcade-card-art">
+                        <svg className="arcade-preview" viewBox="0 0 480 240" fill="none" aria-hidden="true" focusable="false">
+                          <rect width="480" height="240" fill="#0C1112" />
+                          <path d="M0 190L90 160L170 176L260 130L350 146L480 100" stroke="#3FE0D0" strokeOpacity="0.2" strokeWidth="1.5" />
+                          <path d="M0 210L100 186L190 200L280 160L380 172L480 140" stroke="#3FE0D0" strokeOpacity="0.12" strokeWidth="1.5" />
+                          <path d="M70 168L160 140L250 120L340 92L420 70" stroke="#3FE0D0" strokeDasharray="4 7" strokeWidth="1.5" />
+                          <rect x="62" y="160" width="16" height="16" transform="rotate(45 70 168)" fill="#3FE0D0" />
+                          <rect x="152" y="132" width="16" height="16" transform="rotate(45 160 140)" fill="#3FE0D0" />
+                          <rect x="242" y="112" width="16" height="16" transform="rotate(45 250 120)" fill="#0C1112" stroke="#3FE0D0" strokeWidth="2" />
+                          <rect x="332" y="84" width="16" height="16" transform="rotate(45 340 92)" fill="#0C1112" stroke="#3FE0D0" strokeOpacity="0.5" strokeWidth="2" />
+                          <rect x="412" y="62" width="16" height="16" transform="rotate(45 420 70)" fill="#0C1112" stroke="#3FE0D0" strokeOpacity="0.3" strokeWidth="2" />
+                          <circle cx="250" cy="120" r="30" fill="#3FE0D0" fillOpacity="0.1" />
+                        </svg>
+                      </div>
+                      <div className="arcade-card-copy">
+                        <h2>Signal Run</h2>
+                        <p>Eighteen words. Three horizons.</p>
+                        <div className="arcade-card-record">
+                          <span>Calm or timed</span>
+                          <kbd className="arcade-card-index" aria-hidden="true">9</kbd>
+                        </div>
+                      </div>
+                      <Link className="arcade-card-link" to="/games">
+                        <span className="sr-only">Open Signal Run</span>
+                      </Link>
+                    </article>
+                  </div>
+                </>
+              );
+            })()}
           </>
         ) : !definition ? (
           <section className="panel p-6">

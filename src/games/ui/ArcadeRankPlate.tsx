@@ -83,7 +83,7 @@ export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
           {model.level}
         </span>
         <div>
-          <span className="arcade-scope">LEVEL {model.level} · {model.title.toUpperCase()}</span>
+          <span className="arcade-scope">Level {model.level} · {model.title}</span>
           <div
             className="arcade-rank-bar"
             role="progressbar"
@@ -101,7 +101,7 @@ export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
       </div>
       <div className="arcade-rank-season">
         <span className="arcade-scope">
-          SEASON TIER {season.tier} / {season.tiers} · {season.daysLeft} {season.daysLeft === 1 ? 'DAY' : 'DAYS'} LEFT
+          Season tier {season.tier} of {season.tiers} · {season.daysLeft} {season.daysLeft === 1 ? 'day' : 'days'} left
         </span>
         <div
           className="arcade-rank-bar"
@@ -120,7 +120,7 @@ export function ArcadeRankPlate({ owner }: { readonly owner: string }) {
         </small>
       </div>
       <div className="arcade-rank-today">
-        <span className="arcade-scope">ARCADE XP TODAY</span>
+        <span className="arcade-scope">Arcade XP today</span>
         <strong>
           {model.gameXpToday.toLocaleString()}
           <small> / {model.gameXpCap.toLocaleString()}</small>
