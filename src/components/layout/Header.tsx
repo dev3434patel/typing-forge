@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { cn } from "@/lib/utils";
 import { BrandWordmark } from "@/components/brand/BrandMark";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { THEMES } from "@/lib/themes";
@@ -65,7 +64,7 @@ export const Header = forwardRef<
               key={item.href}
               to={item.href}
               aria-current={active(item) ? "page" : undefined}
-              className={cn("forge-chip", active(item) && "text-primary bg-primary/10")}
+              className="forge-chip"
             >
               <item.icon size={15} />
               {t(messageKeys[item.label])}
@@ -110,17 +109,14 @@ export const Header = forwardRef<
       </div>
       <nav
         aria-label="Mobile navigation"
-        className="min-[1200px]:hidden flex overflow-x-auto gap-1 px-4 pb-3 scrollbar-hide"
+        className="forge-mobile-navigation min-[1200px]:hidden flex overflow-x-auto gap-1 px-4 pb-1 scrollbar-hide"
       >
         {items.map((item) => (
           <Link
             key={item.href}
             to={item.href}
             aria-current={active(item) ? "page" : undefined}
-            className={cn(
-              "forge-chip shrink-0",
-              active(item) && "text-primary bg-primary/10",
-            )}
+            className="forge-chip shrink-0"
           >
             <item.icon size={14} />
             {t(messageKeys[item.label])}

@@ -159,11 +159,16 @@
   .forge-input {
     @apply w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm min-h-11;
   }
+  /* Chips are quiet rectangles (6px corners), never pills. Selected = the
+     raised surface plus full-strength text; the accent is kept for the one
+     thing on screen that matters most. */
   .forge-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground min-h-11;
+    @apply inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground min-h-11;
   }
-  .forge-chip[aria-pressed="true"] {
-    @apply text-primary bg-primary/10;
+  .forge-chip[aria-pressed="true"],
+  .forge-chip[aria-current="page"] {
+    @apply text-foreground bg-secondary;
+    box-shadow: inset 0 0 0 1px hsl(var(--ui-border));
   }
   .typing-text {
     font-family: var(--practice-font, "JetBrains Mono Variable"), "Noto Sans", monospace;
@@ -330,10 +335,27 @@
 /* Eight primary destinations fit beside the wordmark and account controls on
    laptop widths, keeping the practice keyboard below a single header row. */
 .forge-main-navigation .forge-chip {
-  padding-inline: 8px;
-  font-size: 13px;
+  padding-inline: 10px;
+  font-size: 14px;
   gap: 5px;
   white-space: nowrap;
+}
+/* Header links: text only, the current page gets a 2px accent rule under it
+   instead of a filled pill. */
+.forge-main-navigation .forge-chip svg,
+.forge-mobile-navigation .forge-chip svg {
+  display: none;
+}
+.forge-main-navigation .forge-chip:hover,
+.forge-mobile-navigation .forge-chip:hover {
+  background: transparent;
+}
+.forge-main-navigation .forge-chip[aria-current="page"],
+.forge-mobile-navigation .forge-chip[aria-current="page"] {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--forge-accent);
+  color: var(--forge-text);
 }
 .test-toolbar {
   width: fit-content;
@@ -354,6 +376,8 @@
 }
 .test-toolbar .forge-chip[aria-pressed="true"] {
   background: transparent;
+  box-shadow: none;
+  color: var(--forge-accent);
 }
 .test-toolbar-options {
   margin-top: 0.5rem;

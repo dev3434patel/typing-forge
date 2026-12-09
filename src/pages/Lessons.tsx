@@ -176,7 +176,7 @@ export default function Lessons() {
     <Header />
     <main id="main-content" className="course-main" aria-busy={history.loading}>
       <nav aria-label="Learning paths" className="course-path-nav">
-        <Link to="/lessons" aria-current="page" className="forge-chip bg-primary/10 text-primary"><BookOpen size={15} aria-hidden="true" /> Structured lessons</Link>
+        <Link to="/lessons" aria-current="page" className="forge-chip"><BookOpen size={15} aria-hidden="true" /> Structured lessons</Link>
         <Link to="/learn" className="forge-chip">Adaptive practice <ArrowRight size={14} aria-hidden="true" /></Link>
       </nav>
       {history.error && <p role="status" className="course-notice">Account sync or browser storage is unavailable. Available on-device course progress is shown. <Link to="/profile">Open your data controls</Link>.</p>}
