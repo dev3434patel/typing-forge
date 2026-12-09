@@ -1,13 +1,16 @@
 import type { SkillContribution, SkillMap, SkillObservation, SkillStatistic } from './types';
 export function emptySkills(): SkillMap { return { keys: {}, fingers: {}, bigrams: {}, trigrams: {} }; }
 const round = (value: number) => Math.round(value * 1000) / 1000;
+/** Legacy statistics carry a speed but no count: credit them one timed sample, never more. */
+const priorTimingN = (previous: SkillStatistic) => previous.timingN ?? (previous.speedMs === null ? 0 : 1);
 function observe(map: Record<string, SkillStatistic>, key: string, sample: SkillObservation) {
   // Null-prototype assignment is unnecessary with an own-property lookup and defineProperty.
   const previous = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : { n: 0, correct: 0, accuracy: .5, speedMs: null, latencyMs: null };
   const n = previous.n + 1, correct = previous.correct + Number(sample.correct);
   const timing = sample.correct && sample.latencyMs !== null && sample.latencyMs > 0 && sample.latencyMs <= 2000 ? sample.latencyMs : null;
   const speedMs = timing === null ? previous.speedMs : round(previous.speedMs === null ? timing : .8 * previous.speedMs + .2 * timing);
-  Object.defineProperty(map, key, { value: { n, correct, accuracy: (correct + 1) / (n + 2), speedMs, latencyMs: timing ?? previous.latencyMs }, enumerable: true, writable: true, configurable: true });
+  const timingN = priorTimingN(previous) + (timing === null ? 0 : 1);
+  Object.defineProperty(map, key, { value: { n, correct, accuracy: (correct + 1) / (n + 2), speedMs, latencyMs: timing ?? previous.latencyMs, timingN }, enumerable: true, writable: true, configurable: true });
 }
 export function applySkillObservations(skills: SkillMap, samples: SkillObservation[]): void {
   for (const sample of samples) { if (!sample.key) continue; observe(skills.keys, sample.key, sample); if (sample.finger) observe(skills.fingers, sample.finger, sample); if (sample.bigram) observe(skills.bigrams, sample.bigram, sample); if (sample.trigram) observe(skills.trigrams, sample.trigram, sample); }
@@ -39,6 +42,7 @@ export function applySkillContributions(skills: SkillMap, contributions: SkillCo
     const previous = Object.prototype.hasOwnProperty.call(map, sample.key) ? map[sample.key] : { n: 0, correct: 0, accuracy: .5, speedMs: null, latencyMs: null };
     const n = previous.n + sample.n, correct = previous.correct + sample.correct;
     const speedMs = sample.timingN === 0 ? previous.speedMs : round(previous.speedMs === null ? sample.ewma! : .8 ** sample.timingN * previous.speedMs + sample.weighted);
-    Object.defineProperty(map, sample.key, { value: { n, correct, accuracy: (correct + 1) / (n + 2), speedMs, latencyMs: sample.lastLatency ?? previous.latencyMs }, enumerable: true, writable: true, configurable: true });
+    const timingN = priorTimingN(previous) + sample.timingN;
+    Object.defineProperty(map, sample.key, { value: { n, correct, accuracy: (correct + 1) / (n + 2), speedMs, latencyMs: sample.lastLatency ?? previous.latencyMs, timingN }, enumerable: true, writable: true, configurable: true });
   }
 }

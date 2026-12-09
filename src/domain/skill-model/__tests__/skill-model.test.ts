@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { betaCdf, lnGamma, normalCdf } from '../math';
 import {
+  weightedMedian,
+  evidenceFromStatistic,
   MIN_EFFECTIVE_ATTEMPTS,
   WEAKNESS_TARGET_ACCURACY,
   buildSkillModel,
@@ -217,5 +219,55 @@ describe('recentFocusKeys', () => {
     expect(recentFocusKeys(receipts, now, { scope: 'en|qwerty|keyboard|prose' })).toEqual(['p']);
     expect(recentFocusKeys(receipts, now, { scope: 'en|dvorak|keyboard|prose' })).toEqual(['u']);
     expect(recentFocusKeys(receipts, now).sort()).toEqual(['p', 'u']);
+  });
+});
+
+describe('review fixes: weighted median and timing counts', () => {
+  it('weightedMedian honours fractional weights and matches the plain median for equal weights', () => {
+    expect(weightedMedian([{ value: 100, weight: 1 }, { value: 300, weight: 1 }])).toBe(200);
+    expect(weightedMedian([{ value: 100, weight: 1 }, { value: 200, weight: 1 }, { value: 300, weight: 1 }])).toBe(200);
+    // 0.4 vs 0.6: rounding would make these 0 and 1 copies (or 1 and 1); the true median is 300.
+    expect(weightedMedian([{ value: 100, weight: 0.4 }, { value: 300, weight: 0.6 }])).toBe(300);
+    expect(weightedMedian([{ value: 100, weight: 0.6 }, { value: 300, weight: 0.4 }])).toBe(100);
+    expect(weightedMedian([{ value: 100, weight: 0 }, { value: Number.NaN, weight: 1 }])).toBeNull();
+  });
+  it('modelContext uses decayed, fractional attempt counts for the typical latency', () => {
+    const context = modelContext({
+      a: { n: 0.4, correct: 0.4, latencyMs: 100 },
+      b: { n: 0.4, correct: 0.4, latencyMs: 200 },
+      c: { n: 1.4, correct: 1.4, latencyMs: 400 },
+    });
+    expect(context.typicalLatencyMs).toBe(400);
+  });
+  it('evidenceFromStatistic uses the recorded timing count and is conservative without one', () => {
+    expect(evidenceFromStatistic({ n: 40, correct: 38, accuracy: 0.93, speedMs: 210, latencyMs: 200, timingN: 7 }).timingN).toBe(7);
+    expect(evidenceFromStatistic({ n: 40, correct: 38, accuracy: 0.93, speedMs: 210, latencyMs: 200 }).timingN).toBe(1);
+    expect(evidenceFromStatistic({ n: 40, correct: 38, accuracy: 0.93, speedMs: null, latencyMs: null }).timingN).toBe(0);
+  });
+  it('a legacy statistic with few real timings cannot be flagged slow on speed alone', () => {
+    const context = { priorAccuracy: 0.97, typicalLatencyMs: 200 };
+    const legacy = skillPosterior('q', evidenceFromStatistic({ n: 60, correct: 59, accuracy: 0.97, speedMs: 400, latencyMs: 400 }), context);
+    const timed = skillPosterior('q', evidenceFromStatistic({ n: 60, correct: 59, accuracy: 0.97, speedMs: 400, latencyMs: 400, timingN: 59 }), context);
+    expect(legacy.latency!.pSlow).toBeLessThan(timed.latency!.pSlow);
+    expect(legacy.weak).toBe(false);
+    expect(timed.weak).toBe(true);
+    expect(timed.reason).toBe('speed');
+  });
+});
+
+describe('skill maps record timed presses', () => {
+  it('counts timed presses in observations and contributions, crediting legacy speeds one sample', async () => {
+    const { applySkillObservations, applySkillContributions, aggregateSkills, emptySkills } = await import('@/domain/progression/skills');
+    const map = emptySkills();
+    applySkillObservations(map, [
+      { key: 'a', finger: null, correct: true, latencyMs: 150 },
+      { key: 'a', finger: null, correct: false, latencyMs: null },
+      { key: 'a', finger: null, correct: true, latencyMs: 170 },
+    ]);
+    expect(map.keys.a.timingN).toBe(2);
+    const legacy = emptySkills();
+    legacy.keys.a = { n: 10, correct: 9, accuracy: 10 / 12, speedMs: 180, latencyMs: 180 };
+    applySkillContributions(legacy, aggregateSkills([{ key: 'a', finger: null, correct: true, latencyMs: 160 }]));
+    expect(legacy.keys.a.timingN).toBe(2);
   });
 });

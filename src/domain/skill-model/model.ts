@@ -93,31 +93,45 @@ function validEvidence(evidence: SkillEvidence): boolean {
   return Number.isFinite(evidence.n) && Number.isFinite(evidence.correct) && evidence.n > 0 && evidence.correct >= 0 && evidence.correct <= evidence.n + 1e-9;
 }
 
-function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+/**
+ * Weighted median with real-valued weights: the value where cumulative weight first
+ * reaches half the total, averaging the two neighbours on an exact tie (so equal
+ * weights reproduce the ordinary median). Decayed, fractional attempt counts keep
+ * their true influence instead of being rounded to whole copies.
+ */
+export function weightedMedian(items: ReadonlyArray<{ value: number; weight: number }>): number | null {
+  const usable = items.filter((item) => Number.isFinite(item.value) && Number.isFinite(item.weight) && item.weight > 0);
+  if (!usable.length) return null;
+  const sorted = [...usable].sort((a, b) => a.value - b.value);
+  const half = sorted.reduce((sum, item) => sum + item.weight, 0) / 2;
+  let cumulative = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    cumulative += sorted[i].weight;
+    const gap = cumulative - half;
+    if (Math.abs(gap) <= 1e-9 * half && i + 1 < sorted.length) return (sorted[i].value + sorted[i + 1].value) / 2;
+    if (gap > 0 || Math.abs(gap) <= 1e-9 * half) return sorted[i].value;
+  }
+  return sorted[sorted.length - 1].value;
 }
 
 /** Empirical-Bayes context: pooled accuracy and the attempt-weighted median of key latencies. */
 export function modelContext(evidence: Readonly<Record<string, SkillEvidence>>): ModelContext {
   let n = 0;
   let correct = 0;
-  const latencies: number[] = [];
+  const latencies: { value: number; weight: number }[] = [];
   for (const item of Object.values(evidence)) {
     if (!validEvidence(item)) continue;
     n += item.n;
     correct += item.correct;
     if (item.latencyMs !== null && item.latencyMs > 0 && Number.isFinite(item.latencyMs)) {
-      // Repeat by rounded weight (capped) so frequent keys count more toward "typical".
-      const copies = clamp(Math.round(item.n), 1, 50);
-      for (let i = 0; i < copies; i++) latencies.push(item.latencyMs);
+      // Weight by attempts (decayed counts stay fractional) so frequent keys count more toward
+      // "typical"; the cap stops one heavily drilled key from defining the whole norm.
+      latencies.push({ value: item.latencyMs, weight: Math.min(item.n, 50) });
     }
   }
   return {
     priorAccuracy: n > 0 ? clamp((correct + 1) / (n + 2), 0.5, 0.995) : 0.95,
-    typicalLatencyMs: median(latencies),
+    typicalLatencyMs: weightedMedian(latencies),
   };
 }
 
@@ -251,7 +265,10 @@ export function selectDrillTargets(model: SkillModel, options: { limit?: number;
 
 /** Adapt an aggregate skill-map entry (no dates) to model evidence. */
 export function evidenceFromStatistic(statistic: SkillStatistic): SkillEvidence {
-  return { n: statistic.n, correct: statistic.correct, latencyMs: statistic.speedMs, timingN: statistic.correct };
+  // Older profiles do not record how many timed presses stand behind `speedMs`; trust
+  // them as a single sample rather than assuming every correct press was timed.
+  const timingN = statistic.speedMs === null ? 0 : Math.max(0, statistic.timingN ?? 1);
+  return { n: statistic.n, correct: statistic.correct, latencyMs: statistic.speedMs, timingN };
 }
 
 export function evidenceFromSkillMap(skills: SkillMap): { keys: Record<string, SkillEvidence>; bigrams: Record<string, SkillEvidence> } {
