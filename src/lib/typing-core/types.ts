@@ -115,6 +115,12 @@ export interface SessionSnapshot {
   metrics: SessionMetricValues;
   events: SessionEvent[];
 }
+/**
+ * Physical key timing, recorded beside (never inside) the scored transcript.
+ * [event.code, event.key, keydown offset ms, keyup offset ms or null], offsets
+ * from the session's monotonic start (the first keydown may be slightly negative).
+ */
+export type KeyTiming = [code: string, key: string, downMs: number, upMs: number | null];
 export interface SessionResult extends SessionSnapshot {
   schemaVersion: 3;
   metricsVersion: 'forge-v3';
@@ -133,5 +139,7 @@ export interface SessionResult extends SessionSnapshot {
   assistance: InputProvenance[];
   eligibility: { eligible: boolean; reasons: string[]; verification: 'local-unverified' };
   timeSeries: TimeSample[];
+  /** Optional key-down/key-up log for keystroke dynamics. Never affects scoring. */
+  keyTimings?: KeyTiming[];
 }
 export interface SessionClock { now(): number; wallNow(): number }

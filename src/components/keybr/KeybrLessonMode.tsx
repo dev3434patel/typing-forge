@@ -1,3 +1,4 @@
+import { captureKeyDown, captureKeyUp, eventInstant, PendingKeyStamp } from "@/lib/key-timing-capture";
 import {
   useCallback,
   useEffect,
@@ -98,6 +99,7 @@ export function KeybrLessonMode({
   const resumeRef = useRef<HTMLButtonElement>(null);
   const composed = useRef(false);
   const compositionEcho = useRef(new CompositionEchoGuard());
+  const pendingStamp = useRef(new PendingKeyStamp());
   const audio = useRef<KeyboardAudio | null>(null);
   const settled = useRef<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -456,7 +458,7 @@ export function KeybrLessonMode({
   );
 
   const commit = useCallback(
-    (text: string, provenance: InputProvenance = "keyboard") => {
+    (text: string, provenance: InputProvenance = "keyboard", stamp?: number | null) => {
       if (
         !text ||
         session.controller.result ||
@@ -469,7 +471,7 @@ export function KeybrLessonMode({
         text,
         provenance,
         ...(provenance === "composition" ? { compositionId: crypto.randomUUID() } : {}),
-      });
+      }, provenance === "composition" ? undefined : eventInstant(session.controller, stamp));
       setView(next);
       setError(null);
       if (session.controller.result) settle(session.controller.result);
@@ -492,13 +494,14 @@ export function KeybrLessonMode({
     onNotice: (notice) => setError(notice || null),
   });
   const { ignoreEmptySpace } = wordCorrection;
-  const commitDraft = useCallback((text: string, inputType: string) => {
+  const commitDraft = useCallback((text: string, inputType: string, inputStamp?: number) => {
+    const stamp = pendingStamp.current.take(inputStamp);
     if (compositionEcho.current.consume(text, inputType)) {
       setDraft("");
       return;
     }
     if (!ignoreEmptySpace(text))
-      commit(text, inputType === "insertReplacementText" ? "autocorrect" : "keyboard");
+      commit(text, inputType === "insertReplacementText" ? "autocorrect" : "keyboard", stamp);
     setDraft("");
   }, [commit, ignoreEmptySpace]);
   useEffect(() => {
@@ -516,7 +519,7 @@ export function KeybrLessonMode({
       const status = session.controller.status;
       if (status !== "ready" && status !== "running") return;
       event.preventDefault();
-      commitDraft(event.data, event.inputType);
+      commitDraft(event.data, event.inputType, event.timeStamp);
     };
     // Word correction owns deletion and empty-space rejection first. Reversing
     // this listener order would inspect an accepted Space after it was committed.
@@ -551,7 +554,7 @@ export function KeybrLessonMode({
       setDraft(text);
       return;
     }
-    commitDraft(text, native.inputType || "");
+    commitDraft(text, native.inputType || "", native.timeStamp);
   };
   const handleCompositionEnd = (
     event: CompositionEvent<HTMLTextAreaElement>,
@@ -777,6 +780,7 @@ export function KeybrLessonMode({
             onFocus={() => setFocused(true)}
             onBlur={() => {
               compositionEcho.current.reset();
+              pendingStamp.current.clear();
               setFocused(false);
               setCapsLock(null);
             }}
@@ -799,6 +803,9 @@ export function KeybrLessonMode({
             }}
             onKeyDown={(event) => {
               setCapsLock(event.getModifierState("CapsLock"));
+              const keyEvent = { code: event.code, key: event.key, timeStamp: event.timeStamp, repeat: event.repeat, isComposing: composed.current || event.nativeEvent.isComposing || event.keyCode === 229 };
+              captureKeyDown(session.controller, keyEvent);
+              pendingStamp.current.remember(keyEvent);
               if (
                 composed.current ||
                 event.nativeEvent.isComposing ||
@@ -814,7 +821,10 @@ export function KeybrLessonMode({
               }
               wordCorrection.handleKeyDown(event);
             }}
-            onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))}
+            onKeyUp={(event) => {
+              setCapsLock(event.getModifierState("CapsLock"));
+              captureKeyUp(session.controller, event);
+            }}
             className="learn-input absolute left-0 top-0 z-10 h-full w-full resize-none opacity-0"
           />
           {view.status === "paused" && (

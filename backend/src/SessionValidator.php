@@ -562,6 +562,17 @@ final class SessionValidator
         self::check(in_array($candidate['status'] ?? null, ['ready', 'running', 'paused', 'finished'], true), 'Unknown session status.');
         if ($candidate['startedAtWall'] !== null) { self::check($candidate['finishedAtWall'] >= $candidate['startedAtWall'] && abs($candidate['finishedAtWall'] - $candidate['startedAtWall'] - $wall) <= 1000, 'Wall timestamps do not match duration.'); }
         foreach (['events' => 20000, 'pauseIntervals' => 1000, 'issuedTargetSegments' => 1000] as $key => $limit) { self::check(is_array($candidate[$key] ?? null) && array_is_list($candidate[$key]) && count($candidate[$key]) <= $limit, 'Invalid or excessive ' . $key . '.'); }
+        if (array_key_exists('keyTimings', $candidate)) {
+            // Optional keystroke-dynamics log: [code, key, downMs, upMs|null]. Never scored.
+            $timings = $candidate['keyTimings'];
+            self::check(is_array($timings) && array_is_list($timings) && count($timings) <= 20000, 'Invalid or excessive keyTimings.');
+            foreach ($timings as $timing) {
+                self::check(is_array($timing) && array_is_list($timing) && count($timing) === 4
+                    && is_string($timing[0]) && strlen($timing[0]) <= 160 && is_string($timing[1]) && strlen($timing[1]) <= 160
+                    && (is_int($timing[2]) || is_float($timing[2])) && is_finite((float)$timing[2]) && $timing[2] >= -1000 && $timing[2] <= 86400000
+                    && ($timing[3] === null || (is_int($timing[3]) || is_float($timing[3])) && is_finite((float)$timing[3]) && $timing[3] >= $timing[2] && $timing[3] <= 86400000), 'Invalid key timing.');
+            }
+        }
         $events = $candidate['events']; $pauses = $candidate['pauseIntervals']; $segments = $candidate['issuedTargetSegments'];
         self::check((bool)($config['paused'] ?? false) === (bool)count($pauses), 'Pause dimensions must match actual evidence.');
         if (array_key_exists('durationMs', $config)) { self::check(self::number($config['durationMs']) && $config['durationMs'] > 0 && $config['durationMs'] <= 600000, 'Invalid configured duration.'); }

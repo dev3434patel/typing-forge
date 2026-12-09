@@ -6,6 +6,7 @@ import { FINGER_NAMES } from '@/domain/training/finger-map';
 import { replaySession } from '@/lib/typing-core/metrics';
 import { MeasuredKeyboard } from './MeasuredKeyboard';
 import { FingerAccuracyChart } from './FingerAccuracyChart';
+import { HandMotionPanel } from './HandMotionPanel';
 
 function BurstTimeline({ result }: { result: SessionResult }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -32,6 +33,7 @@ export function SessionInsightsPanel({ result }: { result: SessionResult }) {
   return <section className="panel p-5 sm:p-7 space-y-6" aria-label="Actionable replay diagnostics">
     <div><p className="eyebrow">FROM EVIDENCE TO PRACTICE</p><h2 className="text-xl font-semibold mt-2">Your next useful step</h2><p className="text-sm text-muted-foreground mt-2">{insight.nextAction.reason}</p><Link className="forge-button mt-4" to={insight.nextAction.href}>{insight.nextAction.keys.length ? `Practise ${insight.nextAction.keys.join(' · ')}` : 'Start a deliberate practice'}</Link></div>
     <BurstTimeline result={result} />
+    <HandMotionPanel result={result} />
     <div><h3 className="font-medium">Final-word edit patterns</h3><p className="text-xs text-muted-foreground mt-2">Diagnostic edits only; these do not change your score. Corrected mistakes remain in insertion accuracy. Neighboring keys suggest a possible slip, not which finger you used.</p><dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">{Object.entries(insight.errors).map(([kind, count]) => <div className="rounded-lg bg-muted/30 p-3" key={kind}><dt className="text-xs text-muted-foreground">{labels[kind as keyof typeof labels]}</dt><dd className="font-mono text-xl mt-1">{count}</dd></div>)}</dl>{insight.truncatedWords > 0 && <p className="text-xs mt-2">{insight.truncatedWords} long words were diagnosed only through their first 256 graphemes.</p>}</div>
     <details><summary className="min-h-11 flex items-center cursor-pointer font-medium">Explore keys, reference fingers and bigrams</summary><p className="text-xs text-muted-foreground my-3">Accuracy includes every insertion attempt, including corrected mistakes. Latency uses attributable correct keyboard transitions only; first, paused, idle and composition intervals are excluded. Finger groups use the selected reference layout, not a sensor.</p><div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="sr-only">Per-key insertion evidence</caption><thead><tr>{['Key', 'Attempts', 'Accuracy', 'Mean attributable latency'].map(label => <th scope="col" className="p-2" key={label}>{label}</th>)}</tr></thead><tbody>{insight.keys.map(key => <tr key={key.key}><th className="p-2 font-mono" scope="row">{key.key === ' ' ? 'Space' : key.key === '\n' ? 'Enter' : key.key === '\t' ? 'Tab' : key.key}</th><td>{key.n}</td><td>{key.accuracy.toFixed(1)}%</td><td>{key.speedMs === null ? 'Not measured' : `${key.speedMs.toFixed(0)}ms (${key.latencySamples})`}</td></tr>)}</tbody></table></div>
       <MeasuredKeyboard keys={insight.keys} layout={result.configuration.keyboardLayout ?? 'qwerty'} language={result.configuration.language ?? 'en'} />
