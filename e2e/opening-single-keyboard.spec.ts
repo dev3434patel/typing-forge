@@ -130,7 +130,7 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
     await page.clock.runFor(50);
     await expect(opening).toHaveAttribute("data-closing", "false");
     await expect(opening.locator(".awakening-caption")).toContainText(
-      "From possibility to precision.",
+      "Keys online.",
     );
     await expect(opening.locator(".awakening-title-typed")).toHaveText("");
     await expect(fallback).toHaveCSS("visibility", "hidden");

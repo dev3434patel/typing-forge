@@ -20,7 +20,7 @@ test('all eight arcade URLs survive a real HTTP outage without caching API or pr
   await offlineServer.stop();
   await expect(fetch(`${offlineServer.origin}/offline-build.json`, { cache: 'no-store', signal: AbortSignal.timeout(1000) })).rejects.toThrow();
   await page.goto('/arcade');
-  await expect(page.getByRole('heading', { name: 'Eight ways to find your flow.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The Arcade', exact: true })).toBeVisible();
   for (const game of GAMES) {
     await page.goto(`/arcade/${game.id}`);
     await expect(page.getByRole('heading', { name: game.name, exact: true })).toBeVisible();

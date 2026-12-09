@@ -7,7 +7,7 @@ export default function TouchTyping() {
       <Header />
       <main id="main-content" className="forge-main max-w-4xl space-y-8">
         <div>
-          <p className="eyebrow">A foundation you can build on</p>
+          <p className="eyebrow">Touch typing basics</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
             Learn touch typing, one calm step at a time.
           </h1>

@@ -37,8 +37,8 @@ def main() -> None:
             + ") format('woff2');font-weight:700}text{font-family:Sora,sans-serif;font-weight:700;letter-spacing:-2px}</style>\n"
             # Identical text, metrics, hinting, positioning and colors. The other
             # characters and unused variable weights are absent from the icon.
-            '  <rect width="448" height="448" rx="48" fill="#07070A"/>\n'
-            '  <text x="224" y="330" text-anchor="middle" font-size="320" fill="#EDEDF2">S</text>\n'
+            '  <rect width="448" height="448" rx="48" fill="#0B0C0E"/>\n'
+            '  <text x="224" y="330" text-anchor="middle" font-size="320" fill="#F2EDE4">S</text>\n'
             '</svg>\n'
         )
     (root / "public/sparowtype.svg").write_text(svg, encoding="utf-8")

@@ -6,7 +6,7 @@ const layoutFonts = [
     font: '400 16px "Inter Variable"',
     text: "SparowType",
   },
-  { family: "Sora", font: '600 24px "Sora"', text: "Guest workspace" },
+  { family: "Chakra Petch", font: '600 24px "Chakra Petch"', text: "Guest workspace" },
   {
     family: "JetBrains Mono Variable",
     font: '400 26px "JetBrains Mono Variable"',

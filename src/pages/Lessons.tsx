@@ -218,7 +218,7 @@ export default function Lessons() {
         </section>
 
         <section className="course-map" aria-labelledby="course-map-title">
-          <div className="course-section-heading"><div><p className="eyebrow">A SMALL STEP. A REAL SKILL.</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>Two different qualifying passages complete a lesson.</span></div>
+          <div className="course-section-heading"><div><p className="eyebrow">Lesson</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>Two different qualifying passages complete a lesson.</span></div>
           <div className="course-chapters">
             {COURSE_CHAPTERS.map((chapter, chapterIndex) => {
               const lessons = COURSE_LESSONS.filter(lesson => lesson.chapterId === chapter.id);

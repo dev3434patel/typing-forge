@@ -61,7 +61,7 @@ export function InputDebugOverlay({
         borderRadius: 8,
         border: '1px solid rgba(255,255,255,0.16)',
         background: 'rgba(10, 10, 14, 0.94)',
-        color: '#EDEDF2',
+        color: '#F2EDE4',
         fontFamily: '"JetBrains Mono Variable", ui-monospace, monospace',
         fontSize: 11,
         lineHeight: 1.5,

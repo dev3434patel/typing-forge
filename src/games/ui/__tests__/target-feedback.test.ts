@@ -28,7 +28,7 @@ describe('direct arcade target feedback', () => {
       measureText: (text: string) => ({ width: Array.from(text).length * 10 }),
       direction: 'inherit', fillStyle: '', strokeStyle: '', lineWidth: 0,
     };
-    paintTargetFeedback(context as unknown as CanvasRenderingContext2D, label, 100, 40, targetFeedback(label, draft), '#C6FF3D', '#EDEDF2');
+    paintTargetFeedback(context as unknown as CanvasRenderingContext2D, label, 100, 40, targetFeedback(label, draft), '#FF8A2A', '#F2EDE4');
     expect(calls.find(call => call.type === 'rect')?.values).toEqual([expectedClipX, 22, 20, 36]);
     expect(calls.find(call => call.type === 'fillText')?.values).toEqual([label, 100, 40]);
     expect(calls.find(call => call.type === 'moveTo')?.values).toEqual([expectedStart, 51]);
@@ -38,7 +38,7 @@ describe('direct arcade target feedback', () => {
   it('keeps a phantom word masked when drawing typed progress', () => {
     const drawn: string[] = [];
     const context = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText: (text: string) => drawn.push(text), measureText: (text: string) => ({ width: text.length * 10 }), direction: 'inherit', fillStyle: '', strokeStyle: '', lineWidth: 0 };
-    paintTargetFeedback(context as unknown as CanvasRenderingContext2D, 'si····', 100, 40, targetFeedback('signal', 'sign'), '#C6FF3D', '#EDEDF2');
+    paintTargetFeedback(context as unknown as CanvasRenderingContext2D, 'si····', 100, 40, targetFeedback('signal', 'sign'), '#FF8A2A', '#F2EDE4');
     expect(drawn).toEqual(['si····']); expect(drawn.join('')).not.toContain('signal');
     expect(targetFeedback('signal', 'sign', 'si····')).toEqual({ matched: 'si··', next: '·', remaining: '·', matchedUnits: 4, totalUnits: 6 });
   });

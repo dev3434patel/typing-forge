@@ -88,7 +88,7 @@ export default function Settings() {
     <div className="forge-shell">
       <Header />
       <main id="main-content" className="forge-main max-w-5xl">
-        <p className="eyebrow">Make it yours</p>
+        <p className="eyebrow">Settings</p>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-3">
           Your practice, your space.
         </h1>

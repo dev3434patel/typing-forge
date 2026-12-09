@@ -15,7 +15,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 test('arcade catalog exposes eight original local games without loading the player before interaction', async ({ page }) => {
   await page.goto('/arcade');
-  await expect(page.getByRole('heading', { name: 'Eight ways to find your flow.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The Arcade', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Games', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.arcade-card')).toHaveCount(8);
   for (const game of GAMES) await expect(page.getByRole('link', { name: `Open ${game.name}`, exact: true })).toHaveAttribute('href', `/arcade/${game.id}`);

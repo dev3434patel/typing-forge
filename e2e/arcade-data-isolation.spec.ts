@@ -16,7 +16,7 @@ test('cross-tab arcade deletion discards the active run without resurrecting bes
   await page.getByRole('button', { name: 'Choose another run', exact: true }).click(); await page.getByRole('button', { name: 'Play Word Invaders', exact: true }).click();
   await page.locator('.arcade-target-alternative summary').click(); const next = (await page.locator('.arcade-target-alternative li').first().textContent())!.split(' · ')[0];
   await input.focus(); await input.pressSequentially(next[0]); await expect(input).toHaveValue(next[0]);
-  const other = await context.newPage(); await other.goto('/arcade'); await expect(other.getByRole('heading', { name: 'Eight ways to find your flow.', exact: true })).toBeVisible();
+  const other = await context.newPage(); await other.goto('/arcade'); await expect(other.getByRole('heading', { name: 'The Arcade', exact: true })).toBeVisible();
   await other.evaluate(value => { localStorage.setItem(value, 'other-owner-kept'); localStorage.removeItem(value); }, otherKey);
   await expect(input).toHaveValue(next[0]);
   await other.evaluate(({ own, foreign }) => { localStorage.setItem(foreign, 'other-owner-kept'); localStorage.removeItem(own); }, { own: key, foreign: otherKey });

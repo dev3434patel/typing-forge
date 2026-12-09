@@ -6,7 +6,7 @@ export default function About() {
       <Header />
       <main id="main-content" className="forge-main max-w-3xl space-y-8">
         <div>
-          <p className="eyebrow">Built for deliberate practice</p>
+          <p className="eyebrow">About SparowType</p>
           <h1 className="text-4xl font-semibold mt-3">
             A clearer way to improve.
           </h1>

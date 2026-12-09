@@ -519,9 +519,9 @@ export default function Race() {
       <main id="main-content" className="forge-main">
         <div className="flex flex-wrap justify-between gap-4 mb-9">
           <div>
-            <p className="eyebrow">A little friendly competition</p>
+            <p className="eyebrow">Multiplayer</p>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-3">
-              Find your racing rhythm<span className="text-primary">.</span>
+              Live race
             </h1>
             <p className="text-sm text-muted-foreground mt-3">
               Share a track with a friend, or warm up against a local bot.

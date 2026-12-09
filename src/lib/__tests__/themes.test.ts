@@ -18,17 +18,17 @@ describe('semantic text across interactive surfaces', () => {
 });
 
 describe('Sparow theme compatibility', () => {
-  it('uses the lime identity and preserves all alternate palettes', () => {
+  it('uses the Forge Signal identity and preserves all alternate palettes', () => {
     expect(THEMES.slice(0, 2).map(theme => theme.id)).toEqual(['sparow-dark', 'sparow-light']);
-    expect(THEMES[0].colors.accent.toLowerCase()).toBe('#c6ff3d');
+    expect(THEMES[0].colors.accent.toLowerCase()).toBe('#ff8a2a');
     expect(THEMES.slice(2, 8).map(theme => theme.id)).toEqual(['graphite', 'midnight-blue', 'ember', 'mono-ink', 'paper', 'aurora']);
     expect(THEMES.length).toBeGreaterThanOrEqual(20);
     expect(new Set(THEMES.map(theme => theme.id)).size).toBe(THEMES.length);
     for (const theme of THEMES) expect(contrast(theme.colors.accent, theme.colors.surface)).toBeGreaterThanOrEqual(4.5);
   });
-  it('retains the requested dark palette and transparent border alpha', () => {
-    expect(baseDark).toMatchObject({background:'#07070A',surface:'#0E0E14',raised:'#151520',text:'#EDEDF2',muted:'#8B8BA0',accent:'#C6FF3D',accent2:'#7B61FF',error:'#FF4D6D',success:'#3DFFA2',border:'rgba(255, 255, 255, 0.08)'});
-    expect(hexToHsl(baseDark.border)).toBe('0.00 0.00% 100.00% / 0.08');
+  it('keeps the Forge Signal dark palette and transparent border alpha', () => {
+    expect(baseDark).toMatchObject({background:'#0B0C0E',surface:'#131519',raised:'#1B1E23',text:'#F2EDE4',muted:'#A39B8E',accent:'#FF8A2A',accent2:'#3FE0D0',error:'#FF6B6B',success:'#3FE0D0',border:'rgba(255, 237, 214, 0.09)'});
+    expect(hexToHsl(baseDark.border)).toBe('33.66 100.00% 91.96% / 0.09');
   });
   for (const [legacy, canonical] of [['forge-dark', 'sparow-dark'], ['forge-light', 'sparow-light']]) {
     it(`resolves the existing ${legacy} choice as ${canonical}`, () => {

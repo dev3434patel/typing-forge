@@ -94,7 +94,7 @@ for (const directory of outputs)
         ),
       ).toBe(true);
       await expect
-        .poll(() => page.evaluate(() => [...document.fonts].some(font => font.family.replaceAll('"', '').replaceAll("'", '') === "Sora" && font.status === "loaded")))
+        .poll(() => page.evaluate(() => [...document.fonts].some(font => font.family.replaceAll('"', '').replaceAll("'", '') === "Chakra Petch" && font.status === "loaded")))
         .toBe(true);
       const origin = new URL(server.deployment.siteUrl || server.baseURL).origin;
       const slash = server.deployment.target === "github-pages" ? "/" : "";

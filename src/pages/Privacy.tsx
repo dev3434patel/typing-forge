@@ -69,7 +69,7 @@ export default function Privacy() {
       <Header />
       <main id="main-content" className="forge-main max-w-3xl space-y-7">
         <div>
-          <p className="eyebrow">Your practice belongs to you</p>
+          <p className="eyebrow">Privacy</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
             Privacy & your data
           </h1>

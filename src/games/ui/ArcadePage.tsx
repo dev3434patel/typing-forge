@@ -689,7 +689,7 @@ export default function ArcadePage({
             <div className="arcade-heading arcade-collection-heading">
               <div className="arcade-heading-copy">
                 <p className="eyebrow">ARCADE · PRESS 1–9 TO JUMP IN</p>
-                <h1>Eight ways to find your flow.</h1>
+                <h1>The Arcade</h1>
                 <p>
                   Quick typing games that get harder as you get faster. Every run trains your
                   weakest keys and counts toward your real speed and accuracy.

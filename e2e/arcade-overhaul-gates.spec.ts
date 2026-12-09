@@ -174,7 +174,7 @@ test.describe('Gate 7: Keyboard-only E2E flow across Hub, Pre-run, Play, Pause, 
   test('Arcade Hub Arrow keys focus cards and key [9] navigates to Signal Run', async ({ page }) => {
     await page.goto('/arcade');
     await expect(
-      page.getByRole('heading', { name: 'Eight ways to find your flow.', exact: true }),
+      page.getByRole('heading', { name: 'The Arcade', exact: true }),
     ).toBeVisible();
 
     await page.keyboard.press('ArrowRight');

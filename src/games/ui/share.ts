@@ -34,10 +34,10 @@ export async function shareArcadeCard(evidence: GameEvidence): Promise<void> {
   context.strokeRect(36, 36, 1128, 558);
 
   context.fillStyle = NEUTRAL_SWATCHES.step4.hex;
-  context.font = '700 40px Sora, sans-serif';
+  context.font = '700 40px "Chakra Petch", sans-serif';
   context.fillText('SparowType', 72, 102);
 
-  context.font = '600 48px Sora, sans-serif';
+  context.font = '600 48px "Chakra Petch", sans-serif';
   context.fillText(gameDefinition(evidence.gameId)!.name, 72, 198);
 
   context.font = '600 22px Inter, sans-serif';

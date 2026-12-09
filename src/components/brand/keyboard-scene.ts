@@ -314,7 +314,7 @@ export async function createKeyboardScene(
     keyLight.shadow.camera.bottom = -4;
     keyLight.shadow.normalBias = 0.025;
     scene.add(keyLight);
-    const rim = new DirectionalLight(0x7b61ff, 3.0);
+    const rim = new DirectionalLight(0x3fe0d0, 3.0);
     rim.position.set(3, 2, -4);
     scene.add(rim);
     const fill = new DirectionalLight(0xe6edff, 0.5);
@@ -333,7 +333,7 @@ export async function createKeyboardScene(
     };
     const caseMaterial = trackMaterial(
       new MeshStandardMaterial({
-        color: 0x0e0e14,
+        color: 0x131519,
         metalness: 0.9,
         roughness: 0.3,
         transparent: true,
@@ -349,7 +349,7 @@ export async function createKeyboardScene(
     chassis.receiveShadow = !lowPower;
     keyboard.add(chassis);
     const trimMaterial = trackMaterial(
-      new MeshBasicMaterial({ color: 0xc6ff3d, transparent: true, opacity: 0 }),
+      new MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0 }),
     );
     const trim = new Mesh(
       trackGeometry(createUnderglowRingGeometry()),
@@ -390,7 +390,7 @@ export async function createKeyboardScene(
       "aKeySeed",
       new InstancedBufferAttribute(seedData, 1),
     );
-    const capParameters = { color: 0x151520, roughness: 0.38, metalness: 0.1 };
+    const capParameters = { color: 0x1b1e23, roughness: 0.38, metalness: 0.1 };
     // The low-power tier retains PBR lighting without the Physical BRDF extensions.
     // Desktop keeps the full clearcoat finish; both use the same instanced geometry.
     const capMaterial = trackMaterial(
@@ -404,7 +404,7 @@ export async function createKeyboardScene(
     );
     const shaderUniforms = {
       uDissolve: { value: 0 },
-      uGlowColor: { value: new Color(0xc6ff3d) },
+      uGlowColor: { value: new Color(0xff8a2a) },
     };
     capMaterial.onBeforeCompile = (shader) => {
       applyKeycapWidth(shader);

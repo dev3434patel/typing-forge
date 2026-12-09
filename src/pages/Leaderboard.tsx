@@ -147,10 +147,10 @@ export default function Leaderboard() {
         <div className="flex flex-wrap justify-between items-end gap-5 mb-9">
           <div>
             <p className="eyebrow flex items-center gap-2">
-              <Trophy size={14} aria-hidden="true" /> An even playing field
+              <Trophy size={14} aria-hidden="true" />Same rules for everyone
             </p>
             <h1 className="text-4xl font-semibold tracking-tight mt-3">
-              The leaderboard<span className="text-primary">.</span>
+              Leaderboard
             </h1>
             <p className="text-muted-foreground text-sm mt-3">
               Server accepted results, compared with the same rules and

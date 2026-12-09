@@ -244,7 +244,7 @@ export const GAME_THEME_TOKENS: Readonly<Record<ArcadeThemeGameId, GameThemeToke
     gameId: 'daily-gauntlet',
     title: 'Daily Gauntlet',
     accentName: 'Chronometer Lime',
-    accentHex: '#C6FF3D',
+    accentHex: '#FF8A2A',
     accentHsl: 'hsl(78 100% 62%)',
     worldBgHex: '#0B0F07',
     worldBgHsl: 'hsl(90 36% 4%)',

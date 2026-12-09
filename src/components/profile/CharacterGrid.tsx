@@ -306,7 +306,7 @@ export function CharacterGrid({ characterData }: CharacterGridProps) {
 
             {selectedChar?.is_unlocked && selectedChar?.unlocked_at && (
               <p className="text-center text-sm text-muted-foreground">
-                🎉 Unlocked on {new Date(selectedChar.unlocked_at).toLocaleDateString()}
+                Unlocked on {new Date(selectedChar.unlocked_at).toLocaleDateString()}
               </p>
             )}
           </div>

@@ -62,7 +62,7 @@ test("SparowType identity and the header theme choice persist across reload", as
     },
     await iconResponse.text(),
   );
-  expect(icon).toEqual({ text: ["S"], background: "#07070A", emblems: 0 });
+  expect(icon).toEqual({ text: ["S"], background: "#0B0C0E", emblems: 0 });
   await expect(page.getByTestId("opening-experience")).toHaveCount(0);
 
   await expectMainTheme(page, "dark");
@@ -87,7 +87,7 @@ test("SparowType identity and the header theme choice persist across reload", as
   await expectMainTheme(page, "dark");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
-    "#07070A",
+    "#0B0C0E",
   );
   const input = page.getByRole("textbox", {
     name: "Typing input",
