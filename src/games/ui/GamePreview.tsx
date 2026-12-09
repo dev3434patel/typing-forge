@@ -7,7 +7,7 @@ import { GAME_THEME_TOKENS, NEUTRAL_SWATCHES } from '../theme/tokens';
  *
  * - Lightweight inline SVG: never loads `ArcadePlayer` or canvas simulation on `/arcade`.
  * - Uses each mode's exact `--arc-accent` (`GAME_THEME_TOKENS[game].accentHex`) over its deep
- *   world backdrop (`worldBgHex`) with matte `#0D111A` word plates and `1.5–2 px` vector geometry.
+ *   world backdrop (`worldBgHex`) with matte `#131519` word plates and `1.5–2 px` vector geometry.
  * - Zero blurred blobs, zero multi-hue gradients, zero stock icons.
  */
 export function GamePreview({ game }: { game: GameId }) {

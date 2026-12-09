@@ -189,3 +189,18 @@ describe('LetterShotTracker', () => {
     expect(tracker.observe(geometry(2), false)).toHaveLength(2);
   });
 });
+
+describe('burnLetter (games without a turret)', () => {
+  it('burns a letter in place without a bolt', () => {
+    const feel = new GameFeelLayer({ random: () => 0.25 });
+    expect(feel.burnLetter({ x: 10, y: 20, glyph: 'q', glyphSizePx: 18 })).toBe(true);
+    expect(feel.activeBoltCount).toBe(0);
+    const burn = feel.burns.find((slot) => slot.active)!;
+    expect(burn).toMatchObject({ glyph: 'q', x: 10, y: 20, sizePx: 18 });
+  });
+  it('ignores blank glyphs, bad coordinates and disabled effects', () => {
+    expect(new GameFeelLayer().burnLetter({ x: 1, y: 1, glyph: ' ', glyphSizePx: 18 })).toBe(false);
+    expect(new GameFeelLayer().burnLetter({ x: Number.POSITIVE_INFINITY, y: 1, glyph: 'a', glyphSizePx: 18 })).toBe(false);
+    expect(new GameFeelLayer({ reducedMotion: true }).burnLetter({ x: 1, y: 1, glyph: 'a', glyphSizePx: 18 })).toBe(false);
+  });
+});

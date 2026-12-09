@@ -263,28 +263,42 @@ export class GameFeelLayer {
     }
   }
 
+  /**
+   * Burn a letter off its plate without a bolt: games without a turret (racing, rhythm,
+   * snake, lava, duel) still see each typed letter peel away. Returns false when disabled.
+   */
+  burnLetter(params: { x: number; y: number; glyph: string; glyphSizePx: number }): boolean {
+    if (!this.enabled || !params.glyph.trim() || !Number.isFinite(params.x) || !Number.isFinite(params.y)) return false;
+    this.spawnBurn(params.x, params.y, params.glyph, params.glyphSizePx, 0);
+    return true;
+  }
+
   private land(bolt: BoltSlot): void {
     bolt.active = false;
     this._landed++;
     if (!bolt.glyph.trim() || !this.enabled) return;
+    this.spawnBurn(bolt.tx, bolt.ty, bolt.glyph, bolt.glyphSizePx, bolt.tx - bolt.ox);
+  }
+
+  /** `directionX` > 0 drifts right, < 0 left, 0 picks a side at random. */
+  private spawnBurn(x: number, y: number, glyph: string, sizePx: number, directionX: number): void {
     const slot = this.burns[this.burnCursor];
     this.burnCursor = (this.burnCursor + 1) % this.burns.length;
     const r1 = this.random();
     const r2 = this.random();
     // Drift away from the incoming shot direction, so letters peel off the far side.
-    const dx = bolt.tx - bolt.ox;
-    const side = dx === 0 ? (r1 < 0.5 ? -1 : 1) : Math.sign(dx);
+    const side = directionX === 0 ? (r1 < 0.5 ? -1 : 1) : Math.sign(directionX);
     slot.active = true;
-    slot.glyph = bolt.glyph;
-    slot.x = bolt.tx;
-    slot.y = bolt.ty;
+    slot.glyph = glyph;
+    slot.x = x;
+    slot.y = y;
     slot.vx = side * (14 + r1 * 22);
     slot.vy = -BURN_LIFT_PX_PER_S * (0.8 + r2 * 0.4);
     slot.rotationRad = 0;
     slot.spinRadPerS = side * (1.6 + r2 * 2.2);
     slot.ageMs = 0;
     slot.lifeMs = this.effectsIntensity === 'low' ? BURN_LIFE_MS_LOW : BURN_LIFE_MS;
-    slot.sizePx = bolt.glyphSizePx;
+    slot.sizePx = sizePx;
   }
 }
 

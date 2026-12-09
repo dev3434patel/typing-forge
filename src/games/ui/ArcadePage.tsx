@@ -51,6 +51,8 @@ import './arcade.css';
 
 const ArcadePlayer = lazy(() => import('./ArcadePlayer'));
 const LazyRhythmCalibration = lazy(() => import('./RhythmCalibration'));
+// Level and season plate loads after the hub paints; it reads progression storage anyway.
+const ArcadeRankPlate = lazy(() => import('./ArcadeRankPlate').then((module) => ({ default: module.ArcadeRankPlate })));
 
 type RunMode = 'casual' | 'ranked' | 'practice';
 
@@ -711,6 +713,10 @@ export default function ArcadePage({
                 </Link>
               </div>
             </div>
+
+            <Suspense fallback={null}>
+              <ArcadeRankPlate owner={owner} />
+            </Suspense>
 
             <section className="arcade-weekly-strip" aria-label="Weekly personal summary">
               <div>

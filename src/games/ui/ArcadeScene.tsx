@@ -1329,6 +1329,18 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             }
             ctx.globalAlpha = 1;
 
+            if (isPrimary && machine.lockedId !== null && currentEntity) {
+              lockedGeometry = {
+                id: currentEntity.id,
+                word,
+                typed: typedCount,
+                savedTyped: Math.min(word.length, savedLen),
+                startX: item.resolvedX - (word.length * atlas.glyphAdvanceCss) * 0.5,
+                centerY: item.resolvedY,
+                advance: atlas.glyphAdvanceCss,
+              };
+            }
+
             drawAtlasWordLabel({
               ctx,
               atlas,
@@ -1336,6 +1348,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
               centerX: item.resolvedX,
               centerY: item.resolvedY,
               typedCount,
+              typedAlpha: isPrimary && machine.lockedId !== null && feel.enabled ? 0.28 : undefined,
               locked: isPrimary && machine.lockedId !== null,
               anyTargetLocked: !isPrimary,
               errorOnNext: isPrimary && machine.lockedId !== null && machine.incorrectKey,
@@ -1388,6 +1401,17 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
             const locked = activeEntity ? activeEntity.id === machine.lockedId : machine.lockedId !== null;
             const savedLen = activeEntity?.typedProgress ?? 0;
             const draftLen = locked ? countGraphemePrefix(machine.bridge.draft) : 0;
+            if (locked && activeEntity) {
+              lockedGeometry = {
+                id: activeEntity.id,
+                word,
+                typed: Math.min(word.length, savedLen + draftLen),
+                savedTyped: Math.min(word.length, savedLen),
+                startX: clampedX - (word.length * atlas.glyphAdvanceCss) * 0.5,
+                centerY: clampedY,
+                advance: atlas.glyphAdvanceCss,
+              };
+            }
 
             drawAtlasWordLabel({
               ctx,
@@ -1396,6 +1420,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
               centerX: clampedX,
               centerY: clampedY,
               typedCount: Math.min(word.length, savedLen + draftLen),
+              typedAlpha: locked && feel.enabled ? 0.28 : undefined,
               locked,
               anyTargetLocked: machine.lockedId !== null,
               errorOnNext: locked && machine.incorrectKey,
@@ -1512,7 +1537,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
                 : entity.word;
             const savedLen = entity.typedProgress ?? 0;
             const draftLen = locked ? countGraphemePrefix(machine.bridge.draft) : 0;
-            if (locked && isDefense) {
+            if (locked) {
               lockedGeometry = {
                 id: entity.id,
                 word: displayWord,
@@ -1534,7 +1559,7 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
               locked,
               anyTargetLocked: machine.lockedId !== null,
               // Typed letters burn off as effects, leaving only a faint scorch where they were.
-              typedAlpha: locked && isDefense && feel.enabled ? 0.28 : undefined,
+              typedAlpha: locked && feel.enabled ? 0.28 : undefined,
               errorOnNext: locked && machine.incorrectKey,
               errorElapsedMs,
               pulsePhaseRad,
@@ -1554,12 +1579,16 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
           }
         }
 
-        // Per-letter bolts: one shot per newly typed letter, landing on that letter's cell,
-        // which then burns away off the plate (Word Invaders / Key Tower).
+        // Per-letter feedback: in the defense games each newly typed letter gets a bolt that lands
+        // on its cell and burns it off the plate; every other game burns the letter off directly.
         const shotTracker = shotTrackerRef.current!;
-        if (isDefense && machine.phase === 'playing') {
+        if (machine.phase === 'playing') {
           const shots = shotTracker.observe(lockedGeometry, hitThisFrame);
-          if (feel.enabled) {
+          if (feel.enabled && !isDefense) {
+            for (const shot of shots) {
+              feel.burnLetter({ x: shot.x, y: shot.y, glyph: shot.glyph, glyphSizePx: atlas.fontSizePx });
+            }
+          } else if (feel.enabled) {
             const originX = game === 'key-tower' ? ((lockedTargetLane + 0.5) / 3) * w : w * 0.5;
             const originY = game === 'key-tower' ? h - 43 - (machine.towers[lockedTargetLane] ?? 0) * 3 : h - 38;
             for (const shot of shots) {
@@ -1574,8 +1603,6 @@ export const ArcadeScene = forwardRef<ArcadeSceneHandle, ArcadeSceneProps>(funct
               });
             }
           }
-        } else if (!isDefense) {
-          shotTracker.reset();
         }
 
         // Continuous beam is the fallback when per-letter bolts are disabled (effects "off").
