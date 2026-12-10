@@ -250,6 +250,28 @@ describe('games', () => {
 });
 
 describe('GameRunner clock', () => {
+  it('keeps game time real at a slow frame rate, so a 30 s Ghost Sprint ends on time', async () => {
+    const { GameRunner } = await import('../core/runner');
+    const canvas = { getContext: () => null, getBoundingClientRect: () => ({ width: 800, height: 600 }), width: 0, height: 0 } as unknown as HTMLCanvasElement;
+    let now = 1000;
+    let pending: FrameRequestCallback | null = null;
+    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { pending = callback; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const runner = new GameRunner(canvas, { id: 'ghost-sprint', variant: '30', seed: 1, focus: [], best: null, reduced: true });
+    runner.start();
+    runner.paused = false;
+    runner.game.type(runner.game.demoKey() ?? 'a', runner.clock());
+    // 8 frames per second for 32 seconds of real time (30 s round + 1.2 s finish).
+    for (let frame = 0; frame < 32 * 8 && !runner.game.over; frame++) {
+      now += 125;
+      pending!(now);
+    }
+    expect(runner.game.over).toBe(true);
+    runner.stop();
+    nowSpy.mockRestore();
+    vi.unstubAllGlobals();
+  });
   it('excludes paused time from game time', async () => {
     const { GameRunner } = await import('../core/runner');
     const canvas = { getContext: () => null, getBoundingClientRect: () => ({ width: 800, height: 600 }), width: 0, height: 0 } as unknown as HTMLCanvasElement;
