@@ -16,9 +16,9 @@ export const RAIL_CONTENT_GAP = 24;
 /** Height of the "Advertisement" label above each unit, including its gap. */
 export const LABEL_HEIGHT = 22;
 
-/** The unit size a slot reserves before its ad loads (mirrors ads.css). */
-export function reservedFrame(kind: AdKind): { width: number; height: number } {
-  if (kind === "rail") return { width: 160, height: 600 };
-  const wide = typeof window !== "undefined" && window.matchMedia?.("(min-width: 768px)").matches;
-  return wide ? { width: 728, height: 90 } : { width: 300, height: 250 };
+export const RAIL_FRAME = { width: 160, height: 600 };
+
+/** Inline unit size for the width the slot's column has (0 = not measured yet). */
+export function inlineFrame(available: number): { width: number; height: number } {
+  return available >= 728 ? { width: 728, height: 90 } : { width: 300, height: 250 };
 }

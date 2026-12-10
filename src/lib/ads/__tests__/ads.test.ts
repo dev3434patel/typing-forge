@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { publisherId, resolveAdsConfig } from "../config";
 import { isAdFreeRoute, placementAllowed } from "../placement-policy";
-import { createTypingActivity, TYPING_BLUR_GRACE_MS, TYPING_IDLE_MS } from "../typing-activity";
+import { createTypingActivity, installTypingActivityTracking, TYPING_BLUR_GRACE_MS, TYPING_IDLE_MS } from "../typing-activity";
+import { inlineFrame } from "../../../components/ads/ad-units";
 import { adsenseScriptUrl } from "../adsense-loader";
 import {
   adsenseClient, adsTxt, HEADER_CSP, STRICT_CSP, STRICT_META_CSP,
@@ -133,6 +134,33 @@ describe("typing activity", () => {
     expect(activity.isActive()).toBe(true);
     activity.report("finished");
     expect(activity.isActive()).toBe(false);
+  });
+});
+
+describe("typing activity tracking installation", () => {
+  it("keeps document listeners until the last installer releases", () => {
+    const added: string[] = [];
+    const removed: string[] = [];
+    const target = {
+      addEventListener: (type: string) => added.push(type),
+      removeEventListener: (type: string) => removed.push(type),
+    } as unknown as Document;
+    const first = installTypingActivityTracking(target);
+    const second = installTypingActivityTracking(target);
+    expect(added).toEqual(["keydown", "beforeinput", "focusout"]);
+    first();
+    first();
+    expect(removed).toEqual([]);
+    second();
+    expect(removed).toEqual(["keydown", "beforeinput", "focusout"]);
+  });
+});
+
+describe("inline ad size", () => {
+  it("uses 728x90 only when the column fits it", () => {
+    expect(inlineFrame(0)).toEqual({ width: 300, height: 250 });
+    expect(inlineFrame(704)).toEqual({ width: 300, height: 250 });
+    expect(inlineFrame(728)).toEqual({ width: 728, height: 90 });
   });
 });
 

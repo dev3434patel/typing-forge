@@ -70,11 +70,28 @@ export function createTypingActivity(clock: Clock = {
 
 export const typingActivity = createTypingActivity();
 
-let installed = false;
-/** Observe typing surfaces once for the whole document. Returns an uninstaller. */
+let installations = 0;
+let uninstall: (() => void) | null = null;
+/**
+ * Observe typing surfaces for the whole document. Reference-counted: every
+ * caller gets its own release, and the listeners stay until the last release.
+ */
 export function installTypingActivityTracking(target: Document = document): () => void {
-  if (installed) return () => undefined;
-  installed = true;
+  installations += 1;
+  if (!uninstall) uninstall = listen(target);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    installations -= 1;
+    if (installations === 0 && uninstall) {
+      uninstall();
+      uninstall = null;
+    }
+  };
+}
+
+function listen(target: Document): () => void {
   const onKey = (event: Event) => {
     // Shortcuts (Tab, Enter, Escape, arrows) on a finished test are not typing.
     if (event instanceof KeyboardEvent && event.key.length !== 1 && event.key !== "Backspace") return;
@@ -91,7 +108,6 @@ export function installTypingActivityTracking(target: Document = document): () =
   target.addEventListener("beforeinput", onKey, true);
   target.addEventListener("focusout", onFocusOut, true);
   return () => {
-    installed = false;
     target.removeEventListener("keydown", onKey, true);
     target.removeEventListener("beforeinput", onKey, true);
     target.removeEventListener("focusout", onFocusOut, true);

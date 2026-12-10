@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useInlineFrame } from "./use-inline-frame";
 import { useLocation } from "react-router-dom";
 import { ADS_CONFIG, type AdPlacement, type AdsConfig } from "@/lib/ads/config";
 import { loadAdSense, requestAdFill, whenPageSettled } from "@/lib/ads/adsense-loader";
@@ -32,6 +33,7 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG 
   const [unit, setUnit] = useState<number | null>(null);
   const unitRef = useRef<number | null>(null);
   unitRef.current = unit;
+  const frame = useInlineFrame(box, kind);
 
   useEffect(() => installTypingActivityTracking(), []);
 
@@ -53,7 +55,12 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG 
   }, [allowed, near, typing]);
 
   useEffect(() => {
-    if (!allowed || !near || blocked) return;
+    // A disallowed route unmounts the <ins>; drop the unit so returning requests a new one.
+    if (!allowed) {
+      setUnit(null);
+      return;
+    }
+    if (!near || blocked) return;
     if (typing) {
       setUnit(null);
       return;
@@ -104,11 +111,12 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG 
       <span className="ad-slot__label" aria-hidden="true">
         Advertisement
       </span>
-      <div className="ad-slot__frame">
+      <div className="ad-slot__frame" style={{ width: frame.width, height: frame.height }}>
         {unit !== null && (
           <ins
             key={unit}
             className={`adsbygoogle ad-unit ad-unit--${kind}`}
+            style={{ width: frame.width, height: frame.height }}
             data-ad-client={config.client}
             data-ad-slot={slot}
             data-adtest={config.testMode ? "on" : undefined}

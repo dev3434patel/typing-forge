@@ -15,33 +15,17 @@
   color: hsl(var(--muted-foreground));
 }
 .ad-slot__frame {
+  max-width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   margin-inline: auto;
 }
-/* Inline units (in-content, results, footer): 300x250 on phones, 728x90 from tablets up. */
-.ad-slot--inline .ad-slot__frame,
-.ad-unit--inline {
-  width: 300px;
-  height: 250px;
-}
-@media (min-width: 768px) {
-  .ad-slot--inline .ad-slot__frame,
-  .ad-unit--inline {
-    width: 728px;
-    height: 90px;
-  }
-}
+/* Inline unit sizes are set inline from the column width (use-inline-frame.ts). */
 .ad-unit {
   display: inline-block;
 }
 /* Side rails: 160x600 skyscrapers in the page gutters on very wide screens. */
-.ad-slot--rail .ad-slot__frame,
-.ad-unit--rail {
-  width: 160px;
-  height: 600px;
-}
 .ad-rail {
   position: absolute;
   top: 112px;
