@@ -35,10 +35,10 @@ export default function Learn() {
       >
         <div className="learn-page-heading flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-base font-medium tracking-tight sm:text-lg">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-[2rem] sm:leading-tight">
               Make every key feel natural.
             </h1>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               Adaptive practice · a little more confidence with every lesson
             </p>
           </div>

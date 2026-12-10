@@ -1,4 +1,5 @@
 import { appPath, DEPLOYMENT_TARGET, PUBLIC_SITE_URL } from "./deployment";
+import seoRoutes from "./seo-routes.json";
 
 export interface PageSeo {
   title: string;
@@ -18,71 +19,20 @@ const page = (
   indexable,
   canonicalPath,
 });
-export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = {
-  "/arcade": page("Typing arcade", "Play original local typing games with exact input accuracy, calm focus options and honest practice results."),
-  "/arcade/word-invaders": page("Word Invaders typing game", "Lock a word, type exact characters and defend your base in an original local typing arcade."),
-  "/arcade/ghost-gp": page("Ghost GP typing practice", "Race your own retained typing replay and clearly labelled local bots with honest character accuracy."),
-  "/arcade/daily-gauntlet": page("Daily typing gauntlet", "Practise a reproducible UTC daily passage. Local practice records remain separate from verified rankings."),
-  "/arcade/rhythm-typing": page("Rhythm typing game", "Build a typing rhythm with visible timing feedback. Combo timing never changes character correctness."),
-  "/arcade/key-tower": page("Key Tower typing defense", "Defend three lanes with exact typed words and in-run upgrades in this local arcade practice mode."),
-  "/arcade/snake-words": page("Snake Words typing game", "Guide a snake by typing direction words with accessible controls and local practice results."),
-  "/arcade/lava-rise": page("Lava Rise typing practice", "Build platforms with typed words and track real input accuracy during an original local climb."),
-  "/arcade/boss-duel": page("Boss Duel typing challenge", "Try a timed local typing duel with exact input evidence, visible pace and honest results."),
-  "/": page(
-    "Typing test and deliberate practice",
-    "Measure typing speed and input accuracy with timed tests, real correction evidence and focused practice. Start as a guest.",
-  ),
-  "/typing-test": page(
-    "Free typing speed test",
-    "Take a timed typing test, inspect WPM and accuracy, then practice the keys that need attention. Your local results stay on this device.",
-    true,
-    "/",
-  ),
-  "/learn": page(
-    "Adaptive typing practice",
-    "Build touch typing skills with lessons that use observed key accuracy and timing. Introduce new letters as your evidence grows.",
-  ),
-  "/lessons": page(
-    "Learn to type: structured typing lessons",
-    "Learn English QWERTY touch typing through 36 lessons, guided keyboard practice, accuracy checkpoints and a 15 to 80 WPM speed path.",
-  ),
-  "/games": page(
-    "Typing games and local challenges",
-    "Practise typing through local games and accuracy challenges. Your game records stay on this device and do not create ranked scores.",
-  ),
-  "/typing-practice": page(
-    "Practice typing with purpose",
-    "Use adaptive typing lessons, targeted keys and a daily practice goal. Start with a manageable set of letters and grow steadily.",
-    true,
-    "/learn",
-  ),
-  "/practice": page(
-    "Focused typing practice",
-    "Practice your weaker keys with adaptive lessons and clear progress evidence. Keep repeated passages separate from fresh typing tests.",
-    true,
-    "/learn",
-  ),
-  "/touch-typing": page(
-    "How to learn touch typing",
-    "Learn a practical touch typing routine: comfortable posture, keyboard reference, accuracy before speed and short, focused practice.",
-  ),
-  "/keyboard-lab": page(
-    "Keyboard layout and transition lab",
-    "Inspect the key codes and characters your browser reports. Check layout hints and build short drills from measured transitions.",
-  ),
-  "/about": page(
-    "About and typing metrics",
-    "Understand SparowType WPM, input accuracy, final text accuracy, comparison rules and the limits of browser evidence.",
-  ),
-  "/privacy": page(
-    "Privacy and local data",
-    "Understand local history, account sync, private passage consent, replay retention and data controls in SparowType.",
-  ),
-  "/terms": page(
-    "Use and service information",
-    "Read the conditions and limits of using SparowType for personal typing practice, shared content and optional account features.",
-  ),
-};
+interface SeoRouteData {
+  title: string;
+  description: string;
+  schema: "app" | "article" | "games" | "game";
+  canonicalPath?: string;
+  faq?: { q: string; a: string }[];
+  h1: string;
+  intro?: string;
+}
+/** One source for route metadata: the app and the static build both read seo-routes.json. */
+export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = seoRoutes.routes as Record<string, SeoRouteData>;
+export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = Object.fromEntries(
+  Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, true, data.canonicalPath)]),
+);
 const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
   "/studio": page("Practice studio", "Local themes, passage fonts and interface-language choices for your practice workspace.", false),
   "/progression": page("Your practice journey", "Owner-scoped quests, progression receipts, cosmetic rewards and practice goals.", false),
@@ -222,16 +172,8 @@ export function applyRouteSeo(
       schema.dataset.sparowtypeSchema = "true";
       documentValue.head.append(schema);
     }
-    schema.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "SparowType",
-      url: canonical,
-      applicationCategory: "EducationalApplication",
-      operatingSystem: "Web",
-      description: metadata.description,
-      image,
-    });
+    const data = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"];
+    schema.textContent = JSON.stringify(routeSchema(data, metadata, canonical, image));
   } else schema?.remove();
   let link = documentValue.head.querySelector<HTMLLinkElement>(
     'link[rel="canonical"]',
@@ -248,4 +190,24 @@ export function applyRouteSeo(
     link?.remove();
     documentValue.head.querySelector('meta[property="og:url"]')?.remove();
   }
+}
+
+/** JSON-LD for a public route: the app, an article, the games collection or one game, plus FAQ when present. */
+export function routeSchema(
+  data: SeoRouteData | undefined,
+  metadata: PageSeo,
+  canonical: string,
+  image: string,
+): Record<string, unknown> {
+  const name = metadata.title.replace(/ · SparowType$/, "");
+  const main: Record<string, unknown> =
+    data?.schema === "game"
+      ? { "@type": "VideoGame", name, url: canonical, description: metadata.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowType" } }
+      : data?.schema === "article"
+        ? { "@type": "Article", headline: data.h1, url: canonical, description: metadata.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
+        : { "@type": "WebApplication", name: data?.schema === "games" ? name : "SparowType", url: canonical, applicationCategory: data?.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: metadata.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+  const graph: Record<string, unknown>[] = [main];
+  if (data?.faq?.length)
+    graph.push({ "@type": "FAQPage", mainEntity: data.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
+  return { "@context": "https://schema.org", "@graph": graph };
 }
