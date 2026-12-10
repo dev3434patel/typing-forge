@@ -5,22 +5,22 @@ import { workspaceExportData } from './game-data';
 export async function completeWorkspaceExport(ownerId: string, records: readonly SessionRecord[]) {
   if (!ownerId?.trim()) throw new Error('Choose a workspace before exporting its data.');
   const [arcade, progression, studio, classroom, reminders, season] = await Promise.all([
-    import('@/games/engine/records'), import('./progression-storage'), import('./practice-style'),
+    import('@/arcade/core/records'), import('./progression-storage'), import('./practice-style'),
     import('@/domain/classroom/local-adapter'), import('./reminders'),
     import('./season-customization'),
   ]);
-  return { ...workspaceExportData(ownerId, records), arcade: arcade.arcadeData.export(ownerId), progression: await progression.exportProgression(ownerId), studio: studio.readPracticeStyle(ownerId), classrooms: classroom.exportLocalClassrooms(ownerId), reminders: reminders.readReminderPreferences(ownerId), seasonBanners: season.exportSeasonBanners(ownerId) };
+  return { ...workspaceExportData(ownerId, records), arcade: arcade.exportGames(ownerId), progression: await progression.exportProgression(ownerId), studio: studio.readPracticeStyle(ownerId), classrooms: classroom.exportLocalClassrooms(ownerId), reminders: reminders.readReminderPreferences(ownerId), seasonBanners: season.exportSeasonBanners(ownerId) };
 }
 export async function clearWorkspaceExtras(ownerId: string): Promise<void> {
   if (!ownerId?.trim()) throw new Error('Choose a workspace before clearing its data.');
   const [arcade, progression, studio, classroom, reminders, season, learning] = await Promise.all([
-    import('@/games/engine/records'), import('./progression-storage'), import('./practice-style'),
+    import('@/arcade/core/records'), import('./progression-storage'), import('./practice-style'),
     import('@/domain/classroom/local-adapter'), import('./reminders'),
     import('./season-customization'), import('@/lib/keybr-engine'),
   ]);
   const actions = [
     () => learning.resetKeybrProgress(ownerId),
-    () => arcade.arcadeData.clear(ownerId), () => studio.clearPracticeStyle(ownerId),
+    () => arcade.clearGames(ownerId), () => studio.clearPracticeStyle(ownerId),
     () => classroom.clearLocalClassrooms(ownerId), () => progression.clearProgression(ownerId),
     () => { if (typeof localStorage !== 'undefined') reminders.clearReminders(ownerId); },
     () => { if (typeof localStorage !== 'undefined') season.clearSeasonBanners(ownerId); },

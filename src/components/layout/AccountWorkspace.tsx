@@ -15,10 +15,10 @@ function WorkspaceResetBoundary({ ownerId, children }: { ownerId: string; childr
 }
 
 const ownerRoutes = [
-  "/", "/typing-test", "/learn", "/typing-practice", "/practice",
+  "/", "/typing-test", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/typing-practice", "/practice",
   "/lessons", "/games", "/race", "/race/:roomCode", "/stats",
   "/profile", "/settings", "/ranked", "/keyboard-lab",
-  "/arcade", "/arcade/:gameId", "/progression", "/studio", "/classroom",
+  "/games/:gameId", "/typing-games", "/arcade", "/arcade/:gameId", "/progression", "/studio", "/classroom",
   "/friends", "/arena", "/arena/:roomCode",
 ].map(path => ({ path }));
 

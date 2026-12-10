@@ -39,7 +39,7 @@ test("SparowType identity and the header theme choice persist across reload", as
   await expect(home.locator("svg")).toHaveCount(0);
   await expect(home.locator(".brand-wordmark")).toHaveText("SparowType");
   await expect(page).toHaveTitle(
-    "Typing test and deliberate practice · SparowType",
+    "Free typing test and practice · SparowType",
   );
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     "href",
@@ -73,7 +73,7 @@ test("SparowType identity and the header theme choice persist across reload", as
   await page.reload({ waitUntil: "domcontentloaded" });
   await expectMainTheme(page, "light");
   await expect(page).toHaveTitle(
-    "Typing test and deliberate practice · SparowType",
+    "Free typing test and practice · SparowType",
   );
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
