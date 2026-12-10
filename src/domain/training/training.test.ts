@@ -87,7 +87,14 @@ describe('seeded original drills and bounded review', () => {
   });
   it('chooses at most five genuinely measured skill-map keys and bigrams', () => {
     const statistic = (n: number, accuracy: number) => ({ n, accuracy, correct: Math.floor(n * accuracy), speedMs: null, latencyMs: null });
-    expect(trainingProblemFocus({ keys: { a: statistic(30, .8), z: statistic(19, .1), s: statistic(50, .99) }, bigrams: { th: statistic(40, .7), 'a ': statistic(50, .1) }, fingers: {}, trigrams: {} })).toEqual(['th', 'a']);
+    // "z" (1 of 19) is now included: the Bayesian rule is >99% sure it is weak without waiting for 20 attempts.
+    // Order is expected time saved: "th" and "a" are far more common in English than "z".
+    expect(trainingProblemFocus({ keys: { a: statistic(30, .8), z: statistic(19, .1), s: statistic(50, .99) }, bigrams: { th: statistic(40, .7), 'a ': statistic(50, .1) }, fingers: {}, trigrams: {} })).toEqual(['th', 'a', 'z']);
+  });
+  it('does not call a skill weak on too little evidence or on a borderline result', () => {
+    const statistic = (n: number, correct: number) => ({ n, accuracy: (correct + 1) / (n + 2), correct, speedMs: null, latencyMs: null });
+    expect(trainingProblemFocus({ keys: { q: statistic(4, 0), k: statistic(40, 37), e: statistic(200, 198) }, bigrams: {}, fingers: {}, trigrams: {} })).toEqual([]);
+    expect(trainingProblemFocus({ keys: { q: statistic(6, 1) }, bigrams: {}, fingers: {}, trigrams: {} }, Number.NaN)).toEqual([]);
   });
   it('keeps an observed weak bigram together without introducing an unavailable character', () => {
     const text = generateTrainingDrill({ seed: 'pairs', kind: 'problem-keys', keys: [...'asdf'], focusSequences: ['as', 'zz'], count: 20 });
