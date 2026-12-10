@@ -11,6 +11,7 @@ interface WorkerReceipt {
   lowPower?: boolean;
   finePointer?: boolean;
   supported?: boolean;
+  message?: string;
 }
 interface WorkerRecord {
   url: string;
@@ -241,13 +242,26 @@ async function observeNativeFallbackAnimations(page: Page) {
   });
 }
 async function firstWorkerReady(page: Page) {
-  await expect
-    .poll(async () =>
-      (await records(page))[0]?.received.some(
-        (receipt) => receipt.type === "ready",
-      ),
-    )
-    .toBe(true);
+  try {
+    await expect
+      .poll(async () =>
+        (await records(page))[0]?.received.some(
+          (receipt) => receipt.type === "ready",
+        ),
+      )
+      .toBe(true);
+  } catch (error) {
+    // Name what the worker actually answered (failure message, phases) so a
+    // browser-specific readiness failure is diagnosable from the CI log alone.
+    const observed = (await records(page)).map((record) => ({
+      sent: record.sent.map((receipt) => receipt.type),
+      received: record.received.map(({ type, message }) => ({ type, message })),
+      terminated: record.terminated,
+    }));
+    throw new Error(
+      `${(error as Error).message}\nWorker receipts: ${JSON.stringify(observed)}`,
+    );
+  }
 }
 async function firstWorkerInitialized(page: Page) {
   await expect

@@ -51,6 +51,10 @@ async function navigationForViewport(
       visualViewportScale: visualViewport?.scale,
       devicePixelRatio,
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
+      opening:
+        document
+          .querySelector('[data-testid="opening-experience"]')
+          ?.getAttribute("data-mode") ?? null,
       navigation: Array.from(document.querySelectorAll("header nav")).map(
         (element) => ({
           name: element.getAttribute("aria-label"),
