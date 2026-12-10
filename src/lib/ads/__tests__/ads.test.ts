@@ -7,7 +7,7 @@ import { createTypingActivity, installTypingActivityTracking, TYPING_BLUR_GRACE_
 import { inlineFrame } from "../../../components/ads/ad-units";
 import { adsenseScriptUrl } from "../adsense-loader";
 import {
-  adsenseClient, adsTxt, HEADER_CSP, STRICT_CSP, STRICT_META_CSP,
+  adsenseClient, adsenseSlots, adsTxt, HEADER_CSP, STRICT_CSP, STRICT_META_CSP,
 } from "../../../../build/ads-config.mjs";
 import { adsPlugin } from "../../../../build/ads-plugin";
 
@@ -173,6 +173,9 @@ describe("AdSense build output", () => {
     expect(adsenseClient({})).toBe("ca-pub-2617782954691538");
     expect(adsTxt(adsenseClient({}))).toBe("google.com, pub-2617782954691538, DIRECT, f08c47fec0942fa0\n");
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: CLIENT, VITE_ADSENSE_DISABLED: "true" })).toBe("");
+    expect(adsenseSlots({}).VITE_ADSENSE_SLOT_RAIL_LEFT).toBe("4939478127");
+    expect(adsenseSlots({ VITE_ADSENSE_SLOT_FOOTER: " 1234567 " }).VITE_ADSENSE_SLOT_FOOTER).toBe("1234567");
+    expect(Object.values(adsenseSlots({ VITE_ADSENSE_DISABLED: "true" }))).toEqual(["", "", "", "", ""]);
   });
 
   it("serves one header policy on every host", () => {

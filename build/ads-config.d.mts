@@ -5,4 +5,6 @@ export const STRICT_META_CSP: string;
 export const GOOGLE_ADS_TXT_CERTIFICATION: string;
 export const DEFAULT_ADSENSE_CLIENT: string;
 export function adsenseClient(environment?: Record<string, string | undefined>): string;
+export const DEFAULT_ADSENSE_SLOTS: Readonly<Record<string, string>>;
+export function adsenseSlots(environment?: Record<string, string | undefined>): Record<string, string>;
 export function adsTxt(client: string): string;
