@@ -75,14 +75,21 @@ export const DEFAULT_ADSENSE_SLOTS = Object.freeze({
   VITE_ADSENSE_SLOT_FOOTER: "1681538207",
 });
 
-/** Slot IDs for the build: env value or default, empty when ads are off. */
+/**
+ * Slot IDs for the build. A set variable wins, and an explicitly empty one
+ * turns that placement off. The built-in IDs are used only for SparowType's
+ * own publisher ID, never paired with another account. Empty when ads are off.
+ */
 export function adsenseSlots(environment = {}) {
-  const enabled = Boolean(adsenseClient(environment));
+  const client = adsenseClient(environment);
+  const ownAccount = client === DEFAULT_ADSENSE_CLIENT;
   return Object.fromEntries(
-    Object.entries(DEFAULT_ADSENSE_SLOTS).map(([name, fallback]) => [
-      name,
-      enabled ? (environment[name] || fallback).trim() : "",
-    ]),
+    Object.entries(DEFAULT_ADSENSE_SLOTS).map(([name, fallback]) => {
+      if (!client) return [name, ""];
+      const value = environment[name];
+      if (value !== undefined) return [name, value.trim()];
+      return [name, ownAccount ? fallback : ""];
+    }),
   );
 }
 

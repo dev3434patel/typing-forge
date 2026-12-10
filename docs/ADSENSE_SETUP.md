@@ -159,7 +159,9 @@ In AdSense > **Ads** > **By ad unit** > **Display ads**, create one unit per pla
 
 SparowType's own units were created on 10 Dec 2026 and are built in as defaults
 (`build/ads-config.mjs`), so no environment variables are needed for darvikstore.in.
-A variable only overrides a default, for example on a fork with its own account.
+A set variable overrides its default, and setting one to an empty value turns that
+placement off. A build with a different `VITE_ADSENSE_CLIENT` gets none of these IDs and
+needs its own.
 
 After creating each unit, AdSense shows code containing `data-ad-slot="1234567890"`.
 Copy only that number into the matching variable. You do **not** paste Google's code

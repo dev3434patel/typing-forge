@@ -176,6 +176,11 @@ describe("AdSense build output", () => {
     expect(adsenseSlots({}).VITE_ADSENSE_SLOT_RAIL_LEFT).toBe("4939478127");
     expect(adsenseSlots({ VITE_ADSENSE_SLOT_FOOTER: " 1234567 " }).VITE_ADSENSE_SLOT_FOOTER).toBe("1234567");
     expect(Object.values(adsenseSlots({ VITE_ADSENSE_DISABLED: "true" }))).toEqual(["", "", "", "", ""]);
+    // An explicitly empty variable turns that one placement off.
+    expect(adsenseSlots({ VITE_ADSENSE_SLOT_RESULTS: "" }).VITE_ADSENSE_SLOT_RESULTS).toBe("");
+    // Another publisher never inherits SparowType's unit IDs.
+    expect(Object.values(adsenseSlots({ VITE_ADSENSE_CLIENT: CLIENT }))).toEqual(["", "", "", "", ""]);
+    expect(adsenseSlots({ VITE_ADSENSE_CLIENT: CLIENT, VITE_ADSENSE_SLOT_FOOTER: "7654321" }).VITE_ADSENSE_SLOT_FOOTER).toBe("7654321");
   });
 
   it("serves one header policy on every host", () => {
