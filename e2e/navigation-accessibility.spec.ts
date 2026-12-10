@@ -91,7 +91,34 @@ async function navigationForViewport(
     const shown = await page.evaluate(() => ({
       url: location.href,
       headers: document.querySelectorAll("header").length,
-      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 300),
+      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 120),
+      innerWidth,
+      matches: matchMedia("(min-width:1200px)").matches,
+      navigation: Array.from(document.querySelectorAll("header nav")).map(
+        (element) => ({
+          name: element.getAttribute("aria-label"),
+          className: element.className,
+          display: getComputedStyle(element).display,
+        }),
+      ),
+      breakpointRules: Array.from(document.styleSheets).flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules)
+            .filter(
+              (rule): rule is CSSMediaRule =>
+                rule instanceof CSSMediaRule &&
+                rule.conditionText.includes("1200"),
+            )
+            .map((rule) => ({
+              sheet: sheet.href?.split("/").pop() ?? "inline",
+              media: rule.conditionText,
+              matches: matchMedia(rule.conditionText).matches,
+              rules: rule.cssRules.length,
+            }));
+        } catch {
+          return [{ sheet: sheet.href ?? "inline", media: "unreadable" }];
+        }
+      }),
     }));
     throw new Error(
       `${(error as Error).message}\nPage shows: ${JSON.stringify(shown)}`,
