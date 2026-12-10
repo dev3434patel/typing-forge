@@ -148,12 +148,12 @@ export class SessionController {
     this.lastNow = value;
     return value;
   }
-  private readWall(): number {
-    const value = this.clock.wallNow();
+  private readWall(at?: number): number {
+    const value = at !== undefined && this.clock.wallAt ? this.clock.wallAt(at) : this.clock.wallNow();
     if (!Number.isFinite(value)) throw new Error('Wall clock must return a finite value');
     return value;
   }
-  private start(now: number): void { this.startMono = now; this.wallStart = this.readWall(); }
+  private start(now: number): void { this.startMono = now; this.wallStart = this.readWall(now); }
   private intervals(now: number): PauseInterval[] {
     return this.pauseStart === null ? this.pauses : [...this.pauses, { startMs: this.pauseStart, endMs: Math.max(this.pauseStart, now - (this.startMono ?? now)), ...(this.pauseAfterSequence === null ? {} : { afterSequence: this.pauseAfterSequence }) }];
   }
@@ -268,7 +268,7 @@ export class SessionController {
       .map(entry => [entry.code, entry.key, round(entry.down), entry.up === null || entry.up > now ? null : round(entry.up)] as KeyTiming);
   }
   private buildResult(reason: FinishReason, now: number, final: boolean): SessionResult {
-    const finishedAtWall = this.readWall();
+    const finishedAtWall = this.readWall(now);
     const wallDurationMs = this.startMono === null ? 0 : Math.max(0, now - this.startMono);
     const pauseIntervals = this.intervals(now).map(interval => ({ ...interval }));
     const duration = this.configuration.durationMs;

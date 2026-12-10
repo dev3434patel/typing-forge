@@ -163,7 +163,7 @@ export function KeybrLessonMode({
             targetWpm: preferences.targetWpm,
           },
         },
-        { now: () => performance.now(), wallNow: () => Date.now() },
+        { now: () => performance.now(), wallNow: () => Date.now(), wallAt: (at: number) => Date.now() - Math.max(0, performance.now() - at) },
       );
       return {
         lesson,

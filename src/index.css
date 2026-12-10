@@ -588,6 +588,14 @@ html[data-theme="paper"] {
     height: 64px;
   }
 }
+/* Short laptop screens: the update/install banner keeps its 44px controls but
+   drops spare padding, so the whole practice keyboard still fits below it. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  aside.pwa-status {
+    margin-top: 8px;
+    padding-block: 4px;
+  }
+}
 @media (min-width: 1024px) and (max-height: 740px) {
   .forge-shell:has(.live-keyboard-board) > header > div {
     height: 56px;

@@ -142,4 +142,10 @@ export interface SessionResult extends SessionSnapshot {
   /** Optional key-down/key-up log for keystroke dynamics. Never affects scoring. */
   keyTimings?: KeyTiming[];
 }
-export interface SessionClock { now(): number; wallNow(): number }
+export interface SessionClock {
+  now(): number;
+  wallNow(): number;
+  /** Optional wall time at an already reached monotonic instant (an event
+   * timestamp or a deadline). Without it the wall clock is read on processing. */
+  wallAt?(monotonic: number): number;
+}

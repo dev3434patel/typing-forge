@@ -24,7 +24,7 @@ export function PwaStatus() {
     return null;
   return (
     <aside
-      className="mx-5 mt-4 rounded-xl border bg-card px-4 py-3 text-sm sm:mx-8"
+      className="pwa-status mx-5 mt-4 rounded-xl border bg-card px-4 py-3 text-sm sm:mx-8"
       aria-label="App availability"
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">

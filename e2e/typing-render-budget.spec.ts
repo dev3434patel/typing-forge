@@ -22,7 +22,7 @@ test("key feedback borders match their state immediately while press motion and 
     probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none";
     document.body.append(probe);
     const color = (token: string) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; };
-    const expected = { error: color("--forge-error"), errorSurface: color("--forge-errorSurface"), accent: color("--forge-accent"), border: color("--forge-borderStrong"), surface: color("--forge-surface") };
+    const expected = { error: color("--forge-error"), errorSurface: color("--forge-errorSurface"), text: color("--forge-text"), hover: color("--forge-hover") };
     probe.remove();
     const bounds = (node: HTMLElement) => {
       const key = node.getBoundingClientRect(), row = node.parentElement!.getBoundingClientRect();
@@ -30,9 +30,11 @@ test("key feedback borders match their state immediately while press motion and 
     };
     const sample = (node: HTMLElement) => {
       const style = getComputedStyle(node);
-      return { border: style.borderTopColor, background: style.backgroundColor,
+      return { border: style.borderTopColor, background: style.backgroundColor, ring: style.boxShadow,
         animations: node.getAnimations().map(animation => ({ property: "transitionProperty" in animation ? String(animation.transitionProperty) : "other", duration: animation.effect?.getComputedTiming().duration })) };
     };
+    const idleSample = sample(wrong);
+    const idle = { border: idleSample.border, background: idleSample.background, ring: idleSample.ring };
     const receipt = { wrong: null as ReturnType<typeof sample> | null, cleared: null as ReturnType<typeof sample> | null, correct: null as ReturnType<typeof sample> | null };
     const observer = new MutationObserver(() => {
       // Sample in the actual DOM-update microtask, before IPC waits can let a
@@ -42,7 +44,7 @@ test("key feedback borders match their state immediately while press motion and 
       if (!receipt.correct && correct.dataset.pressedKey === "true" && correct.dataset.lastInput === "true") receipt.correct = sample(correct);
     });
     observer.observe(board, { subtree: true, attributes: true, attributeFilter: ["data-pressed-key", "data-incorrect-key", "data-last-input"] });
-    Object.assign(window, { immediateKeyReceipt: { expected, receipt, observer, baseline: bounds(wrong), bounds, wrong } });
+    Object.assign(window, { immediateKeyReceipt: { expected, idle, receipt, observer, baseline: bounds(wrong), bounds, wrong } });
   });
   try {
     await page.keyboard.down("x");
@@ -63,18 +65,21 @@ test("key feedback borders match their state immediately while press motion and 
     await page.keyboard.up("a");
     const observed = await page.evaluate(() => {
       const value = (window as Window & { immediateKeyReceipt: {
-        expected: Record<string, string>; receipt: Record<string, { border: string; background: string; animations: Array<{ property: string; duration: number | string | null }> }>;
+        expected: Record<string, string>; idle: { border: string; background: string; ring: string }; receipt: Record<string, { border: string; background: string; ring: string; animations: Array<{ property: string; duration: number | string | null }> }>;
         baseline: { width: number; height: number; offsetTop: number }; bounds: (node: HTMLElement) => { width: number; height: number; offsetTop: number }; wrong: HTMLElement;
       } }).immediateKeyReceipt;
-      return { expected: value.expected, receipt: value.receipt, baseline: value.baseline, settled: value.bounds(value.wrong) };
+      return { expected: value.expected, idle: value.idle, receipt: value.receipt, baseline: value.baseline, settled: value.bounds(value.wrong) };
     });
-    expect(observed.receipt.wrong.border).toBe(observed.expected.error);
+    // Sculpted keycaps draw state with an inset ring (box-shadow), not a
+    // border. The ring and surface must already show the state in the same
+    // DOM-update microtask, and clear back to the exact idle cap.
+    expect(observed.receipt.wrong.ring.startsWith(`${observed.expected.error} 0px 0px 0px 1.5px inset`)).toBe(true);
     expect(observed.receipt.wrong.background).toBe(observed.expected.errorSurface);
-    expect(observed.receipt.cleared.border).toBe(observed.expected.border);
-    expect(observed.receipt.cleared.background).toBe(observed.expected.surface);
-    expect(observed.receipt.correct.border).toBe(observed.expected.accent);
-    expect(observed.receipt.correct.background).toBe(observed.expected.accent);
+    expect(observed.receipt.cleared).toMatchObject(observed.idle);
+    expect(observed.receipt.correct.ring.startsWith(`${observed.expected.text} 0px 0px 0px 1.5px inset`)).toBe(true);
+    expect(observed.receipt.correct.background).toBe(observed.expected.hover);
     expect(observed.receipt.wrong.animations).toContainEqual({ property: "transform", duration: 55 });
+    expect(observed.receipt.wrong.animations.map(animation => animation.property)).not.toContain("box-shadow");
     for (const dimension of ["width", "height", "offsetTop"] as const)
       expect(Math.abs(observed.settled[dimension] - observed.baseline[dimension])).toBeLessThanOrEqual(0.02);
     await input.press("s");
