@@ -35,10 +35,10 @@ export default function Learn() {
       >
         <div className="learn-page-heading flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-base font-medium tracking-tight sm:text-lg">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-[2rem] sm:leading-tight">
               Make every key feel natural.
             </h1>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               Adaptive practice · a little more confidence with every lesson
             </p>
           </div>
@@ -50,7 +50,7 @@ export default function Learn() {
           </Link>
         </div>
         <nav aria-label="Learning paths" className="mb-7 flex flex-wrap items-center gap-2 text-sm">
-          <Link to="/learn" aria-current="page" className="forge-chip bg-primary/10 text-primary">Adaptive practice</Link>
+          <Link to="/learn" aria-current="page" className="forge-chip">Adaptive practice</Link>
           <Link to="/lessons" className="forge-chip">Step-by-step lessons <span aria-hidden="true">↗</span></Link>
         </nav>
         <KeybrLessonMode

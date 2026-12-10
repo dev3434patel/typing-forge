@@ -5,7 +5,7 @@ const Toaster = lazy(() =>
     default: module.Toaster,
   })),
 );
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
@@ -32,7 +32,10 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Race = lazy(() => import("./pages/Race"));
-const Games = lazy(() => import("./pages/Games"));
+const GamesHub = lazy(() => import("./arcade/ui/GamesHub"));
+const GamePage = lazy(() => import("./arcade/ui/GamePage"));
+const TimedTest = lazy(() => import("./pages/TimedTest"));
+const AverageTypingSpeed = lazy(() => import("./pages/AverageTypingSpeed"));
 const Ranked = lazy(() => import("./pages/Ranked"));
 const Settings = lazy(() => import("./pages/Settings"));
 const About = lazy(() => import("./pages/About"));
@@ -47,7 +50,6 @@ const Progression = lazy(() => import("./pages/Progression"));
 const Classroom = lazy(() => import("./pages/Classroom"));
 const Friends = lazy(() => import('./pages/Friends'));
 const Arena = lazy(() => import('./pages/Arena'));
-const ArcadePage = lazy(() => import("./games/ui/ArcadePage"));
 const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
   const owner = useAuth().user?.id ?? 'guest';
@@ -159,6 +161,9 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/typing-test" element={<Index />} />
+                  <Route path="/1-minute-typing-test" element={<TimedTest seconds={60} />} />
+                  <Route path="/3-minute-typing-test" element={<TimedTest seconds={180} />} />
+                  <Route path="/average-typing-speed" element={<AverageTypingSpeed />} />
                   <Route path="/learn" element={<Learn />} />
                   <Route path="/lessons" element={<Lessons />} />
                   <Route path="/typing-practice" element={<Learn />} />
@@ -172,9 +177,11 @@ export default function App() {
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/race" element={<Race />} />
-                  <Route path="/games" element={<Games />} />
-                  <Route path="/arcade" element={<ArcadePage />} />
-                  <Route path="/arcade/:gameId" element={<ArcadePage />} />
+                  <Route path="/games" element={<GamesHub />} />
+                  <Route path="/games/:gameId" element={<GamePage />} />
+                  <Route path="/typing-games" element={<GamesHub />} />
+                  <Route path="/arcade" element={<Navigate to="/games" replace />} />
+                  <Route path="/arcade/:gameId" element={<Navigate to="/games" replace />} />
                   <Route path="/progression" element={<Progression />} />
                   <Route path="/studio" element={<Studio />} />
                   <Route path="/classroom" element={<Classroom />} />

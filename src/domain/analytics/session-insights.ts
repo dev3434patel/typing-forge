@@ -5,6 +5,7 @@ import { fingerForCharacter, type Finger } from '../training/finger-map';
 import { classifyTypingErrors, type ErrorKind } from './error-classifier';
 import { graphemes, replayTranscript } from '@/lib/typing-core/transcript';
 import { getContentPack } from '@/lib/content-packs';
+import { buildSkillModel, weakFocus } from '../skill-model/model';
 
 export interface MeasuredSkill { key: string; n: number; correct: number; accuracy: number; smoothedAccuracy: number; speedMs: number | null; latencySamples: number }
 export interface SessionInsights {
@@ -58,9 +59,12 @@ export function sessionInsights(result: SessionResult): SessionInsights | null {
     }
     const alphabet = new Set(getContentPack(result.configuration.language ?? 'en').alphabet);
     const trainable = measured.filter(key => alphabet.has(key.key));
-    const problem = trainable.filter(key => key.n >= 20 && key.smoothedAccuracy < .92).slice(0, 5);
+    // Bayesian rule (domain/skill-model): at least 80% sure of below-92% accuracy or 30% slower than this session's norm.
+    const model = buildSkillModel(Object.fromEntries(trainable.map(key => [key.key, { n: key.n, correct: key.correct, latencyMs: key.speedMs, timingN: key.latencySamples }])), {}, { language: result.configuration.language ?? 'en' });
+    const weakOrder = weakFocus(model, { limit: 5 });
+    const problem = weakOrder.map(id => trainable.find(key => key.key === id)!).filter(Boolean);
     const focus = problem.length ? problem : trainable.filter(key => key.correct < key.n).slice(0, 5);
     const focusKeys = focus.map(item => item.key);
-    return { version: 'session-insights-v1', sessionId: result.clientSessionId, ownerId: result.ownerScope, keys: measured, fingers: [...fingers].map(([finger, values]) => ({ ...summary(finger, values), finger })), bigrams: [...pairs].map(([key, values]) => summary(key, values)).sort((a, b) => a.smoothedAccuracy - b.smoothedAccuracy || b.n - a.n || a.key.localeCompare(b.key)), errors, truncatedWords, nextAction: { keys: focusKeys, reason: problem.length ? 'These keys have at least 20 attempts and smoothed accuracy below 92%.' : focus.length ? 'Review these observed mistakes. More evidence is needed before calling a key a persistent weakness.' : 'No weak key is established in this attempt. Keep your next practice deliberate.', href: `/learn?${new URLSearchParams({ keys: focusKeys.join(''), source: result.clientSessionId, language: result.configuration.language ?? 'en', layout: result.configuration.keyboardLayout ?? 'qwerty' })}` } };
+    return { version: 'session-insights-v1', sessionId: result.clientSessionId, ownerId: result.ownerScope, keys: measured, fingers: [...fingers].map(([finger, values]) => ({ ...summary(finger, values), finger })), bigrams: [...pairs].map(([key, values]) => summary(key, values)).sort((a, b) => a.smoothedAccuracy - b.smoothedAccuracy || b.n - a.n || a.key.localeCompare(b.key)), errors, truncatedWords, nextAction: { keys: focusKeys, reason: problem.length ? 'We are at least 80% sure these keys are below 92% accuracy or 30% slower than your typical key in this attempt.' : focus.length ? 'Review these observed mistakes. More evidence is needed before calling a key a persistent weakness.' : 'No weak key is established in this attempt. Keep your next practice deliberate.', href: `/learn?${new URLSearchParams({ keys: focusKeys.join(''), source: result.clientSessionId, language: result.configuration.language ?? 'en', layout: result.configuration.keyboardLayout ?? 'qwerty' })}` } };
   } catch { return null; }
 }
