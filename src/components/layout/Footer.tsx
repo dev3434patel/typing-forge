@@ -1,10 +1,17 @@
-import { forwardRef } from "react";
+import { forwardRef, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { BrandWordmark } from "@/components/brand/BrandMark";
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
+import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+const PrivacyChoicesLink = ADS_BUILD_ENABLED
+  ? lazy(() => import("@/components/ads/PrivacyChoicesLink").then((module) => ({ default: module.PrivacyChoicesLink })))
+  : null;
 export const Footer = forwardRef<
   HTMLElement,
   React.HTMLAttributes<HTMLElement>
 >((props, ref) => (
+  <>
+  <LazyAdSlot placement="footer" className="mt-12 mb-8 px-5" />
   <footer ref={ref} className="border-t border-border mt-auto" {...props}>
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-wrap justify-between gap-4 text-xs text-muted-foreground">
       <span className="flex flex-wrap gap-x-4 gap-y-2 items-center">
@@ -23,6 +30,11 @@ export const Footer = forwardRef<
         <Link to="/games" className="inline-flex min-h-11 items-center hover:text-foreground">Typing games</Link>
         <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
         <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
+        {PrivacyChoicesLink && (
+          <Suspense fallback={null}>
+            <PrivacyChoicesLink className="inline-flex min-h-11 items-center hover:text-foreground" />
+          </Suspense>
+        )}
         <Link to="/offline" className="inline-flex min-h-11 items-center hover:text-foreground">Offline</Link>
         <Link to="/progression" className="inline-flex min-h-11 items-center hover:text-foreground">Your journey</Link>
         <Link to="/classroom" className="inline-flex min-h-11 items-center hover:text-foreground">Classroom</Link>
@@ -30,5 +42,6 @@ export const Footer = forwardRef<
       </div>
     </div>
   </footer>
+  </>
 ));
 Footer.displayName = "Footer";

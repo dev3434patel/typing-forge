@@ -1,0 +1,34 @@
+import { lazy, Suspense, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { ADS_CONFIG, type AdPlacement } from "@/lib/ads/config";
+import { placementAllowed } from "@/lib/ads/placement-policy";
+import { adKind, LABEL_HEIGHT, type AdKind } from "./ad-units";
+import { useInlineFrame } from "./use-inline-frame";
+
+const AdSlot = ADS_BUILD_ENABLED ? lazy(() => import("./AdSlot")) : null;
+
+/** Same footprint as the loaded slot, so the page does not move when it arrives. */
+function Reserved({ kind, className }: { kind: AdKind; className: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useInlineFrame(box, kind);
+  return <div ref={box} className={className} aria-hidden="true" style={{ width: frame.width, maxWidth: "100%", height: frame.height + LABEL_HEIGHT, marginInline: "auto" }} />;
+}
+
+function EnabledAdSlot({ placement, className = "" }: { placement: AdPlacement; className?: string }) {
+  const { pathname } = useLocation();
+  if (!AdSlot || !ADS_CONFIG.enabled || !ADS_CONFIG.slots[placement] || !placementAllowed(placement, pathname)) return null;
+  return (
+    <Suspense fallback={<Reserved kind={adKind(placement)} className={className} />}>
+      <AdSlot placement={placement} className={className} />
+    </Suspense>
+  );
+}
+
+/**
+ * Drop-in ad slot for pages. In builds without an AdSense publisher ID this is
+ * an empty component and the ad code is not even bundled.
+ */
+export function LazyAdSlot(props: { placement: AdPlacement; className?: string }) {
+  return ADS_BUILD_ENABLED ? <EnabledAdSlot {...props} /> : null;
+}
