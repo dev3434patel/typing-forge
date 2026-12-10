@@ -1,7 +1,11 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import type { Worker as PlaywrightWorker } from "@playwright/test";
 import type { KeyboardSceneDiagnostics } from "../src/components/brand/keyboard-scene";
-import { INTRO_SEEN_SESSION_KEY } from "../src/lib/opening-experience";
+import {
+  INTRO_PREPARATION_TIMEOUT_MS,
+  INTRO_SEEN_SESSION_KEY,
+} from "../src/lib/opening-experience";
+import { skipWithoutWorkerWebGL2 } from "./opening-renderer";
 
 interface WorkerReceipt {
   type: string;
@@ -67,6 +71,7 @@ async function observeNativeWorker(page: Page, info: TestInfo) {
     !supported,
     "UNVERIFIED: this runner has no native transferable-canvas worker API. Document fallback is covered independently.",
   );
+  await skipWithoutWorkerWebGL2(page);
   info.annotations.push({
     type: "scope",
     description:
@@ -243,11 +248,15 @@ async function observeNativeFallbackAnimations(page: Page) {
 }
 async function firstWorkerReady(page: Page) {
   try {
+    // The product gives scene preparation INTRO_PREPARATION_TIMEOUT_MS before
+    // its watchdog falls back; slow CI GPUs (software GL) can need most of it.
     await expect
-      .poll(async () =>
-        (await records(page))[0]?.received.some(
-          (receipt) => receipt.type === "ready",
-        ),
+      .poll(
+        async () =>
+          (await records(page))[0]?.received.some(
+            (receipt) => receipt.type === "ready",
+          ),
+        { timeout: INTRO_PREPARATION_TIMEOUT_MS },
       )
       .toBe(true);
   } catch (error) {

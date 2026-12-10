@@ -80,10 +80,23 @@ async function navigationForViewport(
     name: expectedName,
     exact: true,
   });
-  await expect(
-    navigation,
-    `Expected navigation from actual CSS breakpoint: ${JSON.stringify(receipt)}`,
-  ).toBeVisible();
+  try {
+    await expect(
+      navigation,
+      `Expected navigation from actual CSS breakpoint: ${JSON.stringify(receipt)}`,
+    ).toBeVisible();
+  } catch (error) {
+    // Say what the page shows instead (loading state, error screen, URL), so a
+    // browser-specific failure is diagnosable from the CI log alone.
+    const shown = await page.evaluate(() => ({
+      url: location.href,
+      headers: document.querySelectorAll("header").length,
+      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 300),
+    }));
+    throw new Error(
+      `${(error as Error).message}\nPage shows: ${JSON.stringify(shown)}`,
+    );
+  }
   await expect(
     page.getByRole("navigation", {
       name: receipt.matches ? "Mobile navigation" : "Main navigation",

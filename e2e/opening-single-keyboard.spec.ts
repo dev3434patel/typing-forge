@@ -4,6 +4,7 @@ import {
   advanceClockedOpeningPreparation,
   freezeOpeningClock,
   selectDocumentOpeningRenderer,
+  skipWithoutWorkerWebGL2,
 } from "./opening-renderer";
 
 const sceneBridge = /\/keyboard-scene-bridge[^/]*\.(?:js|ts)(?:\?.*)?$/;
@@ -252,6 +253,7 @@ test("the normal-clock production worker shows the creative 3D keyboard through 
     !supported,
     "UNVERIFIED: this runner has no native transferable-canvas worker API.",
   );
+  await skipWithoutWorkerWebGL2(page);
   info.annotations.push({
     type: "scope",
     description:
