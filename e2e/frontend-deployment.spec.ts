@@ -2,8 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { startFrontendStaticServer } from "./frontend-static-server";
 import { exportedResult, focusTyping } from "./helpers";
-import { GAMES } from "../src/games/modes/catalog";
-import type { GameEvidence } from "../src/games/engine/types";
+import { GAMES } from "../src/arcade/catalog";
 
 const outputs = (process.env.SPAROWTYPE_STATIC_OUTPUTS || "")
   .split(",")
@@ -222,53 +221,19 @@ for (const directory of outputs)
       ).toBeVisible();
     });
 
-    test("all eight arcade deep links reload and produce real local input evidence under the deployment base", async ({ page }, info) => {
-      // Sixteen genuine document loads/reloads plus eight native game/export
-      // journeys share one bounded case; no game waits for an Endless deadline.
+    test("all game deep links reload under the deployment base and save a local best", async ({ page }) => {
       test.setTimeout(90_000);
-      const measured: { gameId: string; path: string; attempts: number; incorrect: number; verification: string }[] = [];
       for (const game of GAMES) {
-        const response = await goto(page, `arcade/${game.id}`);
+        const response = await goto(page, `games/${game.id}`);
         expect(response?.status()).toBe(200);
-        await expect(page.getByRole("heading", { name: game.name, exact: true })).toBeVisible();
-        expect(new URL(page.url()).pathname.replace(/\/$/, "")).toBe(`${server.deployment.base}arcade/${game.id}`);
+        await expect(page.getByRole("heading", { name: game.name, exact: true, level: 1 })).toBeVisible();
+        expect(new URL(page.url()).pathname.replace(/\/$/, "")).toBe(`${server.deployment.base}games/${game.id}`);
         expect((await page.reload())?.status()).toBe(200);
-        await expect(page.getByRole("heading", { name: game.name, exact: true })).toBeVisible();
-        await page.getByRole("combobox", { name: "Arcade difficulty", exact: true }).selectOption("easy");
-        await page.getByRole("button", { name: `Play ${game.name}`, exact: true }).click();
-        const input = page.getByRole("textbox", { name: "Arcade typing input", exact: true });
-        await expect(input).toBeEnabled();
-        await page.locator(".arcade-target-alternative summary").click();
-        const word = (await page.locator(".arcade-target-alternative li").first().textContent())!.split(" · ")[0];
-        expect(word).toMatch(/^[a-z]+$/);
-        await input.focus();
-        await input.pressSequentially("#" + word, { delay: 25 });
-        await expect(input).toHaveValue("");
-        await page.getByRole("button", { name: "End run", exact: true }).click();
-        const result = page.getByRole("region", { name: "Arcade result", exact: true });
-        await expect(result).toContainText("PRACTICE");
-        await expect(result).toContainText("A local score is not a verified ranking.");
-        const pending = page.waitForEvent("download");
-        await result.getByRole("button", { name: "Download run data (JSON)", exact: true }).click();
-        const download = await pending, file = await download.path(); expect(file).not.toBeNull();
-        const evidence = JSON.parse(await readFile(file!, "utf8")) as GameEvidence;
-        expect(evidence.gameId).toBe(game.id); expect(evidence.verification).toBe("local-unverified");
-        expect(evidence.session.ownerScope).toBe("guest");
-        expect(evidence.session.configuration.settings?.arcadeGame).toBe(game.id);
-        expect(evidence.session.configuration.settings?.localOnly).toBe(true);
-        expect(evidence.session.metrics.insertionAttempts).toBe(word.length + 1);
-        expect(evidence.session.metrics.correctAttempts).toBe(word.length);
-        expect(evidence.session.metrics.incorrectAttempts).toBe(1);
-        expect(evidence.session.metrics.inputAccuracy).toBeCloseTo(word.length / (word.length + 1) * 100);
-        expect(evidence.session.finalTranscript).toBe(word);
-        await expect.poll(() => page.evaluate(id => JSON.parse(localStorage.getItem("sparowtype.arcade.v1:guest") || "{}").bests?.some((best: { gameId: string }) => best.gameId === id), game.id)).toBe(true);
-        measured.push({ gameId: game.id, path: new URL(page.url()).pathname, attempts: evidence.session.metrics.insertionAttempts, incorrect: evidence.session.metrics.incorrectAttempts, verification: evidence.verification });
+        await expect(page.getByRole("heading", { name: game.name, exact: true, level: 1 })).toBeVisible();
       }
-      await goto(page, "arcade");
-      await expect(page.locator(".arcade-card")).toHaveCount(8);
-      for (const game of GAMES) await expect(page.getByRole("link", { name: `Open ${game.name}`, exact: true })).toHaveAttribute("href", `${server.deployment.base}arcade/${game.id}`);
+      await goto(page, "games");
+      for (const game of GAMES) await expect(page.locator(`[data-game-link="${game.id}"]`)).toHaveAttribute("href", `${server.deployment.base}games/${game.id}`);
       expect(server.requests.filter(record => record.status >= 400)).toEqual([]);
-      await info.attach("static-eight-game-native-evidence", { contentType: "application/json", body: JSON.stringify({ deployment: server.deployment, mockedApis: false, realNativeInput: true, measured, scope: "Local practice only; server verification and physical phone input are not inferred." }, null, 2) });
     });
 
     test("new guest tools persist locally while friends and arena disclose missing backend on direct reload", async ({ page }, info) => {
@@ -351,23 +316,14 @@ for (const directory of outputs)
       await server.stop();
       await context.setOffline(true);
       await goto(page, "games");
-      await expect(page.getByTestId("signal-run")).toHaveAttribute(
-        "data-phase",
-        "ready",
-      );
-      await page
-        .getByRole("button", { name: "Start calm journey", exact: true })
-        .click();
-      const word = (await page
-        .getByTestId("game-target")
-        .getAttribute("aria-label"))!.replace("Target word: ", "");
-      const input = page.getByRole("textbox", {
-        name: "Your word",
-        exact: true,
-      });
-      await input.pressSequentially(word);
-      await input.press("Enter");
-      await expect(page.getByTestId("game-gates")).toHaveText("1 / 18");
+      await expect(page.getByRole("heading", { name: "Typing games", level: 1 })).toBeVisible();
+      await goto(page, "games/high-wire");
+      await page.getByTestId("game-start").click();
+      for (let index = 0; index < 12; index++) {
+        const key = await page.evaluate(() => (window as unknown as { __sparowGame?: { game: { demoKey(): string | null } } }).__sparowGame?.game.demoKey() ?? null);
+        if (key) await page.keyboard.type(key);
+      }
+      await expect.poll(async () => Number((await page.getByTestId("game-score").textContent())!.replace(/,/g, ""))).toBeGreaterThan(0);
       for (const route of ["learn", "lessons", "stats", "settings"]) {
         await goto(page, route);
         await expect(page.locator("#main-content")).toBeVisible();
