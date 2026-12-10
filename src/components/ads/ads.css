@@ -1,0 +1,48 @@
+/* Ad slots reserve their final size before the ad loads, so nothing shifts. */
+.ad-slot {
+  display: block;
+  margin-inline: auto;
+  text-align: center;
+  contain: layout;
+}
+.ad-slot__label {
+  display: block;
+  height: 16px;
+  line-height: 16px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+}
+.ad-slot__frame {
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-inline: auto;
+}
+/* Inline unit sizes are set inline from the column width (use-inline-frame.ts). */
+.ad-unit {
+  display: inline-block;
+}
+/* Side rails: 160x600 skyscrapers in the page gutters on very wide screens. */
+.ad-rail {
+  position: absolute;
+  top: 112px;
+  z-index: 1;
+  width: 160px;
+}
+.ad-rail--left {
+  left: 16px;
+}
+.ad-rail--right {
+  right: 16px;
+}
+/* AdSense permits at most one sticky manual unit, on desktop only. */
+.ad-rail--sticky {
+  position: fixed;
+}
+/* AdSense documents collapsing unfilled units this way; filled ads are never hidden. */
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}

@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { keyboardWorkerPlugin } from "./build/keyboard-worker-plugin";
 import { openingCriticalPlugin } from "./build/opening-critical-plugin";
 import { resolveDeploymentConfig } from "./build/deployment-config.mjs";
+import { adsPlugin } from "./build/ads-plugin";
+import { adsenseClient, HEADER_CSP } from "./build/ads-config.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -28,12 +30,14 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_PUBLIC_SITE_URL": JSON.stringify(
         deployment.siteUrl,
       ),
+      __SPAROWTYPE_ADS__: JSON.stringify(Boolean(adsenseClient(environment))),
+      // The browser config reads the same resolved ID (env value or the default).
+      "import.meta.env.VITE_ADSENSE_CLIENT": JSON.stringify(adsenseClient(environment)),
     },
     preview: {
       proxy,
       headers: {
-        "Content-Security-Policy":
-          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        "Content-Security-Policy": HEADER_CSP,
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-Frame-Options": "DENY",
@@ -66,6 +70,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       keyboardWorkerPlugin(),
       openingCriticalPlugin(),
+      adsPlugin(environment),
     ],
     worker: { format: "es" },
     resolve: {

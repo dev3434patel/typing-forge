@@ -1,5 +1,6 @@
 import { DISPLAY, MONO, PALETTE, clamp, roundRect } from '../core/fx';
 import { TextTape } from '../core/tape';
+import { Backdrop } from '../core/backdrop';
 import { wordStream } from '../core/words';
 import type { GameContext, GameHud, SkillGame } from './types';
 
@@ -17,6 +18,13 @@ export class GhostSprint implements SkillGame {
   private width = 800;
   private height = 600;
   private scale = 1;
+  private background = new Backdrop((ctx, w, h) => {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#08090B');
+    bg.addColorStop(1, '#101217');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+  });
   private tape: TextTape;
   private duration: number;
   private elapsed = 0;
@@ -158,11 +166,7 @@ export class GhostSprint implements SkillGame {
   render(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this;
     const s = this.scale;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#08090B');
-    bg.addColorStop(1, '#101217');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    this.background.draw(ctx, w, h);
     const youX = w * 0.42;
     const leader = Math.max(...this.racers.map(racer => racer.chars));
     const targetCamera = this.you.chars * this.charPx;

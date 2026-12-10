@@ -14,6 +14,7 @@ import "./index.css";
 import { applyRouteSeo } from "@/lib/seo";
 import { APP_ROUTER_BASENAME } from "@/lib/deployment";
 import { getUiLocale, setUiLocale } from '@/i18n';
+import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 const PwaStatus = lazy(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
     default: module.PwaStatus,
@@ -50,6 +51,7 @@ const Progression = lazy(() => import("./pages/Progression"));
 const Classroom = lazy(() => import("./pages/Classroom"));
 const Friends = lazy(() => import('./pages/Friends'));
 const Arena = lazy(() => import('./pages/Arena'));
+const AdLayer = ADS_BUILD_ENABLED ? lazy(() => import("./components/ads/AdLayer")) : null;
 const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
   const owner = useAuth().user?.id ?? 'guest';
@@ -62,6 +64,19 @@ function DeferredEngagement() {
     return () => { window.removeEventListener('pointerdown', prepare); window.removeEventListener('keydown', prepare); window.removeEventListener('sparowtype:reminders-changed', prepare); };
   }, [owner]);
   return loaded ? <Suspense fallback={null}><LocalReminderRuntime /></Suspense> : null;
+}
+/** Google AdSense rails. Nothing loads unless a publisher ID is configured. */
+function DeferredAds() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!AdLayer) return;
+    let live = true;
+    void import("@/lib/ads/adsense-loader")
+      .then(({ whenPageSettled }) => whenPageSettled())
+      .then(() => { if (live) setReady(true); });
+    return () => { live = false; };
+  }, []);
+  return ready && AdLayer ? <Suspense fallback={null}><AdLayer /></Suspense> : null;
 }
 function DeferredCommands() {
   const [loaded, setLoaded] = useState(false);
@@ -144,6 +159,7 @@ export default function App() {
             <RouteEffects />
             <DeferredCommands />
             <DeferredEngagement />
+            <DeferredAds />
             <Suspense fallback={null}>
               <PwaStatus />
             </Suspense>

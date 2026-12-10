@@ -1,6 +1,47 @@
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ADS_CONFIG } from "@/lib/ads/config";
+import { PrivacyChoicesLink } from "@/components/ads/PrivacyChoicesLink";
+
+const external = "text-primary underline underline-offset-4";
+
+/** Required AdSense disclosure. Shown only on builds that serve ads. */
+function AdvertisingSection() {
+  return (
+    <section className="panel p-5 sm:p-7" id="advertising">
+      <h2 className="text-lg font-medium">Advertising and cookies</h2>
+      <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <p>
+          This site shows ads served by Google AdSense. Third-party vendors, including Google, use cookies
+          and similar identifiers to serve ads based on your prior visits to this website and other websites,
+          and to measure ads and prevent fraud. Google’s use of advertising cookies enables it and its
+          partners to serve ads to you based on your visits to this and other sites on the Internet.
+        </p>
+        <p>
+          You can opt out of personalised advertising in{" "}
+          <a className={external} href="https://myadcenter.google.com/" target="_blank" rel="noreferrer">Google My Ad Center</a>,
+          and opt out of some third-party vendors’ use of cookies for personalised advertising at{" "}
+          <a className={external} href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer">aboutads.info</a>.
+          Read{" "}
+          <a className={external} href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">how Google uses information from sites that use its services</a>.
+        </p>
+        <p>
+          Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent
+          through Google’s certified consent message before personalised ads are shown, and can change that
+          choice at any time with “Privacy and cookie choices” at the bottom of every page. Where US state
+          privacy laws apply, Google’s message offers the opt-out those laws require.
+        </p>
+        <p>
+          SparowType does not send your typed text, passages or keystroke evidence to Google. Google’s ad
+          code runs in the page, and Google may read public page content to choose relevant ads. Ads are
+          removed while you type and never appear inside games, races or sign-in.
+        </p>
+        <PrivacyChoicesLink className={`${external} min-h-11 inline-flex items-center`} />
+      </div>
+    </section>
+  );
+}
 export default function Privacy() {
   const sections = [
     [
@@ -61,7 +102,9 @@ export default function Privacy() {
     ],
     [
       "Hosting and installation details",
-      "This source does not add a behavioral analytics or advertising service. Your host, configured authentication service and browser may process connection or security information under their own policies. This page describes the application’s data behavior; it does not certify a particular deployment’s legal compliance.",
+      (ADS_CONFIG.enabled
+        ? "This source does not add a behavioral analytics service. Advertising is described below. Your host,"
+        : "This source does not add a behavioral analytics or advertising service. Your host,") + " configured authentication service and browser may process connection or security information under their own policies. This page describes the application’s data behavior; it does not certify a particular deployment’s legal compliance.",
     ],
   ];
   return (
@@ -75,7 +118,8 @@ export default function Privacy() {
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed">
             A clear account of what this app stores, what can leave this device,
-            and the controls available to you. Updated 21 October 2026.
+            and the controls available to you. Updated{" "}
+            {ADS_CONFIG.enabled ? "10 December 2026" : "21 October 2026"}.
           </p>
         </div>
         {sections.map(([title, text]) => (
@@ -86,6 +130,7 @@ export default function Privacy() {
             </p>
           </section>
         ))}
+        {ADS_CONFIG.enabled && <AdvertisingSection />}
         <nav
           className="flex flex-wrap gap-4 text-sm"
           aria-label="Privacy resources"

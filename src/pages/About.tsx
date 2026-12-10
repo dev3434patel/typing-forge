@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 export default function About() {
   return (
     <div className="forge-shell">
@@ -64,6 +65,7 @@ export default function About() {
             and Account to manage account data.
           </p>
         </section>
+        <LazyAdSlot placement="inContent" />
         <section>
           <h2 className="text-xl font-medium mb-3">Comparing typing tools</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">

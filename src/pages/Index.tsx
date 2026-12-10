@@ -24,6 +24,7 @@ import {
 import { getRandomCodeSnippet } from "@/lib/content-library";
 import { getRandomQuote } from "@/lib/quotes";
 import { CLASSIC_CONTENT_VERSION, generateConfiguredWords, sanitizeCustomPassage } from '@/lib/content-policy';
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 import type {
   SessionConfig,
   SessionResult,
@@ -275,6 +276,7 @@ export default function Index() {
           }
         >
           {result ? (
+            <>
             <SessionResults
               result={result}
               onRestart={next}
@@ -293,6 +295,9 @@ export default function Index() {
                   );
               }}
             />
+            {/* Shown only after a finished test, well below the result actions. */}
+            <LazyAdSlot placement="results" className="mt-16" />
+            </>
           ) : configuration.mode === "custom" && !customReady ? (
             <section className="panel p-6">
               <h2 className="font-medium mb-2">Bring your own passage</h2>
