@@ -10,6 +10,7 @@ import { bestFor, readGames, saveRun, setSound, type RunOutcome } from '../core/
 import type { RunSummary } from '../core/metrics';
 import { DAILY_VARIANT, type GameInfo } from '../catalog';
 import type { GameHud } from '../games/types';
+import { MAX_EVENT_STAMP_AGE_MS } from '@/lib/key-timing-capture';
 import { focusLetters, formatNumber, prefersReducedMotion } from './shared';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'results';
@@ -22,6 +23,14 @@ interface Result {
 }
 
 /** Full-screen play surface: canvas, a slim HUD, and ready, pause and results overlays. */
+/** Game time runs on performance.now(). Some engines (WebKit under automation,
+ * older Safari) report KeyboardEvent.timeStamp from another clock, so an
+ * out-of-range stamp falls back to now, as the typing core does. */
+function keyEventTime(stamp: number): number {
+  const now = performance.now();
+  return Number.isFinite(stamp) && stamp > 0 && stamp <= now && now - stamp <= MAX_EVENT_STAMP_AGE_MS ? stamp : now;
+}
+
 export function GameScreen({ info }: { info: GameInfo }) {
   const { user } = useAuth();
   const owner = user?.id ?? 'guest';
@@ -176,7 +185,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
     if (event.key.length === 1) {
       event.preventDefault();
       if (phaseNow === 'results') return;
-      typeChar(event.key, event.timeStamp || performance.now());
+      typeChar(event.key, keyEventTime(event.timeStamp));
     }
   };
 

@@ -604,6 +604,19 @@ test("five consecutive native-worker startup reloads close each prior owner and 
     (key) => sessionStorage.removeItem(key),
     INTRO_SEEN_SESSION_KEY,
   );
+  // The ownership receipt below asserts the desktop configuration, so state the
+  // same eight-core/eight-GB capabilities as the other full-quality cases
+  // instead of depending on the runner's core count.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", {
+      configurable: true,
+      get: () => 8,
+    });
+    Object.defineProperty(navigator, "deviceMemory", {
+      configurable: true,
+      get: () => 8,
+    });
+  });
   const live = new Set<PlaywrightWorker>();
   const closed: { sequence: number; url: string; closedAtNodeMs: number }[] =
     [];
