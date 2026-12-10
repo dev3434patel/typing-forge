@@ -47,8 +47,16 @@ export const STRICT_META_CSP = STRICT_CSP.replace("; frame-ancestors 'none'", ""
 /** Google's AdSense certification authority ID, the same for every publisher. */
 export const GOOGLE_ADS_TXT_CERTIFICATION = "f08c47fec0942fa0";
 
+/**
+ * SparowType's own AdSense publisher ID (public: it is printed in ads.txt and
+ * the page source). Used when VITE_ADSENSE_CLIENT is not set, so every
+ * deployment carries the verification tag and ads.txt without extra setup.
+ * Set VITE_ADSENSE_DISABLED=true for an ad-free build.
+ */
+export const DEFAULT_ADSENSE_CLIENT = "ca-pub-2617782954691538";
+
 export function adsenseClient(environment = {}) {
-  const client = (environment.VITE_ADSENSE_CLIENT || "").trim();
+  const client = (environment.VITE_ADSENSE_CLIENT || DEFAULT_ADSENSE_CLIENT).trim();
   return /^ca-pub-\d{16}$/.test(client) && (environment.VITE_ADSENSE_DISABLED || "").trim() !== "true"
     ? client
     : "";

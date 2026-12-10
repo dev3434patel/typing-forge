@@ -1,8 +1,10 @@
 # Google AdSense setup for SparowType
 
 This guide takes you from "no AdSense account" to "ads earning on sparowtype", in order.
-The code side is already done: you only add IDs and rebuild. With no IDs set, the app
-ships no ad code at all.
+The code side is already done. SparowType's publisher ID (`ca-pub-2617782954691538`) is
+built in, so every deployment already carries the verification tag and `ads.txt`. Ads
+themselves only appear once you add slot IDs (Step 7). `VITE_ADSENSE_DISABLED=true` builds an
+ad-free site with no ad code at all.
 
 ## What you get
 
@@ -73,9 +75,11 @@ AdSense reviews the site before approving it. Make sure, on the live domain:
 4. Copy your **publisher ID**. It appears in **Account > Settings > Account information** as
    `pub-XXXXXXXXXXXXXXXX`. In code it is used as `ca-pub-XXXXXXXXXXXXXXXX` (same 16 digits).
 
-## Step 3. Put the publisher ID in the build and deploy
+## Step 3. Publisher ID in the build (already done)
 
-Set this environment variable where the site is built, then redeploy:
+`ca-pub-2617782954691538` is the default in `build/ads-config.mjs`, so you don't need to set
+anything. To use a different account, set this environment variable where the site is
+built, then redeploy:
 
 ```
 VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
@@ -88,7 +92,7 @@ VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
 - **Local test:** `VITE_ADSENSE_CLIENT=ca-pub-… npm run dev`. Development builds request
   test ads (`data-adtest="on"`) so you never record fake impressions.
 
-With only the publisher ID set, the build already:
+With the publisher ID in place, the build already:
 
 - adds `<meta name="google-adsense-account" content="ca-pub-…">` to every page, which is
   what AdSense's **site verification** reads, and
@@ -104,7 +108,8 @@ source of <https://darvikstore.info/> (look for `google-adsense-account`).
 ## Step 4. Verify the site and request review
 
 1. In AdSense open **Sites**, click `darvikstore.info`, choose **Meta tag** as the verification
-   method (the tag is already on the page) and click **Verify**.
+   method (the tag is already on every page), tick **I've placed the HTML meta tag** and click
+   **Verify**. The **Ads.txt snippet** method also works, because `/ads.txt` is live too.
 2. Tick **I've placed the code** / **Request review**.
 3. Review usually takes from a few days to a few weeks. You get an email. While waiting,
    don't change the domain and keep the site online.

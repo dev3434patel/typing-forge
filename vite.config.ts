@@ -31,6 +31,8 @@ export default defineConfig(({ mode }) => {
         deployment.siteUrl,
       ),
       __SPAROWTYPE_ADS__: JSON.stringify(Boolean(adsenseClient(environment))),
+      // The browser config reads the same resolved ID (env value or the default).
+      "import.meta.env.VITE_ADSENSE_CLIENT": JSON.stringify(adsenseClient(environment)),
     },
     preview: {
       proxy,

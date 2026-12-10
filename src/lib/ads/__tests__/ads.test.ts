@@ -169,6 +169,9 @@ describe("AdSense build output", () => {
     expect(adsTxt(CLIENT)).toBe("google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n");
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: CLIENT })).toBe(CLIENT);
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: "pub-1" })).toBe("");
+    // Without an explicit value the site's own publisher ID is used.
+    expect(adsenseClient({})).toBe("ca-pub-2617782954691538");
+    expect(adsTxt(adsenseClient({}))).toBe("google.com, pub-2617782954691538, DIRECT, f08c47fec0942fa0\n");
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: CLIENT, VITE_ADSENSE_DISABLED: "true" })).toBe("");
   });
 
@@ -183,7 +186,7 @@ describe("AdSense build output", () => {
 
   it("restores the strict policy in builds without ads", () => {
     const html = (client?: string) => {
-      const plugin = adsPlugin({ VITE_ADSENSE_CLIENT: client }) as unknown as { transformIndexHtml: () => Array<{ attrs: Record<string, string> }> };
+      const plugin = adsPlugin(client ? { VITE_ADSENSE_CLIENT: client } : { VITE_ADSENSE_DISABLED: "true" }) as unknown as { transformIndexHtml: () => Array<{ attrs: Record<string, string> }> };
       return plugin.transformIndexHtml();
     };
     expect(html()[0].attrs).toEqual({ "http-equiv": "Content-Security-Policy", content: STRICT_META_CSP });
