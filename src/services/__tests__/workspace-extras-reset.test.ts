@@ -3,7 +3,7 @@ import { clearWorkspaceExtras } from '../workspace-extras';
 import { getLearningSessions, LEARNING_VERSION, recordLearningSession, resetKeybrProgress } from '@/lib/keybr-engine';
 
 const clears = vi.hoisted(() => ({ arcade: vi.fn(), progression: vi.fn(), studio: vi.fn(), classroom: vi.fn(), reminders: vi.fn(), season: vi.fn() }));
-vi.mock('@/games/engine/records', () => ({ arcadeData: { clear: clears.arcade } }));
+vi.mock('@/arcade/core/records', () => ({ clearGames: clears.arcade }));
 vi.mock('../progression-storage', () => ({ clearProgression: clears.progression }));
 vi.mock('../practice-style', () => ({ clearPracticeStyle: clears.studio }));
 vi.mock('@/domain/classroom/local-adapter', () => ({ clearLocalClassrooms: clears.classroom }));

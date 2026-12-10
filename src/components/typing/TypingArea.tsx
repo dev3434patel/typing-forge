@@ -684,13 +684,11 @@ function TypingAreaContent({
             </>
           )}
         </div>
-        <span className="eyebrow hidden sm:block">
-          {snapshot.status === "ready"
-            ? "Ready when you are"
-            : snapshot.status === "paused"
-              ? "Paused practice"
-              : "Find your rhythm"}
-        </span>
+        {snapshot.status === "paused" && (
+          <span className="hidden text-sm text-muted-foreground sm:block">
+            Paused
+          </span>
+        )}
       </div>
       {rival && (
         <div

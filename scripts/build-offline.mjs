@@ -12,22 +12,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveDeploymentConfig } from "../build/deployment-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const publicRoutes = [
-  "/",
-  "/typing-test",
-  "/learn",
-  "/lessons",
-  "/typing-practice",
-  "/practice",
-  "/touch-typing",
-  "/keyboard-lab",
-  "/about",
-  "/privacy",
-  "/terms",
-  "/games",
-  "/arcade",
-  ...['word-invaders','ghost-gp','daily-gauntlet','rhythm-typing','key-tower','snake-words','lava-rise','boss-duel'].map(id => `/arcade/${id}`),
-];
+// Route titles, descriptions, FAQ and JSON-LD come from the same file the app uses.
+const seoRoutes = JSON.parse(
+  await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
+).routes;
+const publicRoutes = Object.keys(seoRoutes);
 async function filesWithin(directory, prefix = "") {
   const entries = await readdir(path.join(directory, prefix), {
     withFileTypes: true,
@@ -47,6 +36,38 @@ function text(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+function setHeadValue(html, pattern, value) {
+  return html.replace(pattern, (_match, start, end) => `${start}${text(value)}${end}`);
+}
+/** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
+function routeDocument(html, route, url, image) {
+  const data = seoRoutes[route];
+  if (!data) return html;
+  const title = `${data.title} · SparowType`;
+  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${text(title)}</title>`);
+  out = setHeadValue(out, /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  out = setHeadValue(out, /(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/, title);
+  out = setHeadValue(out, /(<meta\s+property="og:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  out = setHeadValue(out, /(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, title);
+  out = setHeadValue(out, /(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  const name = data.title;
+  const main =
+    data.schema === "game"
+      ? { "@type": "VideoGame", name, url, description: data.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowType" } }
+      : data.schema === "article"
+        ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
+        : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowType", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+  const graph = [main];
+  if (data.faq?.length)
+    graph.push({ "@type": "FAQPage", mainEntity: data.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
+  const schema = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c");
+  out = out.replace(/<script type="application\/ld\+json" data-sparowtype-schema="true">[\s\S]*?<\/script>/, "");
+  out = out.replace("</head>", `<script type="application/ld+json" data-sparowtype-schema="true">${schema}</script></head>`);
+  const faq = (data.faq || []).map((item) => `<h3>${text(item.q)}</h3><p>${text(item.a)}</p>`).join("");
+  const noscript = `<noscript><section class="seo-fallback"><h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${faq}<p>SparowType needs JavaScript to run the typing test and games.</p></section></noscript>`;
+  out = out.replace(/<noscript><section class="seo-fallback">[\s\S]*?<\/noscript>/, "");
+  return out.replace("</body>", `${noscript}</body>`);
 }
 // Recovery must remain readable before JavaScript or the lazy app stylesheet
 // can load. These classes belong only to this static, public document.
@@ -109,6 +130,7 @@ export async function buildOffline(
       .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, "")
       .replace(/<meta\b[^>]*property="og:url"[^>]*>/gi, "");
   html = withoutCanonical(html);
+  html = routeDocument(html, "/", siteUrl ? siteUrl.href : base, image);
   if (siteUrl)
     html = html.replace(
       "</head>",
@@ -245,30 +267,17 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     });
     await writeFile(path.join(output, "robots.txt"), cleanRobots + "\n");
   }
-  if (deployment.frontendOnly) {
-    // Pages serves real directories rather than requiring a host-specific SPA
-    // redirect. Queries stay in the URL and dynamic unknown paths remain 404s.
+  {
+    // Every public route gets its own document (title, description, JSON-LD),
+    // so crawlers and link previews see the right page without running scripts.
+    // Pages also needs the private routes as real directories because it has
+    // no SPA rewrite. Queries stay in the URL and unknown paths remain 404s.
     const routes = [
       ...publicRoutes,
-      "/stats",
-      "/settings",
-      "/profile",
-      "/auth",
-      "/race",
-      "/ranked",
-      "/leaderboard",
-      "/offline",
-      "/studio",
-      "/progression",
-      "/classroom",
-      "/friends",
-      "/arena",
+      ...(deployment.frontendOnly
+        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena"]
+        : []),
     ];
-    const aliases = {
-      "/typing-test": "/",
-      "/typing-practice": "/learn",
-      "/practice": "/learn",
-    };
     for (const route of routes.filter((route) => route !== "/")) {
       const directory = path.join(output, route.slice(1));
       await mkdir(directory, { recursive: true });
@@ -278,18 +287,21 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
           "</head>",
           '<meta name="robots" content="noindex,nofollow"></head>',
         );
-      else if (siteUrl) {
-        const canonical = new URL(
-          publicPath(aliases[route] || route),
-          siteUrl.origin,
-        ).href;
-        routeHtml = routeHtml.replace(
-          "</head>",
-          `<link rel="canonical" href="${text(canonical)}"><meta property="og:url" content="${text(canonical)}"></head>`,
-        );
+      else {
+        const canonical = siteUrl
+          ? new URL(publicPath(seoRoutes[route].canonicalPath || route), siteUrl.origin).href
+          : null;
+        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image);
+        if (canonical)
+          routeHtml = routeHtml.replace(
+            "</head>",
+            `<link rel="canonical" href="${text(canonical)}"><meta property="og:url" content="${text(canonical)}"></head>`,
+          );
       }
       await writeFile(path.join(directory, "index.html"), routeHtml);
     }
+  }
+  if (deployment.frontendOnly) {
     await writeFile(
       path.join(output, "404.html"),
       withoutCanonical(html).replace(

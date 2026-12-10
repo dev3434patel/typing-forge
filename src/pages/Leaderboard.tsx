@@ -224,11 +224,7 @@ export default function Leaderboard() {
                   <button
                     key={item.value}
                     type="button"
-                    className={
-                      item.value === period
-                        ? "forge-button"
-                        : "forge-button-secondary"
-                    }
+                    className="forge-chip"
                     aria-pressed={item.value === period}
                     onClick={() => {
                       setPeriod(item.value);
