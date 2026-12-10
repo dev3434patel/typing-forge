@@ -36,6 +36,8 @@ export class GameRunner {
   private dpr = 1;
   private observer: ResizeObserver | null = null;
   private demoTimer = 0;
+  /** A paused scene does not change, so it is drawn once and then left alone. */
+  private stale = true;
   private ctx: CanvasRenderingContext2D | null;
 
   constructor(private canvas: HTMLCanvasElement, private options: RunnerOptions) {
@@ -76,6 +78,7 @@ export class GameRunner {
     if (value) this.pausedAt = now;
     else if (this.pausedAt !== null) { this.pausedTotal += now - this.pausedAt; this.pausedAt = null; }
     this.isPaused = value;
+    this.stale = true;
   }
 
   /** Converts a performance.now() style timestamp to game time, which excludes paused spans. */
@@ -99,7 +102,7 @@ export class GameRunner {
         const now = this.clock(time);
         this.game.update(dt, now);
         if (this.options.demo) this.demo(dt, now);
-      }
+      } else if (!this.stale) return;
       this.draw();
     };
     this.frame = requestAnimationFrame(tick);
@@ -115,6 +118,7 @@ export class GameRunner {
   }
 
   draw(): void {
+    this.stale = false;
     if (!this.ctx) return;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.game.render(this.ctx);

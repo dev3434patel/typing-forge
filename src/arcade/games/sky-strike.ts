@@ -1,6 +1,7 @@
 import { comboMultiplier } from '../core/metrics';
 import { DISPLAY, MONO, PALETTE, clamp, roundRect } from '../core/fx';
 import { pickWord } from '../core/words';
+import { Backdrop } from '../core/backdrop';
 import type { GameContext, GameHud, SkillGame } from './types';
 
 /**
@@ -44,6 +45,30 @@ export class SkyStrike implements SkillGame {
   private width = 800;
   private height = 600;
   private scale = 1;
+  private sky = new Backdrop((ctx, w, h) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#06070A');
+    sky.addColorStop(0.7, '#0B0D12');
+    sky.addColorStop(1, '#14110E');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w / 2, h * 1.05, 10, w / 2, h * 1.05, h * 0.75);
+    glow.addColorStop(0, 'rgba(255,138,42,0.16)');
+    glow.addColorStop(1, 'rgba(255,138,42,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  });
+  // Drawn at full strength once; the pulse and danger level scale it with globalAlpha.
+  private vignette = new Backdrop((ctx, w, h) => {
+    // The layer covers the scene plus a 20px margin on every side (for shake).
+    const inner = (h - 40) * 0.3;
+    const outer = Math.max(w - 40, h - 40) * 0.75;
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, inner, w / 2, h / 2, outer);
+    vignette.addColorStop(0, 'rgba(255,92,92,0)');
+    vignette.addColorStop(1, 'rgba(255,92,92,1)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+  });
   private enemies: Enemy[] = [];
   private bolts: Bolt[] = [];
   private stars: Star[] = [];
@@ -330,17 +355,7 @@ export class SkyStrike implements SkillGame {
     const { width: w, height: h } = this;
     const s = this.scale;
     // Sky
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#06070A');
-    sky.addColorStop(0.7, '#0B0D12');
-    sky.addColorStop(1, '#14110E');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(w / 2, h * 1.05, 10, w / 2, h * 1.05, h * 0.75);
-    glow.addColorStop(0, 'rgba(255,138,42,0.16)');
-    glow.addColorStop(1, 'rgba(255,138,42,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
+    this.sky.draw(ctx, w, h);
     const warp = this.waveState === 'intro' && !this.ctx.reduced;
     for (const star of this.stars) {
       const alpha = 0.25 + star.z * 0.6;
@@ -382,11 +397,10 @@ export class SkyStrike implements SkillGame {
     if (danger > 0) {
       // Slow, low-alpha pulse (about 1 Hz); steady when motion is reduced.
       const pulse = this.ctx.reduced ? 1 : 0.5 + 0.5 * Math.sin(this.time * 6);
-      const vignette = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
-      vignette.addColorStop(0, 'rgba(255,92,92,0)');
-      vignette.addColorStop(1, `rgba(255,92,92,${0.16 * danger * (0.6 + pulse * 0.4)})`);
-      ctx.fillStyle = vignette;
-      ctx.fillRect(-20, -20, w + 40, h + 40);
+      ctx.save();
+      ctx.globalAlpha = 0.16 * danger * (0.6 + pulse * 0.4);
+      this.vignette.draw(ctx, w + 40, h + 40, -20, -20);
+      ctx.restore();
     }
 
     for (const enemy of this.enemies) if (enemy.x > -9999) this.drawEnemy(ctx, enemy);

@@ -1,7 +1,10 @@
 import { comboMultiplier } from '../core/metrics';
 import { DISPLAY, MONO, PALETTE, clamp, roundRect } from '../core/fx';
 import { pickWord } from '../core/words';
+import { Backdrop } from '../core/backdrop';
 import type { GameContext, GameHud, SkillGame } from './types';
+
+const HEAT_PEAK = 0.24;
 
 /**
  * Word Stack: word blocks drop into columns and pile up. Type any visible
@@ -31,6 +34,20 @@ export class WordStack implements SkillGame {
   private width = 800;
   private height = 600;
   private scale = 1;
+  private background = new Backdrop((ctx, w, h) => {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#08090B');
+    bg.addColorStop(1, '#16110C');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+  });
+  private heat = new Backdrop((ctx, w, h) => {
+    const heat = ctx.createRadialGradient(w / 2, h + 40, 20, w / 2, h + 40, h * 0.7);
+    heat.addColorStop(0, `rgba(255,138,42,${HEAT_PEAK})`);
+    heat.addColorStop(1, 'rgba(255,138,42,0)');
+    ctx.fillStyle = heat;
+    ctx.fillRect(0, 0, w, h);
+  });
   private columns = 5;
   private stacks: Block[][] = [];
   private falling: Block[] = [];
@@ -233,16 +250,12 @@ export class WordStack implements SkillGame {
   render(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this;
     const s = this.scale;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#08090B');
-    bg.addColorStop(1, '#16110C');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-    const heat = ctx.createRadialGradient(w / 2, h + 40, 20, w / 2, h + 40, h * 0.7);
-    heat.addColorStop(0, `rgba(255,138,42,${0.2 + 0.04 * Math.sin(this.time * 2)})`);
-    heat.addColorStop(1, 'rgba(255,138,42,0)');
-    ctx.fillStyle = heat;
-    ctx.fillRect(0, 0, w, h);
+    this.background.draw(ctx, w, h);
+    // The heat glow breathes: its cached layer is scaled by globalAlpha (0.16 to 0.24 of full).
+    ctx.save();
+    ctx.globalAlpha = (0.2 + 0.04 * Math.sin(this.time * 2)) / HEAT_PEAK;
+    this.heat.draw(ctx, w, h);
+    ctx.restore();
     const shake = this.ctx.fx.offset();
     ctx.save();
     ctx.translate(shake.x, shake.y);
