@@ -331,15 +331,15 @@ describe("actual service worker public-cache boundary", () => {
     expect(await (await instance.request("/project/assets/main-hash.js"))!.text()).toBe("asset");
     expect([...instance.store.keys()]).toEqual(["sparowtype-public-subpath-%2Fproject%2F-test-version"]);
   });
-  it.each(["/", "/project/"])("reopens every exact public arcade route within base %s, without admitting dynamic private routes", async (base) => {
+  it.each(["/", "/project/"])("reopens every exact public game route within base %s, without admitting dynamic private routes", async (base) => {
     const instance = worker(true, false, base);
     await instance.lifecycle("install");
     instance.fetchNetwork.mockRejectedValue(new TypeError("offline"));
-    const routes = ["arcade", ...["word-invaders", "ghost-gp", "daily-gauntlet", "rhythm-typing", "key-tower", "snake-words", "lava-rise", "boss-duel"].map(id => `arcade/${id}`)];
+    const routes = ["games", "arcade", "typing-games", ...["sky-strike", "word-stack", "high-wire", "ghost-sprint"].map(id => `games/${id}`)];
     for (const route of routes) {
       expect(await (await instance.request(base + route, "navigate"))!.text()).toBe("public-shell");
     }
-    for (const route of ["arcade/unknown", "arcade/ghost-gp/private", "arena", "arena/private-code", "friends", "studio", "progression", "classroom"]) {
+    for (const route of ["games/unknown", "games/sky-strike/private", "arcade/ghost-gp", "arena", "arena/private-code", "friends", "studio", "progression", "classroom"]) {
       expect(await (await instance.request(base + route, "navigate"))!.text()).toBe("public-offline");
     }
     expect(instance.store.values().next().value?.size).toBe(3);
