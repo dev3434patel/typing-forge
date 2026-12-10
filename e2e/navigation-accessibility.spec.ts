@@ -39,6 +39,11 @@ async function navigationForViewport(
   requestedWidth: number,
   stage: string,
 ) {
+  // Read the breakpoint only once the workspace has rendered: its content can
+  // add a classic scrollbar, and WebKit evaluates width media queries without
+  // it, so at exactly 1200px the real breakpoint can change after first paint.
+  await expect(page.locator("header nav").first()).toBeAttached();
+  await expect(page.locator("main").first()).toBeVisible();
   const receipt = await page.evaluate(() => {
     const query = "(min-width:1200px)";
     return {
@@ -51,6 +56,10 @@ async function navigationForViewport(
       visualViewportScale: visualViewport?.scale,
       devicePixelRatio,
       rootFontSize: getComputedStyle(document.documentElement).fontSize,
+      opening:
+        document
+          .querySelector('[data-testid="opening-experience"]')
+          ?.getAttribute("data-mode") ?? null,
       navigation: Array.from(document.querySelectorAll("header nav")).map(
         (element) => ({
           name: element.getAttribute("aria-label"),
@@ -76,10 +85,50 @@ async function navigationForViewport(
     name: expectedName,
     exact: true,
   });
-  await expect(
-    navigation,
-    `Expected navigation from actual CSS breakpoint: ${JSON.stringify(receipt)}`,
-  ).toBeVisible();
+  try {
+    await expect(
+      navigation,
+      `Expected navigation from actual CSS breakpoint: ${JSON.stringify(receipt)}`,
+    ).toBeVisible();
+  } catch (error) {
+    // Say what the page shows instead (loading state, error screen, URL), so a
+    // browser-specific failure is diagnosable from the CI log alone.
+    const shown = await page.evaluate(() => ({
+      url: location.href,
+      headers: document.querySelectorAll("header").length,
+      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 120),
+      innerWidth,
+      matches: matchMedia("(min-width:1200px)").matches,
+      navigation: Array.from(document.querySelectorAll("header nav")).map(
+        (element) => ({
+          name: element.getAttribute("aria-label"),
+          className: element.className,
+          display: getComputedStyle(element).display,
+        }),
+      ),
+      breakpointRules: Array.from(document.styleSheets).flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules)
+            .filter(
+              (rule): rule is CSSMediaRule =>
+                rule instanceof CSSMediaRule &&
+                rule.conditionText.includes("1200"),
+            )
+            .map((rule) => ({
+              sheet: sheet.href?.split("/").pop() ?? "inline",
+              media: rule.conditionText,
+              matches: matchMedia(rule.conditionText).matches,
+              rules: rule.cssRules.length,
+            }));
+        } catch {
+          return [{ sheet: sheet.href ?? "inline", media: "unreadable" }];
+        }
+      }),
+    }));
+    throw new Error(
+      `${(error as Error).message}\nPage shows: ${JSON.stringify(shown)}`,
+    );
+  }
   await expect(
     page.getByRole("navigation", {
       name: receipt.matches ? "Mobile navigation" : "Main navigation",

@@ -111,9 +111,9 @@ export async function createKeyboardScene(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   options: KeyboardSceneOptions,
 ): Promise<KeyboardSceneHandle> {
-  const lowPower =
-    options.lowPower ||
-    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+  // The page decides the tier (shouldUseLowPowerScene). A worker's navigator
+  // can report different capabilities, so the scene must not re-derive it.
+  const lowPower = options.lowPower;
   const element =
     typeof HTMLCanvasElement !== "undefined" &&
     canvas instanceof HTMLCanvasElement

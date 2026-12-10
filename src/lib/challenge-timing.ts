@@ -62,7 +62,7 @@ export function createIssuedChallengeController(configuration: SessionConfig, ch
   if (![mono, wall].every(Number.isFinite) || wall < window.start) throw new Error('The issued preparation countdown has not finished');
   if (window.firstInput && wall > window.latestStart) throw new Error('This preparation window has expired. Request a new challenge.');
   // One synchronized anchor keeps later device clock changes out of the run.
-  const clock = { now: () => sourceClock.now(), wallNow: () => wall + sourceClock.now() - mono };
+  const clock = { now: () => sourceClock.now(), wallNow: () => wall + sourceClock.now() - mono, wallAt: (at: number) => wall + at - mono };
   const controller = window.firstInput
     ? new FirstInputChallengeController(configuration, clock, window.start, window.latestStart)
     : new SessionController(configuration, clock);

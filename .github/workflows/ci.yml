@@ -54,9 +54,12 @@ jobs:
       SPAROWTYPE_DB_PASSWORD: ci-local-sparowtype
       SPAROWTYPE_APP_KEY: ci-only-non-production-application-secret-1234567890
       SPAROWTYPE_CONFIG_FILE: backend/config.example.php
-      SPAROWTYPE_COURSE_TEST_REPORT: ${{ runner.temp }}/php-course-assessment.json
-      SPAROWTYPE_COURSE_HTTP_REPORT: ${{ runner.temp }}/php-course-lifecycle.json
     steps:
+      # The runner context is not available in job-level env, so the report paths are set here.
+      - name: Set course report paths
+        run: |
+          echo "SPAROWTYPE_COURSE_TEST_REPORT=$RUNNER_TEMP/php-course-assessment.json" >> "$GITHUB_ENV"
+          echo "SPAROWTYPE_COURSE_HTTP_REPORT=$RUNNER_TEMP/php-course-lifecycle.json" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

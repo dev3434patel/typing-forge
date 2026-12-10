@@ -18,6 +18,9 @@ export interface RunnerOptions {
   audio?: GameAudio;
 }
 
+const MAX_STEP_S = 0.05;
+const MAX_CATCH_UP_S = 1;
+
 /** Owns the canvas, the game instance and the animation loop. */
 export class GameRunner {
   game: SkillGame;
@@ -96,12 +99,21 @@ export class GameRunner {
       this.frame = requestAnimationFrame(tick);
       const minStep = 1000 / (this.options.fps ?? 120);
       if (time - this.last < minStep - 1) return;
-      const dt = Math.min(0.05, (time - this.last) / 1000);
+      // Game time must follow real time even when frames are slow (busy or
+      // low-power devices, software rendering): catch up in small fixed steps
+      // instead of dropping time, so a 30-second round lasts 30 seconds.
+      // Gaps over a second (sleep, hidden tab) are not replayed.
+      let remaining = Math.min(MAX_CATCH_UP_S, Math.max(0, (time - this.last) / 1000));
       this.last = time;
       if (!this.paused) {
-        const now = this.clock(time);
-        this.game.update(dt, now);
-        if (this.options.demo) this.demo(dt, now);
+        const end = this.clock(time);
+        while (remaining > 1e-6) {
+          const dt = Math.min(MAX_STEP_S, remaining);
+          remaining -= dt;
+          const now = end - remaining * 1000;
+          this.game.update(dt, now);
+          if (this.options.demo) this.demo(dt, now);
+        }
       } else if (!this.stale) return;
       this.draw();
     };

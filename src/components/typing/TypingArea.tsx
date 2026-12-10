@@ -91,6 +91,7 @@ function TypingAreaContent({
       new SessionController(configuration, {
         now: () => performance.now(),
         wallNow: () => Date.now(),
+        wallAt: (at: number) => Date.now() - Math.max(0, performance.now() - at),
       }),
   );
   const [snapshot, setSnapshot] = useState(() => controller.snapshot());

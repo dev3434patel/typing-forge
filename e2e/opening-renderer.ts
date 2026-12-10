@@ -148,3 +148,47 @@ export async function completeClockedOpening(page: Page, duration = 4500) {
   // The finish callback schedules a nested exit timer at the clock destination.
   await page.clock.runFor(200);
 }
+
+/**
+ * Three.js needs WebGL2. Some CI browser builds (Firefox and WebKit on GitHub's
+ * Linux runners) expose Worker and OffscreenCanvas but give a worker no WebGL2
+ * context, so the production opening correctly falls back to the document
+ * renderer. Native-worker cases are then UNVERIFIED on that runner; the
+ * fallback path has its own tests. Only an explicit "no context" answer skips:
+ * any probe error or timeout keeps the test running.
+ */
+export async function skipWithoutWorkerWebGL2(page: Page) {
+  if (page.url() === "about:blank")
+    await page.goto("/deployment.json", { waitUntil: "domcontentloaded" });
+  const capability = await page.evaluate(
+    () =>
+      new Promise<"available" | "unavailable" | "unknown">((resolve) => {
+        try {
+          const source =
+            "let c=null;try{c=new OffscreenCanvas(1,1).getContext('webgl2')}catch(e){}postMessage(c?'available':'unavailable')";
+          const url = URL.createObjectURL(
+            new Blob([source], { type: "text/javascript" }),
+          );
+          const worker = new Worker(url);
+          const done = (value: "available" | "unavailable" | "unknown") => {
+            worker.terminate();
+            URL.revokeObjectURL(url);
+            resolve(value);
+          };
+          worker.onmessage = (event) => done(event.data);
+          worker.onerror = () => done("unknown");
+          setTimeout(() => done("unknown"), 5_000);
+        } catch {
+          resolve("unknown");
+        }
+      }),
+  );
+  test.info().annotations.push({
+    type: "worker-webgl2",
+    description: capability,
+  });
+  test.skip(
+    capability === "unavailable",
+    "UNVERIFIED: this runner's workers get no WebGL2 context, so the opening uses the document renderer (covered separately).",
+  );
+}

@@ -23,6 +23,19 @@ describe('forge-v3 golden metrics', () => {
     expect(test.session.tick()).toMatchObject({ status: 'finished', elapsedMs: 30000, finishReason: 'timeout' });
     expect(test.session.result!.startedAtWall).toBe(1700000600100);
   });
+  it('stamps wall endpoints at the same instants as an event-timed start and deadline', () => {
+    let now = 0;
+    const session = new SessionController({ clientSessionId: 'wall-at', mode: 'time', durationMs: 1000, initialTarget: 'cat' },
+      { now: () => now, wallNow: () => 1700000000000 + now, wallAt: at => 1700000000000 + at });
+    now = 108;
+    session.input({ type: 'insert', text: 'x' }, 100);
+    now = 1107;
+    const result = session.tick();
+    expect(result.status).toBe('finished');
+    const final = session.result!;
+    expect(final.startedAtWall).toBe(1700000000100);
+    expect(final.finishedAtWall - final.startedAtWall! - final.wallDurationMs).toBe(0);
+  });
   it('exposes an independent clock-origin copy including literal zero without extra clock reads', () => {
     let reads = 0;
     const controller = new SessionController({ clientSessionId: 'origin', mode: 'zen', initialTarget: 'cat' }, { now: () => { reads++; return 0; }, wallNow: () => 0 });

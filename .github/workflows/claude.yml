@@ -16,6 +16,9 @@ jobs:
     if: contains(github.event.comment.body || github.event.issue.body, '@claude')
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Skip quietly (instead of failing) until the CLAUDE_CODE_OAUTH_TOKEN secret is added.
+      HAS_CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     permissions:
       contents: write
       pull-requests: write
@@ -23,15 +26,21 @@ jobs:
       id-token: write
       actions: read
     steps:
+      - if: env.HAS_CLAUDE_TOKEN != 'true'
+        run: echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; skipping Claude."
       - uses: actions/checkout@v6
+        if: env.HAS_CLAUDE_TOKEN == 'true'
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v6
+        if: env.HAS_CLAUDE_TOKEN == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - if: env.HAS_CLAUDE_TOKEN == 'true'
+        run: npm ci
       - uses: anthropics/claude-code-action@v1
+        if: env.HAS_CLAUDE_TOKEN == 'true'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: "--agent tech-lead --max-turns 80"

@@ -1,7 +1,11 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import type { Worker as PlaywrightWorker } from "@playwright/test";
 import type { KeyboardSceneDiagnostics } from "../src/components/brand/keyboard-scene";
-import { INTRO_SEEN_SESSION_KEY } from "../src/lib/opening-experience";
+import {
+  INTRO_PREPARATION_TIMEOUT_MS,
+  INTRO_SEEN_SESSION_KEY,
+} from "../src/lib/opening-experience";
+import { skipWithoutWorkerWebGL2 } from "./opening-renderer";
 
 interface WorkerReceipt {
   type: string;
@@ -11,6 +15,7 @@ interface WorkerReceipt {
   lowPower?: boolean;
   finePointer?: boolean;
   supported?: boolean;
+  message?: string;
 }
 interface WorkerRecord {
   url: string;
@@ -66,6 +71,7 @@ async function observeNativeWorker(page: Page, info: TestInfo) {
     !supported,
     "UNVERIFIED: this runner has no native transferable-canvas worker API. Document fallback is covered independently.",
   );
+  await skipWithoutWorkerWebGL2(page);
   info.annotations.push({
     type: "scope",
     description:
@@ -241,13 +247,30 @@ async function observeNativeFallbackAnimations(page: Page) {
   });
 }
 async function firstWorkerReady(page: Page) {
-  await expect
-    .poll(async () =>
-      (await records(page))[0]?.received.some(
-        (receipt) => receipt.type === "ready",
-      ),
-    )
-    .toBe(true);
+  try {
+    // The product gives scene preparation INTRO_PREPARATION_TIMEOUT_MS before
+    // its watchdog falls back; slow CI GPUs (software GL) can need most of it.
+    await expect
+      .poll(
+        async () =>
+          (await records(page))[0]?.received.some(
+            (receipt) => receipt.type === "ready",
+          ),
+        { timeout: INTRO_PREPARATION_TIMEOUT_MS },
+      )
+      .toBe(true);
+  } catch (error) {
+    // Name what the worker actually answered (failure message, phases) so a
+    // browser-specific readiness failure is diagnosable from the CI log alone.
+    const observed = (await records(page)).map((record) => ({
+      sent: record.sent.map((receipt) => receipt.type),
+      received: record.received.map(({ type, message }) => ({ type, message })),
+      terminated: record.terminated,
+    }));
+    throw new Error(
+      `${(error as Error).message}\nWorker receipts: ${JSON.stringify(observed)}`,
+    );
+  }
 }
 async function firstWorkerInitialized(page: Page) {
   await expect
@@ -604,6 +627,19 @@ test("five consecutive native-worker startup reloads close each prior owner and 
     (key) => sessionStorage.removeItem(key),
     INTRO_SEEN_SESSION_KEY,
   );
+  // The ownership receipt below asserts the desktop configuration, so state the
+  // same eight-core/eight-GB capabilities as the other full-quality cases
+  // instead of depending on the runner's core count.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", {
+      configurable: true,
+      get: () => 8,
+    });
+    Object.defineProperty(navigator, "deviceMemory", {
+      configurable: true,
+      get: () => 8,
+    });
+  });
   const live = new Set<PlaywrightWorker>();
   const closed: { sequence: number; url: string; closedAtNodeMs: number }[] =
     [];
