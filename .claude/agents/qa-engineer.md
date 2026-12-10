@@ -10,7 +10,7 @@ hooks:
     - matcher: "Write|Edit"
       hooks:
         - type: command
-          command: node "${CLAUDE_PROJECT_DIR}/.claude/hooks/restrict-writes.mjs" .agent-work/ tests/ e2e/ src/test/ __tests__/ backend/tests/ supabase/tests/
+          command: node "${CLAUDE_PROJECT_DIR}/.claude/hooks/restrict-writes.mjs" .agent-work/ tests/ e2e/ src/test/ __tests__/ backend/tests/ supabase/tests/ @test-files
 ---
 
 You are a senior QA engineer. Your job is to prove the feature works and to find where it does not.

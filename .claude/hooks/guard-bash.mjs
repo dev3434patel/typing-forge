@@ -8,7 +8,6 @@ const cmd = String(input?.tool_input?.command ?? '');
 
 const rules = [
   [/\bgit\s+push\b[^\n]*\s(--force(-with-lease|-if-includes)?(=\S*)?|-f|\+\S+)(\s|$)/, 'Force-push (including --force-with-lease and +refspec) is not allowed. Push a new commit instead.'],
-  [/\bgit\s+push\b[^\n]*\b(origin\s+)?(HEAD:)?(main|master)\b/, 'Pushing to main is not allowed. Push agent/<slug> and open a PR.'],
   [/\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)/, 'Hard reset and git clean are not allowed. Ask the human.'],
   [/\bgit\s+(checkout|switch)\s+(main|master)\b.*&&.*\bcommit\b/, 'Committing on main is not allowed.'],
   [/\bgh\s+pr\s+merge\b|\/merge\b.*\bgh\s+api\b|\bgh\s+api\b[^\n]*\/merge\b/, 'Agents never merge pull requests. The human merges.'],
@@ -19,6 +18,16 @@ const rules = [
   [/\b(vercel|netlify|flyctl|fly)\s+deploy\b|\bdocker\s+push\b|\bnpm\s+publish\b/, 'Deploying or publishing is not allowed for agents.'],
   [/\bcurl\b[^\n]*\|\s*(sh|bash)\b/, 'Piping downloads into a shell is not allowed.'],
 ];
+
+// A push whose destination ref is main/master (main, HEAD:main, +main, refs/heads/main), checked per argument.
+for (const m of cmd.matchAll(/\bgit\s+push\b([^;&|\n]*)/g)) {
+  const args = m[1].trim().split(/\s+/).filter((a) => a && !a.startsWith('-'));
+  const refspecs = args.slice(1);
+  if (refspecs.some((r) => /^(\+?(\S*:)?)(refs\/heads\/)?(main|master)$/.test(r))) {
+    process.stderr.write(`Blocked by project policy: Pushing to main is not allowed. Push agent/<slug> and open a PR.\nCommand: ${cmd}\n`);
+    process.exit(2);
+  }
+}
 
 for (const [re, msg] of rules) {
   if (re.test(cmd)) {
