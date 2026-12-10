@@ -39,6 +39,11 @@ async function navigationForViewport(
   requestedWidth: number,
   stage: string,
 ) {
+  // Read the breakpoint only once the workspace has rendered: its content can
+  // add a classic scrollbar, and WebKit evaluates width media queries without
+  // it, so at exactly 1200px the real breakpoint can change after first paint.
+  await expect(page.locator("header nav").first()).toBeAttached();
+  await expect(page.locator("main").first()).toBeVisible();
   const receipt = await page.evaluate(() => {
     const query = "(min-width:1200px)";
     return {
