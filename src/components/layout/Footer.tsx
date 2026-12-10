@@ -18,6 +18,9 @@ export const Footer = forwardRef<
           Preferences & data
         </Link>
         <Link to="/touch-typing" className="inline-flex min-h-11 items-center hover:text-foreground">Touch typing guide</Link>
+        <Link to="/average-typing-speed" className="inline-flex min-h-11 items-center hover:text-foreground">Average typing speed</Link>
+        <Link to="/1-minute-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">1 minute test</Link>
+        <Link to="/games" className="inline-flex min-h-11 items-center hover:text-foreground">Typing games</Link>
         <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
         <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
         <Link to="/offline" className="inline-flex min-h-11 items-center hover:text-foreground">Offline</Link>
