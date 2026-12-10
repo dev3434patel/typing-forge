@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 
 const LEVELS = [
   { range: "Under 25 WPM", label: "Beginner", note: "Still looking for keys. Accuracy first; lessons help most here." },
@@ -47,6 +48,7 @@ export default function AverageTypingSpeed() {
             </tbody>
           </table>
         </section>
+        <LazyAdSlot placement="inContent" />
         <section className="panel p-5 sm:p-7">
           <h2 className="text-xl font-medium">How WPM is measured</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

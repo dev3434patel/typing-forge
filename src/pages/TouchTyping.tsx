@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 export default function TouchTyping() {
   return (
     <div className="forge-shell">
@@ -57,6 +58,7 @@ export default function TouchTyping() {
             Start adaptive practice
           </Link>
         </section>
+        <LazyAdSlot placement="inContent" />
         <section className="panel p-5 sm:p-7">
           <h2 className="text-xl font-medium">
             3. Choose a correction policy deliberately

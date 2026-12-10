@@ -11,6 +11,7 @@ import { utcDay } from '../core/random';
 import { GamePreview } from './GamePreview';
 import { formatNumber, prefersReducedMotion } from './shared';
 import './games.css';
+import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 
 /** The games hub: live previews, personal bests and the next number to beat. */
 export default function GamesHub() {
@@ -91,6 +92,7 @@ export default function GamesHub() {
           })}
         </ul>
 
+        <LazyAdSlot placement="inContent" className="my-10" />
         <section className="sg-about" aria-labelledby="sg-about-title">
           <h2 id="sg-about-title">Why these games make you faster</h2>
           <div className="sg-about-grid">

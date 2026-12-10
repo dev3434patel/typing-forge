@@ -1,6 +1,7 @@
 import { cp, lstat, mkdir, mkdtemp, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
+import { HEADER_CSP } from '../build/ads-config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 // Windows scanners may briefly hold a freshly copied directory. Retry the same
@@ -30,7 +31,7 @@ await writeFile(path.join(output, 'public_html/.htaccess'), `Options -Indexes
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), gyroscope=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+  Header always set Content-Security-Policy "${HEADER_CSP}"
 </IfModule>
 <FilesMatch "^(sw\\.js|index\\.html|offline-build\\.json)$">
   <IfModule mod_headers.c>
