@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameAudio } from '../core/audio';
 import { Effects } from '../core/fx';
 import { RunStats, comboMultiplier } from '../core/metrics';
@@ -246,5 +246,24 @@ describe('games', () => {
     const versus = game.hud(0).items[1];
     expect(versus.label).toBe('vs best');
     expect(versus.value).toMatch(/^-\d+ chars$/);
+  });
+});
+
+describe('GameRunner clock', () => {
+  it('excludes paused time from game time', async () => {
+    const { GameRunner } = await import('../core/runner');
+    const canvas = { getContext: () => null, getBoundingClientRect: () => ({ width: 800, height: 600 }), width: 0, height: 0 } as unknown as HTMLCanvasElement;
+    let now = 1000;
+    const spy = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const runner = new GameRunner(canvas, { id: 'high-wire', variant: 'standard', seed: 1, focus: [], best: null, reduced: true });
+    runner.paused = false;
+    now = 2000;
+    runner.paused = true;
+    now = 62_000;
+    expect(runner.clock()).toBe(2000);
+    runner.paused = false;
+    now = 63_000;
+    expect(runner.clock()).toBe(3000);
+    spy.mockRestore();
   });
 });

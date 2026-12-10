@@ -26,7 +26,9 @@ export class GameRunner {
   audio: GameAudio;
   rng: Rng;
   running = false;
-  paused = true;
+  private isPaused = true;
+  private pausedAt: number | null = null;
+  private pausedTotal = 0;
   private frame = 0;
   private last = 0;
   private width = 0;
@@ -65,6 +67,23 @@ export class GameRunner {
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }
 
+  get paused(): boolean { return this.isPaused; }
+
+  /** Pausing stops the game clock, so time spent paused never counts toward WPM or duration. */
+  set paused(value: boolean) {
+    if (value === this.isPaused) return;
+    const now = performance.now();
+    if (value) this.pausedAt = now;
+    else if (this.pausedAt !== null) { this.pausedTotal += now - this.pausedAt; this.pausedAt = null; }
+    this.isPaused = value;
+  }
+
+  /** Converts a performance.now() style timestamp to game time, which excludes paused spans. */
+  clock(time: number = performance.now()): number {
+    const pausedNow = this.pausedAt !== null && time > this.pausedAt ? time - this.pausedAt : 0;
+    return time - this.pausedTotal - pausedNow;
+  }
+
   start(): void {
     if (this.running) return;
     this.running = true;
@@ -77,8 +96,9 @@ export class GameRunner {
       const dt = Math.min(0.05, (time - this.last) / 1000);
       this.last = time;
       if (!this.paused) {
-        this.game.update(dt, time);
-        if (this.options.demo) this.demo(dt, time);
+        const now = this.clock(time);
+        this.game.update(dt, now);
+        if (this.options.demo) this.demo(dt, now);
       }
       this.draw();
     };

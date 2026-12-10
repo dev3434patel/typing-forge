@@ -90,12 +90,11 @@ export function GameScreen({ info }: { info: GameInfo }) {
     const timer = window.setInterval(() => {
       const active = runner.current;
       if (!active) return;
-      const now = performance.now();
+      const now = active.clock();
       setHud({ game: active.game.hud(now), wpm: Math.round(active.game.finalWpm?.() ?? active.stats.liveWpm(now)), accuracy: Math.round(active.stats.accuracy() * 1000) / 10, combo: active.stats.combo });
-      if (phaseRef.current === 'playing' && active.game.over) finish(active);
+      if (phaseRef.current === 'playing' && active.game.over) finishRef.current(active);
     }, 100);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const finish = (active: GameRunner) => {
@@ -108,6 +107,10 @@ export function GameScreen({ info }: { info: GameInfo }) {
     setResult({ score, summary, outcome, line: active.game.resultLine() });
     go('results');
   };
+
+  // The interval above outlives renders, so it calls the latest finish (current variant and daily flag).
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
 
   const focusInput = () => input.current?.focus({ preventScroll: true });
 
@@ -145,7 +148,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
       if (char === ' ' || (wasReady && info.id !== 'ghost-sprint' && info.id !== 'high-wire')) return;
     }
     if (phaseRef.current !== 'playing') return;
-    active.game.type(char, time);
+    active.game.type(char, active.clock(time));
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -162,12 +165,12 @@ export function GameScreen({ info }: { info: GameInfo }) {
     if (event.key === 'Enter' || event.key === 'Tab') {
       event.preventDefault();
       if (phaseNow === 'results' || phaseNow === 'ready' || phaseNow === 'paused') start();
-      else if (event.key === 'Enter') runner.current?.game.enter?.(performance.now());
+      else if (event.key === 'Enter') runner.current?.game.enter?.(runner.current.clock());
       return;
     }
     if (event.key === 'Backspace') {
       event.preventDefault();
-      if (phaseNow === 'playing') runner.current?.game.backspace?.(performance.now());
+      if (phaseNow === 'playing') runner.current?.game.backspace?.(runner.current.clock());
       return;
     }
     if (event.key.length === 1) {
@@ -183,7 +186,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
     const native = event.nativeEvent as InputEvent;
     if (native.isComposing) return;
     if (native.inputType === 'deleteContentBackward') {
-      if (phaseRef.current === 'playing') runner.current?.game.backspace?.(performance.now());
+      if (phaseRef.current === 'playing') runner.current?.game.backspace?.(runner.current.clock());
     } else {
       for (const char of element.value) typeChar(char, performance.now());
     }
