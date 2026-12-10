@@ -133,6 +133,22 @@
   .stat-label {
     @apply text-xs text-muted-foreground tracking-wider;
   }
+  /* Typing-test result metrics: all seven on one row from 1120px wide, 4 + 3 on
+     small laptops, 3 or 2 per row on tablets and phones. */
+  .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .result-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .result-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+  }
+  @media (min-width: 1120px) {
+    .result-metrics { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
   .forge-button {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors bg-primary text-primary-foreground hover:brightness-110 min-h-11;
   }
