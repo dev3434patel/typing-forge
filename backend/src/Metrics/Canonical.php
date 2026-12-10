@@ -271,16 +271,23 @@ final class Canonical
         if ($n === 0 && count($submissions) === 0) {
             return [];
         }
-        $subSet = [];
+        // Count submissions per position: two submits at one index (an arcade target
+        // abandoned with nothing typed, then the next one) are two word boundaries.
+        $subCount = [];
         foreach ($submissions as $pos) {
-            $subSet[(int)$pos] = true;
+            $subCount[(int)$pos] = ($subCount[(int)$pos] ?? 0) + 1;
         }
         $tokens = [];
         $current = [];
-        for ($i = 0; $i < $n; $i++) {
-            if (isset($subSet[$i])) {
+        $flush = static function (int $pos) use (&$tokens, &$current, $subCount): void {
+            for ($k = 0, $count = $subCount[$pos] ?? 0; $k < $count; $k++) {
                 $tokens[] = ['chars' => $current, 'hasTrailingSpace' => false, 'submitted' => true];
                 $current = [];
+            }
+        };
+        for ($i = 0; $i < $n; $i++) {
+            if (isset($subCount[$i])) {
+                $flush($i);
             }
             if ($units[$i] === ' ') {
                 $tokens[] = ['chars' => $current, 'hasTrailingSpace' => true, 'submitted' => false];
@@ -289,8 +296,8 @@ final class Canonical
                 $current[] = $units[$i];
             }
         }
-        if (isset($subSet[$n])) {
-            $tokens[] = ['chars' => $current, 'hasTrailingSpace' => false, 'submitted' => true];
+        if (isset($subCount[$n])) {
+            $flush($n);
         } elseif (count($current) > 0) {
             $tokens[] = ['chars' => $current, 'hasTrailingSpace' => false, 'submitted' => false];
         }
@@ -545,7 +552,26 @@ final class Canonical
         }
         $transcribedCmp = array_map(static fn(string $u): string => self::foldCase($u, $caseSensitive), $transcribedRaw);
 
-        $rates = self::soukoreffRates($presentedCmp, $transcribedCmp, $IF, $F, $charKeystrokes);
+        // A target ended by a submit event (arcade) has no typed separator in the transcript.
+        // Leave that untyped separator out of the presented side of the error distance as well,
+        // or every clean word boundary would count as an uncorrected error. No credit is granted.
+        $rateSubs = count($transcribedCmp) === count($buffer) ? $submittedPositions : [];
+        $presentedForRates = $presentedCmp;
+        if (count($rateSubs) > 0 && !$codeMode) {
+            $typedWords = self::splitWords($transcribedCmp, $rateSubs);
+            $presentedForRates = [];
+            $word = 0;
+            foreach ($presentedCmp as $unit) {
+                if ($unit === ' ') {
+                    $typed = $typedWords[$word++] ?? null;
+                    if ($typed !== null && $typed['submitted']) {
+                        continue;
+                    }
+                }
+                $presentedForRates[] = $unit;
+            }
+        }
+        $rates = self::soukoreffRates($presentedForRates, $transcribedCmp, $IF, $F, $charKeystrokes);
         $keystrokeAccuracy = $charKeystrokes === 0 ? null : ($correctCharKeystrokes / $charKeystrokes) * 100.0;
         $strayRate = $charKeystrokes === 0 ? null : ($strayKeystrokes / $charKeystrokes);
 

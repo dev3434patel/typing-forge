@@ -17,13 +17,13 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
     const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 630;
     const context = canvas.getContext('2d'); if (!context) { setNotice('Image export is unavailable in this browser. Reward JSON remains available.'); return; }
     await document.fonts.ready;
-    context.fillStyle = '#07070A'; context.fillRect(0, 0, 1200, 630);
-    context.fillStyle = '#EDEDF2'; context.font = '700 42px Sora, sans-serif'; context.fillText('Sparow', 64, 92); const width = context.measureText('Sparow').width; context.fillStyle = '#C6FF3D'; context.fillText('Type', 64 + width, 92);
+    context.fillStyle = '#0B0C0E'; context.fillRect(0, 0, 1200, 630);
+    context.fillStyle = '#F2EDE4'; context.font = '700 42px "Chakra Petch", sans-serif'; context.fillText('Sparow', 64, 92); const width = context.measureText('Sparow').width; context.fillStyle = '#FF8A2A'; context.fillText('Type', 64 + width, 92);
     context.font = '500 24px Inter, sans-serif'; context.fillStyle = '#B6B6C6'; context.fillText(profile.verification === 'server-verified' ? 'Server-replayed practice' : 'Local practice · unverified', 64, 150);
-    context.font = '700 94px Sora, sans-serif'; context.fillStyle = '#EDEDF2';
+    context.font = '700 94px "Chakra Petch", sans-serif'; context.fillStyle = '#F2EDE4';
     const headline = kind === 'streak' ? `${profile.streak.count} days` : kind === 'league' ? league?.rank ? `Rank ${league.rank}` : 'Unplaced' : `${profile.xp.toLocaleString()} XP`;
     let headlineSize = 94;
-    while (context.measureText(headline).width > 1072 && headlineSize > 40) { headlineSize -= 2; context.font = `700 ${headlineSize}px Sora, sans-serif`; }
+    while (context.measureText(headline).width > 1072 && headlineSize > 40) { headlineSize -= 2; context.font = `700 ${headlineSize}px "Chakra Petch", sans-serif`; }
     context.fillText(headline, 64, 318);
     context.font = '500 30px Inter, sans-serif'; context.fillStyle = '#B6B6C6'; context.fillText(kind === 'league' && league ? `${league.tier} · ${league.week}` : `Level ${profile.level} · ${profile.title}`, 64, 390);
     context.font = '400 22px Inter, sans-serif'; context.fillText('A little practice. Lasting progress.', 64, 536);

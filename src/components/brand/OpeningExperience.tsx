@@ -40,7 +40,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
   );
   const [letters, setLetters] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [phase, setPhase] = useState("A signal becomes a keystroke.");
+  const [phase, setPhase] = useState("Booting the board.");
   const [hint, setHint] = useState(false);
   const [muted, setMuted] = useState(true);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -199,7 +199,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
     setHint(false);
     setPhase(
       mode === "full"
-        ? "A signal becomes a keystroke."
+        ? "Booting the board."
         : "Your next rhythm starts here.",
     );
     const later = (callback: () => void, ms: number) => {
@@ -251,7 +251,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         choreographyStartedAt = performance.now();
         clearTimeout(preparationDeadline);
         setPlaying(true);
-        later(() => setPhase("From possibility to precision."), 1600);
+        later(() => setPhase("Keys online."), 1600);
         later(() => setPhase("Ten keystrokes. One new beginning."), 2700);
         for (let index = 0; index < WORDMARK.length; index++)
           later(() => {
@@ -297,7 +297,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         .catch(() => receipt("Practice text", "fallback"));
       let fontSettled = false;
       const fonts = Promise.all([
-        document.fonts.load("700 72px Sora"),
+        document.fonts.load("700 72px \"Chakra Petch\""),
         document.fonts.load('400 26px "JetBrains Mono Variable"'),
         document.fonts.load('400 16px "Inter Variable"'),
       ]);

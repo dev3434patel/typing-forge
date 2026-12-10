@@ -26,7 +26,7 @@ describe("initial account ownership preparation", () => {
     "/", "/typing-test", "/learn", "/typing-practice", "/practice",
     "/lessons", "/games", "/race", "/race/ABC123", "/stats", "/profile",
     "/settings", "/ranked", "/keyboard-lab", "/LEARN/", "/%6cearn",
-    "/arcade", "/arcade/word-invaders", "/progression", "/studio", "/classroom",
+    "/games/sky-strike", "/arcade", "/arcade/word-invaders", "/progression", "/studio", "/classroom",
     "/friends", "/arena", "/arena/ABCD1234",
   ])("does not mount interactive %s before a configured cookie session resolves", pathname => {
     state.pathname = pathname;

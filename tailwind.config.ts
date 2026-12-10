@@ -16,7 +16,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter Variable', 'Inter Fallback', 'system-ui', 'sans-serif'],
-        display: ['Sora', 'Sora Fallback', 'system-ui', 'sans-serif'],
+        display: ['Chakra Petch', 'Chakra Petch Fallback', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono Variable', 'monospace'],
       },
       colors: {

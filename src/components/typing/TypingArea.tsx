@@ -1,3 +1,4 @@
+import { captureKeyDown, captureKeyUp, eventInstant, PendingKeyStamp } from "@/lib/key-timing-capture";
 import {
   memo,
   useCallback,
@@ -126,7 +127,8 @@ function TypingAreaContent({
   const composing = useRef(false),
     provenance = useRef<InputProvenance>("keyboard"),
     finished = useRef(false),
-    compositionEcho = useRef(new CompositionEchoGuard());
+    compositionEcho = useRef(new CompositionEchoGuard()),
+    pendingStamp = useRef(new PendingKeyStamp());
   const callbacks = useRef({
     onTestComplete,
     onStatusChange,
@@ -433,7 +435,9 @@ function TypingAreaContent({
     newValue: string,
     source: InputProvenance = provenance.current,
     compositionId?: string,
+    stamp?: number | null,
   ) => {
+    const at = compositionId ? undefined : eventInstant(controller, stamp);
     const oldUnits = graphemes(controller.currentText),
       newUnits = graphemes(
         configuration.scoringPolicy === "code"
@@ -471,7 +475,7 @@ function TypingAreaContent({
           end: position,
           text: "",
           provenance: source,
-        }));
+        }, at));
       }
       return;
     }
@@ -501,7 +505,7 @@ function TypingAreaContent({
       text,
       provenance: source,
       compositionId,
-    });
+    }, at);
     if (textarea.current && textarea.current.value !== next.finalText)
       textarea.current.value = next.finalText;
     setValue(next.finalText);
@@ -680,13 +684,11 @@ function TypingAreaContent({
             </>
           )}
         </div>
-        <span className="eyebrow hidden sm:block">
-          {snapshot.status === "ready"
-            ? "Ready when you are"
-            : snapshot.status === "paused"
-              ? "Paused practice"
-              : "Find your rhythm"}
-        </span>
+        {snapshot.status === "paused" && (
+          <span className="hidden text-sm text-muted-foreground sm:block">
+            Paused
+          </span>
+        )}
       </div>
       {rival && (
         <div
@@ -864,7 +866,7 @@ function TypingAreaContent({
                   ? "autocorrect"
                   : native.inputType ? "keyboard" : provenance.current;
                 provenance.current = "keyboard";
-                commit(event.currentTarget.value, source);
+                commit(event.currentTarget.value, source, undefined, pendingStamp.current.take(native.timeStamp));
               }
             }}
             onFocus={() => {
@@ -881,6 +883,7 @@ function TypingAreaContent({
               };
               setFocused(false);
               setCapsLock(null);
+              pendingStamp.current.clear();
             }}
             onBeforeInput={(event) => {
               const kind = (event.nativeEvent as InputEvent).inputType;
@@ -924,6 +927,9 @@ function TypingAreaContent({
             }}
             onKeyDown={(event) => {
               setCapsLock(event.getModifierState("CapsLock"));
+              const keyEvent = { code: event.code, key: event.key, timeStamp: event.timeStamp, repeat: event.repeat, isComposing: composing.current || event.nativeEvent.isComposing || event.keyCode === 229 };
+              captureKeyDown(controller, keyEvent);
+              pendingStamp.current.remember(keyEvent);
               if (
                 composing.current ||
                 event.nativeEvent.isComposing ||
@@ -976,7 +982,10 @@ function TypingAreaContent({
                 sound();
               }
             }}
-            onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))}
+            onKeyUp={(event) => {
+              setCapsLock(event.getModifierState("CapsLock"));
+              captureKeyUp(controller, event);
+            }}
             disabled={
               snapshot.status === "finished" || snapshot.status === "paused"
             }

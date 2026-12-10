@@ -57,7 +57,7 @@ export const RaceResults = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        {isWinner ? '🎉 Victory!' : 'Race Complete'}
+        {isWinner ? 'Victory' : 'Race Complete'}
       </motion.h2>
       
       <motion.p 

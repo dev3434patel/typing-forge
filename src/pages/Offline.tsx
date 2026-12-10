@@ -26,7 +26,7 @@ export default function Offline() {
       <Header />
       <main id="main-content" className="forge-main max-w-4xl space-y-8">
         <div>
-          <p className="eyebrow">A little less dependent on a connection</p>
+          <p className="eyebrow">Offline mode</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
             Your offline workspace
           </h1>

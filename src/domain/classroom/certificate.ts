@@ -13,7 +13,7 @@ export async function downloadCertificate(member: ClassAggregate, includeAlias =
   const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 800;
   const context = canvas.getContext('2d'); if (!context) throw new Error('Image export is unavailable. Use Print / Save PDF.');
   context.fillStyle = '#F7F8FA'; context.fillRect(0, 0, 1200, 800); context.strokeStyle = '#27aae1'; context.lineWidth = 4; context.strokeRect(35, 35, 1130, 730);
-  context.fillStyle = '#12151C'; context.font = '700 32px Sora,sans-serif'; context.fillText('SparowType', 80, 110); context.font = '600 38px Inter,sans-serif'; context.fillText(facts.title, 80, 200);
+  context.fillStyle = '#12151C'; context.font = '700 32px "Chakra Petch",sans-serif'; context.fillText('SparowType', 80, 110); context.font = '600 38px Inter,sans-serif'; context.fillText(facts.title, 80, 200);
   context.font = '24px Inter,sans-serif'; if (facts.alias) context.fillText(facts.alias, 80, 255);
   context.fillText(`${facts.sessions} practice sessions · ${facts.minutes.toFixed(1)} active minutes`, 80, 350);
   context.fillText(`Input accuracy: ${facts.inputAccuracy === null ? 'not measured' : `${facts.inputAccuracy.toFixed(1)}%`} · Best reported WPM: ${facts.bestWpm.toFixed(1)}`, 80, 410);

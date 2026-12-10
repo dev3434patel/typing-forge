@@ -7,7 +7,7 @@ const NotFound = () => {
     <div className="forge-shell">
       <Header />
       <main id="main-content" className="forge-main max-w-3xl py-20">
-        <p className="eyebrow">404 · A different path</p>
+        <p className="eyebrow">Error 404</p>
         <h1 className="mt-4 text-3xl sm:text-4xl font-semibold">
           This page is out of reach.
         </h1>

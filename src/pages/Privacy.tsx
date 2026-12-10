@@ -48,8 +48,8 @@ export default function Privacy() {
       "The lab keeps observations in memory during the page visit. It does not save or upload its key map, typed survey or transition timings. A browser layout request happens only when you choose it. The lab cannot identify a keyboard brand, switch type or finger placement.",
     ],
     [
-      "Signal Run games",
-      "Game input stays in memory during a run. Completed, unassisted local bests store only the mode, gates, clean gates, accuracy, active duration and pause flag in owner-scoped browser storage. They do not store your typed words, enter typing history or sync to rankings. You can clear game bests in Games, include them in local exports, or remove them with a workspace reset or acknowledged account deletion. These browser-editable records are not verified competitive scores.",
+      "Typing games",
+      "Game input stays in memory during a run. Each finished run stores its score, speed, accuracy, best combo and play date in owner-scoped browser storage, plus a list of character counts every quarter second for your Ghost Sprint best. Typed words are not stored, do not enter typing history and do not sync to rankings. Include game records in local exports or remove them with a workspace reset or acknowledged account deletion. These browser-editable records are not verified competitive scores.",
     ],
     [
       "Offline app files",
@@ -69,7 +69,7 @@ export default function Privacy() {
       <Header />
       <main id="main-content" className="forge-main max-w-3xl space-y-7">
         <div>
-          <p className="eyebrow">Your practice belongs to you</p>
+          <p className="eyebrow">Privacy</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
             Privacy & your data
           </h1>

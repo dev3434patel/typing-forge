@@ -641,12 +641,12 @@ export const LiveKeyboard = memo(function LiveKeyboard({
                 className="live-keyboard-zone-legend"
                 data-testid="live-keyboard-zone-legend"
               >
-                Zones: pinky (hatch) · ring (h-stripe) · middle (dots) · L-index (v-stripe) · R-index (cross-hatch) · thumb (grid)
+                Zones, bar under each key: pinky (solid) · ring (long dashes) · middle (short dashes) · left index (dash-dot) · right index (paired dashes) · thumb (fine dots)
               </span>
             )}
             {known && (
               <span>
-                Dashed keys: not introduced
+                Dimmed keys: not introduced yet
                 {mastered.size > 0 ? " · dot: mastered" : ""}
               </span>
             )}

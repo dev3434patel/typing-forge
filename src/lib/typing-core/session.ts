@@ -1,4 +1,4 @@
-import type { FinishReason, NormalizedEdit, PauseInterval, SessionClock, SessionConfig, SessionEvent, SessionResult, SessionSnapshot, TargetSegment } from './types.ts';
+import type { FinishReason, KeyTiming, NormalizedEdit, PauseInterval, SessionClock, SessionConfig, SessionEvent, SessionResult, SessionSnapshot, TargetSegment } from './types.ts';
 import { EVENT_LOG_SCHEMA_VERSION } from './types.ts';
 import { activeOffset, calculateMetrics, replaySession } from './metrics.ts';
 import { alignTranscript, applyEvent, emptyTranscript, targetGraphemes, normalizeTarget, previousCommittedWord, SEGMENTATION_POLICY, validateEvent, type Alignment, type Attempt } from './transcript.ts';
@@ -46,6 +46,8 @@ export function comparisonKey(config: SessionConfig): string {
   return JSON.stringify({ version: 'forge-v3', comparisonPolicy: 'forge-cohorts-v2', contentId: content.contentId, sessionId: content.sessionId, policy: config.scoringPolicy ?? (config.mode === 'code' ? 'code' : 'prose'), mode: config.mode, durationMs: config.durationMs ?? null, words: config.wordCount ?? null, language: config.language ?? 'en', script: config.script ?? 'Latin', layout: config.keyboardLayout ?? 'qwerty', method: config.inputMethod ?? 'keyboard', punctuation: !!config.punctuation, numbers: !!config.numbers, codeLanguage: config.codeLanguage ?? null, corpus: config.contentRevision ?? 'unspecified', generator: config.generatorVersion ?? 'unspecified', segmentation: SEGMENTATION_POLICY, repeated: !!config.repeatedContent, paused: !!config.paused, rejectionPolicy: !!config.rejectIncorrect, ...(config.correctionPolicy !== undefined ? { correctionPolicy: config.correctionPolicy } : {}) });
 }
 /** Monotonic clock and wall clock are injected; the core has no browser or persistence dependency. */
+/** Upper bound on recorded key timings (matches the server's event limit). */
+export const MAX_KEY_TIMINGS = 20_000;
 export class SessionController {
   readonly configuration: SessionConfig;
   private state = emptyTranscript();
@@ -64,6 +66,8 @@ export class SessionController {
   private presentationAlignment: { sequence: number; target: string; value: Alignment } | null = null;
   private retainedTextSequence: number | null = null;
   private retainedText = '';
+  private keyLog: Array<{ code: string; key: string; down: number; up: number | null }> = [];
+  private openKeys = new Map<string, number>();
 
   constructor(config: SessionConfig, private readonly clock: SessionClock) {
     if (!config.clientSessionId || config.clientSessionId.length > 200) throw new Error('Session ID is required');
@@ -82,6 +86,26 @@ export class SessionController {
   /** Adapter-only clock origin. Reading it never starts or samples the clock. */
   get timingOrigin(): Readonly<{ monotonic: number; wall: number }> | null {
     return this.startMono === null || this.wallStart === null ? null : { monotonic: this.startMono, wall: this.wallStart };
+  }
+  /** Latest monotonic reading this controller accepted. Adapters use it to keep
+   * hardware event timestamps (KeyboardEvent.timeStamp) from running backwards. */
+  get lastClockReading(): number | null { return this.lastNow; }
+  /** Record a physical key press for keystroke dynamics. Never scores or starts the clock. */
+  recordKeyDown(code: string, key: string, at: number): void {
+    if (this.finalized || this.pauseStart !== null || !Number.isFinite(at) || this.keyLog.length >= MAX_KEY_TIMINGS) return;
+    if (typeof code !== 'string' || code.length > 40 || typeof key !== 'string' || key.length > 40) return;
+    // Adapters drop auto-repeat. A second press of an open key means its keyup
+    // was missed (blur, focus change): that press keeps an unknown release.
+    this.openKeys.set(code, this.keyLog.length);
+    this.keyLog.push({ code, key, down: at, up: null });
+  }
+  /** Record a physical key release. A release without a recorded press is ignored. */
+  recordKeyUp(code: string, at: number): void {
+    const index = this.openKeys.get(code);
+    if (index === undefined || !Number.isFinite(at)) return;
+    this.openKeys.delete(code);
+    const entry = this.keyLog[index];
+    if (!this.finalized && at >= entry.down) entry.up = at;
   }
   /** Canonical retained input for edit diffing; reading text never samples time or rescores. */
   get currentText(): string {
@@ -233,6 +257,16 @@ export class SessionController {
     if (this.finalized) return this.finalized;
     return this.buildResult('manual', this.readNow(at), false);
   }
+  private keyTimingsUntil(now: number): KeyTiming[] {
+    if (this.startMono === null) return [];
+    const origin = this.startMono;
+    const round = (value: number) => Math.round((value - origin) * 10) / 10;
+    // Keep presses up to one second before the clock started (the first key
+    // starts it) and none after the finish instant.
+    return this.keyLog
+      .filter(entry => entry.down <= now && entry.down >= origin - 1000)
+      .map(entry => [entry.code, entry.key, round(entry.down), entry.up === null || entry.up > now ? null : round(entry.up)] as KeyTiming);
+  }
   private buildResult(reason: FinishReason, now: number, final: boolean): SessionResult {
     const finishedAtWall = this.readWall();
     const wallDurationMs = this.startMono === null ? 0 : Math.max(0, now - this.startMono);
@@ -261,11 +295,12 @@ export class SessionController {
     const hasComposition = insertionEvents.some(event => event.provenance === 'composition');
     const inputMethod = hasComposition ? 'composition' : this.configuration.inputMethod === 'keyboard-or-composition' ? 'keyboard' : this.configuration.inputMethod ?? 'keyboard';
     const finalizedConfig = { ...copy(this.configuration), paused: pauseIntervals.length > 0, inputMethod };
+    const keyTimings = this.keyTimingsUntil(now);
     for (let index = 0; index < replayed.characters.length; index++) {
       const character: FlatAlignmentLeaf<Alignment['characters'][number]> = replayed.characters[index];
       Object.freeze(character);
     }
     Object.freeze(replayed.characters);
-    return freeze({ status: final ? 'finished' : this.status, finalText: replayed.finalText, targetText: this.target, elapsedMs, wallDurationMs, remainingMs: duration === undefined ? null : Math.max(0, duration - elapsedMs), cursor: replayed.cursor, characters: replayed.characters, metrics: replayed.metrics, events: events.map(event => ({ ...event })), timeSeries: replayed.timeSeries, schemaVersion: EVENT_LOG_SCHEMA_VERSION, metricsVersion: 'forge-v3', learningVersion: 'forge-learn-v3', clientSessionId: this.configuration.clientSessionId, ownerScope: this.configuration.ownerScope ?? 'guest', configuration: finalizedConfig, comparisonKey: comparisonKey(finalizedConfig), initialTarget: this.configuration.initialTarget, issuedTargetSegments: this.issued.map(segment => ({ ...segment })), finalTranscript: replayed.finalText, startedAtWall: this.wallStart, finishedAtWall, pauseIntervals, finishReason: timedOut ? 'timeout' : reason, assistance, eligibility: { eligible: reasons.length === 0, reasons, verification: 'local-unverified' } });
+    return freeze({ status: final ? 'finished' : this.status, finalText: replayed.finalText, targetText: this.target, elapsedMs, wallDurationMs, remainingMs: duration === undefined ? null : Math.max(0, duration - elapsedMs), cursor: replayed.cursor, characters: replayed.characters, metrics: replayed.metrics, events: events.map(event => ({ ...event })), timeSeries: replayed.timeSeries, schemaVersion: EVENT_LOG_SCHEMA_VERSION, metricsVersion: 'forge-v3', learningVersion: 'forge-learn-v3', clientSessionId: this.configuration.clientSessionId, ownerScope: this.configuration.ownerScope ?? 'guest', configuration: finalizedConfig, comparisonKey: comparisonKey(finalizedConfig), initialTarget: this.configuration.initialTarget, issuedTargetSegments: this.issued.map(segment => ({ ...segment })), finalTranscript: replayed.finalText, startedAtWall: this.wallStart, finishedAtWall, pauseIntervals, finishReason: timedOut ? 'timeout' : reason, assistance, eligibility: { eligible: reasons.length === 0, reasons, verification: 'local-unverified' }, ...(keyTimings.length ? { keyTimings } : {}) });
   }
 }
