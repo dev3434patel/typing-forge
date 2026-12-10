@@ -1,6 +1,7 @@
 import { quotes } from '@/lib/quotes';
 import { DISPLAY, PALETTE, clamp } from '../core/fx';
 import { TextTape } from '../core/tape';
+import { Backdrop } from '../core/backdrop';
 import { wordStream } from '../core/words';
 import type { GameContext, GameHud, SkillGame } from './types';
 
@@ -25,6 +26,38 @@ export class HighWire implements SkillGame {
   private width = 800;
   private height = 600;
   private scale = 1;
+  private sky = new Backdrop((ctx, w, h) => {
+    const s = this.scale;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#05070C');
+    sky.addColorStop(0.55, '#0B1018');
+    sky.addColorStop(1, '#1A130D');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+    // Moon
+    const moonX = w * 0.78;
+    const moonY = h * 0.18;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 140 * s);
+    moonGlow.addColorStop(0, 'rgba(255,233,194,0.18)');
+    moonGlow.addColorStop(1, 'rgba(255,233,194,0)');
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#F4E6C9';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 26 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0B1018';
+    ctx.beginPath();
+    ctx.arc(moonX + 10 * s, moonY - 6 * s, 24 * s, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  private fog = new Backdrop((ctx, w, h) => {
+    const fog = ctx.createLinearGradient(0, 0, 0, h);
+    fog.addColorStop(0, 'rgba(255,138,42,0)');
+    fog.addColorStop(1, 'rgba(255,138,42,0.12)');
+    ctx.fillStyle = fog;
+    ctx.fillRect(0, 0, w, h);
+  });
   private tape: TextTape;
   private angle = 0;
   private spin = 0;
@@ -182,36 +215,12 @@ export class HighWire implements SkillGame {
   render(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this;
     const s = this.scale;
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#05070C');
-    sky.addColorStop(0.55, '#0B1018');
-    sky.addColorStop(1, '#1A130D');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-    // Moon
-    const moonX = w * 0.78;
-    const moonY = h * 0.18;
-    const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 140 * s);
-    moonGlow.addColorStop(0, 'rgba(255,233,194,0.18)');
-    moonGlow.addColorStop(1, 'rgba(255,233,194,0)');
-    ctx.fillStyle = moonGlow;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#F4E6C9';
-    ctx.beginPath();
-    ctx.arc(moonX, moonY, 26 * s, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0B1018';
-    ctx.beginPath();
-    ctx.arc(moonX + 10 * s, moonY - 6 * s, 24 * s, 0, Math.PI * 2);
-    ctx.fill();
+    // Sky and moon
+    this.sky.draw(ctx, w, h, 0, 0, String(s));
     const camera = this.walkerX;
     this.drawCity(ctx, this.far, camera * 0.12, '#0E131B', 'rgba(255,193,94,0.25)', h * 0.98);
     this.drawCity(ctx, this.near, camera * 0.35, '#0A0D12', 'rgba(255,193,94,0.5)', h * 1.02);
-    const fog = ctx.createLinearGradient(0, h * 0.6, 0, h);
-    fog.addColorStop(0, 'rgba(255,138,42,0)');
-    fog.addColorStop(1, 'rgba(255,138,42,0.12)');
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, h * 0.6, w, h * 0.4);
+    this.fog.draw(ctx, w, h * 0.4, 0, h * 0.6);
 
     const shake = this.ctx.fx.offset();
     ctx.save();

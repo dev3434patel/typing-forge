@@ -45,6 +45,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
   const [best, setBest] = useState(() => bestFor(owner, info.id, recordVariant));
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
   const runCount = useRef(0);
+  const hudKey = useRef('');
 
   const seedFor = useCallback(() => daily ? `daily:${utcDay()}` : `${info.id}:${Date.now()}:${runCount.current}`, [daily, info.id]);
 
@@ -91,7 +92,10 @@ export function GameScreen({ info }: { info: GameInfo }) {
       const active = runner.current;
       if (!active) return;
       const now = active.clock();
-      setHud({ game: active.game.hud(now), wpm: Math.round(active.game.finalWpm?.() ?? active.stats.liveWpm(now)), accuracy: Math.round(active.stats.accuracy() * 1000) / 10, combo: active.stats.combo });
+      const next = { game: active.game.hud(now), wpm: Math.round(active.game.finalWpm?.() ?? active.stats.liveWpm(now)), accuracy: Math.round(active.stats.accuracy() * 1000) / 10, combo: active.stats.combo };
+      // Re-render the bar only when a number on it changed (not ten times a second while idle).
+      const key = JSON.stringify(next);
+      if (key !== hudKey.current) { hudKey.current = key; setHud(next); }
       if (phaseRef.current === 'playing' && active.game.over) finishRef.current(active);
     }, 100);
     return () => window.clearInterval(timer);
@@ -217,7 +221,8 @@ export function GameScreen({ info }: { info: GameInfo }) {
   const style = viewportHeight ? { height: `${viewportHeight}px` } : undefined;
   const danger = hud?.game.danger ?? 0;
   const delta = result && result.outcome.previousBest ? result.score - result.outcome.previousBest.score : null;
-  const store = readGames(owner);
+  // Read saved records only for the results card, not on every HUD refresh.
+  const store = phase === 'results' ? readGames(owner) : null;
 
   return (
     <div className="sg-play" style={style} data-game={info.id} data-phase={phase}>
@@ -302,7 +307,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
                 <div><dt>Best combo</dt><dd>{result.summary.bestCombo}</dd></div>
                 <div><dt>Errors</dt><dd>{result.summary.errors}</dd></div>
               </dl>
-              <p className="sg-streak">{result.outcome.streakDays > 1 ? `${result.outcome.streakDays}-day streak. Play tomorrow to make it ${result.outcome.streakDays + 1}.` : 'Day 1 of your streak. Play tomorrow to make it 2.'}{daily && store.daily ? ` Today's daily best: ${formatNumber(store.daily.best)}.` : ''}</p>
+              <p className="sg-streak">{result.outcome.streakDays > 1 ? `${result.outcome.streakDays}-day streak. Play tomorrow to make it ${result.outcome.streakDays + 1}.` : 'Day 1 of your streak. Play tomorrow to make it 2.'}{daily && store?.daily ? ` Today's daily best: ${formatNumber(store.daily.best)}.` : ''}</p>
               <div className="sg-actions">
                 <button type="button" className="sg-primary" onClick={start} data-testid="game-again"><RotateCcw size={16} aria-hidden="true" /> Play again <kbd>Enter</kbd></button>
                 <Link className="sg-secondary" to="/games">All games</Link>
