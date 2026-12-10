@@ -127,13 +127,13 @@ function requiredEntry(source, name) {
   if (!found) throw new Error(`Missing required feature bundle: ${source}`);
   return found[0];
 }
-report.arcadeRouteGzipBytes = await deferredGraphGzip(requiredEntry('src/games/ui/ArcadePage.tsx', 'ArcadePage'));
-report.arcadePlayerGzipBytes = await deferredGraphGzip(requiredEntry('src/games/ui/ArcadePlayer.tsx', 'ArcadePlayer'));
+report.arcadeRouteGzipBytes = await deferredGraphGzip(requiredEntry('src/arcade/ui/GamesHub.tsx', 'GamesHub'));
+report.arcadePlayerGzipBytes = await deferredGraphGzip(requiredEntry('src/arcade/ui/GamePage.tsx', 'GamePage'));
 report.dashboardRouteGzipBytes = await deferredGraphGzip('src/pages/Stats.tsx');
 report.budgets.arcadeRouteGzipBytes = 90_000;
 report.budgets.arcadePlayerGzipBytes = 90_000;
 report.budgets.dashboardRouteGzipBytes = 120_000;
-report.arcadeAbsentFromInitialPractice = ![...files].some(file => /ArcadePage|arcade|game-engine/i.test(file));
+report.arcadeAbsentFromInitialPractice = ![...files].some(file => /GamesHub|GamePage|arcade|game-engine/i.test(file));
 console.log(JSON.stringify(report, null, 2));
 if (
   report.initialPracticeJsGzipBytes >

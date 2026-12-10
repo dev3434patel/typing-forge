@@ -1,4 +1,5 @@
-import type { GameId } from '../engine/types';
+/** Mode ids that still carry an input policy (legacy arcade ids are kept for the typing simulator). */
+type GameId = 'word-invaders' | 'ghost-gp' | 'daily-gauntlet' | 'rhythm-typing' | 'key-tower' | 'snake-words' | 'lava-rise' | 'boss-duel';
 
 export type InputSource = 'key' | 'ime' | 'soft';
 export type SpecialAction = 'pause' | 'emp' | 'release-lock' | 'retry' | 'menu';
