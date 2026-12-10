@@ -18,7 +18,7 @@ test("Games stays reachable and desktop navigation fits with every existing sect
     await games.scrollIntoViewIfNeeded();
     await games.click();
     await expect(
-      page.getByRole("region", { name: "Signal Run game", exact: true }),
+      page.getByRole("heading", { name: "Typing games", level: 1 }),
     ).toBeVisible();
     await expect(games).toHaveAttribute("aria-current", "page");
     const geometry = await navigation.evaluate((element) => ({

@@ -37,7 +37,7 @@ export default function Terms() {
       <Header />
       <main id="main-content" className="forge-main max-w-3xl space-y-7">
         <div>
-          <p className="eyebrow">Clear expectations</p>
+          <p className="eyebrow">Terms of use</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
             Use & service information
           </h1>

@@ -149,7 +149,7 @@ test("an older successful course save cannot finish a newer pending save or supp
 test("the full course has 36 lessons, two independent entry paths and honest locked previews", async ({ page }) => {
   await page.goto("/lessons");
   await expect(page.getByRole("heading", { name: /Find your rhythm/ })).toBeVisible();
-  expect(await page.getByRole("heading", { name: /Find your rhythm/ }).evaluate(element => getComputedStyle(element).fontFamily.split(",")[0].replaceAll('"', "").trim())).toBe("Sora");
+  expect(await page.getByRole("heading", { name: /Find your rhythm/ }).evaluate(element => getComputedStyle(element).fontFamily.split(",")[0].replaceAll('"', "").trim())).toBe("Chakra Petch");
   await expect(page.locator(".course-chapter")).toHaveCount(6);
   await expect(page.locator(".course-lesson")).toHaveCount(36);
   await expect(page.locator(".course-lesson[data-status='available']")).toHaveCount(2);

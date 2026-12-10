@@ -184,7 +184,7 @@ test("an unavailable home-page chunk does not block account access or local hist
 
   await page.goto("/stats", { waitUntil: "domcontentloaded" });
   await expect(page.locator("main#main-content")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Progress you can measure.", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your stats", exact: true })).toBeVisible();
   expect(blocked).toEqual([]);
 
   // Positive control: the same real network blocker must reject the route that

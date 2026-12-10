@@ -2,7 +2,11 @@
 export const PROGRESSION_VERSION = 1 as const;
 export type Verification = 'local' | 'server-verified';
 export type ActivityKind = 'practice' | 'lesson' | 'game' | 'race';
-export interface SkillStatistic { n: number; correct: number; accuracy: number; speedMs: number | null; latencyMs: number | null }
+export interface SkillStatistic {
+  n: number; correct: number; accuracy: number; speedMs: number | null; latencyMs: number | null;
+  /** Timed correct presses behind `speedMs`. Absent on profiles written before it was recorded. */
+  timingN?: number;
+}
 export interface SkillMap { keys: Record<string, SkillStatistic>; fingers: Record<string, SkillStatistic>; bigrams: Record<string, SkillStatistic>; trigrams: Record<string, SkillStatistic> }
 export interface SkillObservation { key: string; finger: string | null; correct: boolean; latencyMs: number | null; bigram?: string; trigram?: string; bigramCorrect?: boolean; trigramCorrect?: boolean }
 export interface SkillContribution { group: keyof SkillMap; key: string; n: number; correct: number; timingN: number; ewma: number | null; weighted: number; lastLatency: number | null }

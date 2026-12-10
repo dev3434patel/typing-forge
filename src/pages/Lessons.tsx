@@ -176,7 +176,7 @@ export default function Lessons() {
     <Header />
     <main id="main-content" className="course-main" aria-busy={history.loading}>
       <nav aria-label="Learning paths" className="course-path-nav">
-        <Link to="/lessons" aria-current="page" className="forge-chip bg-primary/10 text-primary"><BookOpen size={15} aria-hidden="true" /> Structured lessons</Link>
+        <Link to="/lessons" aria-current="page" className="forge-chip"><BookOpen size={15} aria-hidden="true" /> Structured lessons</Link>
         <Link to="/learn" className="forge-chip">Adaptive practice <ArrowRight size={14} aria-hidden="true" /></Link>
       </nav>
       {history.error && <p role="status" className="course-notice">Account sync or browser storage is unavailable. Available on-device course progress is shown. <Link to="/profile">Open your data controls</Link>.</p>}
@@ -218,7 +218,7 @@ export default function Lessons() {
         </section>
 
         <section className="course-map" aria-labelledby="course-map-title">
-          <div className="course-section-heading"><div><p className="eyebrow">A SMALL STEP. A REAL SKILL.</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>Two different qualifying passages complete a lesson.</span></div>
+          <div className="course-section-heading"><div><p className="eyebrow">Lesson</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>Two different qualifying passages complete a lesson.</span></div>
           <div className="course-chapters">
             {COURSE_CHAPTERS.map((chapter, chapterIndex) => {
               const lessons = COURSE_LESSONS.filter(lesson => lesson.chapterId === chapter.id);
@@ -264,7 +264,7 @@ export default function Lessons() {
         {(preferences.language !== "en" || preferences.layout !== "qwerty") && <p className="course-notice">This course teaches English and US QWERTY. <Link to="/learn">Use adaptive practice</Link> for another language or layout.</p>}
 
         {!currentActive && !result && <section className="course-preview" aria-labelledby="lesson-preview-title">
-          <div className="course-preview-copy"><p className="eyebrow">BEFORE YOU BEGIN</p><h2 id="lesson-preview-title">Small movements. Clear targets.</h2><p>{selected.durationMs ? "Find a comfortable rhythm for the full 30 seconds. Idle time counts, and pausing or ending early cannot earn a speed checkpoint." : "Finish the assigned passage with every character correct. Keep your hands relaxed; Backspace can reopen a previous incorrect word when the current word is empty."}</p><p>You need at least {selected.minAttempts} insertion attempts and {selected.minDurationMs / 1000} seconds of measured practice. Only individual keyboard input qualifies for this keyboard course.</p><div className="course-focus-keys" aria-label="Keys introduced or practised">{selected.focusKeys.map(key => <kbd key={key}>{key === " " ? "space" : key}</kbd>)}</div>
+          <div className="course-preview-copy"><p className="eyebrow">Before you begin</p><h2 id="lesson-preview-title">Small movements. Clear targets.</h2><p>{selected.durationMs ? "Find a comfortable rhythm for the full 30 seconds. Idle time counts, and pausing or ending early cannot earn a speed checkpoint." : "Finish the assigned passage with every character correct. Keep your hands relaxed; Backspace can reopen a previous incorrect word when the current word is empty."}</p><p>You need at least {selected.minAttempts} insertion attempts and {selected.minDurationMs / 1000} seconds of measured practice. Only individual keyboard input qualifies for this keyboard course.</p><div className="course-focus-keys" aria-label="Keys introduced or practised">{selected.focusKeys.map(key => <kbd key={key}>{key === " " ? "space" : key}</kbd>)}</div>
             {!selectedProgress?.unlocked ? <div className="course-locked" role="status"><LockKeyhole size={18} aria-hidden="true" /><div><strong>Build the previous skill first.</strong><p>Complete {getCourseLesson(selected.prerequisiteId ?? "")?.title ?? "the preceding lesson"} to unlock this lesson.</p><button className="forge-button-secondary" onClick={() => choose(selected.prerequisiteId ?? undefined)}>Open the previous lesson <ArrowRight size={15} aria-hidden="true" /></button></div></div> : <button className="forge-button" disabled={history.loading} onClick={() => begin()}>{selectedProgress.completed ? "Practise this lesson" : "Start lesson"}<ArrowRight size={17} aria-hidden="true" /></button>}
           </div>
           <div className="course-passage-preview"><div><span>YOUR NEXT PASSAGE</span><span>Variant {selectedProgress?.nextVariantId.toUpperCase()}</span></div><p aria-label="Lesson passage preview">{selected.variants.find(variant => variant.id === selectedProgress?.nextVariantId)?.text}</p><span>Guided keyboard below the passage · correct words lock; previous mistakes can be reopened</span></div>

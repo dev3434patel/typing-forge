@@ -45,7 +45,7 @@ for (const account of [true, false]) {
         await fixture.observed;
         await expect(page.getByRole("status", { name: "Preparing account workspace", exact: true })).toBeVisible();
         await expect(page.locator("#main-content")).toHaveCount(0);
-        await expect(page.locator(".typing-workspace, [aria-label='Adaptive typing lesson'], .course-preview, [aria-label='Signal Run game']")).toHaveCount(0);
+        await expect(page.locator(".typing-workspace, [aria-label='Adaptive typing lesson'], .course-preview, .sg-hub")).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Start bot practice", exact: true })).toHaveCount(0);
         fixture.release();
         await expect(page.locator("main#main-content")).toBeVisible();
@@ -65,12 +65,9 @@ for (const account of [true, false]) {
           await expect(page.locator('.learn-stream-text [data-current="true"]')).toHaveAttribute('data-slot-index', String(retainedPrefix.length));
           await expect(input).toHaveValue("");
         } else if (workspace === "Games") {
-          await page.getByRole("button", { name: "Start calm journey", exact: true }).click();
-          const input = page.getByRole("textbox", { name: "Your word", exact: true });
-          retainedPrefix = (await page.getByTestId("game-target").getAttribute("aria-label"))!.replace("Target word: ", "").slice(0, 2);
-          await input.pressSequentially(retainedPrefix, { delay: 20 });
-          await expect(input).toHaveValue(retainedPrefix);
-          await expect(page.getByRole("region", { name: "Signal Run game", exact: true })).toBeVisible();
+          await expect(page.getByRole("heading", { name: "Typing games", level: 1 })).toBeVisible();
+          await expect(page.getByRole("link", { name: /Play Sky Strike/ })).toBeVisible();
+          retainedPrefix = "";
         } else {
           if (workspace === "Lessons") await page.getByRole("button", { name: "Start lesson", exact: true }).click();
           if (workspace === "local bot") await page.getByRole("button", { name: "Start bot practice", exact: true }).click();

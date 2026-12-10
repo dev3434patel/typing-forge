@@ -9,6 +9,8 @@ export const COSMETICS = [
 ] as const;
 export const FREEZE_PRICE = 75;
 export const TITLE_THRESHOLDS: Array<[number, string]> = [[1, 'Hunter'], [5, 'Pecker'], [10, 'Apprentice'], [20, 'Typist'], [30, 'Touch Typist'], [40, 'Fluent'], [55, 'Sonic'], [70, 'Thunder'], [85, 'Comet'], [100, 'Star'], [125, 'Galactic'], [150, 'Legendary'], [200, 'Mythic']];
+/** Arcade runs add at most this much XP per calendar day, so games never outpace deliberate practice. */
+export const GAME_XP_DAILY_CAP = 1500;
 export function xpForLevel(level: number): number { if (!Number.isInteger(level) || level < 1 || level > 100000) throw new Error('Invalid progression level'); return Math.floor(100 * level ** 1.35); }
 export function levelThreshold(level: number): number { if (!Number.isInteger(level) || level < 1 || level > 100000) throw new Error('Invalid progression level'); return level === 1 ? 0 : xpForLevel(level - 1); }
 export function levelForXp(xp: number): number { if (!Number.isSafeInteger(xp) || xp < 0) throw new Error('Invalid XP'); let level = Math.min(100000, Math.floor((xp / 100) ** (1 / 1.35)) + 1); while (level < 100000 && levelThreshold(level + 1) <= xp) level++; while (level > 1 && levelThreshold(level) > xp) level--; return level; }

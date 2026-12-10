@@ -12,22 +12,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveDeploymentConfig } from "../build/deployment-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const publicRoutes = [
-  "/",
-  "/typing-test",
-  "/learn",
-  "/lessons",
-  "/typing-practice",
-  "/practice",
-  "/touch-typing",
-  "/keyboard-lab",
-  "/about",
-  "/privacy",
-  "/terms",
-  "/games",
-  "/arcade",
-  ...['word-invaders','ghost-gp','daily-gauntlet','rhythm-typing','key-tower','snake-words','lava-rise','boss-duel'].map(id => `/arcade/${id}`),
-];
+// Route titles, descriptions, FAQ and JSON-LD come from the same file the app uses.
+const seoRoutes = JSON.parse(
+  await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
+).routes;
+const publicRoutes = Object.keys(seoRoutes);
 async function filesWithin(directory, prefix = "") {
   const entries = await readdir(path.join(directory, prefix), {
     withFileTypes: true,
@@ -48,25 +37,57 @@ function text(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 }
+function setHeadValue(html, pattern, value) {
+  return html.replace(pattern, (_match, start, end) => `${start}${text(value)}${end}`);
+}
+/** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
+function routeDocument(html, route, url, image) {
+  const data = seoRoutes[route];
+  if (!data) return html;
+  const title = `${data.title} · SparowType`;
+  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${text(title)}</title>`);
+  out = setHeadValue(out, /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  out = setHeadValue(out, /(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/, title);
+  out = setHeadValue(out, /(<meta\s+property="og:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  out = setHeadValue(out, /(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, title);
+  out = setHeadValue(out, /(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  const name = data.title;
+  const main =
+    data.schema === "game"
+      ? { "@type": "VideoGame", name, url, description: data.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowType" } }
+      : data.schema === "article"
+        ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
+        : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowType", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+  const graph = [main];
+  if (data.faq?.length)
+    graph.push({ "@type": "FAQPage", mainEntity: data.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
+  const schema = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c");
+  out = out.replace(/<script type="application\/ld\+json" data-sparowtype-schema="true">[\s\S]*?<\/script>/, "");
+  out = out.replace("</head>", `<script type="application/ld+json" data-sparowtype-schema="true">${schema}</script></head>`);
+  const faq = (data.faq || []).map((item) => `<h3>${text(item.q)}</h3><p>${text(item.a)}</p>`).join("");
+  const noscript = `<noscript><section class="seo-fallback"><h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${faq}<p>SparowType needs JavaScript to run the typing test and games.</p></section></noscript>`;
+  out = out.replace(/<noscript><section class="seo-fallback">[\s\S]*?<\/noscript>/, "");
+  return out.replace("</body>", `${noscript}</body>`);
+}
 // Recovery must remain readable before JavaScript or the lazy app stylesheet
 // can load. These classes belong only to this static, public document.
 const recoveryStyles = `
 :root { color-scheme: dark; font-family: "Inter Variable", "Inter Fallback", system-ui, sans-serif; }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 0; background: #07070a; color: #ededf2; }
+body { margin: 0; min-width: 0; background: #0b0c0e; color: #f2ede4; }
 .recovery-shell { width: 100%; max-width: 52rem; margin: 0 auto; padding: clamp(48px, 10vh, 112px) clamp(20px, 5vw, 56px); }
-.recovery-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 48px; font: 700 18px/1.4 Sora, "Sora Fallback", system-ui, sans-serif; letter-spacing: -0.04em; }
-.recovery-accent { color: #c6ff3d; }
+.recovery-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 48px; font: 700 18px/1.4 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.04em; }
+.recovery-accent { color: #ff8a2a; }
 .recovery-badge { padding: 4px 8px; border: 1px solid #44445c; border-radius: 6px; color: #b2b2c7; font: 500 11px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: 0.04em; }
-.recovery-title { margin: 0; font: 650 clamp(32px, 6vw, 48px)/1.2 Sora, "Sora Fallback", system-ui, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; text-wrap: balance; }
+.recovery-title { margin: 0; font: 650 clamp(32px, 6vw, 48px)/1.2 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; text-wrap: balance; }
 .recovery-copy { max-width: 60ch; margin: 24px 0 0; color: #b2b2c7; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
 .recovery-actions { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin-top: 32px; }
-.recovery-link { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px 18px; border: 1px solid #44445c; border-radius: 10px; background: #151520; color: #ededf2; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
-.recovery-link-primary { border-color: #c6ff3d; background: #c6ff3d; color: #07070a; }
-.recovery-link:hover { border-color: #c6ff3d; background: #222230; }
+.recovery-link { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px 18px; border: 1px solid #44445c; border-radius: 10px; background: #1B1E23; color: #f2ede4; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.recovery-link-primary { border-color: #ff8a2a; background: #ff8a2a; color: #0b0c0e; }
+.recovery-link:hover { border-color: #ff8a2a; background: #222230; }
 .recovery-link-primary:hover { background: #d4ff70; }
-.recovery-link:focus-visible { outline: 2px solid #c6ff3d; outline-offset: 4px; }
-.recovery-link-primary:focus-visible { outline-color: #ededf2; }
+.recovery-link:focus-visible { outline: 2px solid #ff8a2a; outline-offset: 4px; }
+.recovery-link-primary:focus-visible { outline-color: #f2ede4; }
 @media (max-width: 420px) { .recovery-actions { flex-direction: column; } .recovery-link { width: 100%; } }
 `;
 export async function buildOffline(
@@ -109,6 +130,7 @@ export async function buildOffline(
       .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, "")
       .replace(/<meta\b[^>]*property="og:url"[^>]*>/gi, "");
   html = withoutCanonical(html);
+  html = routeDocument(html, "/", siteUrl ? siteUrl.href : base, image);
   if (siteUrl)
     html = html.replace(
       "</head>",
@@ -144,7 +166,7 @@ export async function buildOffline(
       /<style\b[^>]*\bdata-inline-fonts\b[^>]*>[\s\S]*?<\/style>/i,
     )?.[0] || "";
   const offlineHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07070a"><title>Connection unavailable · SparowType</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0c0e"><title>Connection unavailable · SparowType</title>
 ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style></head>
 <body><main id="main-content" class="recovery-shell">
 <p class="recovery-brand"><span>Sparow<span class="recovery-accent">Type</span></span><span class="recovery-badge">Offline</span></p>
@@ -245,30 +267,17 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     });
     await writeFile(path.join(output, "robots.txt"), cleanRobots + "\n");
   }
-  if (deployment.frontendOnly) {
-    // Pages serves real directories rather than requiring a host-specific SPA
-    // redirect. Queries stay in the URL and dynamic unknown paths remain 404s.
+  {
+    // Every public route gets its own document (title, description, JSON-LD),
+    // so crawlers and link previews see the right page without running scripts.
+    // Pages also needs the private routes as real directories because it has
+    // no SPA rewrite. Queries stay in the URL and unknown paths remain 404s.
     const routes = [
       ...publicRoutes,
-      "/stats",
-      "/settings",
-      "/profile",
-      "/auth",
-      "/race",
-      "/ranked",
-      "/leaderboard",
-      "/offline",
-      "/studio",
-      "/progression",
-      "/classroom",
-      "/friends",
-      "/arena",
+      ...(deployment.frontendOnly
+        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena"]
+        : []),
     ];
-    const aliases = {
-      "/typing-test": "/",
-      "/typing-practice": "/learn",
-      "/practice": "/learn",
-    };
     for (const route of routes.filter((route) => route !== "/")) {
       const directory = path.join(output, route.slice(1));
       await mkdir(directory, { recursive: true });
@@ -278,18 +287,21 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
           "</head>",
           '<meta name="robots" content="noindex,nofollow"></head>',
         );
-      else if (siteUrl) {
-        const canonical = new URL(
-          publicPath(aliases[route] || route),
-          siteUrl.origin,
-        ).href;
-        routeHtml = routeHtml.replace(
-          "</head>",
-          `<link rel="canonical" href="${text(canonical)}"><meta property="og:url" content="${text(canonical)}"></head>`,
-        );
+      else {
+        const canonical = siteUrl
+          ? new URL(publicPath(seoRoutes[route].canonicalPath || route), siteUrl.origin).href
+          : null;
+        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image);
+        if (canonical)
+          routeHtml = routeHtml.replace(
+            "</head>",
+            `<link rel="canonical" href="${text(canonical)}"><meta property="og:url" content="${text(canonical)}"></head>`,
+          );
       }
       await writeFile(path.join(directory, "index.html"), routeHtml);
     }
+  }
+  if (deployment.frontendOnly) {
     await writeFile(
       path.join(output, "404.html"),
       withoutCanonical(html).replace(

@@ -1,5 +1,6 @@
 import { dateInZone, dayNumber, weekKey } from './calendar';
-import { badgeCatalog, COSMETICS, FREEZE_PRICE, levelForXp, titleForLevel } from './catalog';
+import { badgeCatalog, COSMETICS, FREEZE_PRICE, GAME_XP_DAILY_CAP, levelForXp, titleForLevel } from './catalog';
+export { GAME_XP_DAILY_CAP } from './catalog';
 import { advanceQuest, dailyQuests, questPeriod, weeklyQuest } from './quests';
 import { applySkillContributions, emptySkills } from './skills';
 import { advanceStreak, earnFreeze, emptyStreak } from './streak';
@@ -30,7 +31,7 @@ function applyFact(profile: Profile, fact: ActivityFact): void {
   const date = dateInZone(fact.at, profile.streak.zone ?? fact.timeZone);
   ensureQuests(profile, date);
   let xp = baseXp(fact);
-  if (fact.kind === 'game') { xp = Math.min(xp, Math.max(0, 1500 - (profile.gameXp[date] ?? 0))); profile.gameXp[date] = (profile.gameXp[date] ?? 0) + xp; }
+  if (fact.kind === 'game') { xp = Math.min(xp, Math.max(0, GAME_XP_DAILY_CAP - (profile.gameXp[date] ?? 0))); profile.gameXp[date] = (profile.gameXp[date] ?? 0) + xp; }
   profile.xp += xp;
   if (!Number.isSafeInteger(profile.xp)) throw new Error('Progression XP limit exceeded');
   const week = weekKey(date); profile.weeklyXp[week] = (profile.weeklyXp[week] ?? 0) + xp;
