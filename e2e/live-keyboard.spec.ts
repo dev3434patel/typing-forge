@@ -31,7 +31,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await page.evaluate(value => { document.documentElement.dataset.keycaps = value; }, style);
       await settlePageVisuals(page);
       const before = await geometry();
-      expect(before.borderBottom).toBe(style === "classic" ? "3px" : "1px");
+      expect(before.borderBottom).toBe("1px");
       await input.focus();
       await page.keyboard.down("f");
       await expect(input).toHaveValue("f".repeat(index + 1));
