@@ -198,9 +198,7 @@ export class SessionRepository {
     await this.persist(store => store.put({key,ownerId,clientSessionId:sessionId,deleted:true}));
     const failures: string[] = [];
     if (this.storageMode === 'memory' && this.storageError) failures.push('Session deletion is retained for this visit; persistent history deletion could not be confirmed.');
-    try { (await import('@/games/engine/records')).arcadeData.removeSession(ownerId, sessionId); }
-    catch (error) { failures.push(error instanceof Error ? error.message : 'Arcade evidence deletion could not be confirmed.'); }
-    finally { this.emit({ type: 'remove', ownerId, sessionId }); }
+    this.emit({ type: 'remove', ownerId, sessionId });
     if (failures.length) throw new Error(failures.join(' '));
   }
 
@@ -270,12 +268,11 @@ export class SessionRepository {
       if (next.state !== 'synced' && next.state !== 'rejected') Object.assign(next, { state: 'local-only', errorCode: 'evidence-expired', message: 'Replay evidence expired. The personal summary is retained; cloud validation is unavailable.' });
       await this.save(next);
     }
+    // The replaced arcade kept keystroke replays per owner. Nothing reads them any more, so drop them.
     const owners = new Set([...this.memory.values()].map(row => row.ownerId));
     if (ownerId) owners.add(ownerId);
     for (const owner of owners) {
-      try {
-        if (globalThis.localStorage?.getItem(`sparowtype.arcade.v1:${encodeURIComponent(owner)}`)) (await import('@/games/engine/records')).arcadeData.expire(owner, now);
-      } catch { this.storageError = 'Some arcade replay evidence could not be expired in persistent storage. Open Arcade to recover or remove its records.'; }
+      try { globalThis.localStorage?.removeItem(`sparowtype.arcade.v1:${encodeURIComponent(owner)}`); } catch { /* storage blocked */ }
     }
   }
 
