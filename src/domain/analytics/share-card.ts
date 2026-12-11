@@ -13,7 +13,7 @@ export function renderShareCard(context: ShareCardContext, projection: ReturnTyp
   context.font = '700 26px "Chakra Petch", sans-serif';
   let x = 70;
   for (const [index, letter] of [...'SparowType'].entries()) {
-    context.fillStyle = index < 6 ? '#F2EDE4' : '#FF8A2A';
+    context.fillStyle = index < 6 ? '#F2EDE4' : '#38BDF8';
     context.fillText(letter, x, 85); x += context.measureText(letter).width - 1.04;
   }
   context.fillStyle = color('secondary', '#AAB6C6'); context.font = '20px "Inter Variable", sans-serif';
@@ -21,7 +21,7 @@ export function renderShareCard(context: ShareCardContext, projection: ReturnTyp
   context.fillStyle = color('text', '#EEF1F7'); context.font = '600 140px "JetBrains Mono Variable", monospace';
   context.fillText(metric(projection.metrics.wpm), 65, 340);
   context.font = '24px "Inter Variable", sans-serif'; context.fillStyle = color('muted', '#8796A8'); context.fillText('words per minute', 75, 390);
-  context.fillStyle = color('accent', '#FF8A2A'); context.font = '500 72px "JetBrains Mono Variable", monospace';
+  context.fillStyle = color('accent', '#38BDF8'); context.font = '500 72px "JetBrains Mono Variable", monospace';
   context.fillText(`${metric(projection.metrics.inputAccuracy, 1)}%`, 700, 300);
   context.fillStyle = color('muted', '#8796A8'); context.font = '24px "Inter Variable", sans-serif'; context.fillText('input accuracy', 705, 355);
   context.fillStyle = color('border', '#2D3746'); context.fillRect(70, 475, 1060, 1);

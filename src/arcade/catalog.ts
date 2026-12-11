@@ -38,7 +38,7 @@ export const GAMES: readonly GameInfo[] = [
     ],
     variants: DIFFICULTY,
     defaultVariant: 'normal',
-    accent: '#FF8A2A',
+    accent: '#38BDF8',
     seoTitle: 'Sky Strike: typing shooter game',
     seoDescription: 'Free typing shooter. Lock on to words, fire a bolt with every letter and survive wave after wave. Builds fast, accurate word recognition.',
   },

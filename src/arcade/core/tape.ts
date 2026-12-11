@@ -59,7 +59,7 @@ export class TextTape {
     const currentX = caretX + this.index * charWidth - this.offset;
     if (!this.done) {
       roundRect(ctx, currentX - 2, y - fontSize * 0.72, charWidth + 4, fontSize * 1.44, 3);
-      ctx.fillStyle = this.errorFlash > 0 ? `rgba(255,92,92,${0.25 + this.errorFlash * 0.4})` : 'rgba(255,138,42,0.16)';
+      ctx.fillStyle = this.errorFlash > 0 ? `rgba(255,92,92,${0.25 + this.errorFlash * 0.4})` : 'rgba(56,189,248,0.16)';
       ctx.fill();
     }
     for (let index = first; index < last; index++) {
@@ -83,7 +83,7 @@ export class TextTape {
       ctx.fillText(char, x, baseline);
     }
     // Caret
-    ctx.fillStyle = options.accent ?? PALETTE.orange;
+    ctx.fillStyle = options.accent ?? PALETTE.accent;
     ctx.fillRect(currentX, y + fontSize * 0.62, charWidth, 2.5);
     // Edge fades
     const fadeLeft = ctx.createLinearGradient(0, 0, 60, 0);
