@@ -1,5 +1,3 @@
-import { typingActivity } from "@/lib/ads/typing-activity";
-import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 import { captureKeyDown, captureKeyUp, eventInstant, PendingKeyStamp } from "@/lib/key-timing-capture";
 import {
   memo,
@@ -176,13 +174,6 @@ function TypingAreaContent({
     },
     [controller, configuration.mode],
   );
-  // The ad layer removes every ad while this session is live (see lib/ads).
-  useEffect(() => {
-    if (ADS_BUILD_ENABLED) typingActivity.report(snapshot.status);
-  }, [snapshot.status]);
-  useEffect(() => () => {
-    if (ADS_BUILD_ENABLED) typingActivity.report("ready");
-  }, []);
   useEffect(() => {
     if (snapshot.status !== "running") return;
     let timer: ReturnType<typeof setTimeout>;
@@ -661,7 +652,6 @@ function TypingAreaContent({
       data-session-id={configuration.clientSessionId}
       data-focused={focused}
       data-status={snapshot.status}
-      data-typing-surface
     >
       <div className="typing-hud flex items-center justify-between mb-4 gap-4">
         <div className="flex gap-7 items-end min-h-12">

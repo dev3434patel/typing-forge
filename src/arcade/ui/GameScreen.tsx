@@ -257,7 +257,6 @@ export function GameScreen({ info }: { info: GameInfo }) {
         <canvas ref={canvas} className="sg-canvas" role="img" aria-label={`${info.name} game scene`} />
         <input
           ref={input}
-          data-typing-surface
           className="sg-input"
           aria-label={`${info.name} typing input`}
           autoComplete="off"

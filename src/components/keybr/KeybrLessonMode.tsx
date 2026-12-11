@@ -770,7 +770,6 @@ export function KeybrLessonMode({
           </div>
           <textarea
             ref={inputRef}
-            data-typing-surface
             aria-label="Type the practice text"
             aria-describedby="lesson-instructions lesson-feedback lesson-passage"
             autoComplete="off"

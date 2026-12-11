@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { publisherId, resolveAdsConfig } from "../config";
 import { isAdFreeRoute, placementAllowed } from "../placement-policy";
-import { createTypingActivity, installTypingActivityTracking, TYPING_BLUR_GRACE_MS, TYPING_IDLE_MS } from "../typing-activity";
 import { inlineFrame } from "../../../components/ads/ad-units";
 import { adsenseScriptUrl } from "../adsense-loader";
 import {
@@ -78,81 +77,6 @@ describe("ad placement policy", () => {
   it("allows every placement on content pages", () => {
     for (const route of ["/about", "/games", "/stats", "/touch-typing", "/average-typing-speed"])
       expect(placementAllowed("inContent", route) && placementAllowed("footer", route)).toBe(true);
-  });
-});
-
-describe("typing activity", () => {
-  function fakeClock() {
-    let now = 0;
-    const timers = new Map<number, { at: number; run: () => void }>();
-    let id = 0;
-    return {
-      clock: {
-        setTimeout: (run: () => void, delay: number) => (timers.set(++id, { at: now + delay, run }), id),
-        clearTimeout: (handle: unknown) => void timers.delete(handle as number),
-      },
-      advance(ms: number) {
-        now += ms;
-        for (const [handle, timer] of [...timers]) if (timer.at <= now) { timers.delete(handle); timer.run(); }
-      },
-    };
-  }
-
-  it("starts on a keystroke and ends after keyless idle time", () => {
-    const time = fakeClock();
-    const activity = createTypingActivity(time.clock);
-    let changes = 0;
-    activity.subscribe(() => changes++);
-    activity.keystroke();
-    expect(activity.isActive()).toBe(true);
-    time.advance(TYPING_IDLE_MS - 1);
-    activity.keystroke();
-    time.advance(TYPING_IDLE_MS - 1);
-    expect(activity.isActive()).toBe(true);
-    time.advance(1);
-    expect(activity.isActive()).toBe(false);
-    expect(changes).toBe(2);
-  });
-
-  it("ends shortly after focus leaves the typing surface", () => {
-    const time = fakeClock();
-    const activity = createTypingActivity(time.clock);
-    activity.keystroke();
-    activity.leftSurface();
-    time.advance(TYPING_BLUR_GRACE_MS);
-    expect(activity.isActive()).toBe(false);
-  });
-
-  it("follows an explicit session through pauses until it finishes", () => {
-    const time = fakeClock();
-    const activity = createTypingActivity(time.clock);
-    activity.report("running");
-    activity.leftSurface();
-    time.advance(TYPING_IDLE_MS * 3);
-    expect(activity.isActive()).toBe(true);
-    activity.report("paused");
-    expect(activity.isActive()).toBe(true);
-    activity.report("finished");
-    expect(activity.isActive()).toBe(false);
-  });
-});
-
-describe("typing activity tracking installation", () => {
-  it("keeps document listeners until the last installer releases", () => {
-    const added: string[] = [];
-    const removed: string[] = [];
-    const target = {
-      addEventListener: (type: string) => added.push(type),
-      removeEventListener: (type: string) => removed.push(type),
-    } as unknown as Document;
-    const first = installTypingActivityTracking(target);
-    const second = installTypingActivityTracking(target);
-    expect(added).toEqual(["keydown", "beforeinput", "focusout"]);
-    first();
-    first();
-    expect(removed).toEqual([]);
-    second();
-    expect(removed).toEqual(["keydown", "beforeinput", "focusout"]);
   });
 });
 
