@@ -43,8 +43,8 @@ export class WordStack implements SkillGame {
   });
   private heat = new Backdrop((ctx, w, h) => {
     const heat = ctx.createRadialGradient(w / 2, h + 40, 20, w / 2, h + 40, h * 0.7);
-    heat.addColorStop(0, `rgba(255,138,42,${HEAT_PEAK})`);
-    heat.addColorStop(1, 'rgba(255,138,42,0)');
+    heat.addColorStop(0, `rgba(56,189,248,${HEAT_PEAK})`);
+    heat.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = heat;
     ctx.fillRect(0, 0, w, h);
   });
@@ -198,7 +198,7 @@ export class WordStack implements SkillGame {
     const color = this.colorFor(block.word);
     const fx = this.ctx.fx;
     fx.burst(cx, cy, 22, [color, '#fff2d6', PALETTE.amber], 260, { kind: 'shard', gravity: 520, drag: 0.8, size: 4, life: 1.1 });
-    fx.burst(cx, cy, 16, [PALETTE.orange, PALETTE.amber], 200, { life: 0.8, gravity: -60 });
+    fx.burst(cx, cy, 16, [PALETTE.accent, PALETTE.amber], 200, { life: 0.8, gravity: -60 });
     fx.ring(cx, cy, 60 * this.scale, color, 2);
     fx.shake(2.5, 0.15);
     this.ctx.audio.shatter();
@@ -244,7 +244,7 @@ export class WordStack implements SkillGame {
   resultLine(): string { return `Cleared ${this.cleared} blocks · level ${this.level}`; }
 
   private colorFor(word: string): string {
-    return word.length >= 8 ? PALETTE.orange : word.length >= 6 ? PALETTE.amber : word.length >= 4 ? PALETTE.teal : PALETTE.steel;
+    return word.length >= 8 ? PALETTE.accent : word.length >= 6 ? PALETTE.amber : word.length >= 4 ? PALETTE.teal : PALETTE.steel;
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -281,7 +281,7 @@ export class WordStack implements SkillGame {
     // Floor
     ctx.fillStyle = '#24201B';
     ctx.fillRect(board.x - 8, this.floorY, board.width + 16, 4);
-    ctx.fillStyle = 'rgba(255,138,42,0.45)';
+    ctx.fillStyle = 'rgba(56,189,248,0.45)';
     ctx.fillRect(board.x - 8, this.floorY, board.width + 16, 1);
     for (const stack of this.stacks) for (const block of stack) this.drawBlock(ctx, block);
     for (const block of this.falling) this.drawBlock(ctx, block);
@@ -297,10 +297,10 @@ export class WordStack implements SkillGame {
     roundRect(ctx, bx - 14 * s, by - fontSize * 0.8, textWidth + 28 * s, fontSize * 1.4, 6);
     ctx.fillStyle = 'rgba(11,12,14,0.9)';
     ctx.fill();
-    ctx.strokeStyle = this.bufferShake > 0 ? PALETTE.red : 'rgba(255,138,42,0.5)';
+    ctx.strokeStyle = this.bufferShake > 0 ? PALETTE.red : 'rgba(56,189,248,0.5)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = PALETTE.orange;
+    ctx.fillStyle = PALETTE.accent;
     ctx.textAlign = 'left';
     ctx.fillText(this.buffer, bx, by + fontSize * 0.32);
     const caretX = bx + ctx.measureText(this.buffer).width + 2;
@@ -333,7 +333,7 @@ export class WordStack implements SkillGame {
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.lineWidth = matched ? 1.8 : 1;
-    ctx.strokeStyle = matched ? PALETTE.orange : 'rgba(242,237,228,0.1)';
+    ctx.strokeStyle = matched ? PALETTE.accent : 'rgba(242,237,228,0.1)';
     ctx.stroke();
     ctx.fillStyle = color;
     ctx.fillRect(x + 1, y + 3, 3, bh - 6);
@@ -346,7 +346,7 @@ export class WordStack implements SkillGame {
     const tx = x + (bw - total) / 2 + 2;
     const ty = y + bh / 2 + fontSize * 0.34;
     if (matched) {
-      ctx.fillStyle = PALETTE.orange;
+      ctx.fillStyle = PALETTE.accent;
       ctx.fillText(this.buffer, tx, ty);
       ctx.fillStyle = '#fff';
       ctx.fillText(block.word.slice(this.buffer.length), tx + ctx.measureText(this.buffer).width, ty);

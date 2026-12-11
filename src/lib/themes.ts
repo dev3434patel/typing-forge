@@ -1,4 +1,4 @@
-/** Forge Signal: soot and steel surfaces, molten accent, coolant cyan secondary. */
+/** Forge Signal: soot and steel surfaces, sky blue accent, coolant cyan secondary. */
 export const baseDark = {
   background: "#0B0C0E",
   surface: "#131519",
@@ -9,12 +9,12 @@ export const baseDark = {
   text: "#F2EDE4",
   secondary: "#C9C1B4",
   muted: "#A39B8E",
-  accent: "#FF8A2A",
+  accent: "#38BDF8",
   // Coolant cyan is the secondary accent; accent2Text is its small-text tint.
   accent2: "#3FE0D0",
   accent2Text: "#6DEADE",
-  accentHover: "#FFA552",
-  accentInk: "#140800",
+  accentHover: "#7DD3FC",
+  accentInk: "#04121C",
   correct: "#F2EDE4",
   error: "#FF6B6B",
   errorSurface: "#2A1214",
@@ -45,10 +45,10 @@ const lightColors: ThemeColors = {
   text: "#121A26",
   secondary: "#4F5D70",
   muted: "#5B687A",
-  accent: "#A64B00",
+  accent: "#0369A1",
   accent2: "#00756B",
   accent2Text: "#00675E",
-  accentHover: "#7F3900",
+  accentHover: "#075985",
   accentInk: "#FFFFFF",
   correct: "#202B3C",
   error: "#B42336",

@@ -46,7 +46,7 @@ export class GhostSprint implements SkillGame {
     this.resize(ctx.width, ctx.height);
     const bestWpm = ctx.best?.wpm ?? 0;
     const base = bestWpm > 0 ? bestWpm : 40;
-    this.you = { name: 'You', color: PALETTE.orange, chars: 0, ghost: false, you: true, wpm: 0 };
+    this.you = { name: 'You', color: PALETTE.accent, chars: 0, ghost: false, you: true, wpm: 0 };
     this.ghost = ctx.best?.timeline?.length ? { name: `Best · ${bestWpm} wpm`, color: PALETTE.teal, chars: 0, ghost: true, you: false, wpm: bestWpm } : null;
     const pacer = Math.max(20, Math.round(base * 0.88));
     const rival = Math.round(base * 1.1 + 3);
@@ -180,7 +180,7 @@ export class GhostSprint implements SkillGame {
     // Track
     ctx.fillStyle = '#121419';
     ctx.fillRect(0, trackTop - 12, w, trackBottom - trackTop + 24);
-    ctx.fillStyle = 'rgba(255,138,42,0.5)';
+    ctx.fillStyle = 'rgba(56,189,248,0.5)';
     ctx.fillRect(0, trackTop - 12, w, 2);
     ctx.fillRect(0, trackBottom + 10, w, 2);
     ctx.save();
@@ -270,7 +270,7 @@ export class GhostSprint implements SkillGame {
     const height = laneHeight * 0.5;
     // Motion lines
     if (racer.you && this.speedTrail > 0.1) {
-      ctx.strokeStyle = `rgba(255,138,42,${0.35 * this.speedTrail})`;
+      ctx.strokeStyle = `rgba(56,189,248,${0.35 * this.speedTrail})`;
       ctx.lineWidth = 2;
       for (let index = 0; index < 4; index++) {
         const offset = (index - 1.5) * height * 0.35;

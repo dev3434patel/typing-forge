@@ -130,7 +130,7 @@ export const PALETTE = {
   text: '#F2EDE4',
   dim: '#A39B8E',
   faint: 'rgba(242,237,228,0.35)',
-  orange: '#FF8A2A',
+  accent: '#38BDF8',
   amber: '#FFC15E',
   teal: '#3FE0D0',
   red: '#FF5C5C',

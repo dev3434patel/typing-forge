@@ -53,8 +53,8 @@ export class HighWire implements SkillGame {
   });
   private fog = new Backdrop((ctx, w, h) => {
     const fog = ctx.createLinearGradient(0, 0, 0, h);
-    fog.addColorStop(0, 'rgba(255,138,42,0)');
-    fog.addColorStop(1, 'rgba(255,138,42,0.12)');
+    fog.addColorStop(0, 'rgba(56,189,248,0)');
+    fog.addColorStop(1, 'rgba(56,189,248,0.12)');
     ctx.fillStyle = fog;
     ctx.fillRect(0, 0, w, h);
   });
@@ -342,13 +342,13 @@ export class HighWire implements SkillGame {
     ctx.save();
     ctx.translate(0, -44 * s);
     ctx.rotate(-this.angle * 0.6 + (this.falling ? this.time * 8 : 0));
-    ctx.strokeStyle = PALETTE.orange;
+    ctx.strokeStyle = PALETTE.accent;
     ctx.lineWidth = 2.5 * s;
     ctx.beginPath();
     ctx.moveTo(-64 * s, 6 * s);
     ctx.quadraticCurveTo(0, -4 * s, 64 * s, 6 * s);
     ctx.stroke();
-    ctx.fillStyle = PALETTE.orange;
+    ctx.fillStyle = PALETTE.accent;
     ctx.fillRect(-66 * s, 4 * s, 5 * s, 5 * s);
     ctx.fillRect(61 * s, 4 * s, 5 * s, 5 * s);
     ctx.restore();

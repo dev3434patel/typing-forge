@@ -53,8 +53,8 @@ export class SkyStrike implements SkillGame {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
     const glow = ctx.createRadialGradient(w / 2, h * 1.05, 10, w / 2, h * 1.05, h * 0.75);
-    glow.addColorStop(0, 'rgba(255,138,42,0.16)');
-    glow.addColorStop(1, 'rgba(255,138,42,0)');
+    glow.addColorStop(0, 'rgba(56,189,248,0.16)');
+    glow.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
   });
@@ -233,7 +233,7 @@ export class SkyStrike implements SkillGame {
     const push = enemy.kind === 'carrier' ? 2 : 9;
     enemy.y -= push * this.scale;
     enemy.vy *= 0.6;
-    this.ctx.fx.burst(enemy.x, enemy.y, 6, [PALETTE.amber, PALETTE.orange, '#fff'], 220, { life: 0.3, spread: 1.6, direction: Math.atan2(bolt.y - bolt.py, bolt.x - bolt.px) + Math.PI });
+    this.ctx.fx.burst(enemy.x, enemy.y, 6, [PALETTE.amber, PALETTE.accent, '#fff'], 220, { life: 0.3, spread: 1.6, direction: Math.atan2(bolt.y - bolt.py, bolt.x - bolt.px) + Math.PI });
     this.ctx.audio.hit();
     if (enemy.doomed && enemy.landed >= enemy.word.length) this.explode(enemy, true);
   }
@@ -241,7 +241,7 @@ export class SkyStrike implements SkillGame {
   private explode(enemy: Enemy, scored: boolean): void {
     const fx = this.ctx.fx;
     const size = enemy.kind === 'carrier' ? 2.6 : enemy.kind === 'heavy' ? 1.6 : enemy.kind === 'mini' ? 0.7 : 1;
-    fx.burst(enemy.x, enemy.y, Math.round(26 * size), [PALETTE.orange, PALETTE.amber, '#fff2d6', PALETTE.red], 320 * Math.sqrt(size), { life: 0.9 });
+    fx.burst(enemy.x, enemy.y, Math.round(26 * size), [PALETTE.accent, PALETTE.amber, '#fff2d6', PALETTE.red], 320 * Math.sqrt(size), { life: 0.9 });
     fx.burst(enemy.x, enemy.y, Math.round(10 * size), [PALETTE.steel, '#5b6270'], 180, { kind: 'shard', gravity: 160, drag: 1.2, size: 3.2, life: 1.2 });
     fx.burst(enemy.x, enemy.y, Math.round(8 * size), ['#fff'], 90, { kind: 'dot', life: 0.4, size: 3 });
     fx.ring(enemy.x, enemy.y, 70 * size * this.scale, PALETTE.amber, 3);
@@ -269,7 +269,7 @@ export class SkyStrike implements SkillGame {
     this.ctx.fx.ring(this.shipX, this.shipY, 120 * this.scale, PALETTE.red, 4);
     this.ctx.audio.damage();
     if (this.shields <= 0) {
-      this.ctx.fx.burst(this.shipX, this.shipY, 60, [PALETTE.orange, PALETTE.teal, '#fff'], 380, { life: 1.3 });
+      this.ctx.fx.burst(this.shipX, this.shipY, 60, [PALETTE.accent, PALETTE.teal, '#fff'], 380, { life: 1.3 });
       this.deathTimer = 1.4;
       this.target = null;
       this.ctx.audio.over();
@@ -496,7 +496,7 @@ export class SkyStrike implements SkillGame {
     ctx.fillStyle = this.shipFlash > 0 ? `rgba(255,92,92,${0.35 + this.shipFlash * 0.5})` : '#1B1D22';
     ctx.fill();
     ctx.lineWidth = 1.8 * s;
-    ctx.strokeStyle = PALETTE.orange;
+    ctx.strokeStyle = PALETTE.accent;
     ctx.stroke();
     ctx.fillStyle = PALETTE.amber;
     ctx.beginPath();
@@ -516,7 +516,7 @@ export class SkyStrike implements SkillGame {
     ctx.translate(enemy.x, enemy.y);
     ctx.rotate(angle);
     ctx.lineWidth = (enemy.kind === 'carrier' ? 2.2 : 1.6) * s;
-    ctx.strokeStyle = enemy.flash > 0 ? '#fff' : targeted || enemy.doomed ? PALETTE.orange : PALETTE.steel;
+    ctx.strokeStyle = enemy.flash > 0 ? '#fff' : targeted || enemy.doomed ? PALETTE.accent : PALETTE.steel;
     ctx.fillStyle = enemy.flash > 0 ? `rgba(255,255,255,${enemy.flash * 0.6})` : '#15171C';
     ctx.beginPath();
     if (enemy.kind === 'drone') {
@@ -552,7 +552,7 @@ export class SkyStrike implements SkillGame {
     ctx.stroke();
     // Core light
     const core = enemy.kind === 'carrier' ? 7 : enemy.kind === 'heavy' ? 4.5 : 2.6;
-    ctx.fillStyle = targeted ? PALETTE.orange : 'rgba(255,92,92,0.9)';
+    ctx.fillStyle = targeted ? PALETTE.accent : 'rgba(255,92,92,0.9)';
     ctx.beginPath();
     ctx.arc(0, enemy.kind === 'drone' ? size * 0.15 : 0, core * s, 0, Math.PI * 2);
     ctx.fill();
@@ -581,18 +581,18 @@ export class SkyStrike implements SkillGame {
     ctx.fillStyle = targeted ? 'rgba(20,14,8,0.94)' : 'rgba(11,12,14,0.82)';
     ctx.fill();
     ctx.lineWidth = targeted ? 1.5 : 1;
-    ctx.strokeStyle = targeted ? PALETTE.orange : 'rgba(242,237,228,0.12)';
+    ctx.strokeStyle = targeted ? PALETTE.accent : 'rgba(242,237,228,0.12)';
     ctx.stroke();
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
     if (targeted && typed) {
-      ctx.fillStyle = 'rgba(255,138,42,0.55)';
+      ctx.fillStyle = 'rgba(56,189,248,0.55)';
       ctx.fillText(typed, x, y + fontSize * 0.3);
     }
     ctx.fillStyle = targeted ? '#FFFFFF' : enemy.doomed ? PALETTE.dim : PALETTE.text;
     ctx.fillText(remaining, x + typedWidth, y + fontSize * 0.3);
     if (targeted) {
-      ctx.fillStyle = PALETTE.orange;
+      ctx.fillStyle = PALETTE.accent;
       const charWidth = ctx.measureText(remaining[0]).width;
       ctx.fillRect(x + typedWidth, y + fontSize * 0.42, charWidth, 2);
     }
