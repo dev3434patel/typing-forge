@@ -83,9 +83,17 @@ self.addEventListener("install", (event) => {
       if (BUILD_ID.startsWith("__") || PRECACHE_PATHS.length < 3)
         throw new Error("Offline build manifest is missing.");
       const cache = await caches.open(CACHE_NAME);
+      // Content-hashed /assets/ files can reuse the copy the page just
+      // downloaded (their name changes when their bytes do), so a new visitor
+      // does not fetch the same JavaScript twice. Everything else is reloaded.
+      const hashedAsset = appPath("/assets/");
       await cache.addAll(
         PRECACHE_PATHS.map(
-          (path) => new Request(path, { cache: "reload", credentials: "omit" }),
+          (path) =>
+            new Request(path, {
+              cache: path.startsWith(hashedAsset) ? "default" : "reload",
+              credentials: "omit",
+            }),
         ),
       );
       // An update waits for an explicit user action or for all old tabs to close.

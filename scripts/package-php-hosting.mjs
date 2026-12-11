@@ -25,6 +25,11 @@ for (const source of ['src', 'bin', 'public', 'resources', 'migrations', 'bootst
 }
 await writeFile(path.join(output, 'public_html/api/index.php'), `<?php\ndeclare(strict_types=1);\nrequire dirname(__DIR__, 2).'/sparowtype-private/public/index.php';\n`);
 await cp(path.join(root, 'backend/public/.htaccess'), path.join(output, 'public_html/api/.htaccess'));
+// Content-hashed build files never change under the same name: let browsers keep them.
+await writeFile(path.join(output, 'public_html/assets/.htaccess'), `<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>
+`);
 await writeFile(path.join(output, 'public_html/.htaccess'), `Options -Indexes
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
