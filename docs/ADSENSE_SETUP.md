@@ -18,9 +18,8 @@ ad-free site with no ad code at all.
 
 Rules the code enforces for you:
 
-- **Ads leave the page while you type.** As soon as a key reaches the typing test, a lesson
-  or a game, every rail is removed from the page. They come back when the test finishes
-  (or after 20 seconds without typing in free practice). Ads are *removed*, never hidden
+- **Rails stay on screen while you type.** They sit in the far side gutters, well away
+  from the passage and keyboard, so they keep earning during a test. Ads are never hidden
   with CSS: AdSense forbids hiding ad units (`display:none`).
 - **No ads where accidental clicks are likely:** none inside games (`/games/<id>`), race and
   Arena rooms, Ranked, Classroom, Keyboard Lab, sign-in or the offline page. On typing pages
@@ -182,14 +181,14 @@ The masterarc.com screenshots show Google **Auto ads** overlay formats: the coll
 **side rails** and the **bottom anchor** with the ⌃/⌄ handle. They look great on a blog,
 but on a typing app they have two problems:
 
-1. **They cannot be removed while someone types.** Auto ads are controlled by Google, not
-   by the app, and hiding them yourself breaks AdSense policy. The anchor would sit over
-   the bottom of the screen during every test.
+1. **The app can't control where they land.** Auto ads are placed by Google, and hiding
+   them yourself breaks AdSense policy. The anchor would sit over the bottom of the
+   screen, next to the keyboard, during every test.
 2. **They float over content**, including the on-screen keyboard on smaller screens.
    That is exactly the accidental-click risk that gets accounts limited.
 
-SparowType's manual rails give you the same left/right look while staying off-screen
-during typing. Recommended settings in AdSense > **Ads** > **By site** > your site > ✏️:
+SparowType's manual rails give you the same left/right look while staying clear of the
+typing area. Recommended settings in AdSense > **Ads** > **By site** > your site > ✏️:
 
 - **Auto ads: off** (recommended), or
 - if you want extra inventory: Auto ads **on**, but under **Overlay formats** switch
@@ -199,13 +198,13 @@ during typing. Recommended settings in AdSense > **Ads** > **By site** > your si
   exclusions only apply to the page that was first loaded; in-app navigation is not
   re-checked, which is another reason to prefer Auto ads off.
 
-If you still decide to enable the anchor, do it knowing it stays visible while typing.
+If you still decide to enable the anchor, do it knowing it sits beside the keyboard.
 
 ## Step 9. Check it is working
 
 1. Visit the live site on a wide desktop window (1600 px or wider). Rails appear in the
-   side gutters after a moment. Start typing: they disappear. Finish the test: they
-   come back and a unit appears under the result.
+   side gutters after a moment and stay there while you type. Finish the test: a unit
+   appears under the result.
 2. Visit `/about` on a phone: one unit between sections, one above the footer.
 3. Open a game: no ads at all.
 4. Browser DevTools console should show no "Content Security Policy" errors. The app's
@@ -233,6 +232,6 @@ If you still decide to enable the anchor, do it knowing it stays visible while t
 - Certified CMP requirement: <https://support.google.com/adsense/answer/13554116>
 - AdSense and Content Security Policy: <https://support.google.com/adsense/answer/16283098>
 
-Code: `src/lib/ads/` (config, placement policy, typing detection, loader),
+Code: `src/lib/ads/` (config, placement policy, loader),
 `src/components/ads/` (slots, rails, consent link), `build/ads-config.mjs` and
 `build/ads-plugin.ts` (ads.txt, verification tag, CSP).

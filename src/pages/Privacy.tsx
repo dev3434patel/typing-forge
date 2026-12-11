@@ -34,8 +34,8 @@ function AdvertisingSection() {
         </p>
         <p>
           SparowType does not send your typed text, passages or keystroke evidence to Google. Google’s ad
-          code runs in the page, and Google may read public page content to choose relevant ads. Ads are
-          removed while you type and never appear inside games, races or sign-in.
+          code runs in the page, and Google may read public page content to choose relevant ads. Ads stay
+          clear of the typing area and never appear inside games, races or sign-in.
         </p>
         <PrivacyChoicesLink className={`${external} min-h-11 inline-flex items-center`} />
       </div>
