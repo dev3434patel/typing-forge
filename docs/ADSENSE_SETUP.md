@@ -150,13 +150,19 @@ another ad or analytics vendor later, add it to that section.
 
 In AdSense > **Ads** > **By ad unit** > **Display ads**, create one unit per placement:
 
-| Name it | Ad size | Then set |
-|---|---|---|
-| `sparow-rail-left` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_LEFT` |
-| `sparow-rail-right` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_RIGHT` |
-| `sparow-in-content` | **Responsive** | `VITE_ADSENSE_SLOT_IN_CONTENT` |
-| `sparow-results` | **Responsive** | `VITE_ADSENSE_SLOT_RESULTS` |
-| `sparow-footer` | **Responsive** | `VITE_ADSENSE_SLOT_FOOTER` |
+| Name it | Ad size | Then set | SparowType's unit (built in) |
+|---|---|---|---|
+| `sparow-rail-left` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_LEFT` | `4939478127` |
+| `sparow-rail-right` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_RIGHT` | `4043977669` |
+| `sparow-in-content` | **Responsive** | `VITE_ADSENSE_SLOT_IN_CONTENT` | `1999609118` |
+| `sparow-results` | **Responsive** | `VITE_ADSENSE_SLOT_RESULTS` | `7834389722` |
+| `sparow-footer` | **Responsive** | `VITE_ADSENSE_SLOT_FOOTER` | `1681538207` |
+
+SparowType's own units were created on 10 Dec 2026 and are built in as defaults
+(`build/ads-config.mjs`), so no environment variables are needed for darvikstore.in.
+A set variable overrides its default, and setting one to an empty value turns that
+placement off. A build with a different `VITE_ADSENSE_CLIENT` gets none of these IDs and
+needs its own.
 
 After creating each unit, AdSense shows code containing `data-ad-slot="1234567890"`.
 Copy only that number into the matching variable. You do **not** paste Google's code

@@ -6,7 +6,7 @@ import { keyboardWorkerPlugin } from "./build/keyboard-worker-plugin";
 import { openingCriticalPlugin } from "./build/opening-critical-plugin";
 import { resolveDeploymentConfig } from "./build/deployment-config.mjs";
 import { adsPlugin } from "./build/ads-plugin";
-import { adsenseClient, HEADER_CSP } from "./build/ads-config.mjs";
+import { adsenseClient, adsenseSlots, HEADER_CSP } from "./build/ads-config.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -33,6 +33,12 @@ export default defineConfig(({ mode }) => {
       __SPAROWTYPE_ADS__: JSON.stringify(Boolean(adsenseClient(environment))),
       // The browser config reads the same resolved ID (env value or the default).
       "import.meta.env.VITE_ADSENSE_CLIENT": JSON.stringify(adsenseClient(environment)),
+      ...Object.fromEntries(
+        Object.entries(adsenseSlots(environment)).map(([name, slot]) => [
+          `import.meta.env.${name}`,
+          JSON.stringify(slot),
+        ]),
+      ),
     },
     preview: {
       proxy,
