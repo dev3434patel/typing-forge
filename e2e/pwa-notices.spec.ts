@@ -37,13 +37,13 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("dismissing installation does not hide a later app update or offline information", async ({ page }) => {
+test("an install offer shows no banner, but app updates and offline information still do", async ({ page }) => {
   await page.goto("/offline", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Public download: preparing", { exact: false })).toBeVisible();
   const availability = page.getByRole("complementary", { name: "App availability", exact: true });
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-install-offer")));
-  await expect(availability.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
-  await availability.getByRole("button", { name: "Dismiss installation suggestion", exact: true }).click();
+  // Installing stays available on the offline page itself, never as a site-wide banner.
+  await expect(page.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
   await expect(availability).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
   await expect(availability.getByRole("button", { name: "Reload to update", exact: true })).toBeVisible();
@@ -56,7 +56,7 @@ test("dismissing installation does not hide a later app update or offline inform
   await expect(availability.getByRole("link", { name: "Offline information", exact: true })).toBeVisible();
 });
 
-test("update dismissal does not dismiss installation or a subsequent update", async ({ page }) => {
+test("update dismissal does not dismiss a subsequent update", async ({ page }) => {
   await page.goto("/offline", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Public download: preparing", { exact: false })).toBeVisible();
   const availability = page.getByRole("complementary", { name: "App availability", exact: true });
@@ -66,7 +66,7 @@ test("update dismissal does not dismiss installation or a subsequent update", as
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-cleared")));
   await expect(page.getByRole("button", { name: "Reload to apply update", exact: true })).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-install-offer")));
-  await expect(availability.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
+  await expect(availability).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
   await expect(availability.getByRole("button", { name: "Reload to update", exact: true })).toBeVisible();
 });

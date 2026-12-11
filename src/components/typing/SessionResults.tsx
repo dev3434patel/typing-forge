@@ -177,9 +177,9 @@ export function SessionResults({
   };
   const grid = [
     [
-      "Correct-character WPM",
+      "Correct WPM",
       m.correctCharacterWpm,
-      "Correct retained characters ÷ 5 ÷ elapsed minutes. Word-credit WPM remains the comparable headline metric.",
+      "Correct-character WPM: correct retained characters ÷ 5 ÷ elapsed minutes. Word-credit WPM remains the comparable headline metric.",
     ],
     ["Raw WPM", m.rawWpm, "Retained characters ÷ 5 ÷ elapsed minutes."],
     [
@@ -453,10 +453,11 @@ export function SessionResults({
           </p>
         )}
       </section>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {/* Labels never wrap; the grid puts all seven on one row on desktop (see .result-metrics). */}
+      <div className="result-metrics">
         {grid.map(([label, value, formula]) => (
-          <div className="stat-card min-w-0 !p-4" key={label}>
-            <p className="stat-label">{label}</p>
+          <div className="stat-card min-w-0 !p-4 lg:!p-3" key={label}>
+            <p className="stat-label truncate !tracking-normal" title={label}>{label}</p>
             <p className="font-mono text-2xl mt-3 break-words">
               {label === "Final accuracy"
                 ? value === null
@@ -465,7 +466,7 @@ export function SessionResults({
                       allCorrect:
                         m.incorrect === 0 && m.extra === 0 && m.missed === 0,
                     }).replace(/%$/, "")
-                : label === "Correct-character WPM" || label === "Raw WPM"
+                : label === "Correct WPM" || label === "Raw WPM"
                   ? formatWpmDisplay(value, result.elapsedMs, 0)
                   : display(value, label === "Duration" ? 1 : 0)}
               {["Consistency", "Final accuracy"].includes(label) &&
@@ -478,7 +479,7 @@ export function SessionResults({
               )}
             </p>
             <details className="text-xs text-muted-foreground mt-3">
-              <summary className="cursor-pointer">How it’s measured</summary>
+              <summary className="cursor-pointer whitespace-nowrap">How it’s measured</summary>
               <p className="mt-2 leading-relaxed">{formula}</p>
             </details>
           </div>
