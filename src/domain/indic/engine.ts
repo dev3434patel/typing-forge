@@ -1,0 +1,223 @@
+import type { IndicLayout, KeyStroke } from './types';
+
+/**
+ * Indic input engine: turns physical keystrokes (KeyboardEvent.code) into Unicode text for one
+ * layout, independent of the operating system's keyboard settings.
+ *
+ * Pure and deterministic: every method returns a new state, so tests can replay keystrokes.
+ */
+
+const HALANT = '\u094D';
+const SHORT_I = '\u093F';
+const REPH = '\u0930\u094D';
+const RAKAR = '\u094D\u0930';
+const NUKTA = '\u093C';
+
+/** Devanagari consonants, including precomposed nukta letters. */
+export function isDevanagariConsonant(char: string | undefined): boolean {
+  if (!char) return false;
+  const point = char.codePointAt(0) ?? 0;
+  return (point >= 0x0915 && point <= 0x0939) || (point >= 0x0958 && point <= 0x095f);
+}
+
+/** Dependent signs that sit on a syllable: nukta, matras, candrabindu, anusvara, visarga. */
+function isSyllableSign(char: string | undefined): boolean {
+  if (!char) return false;
+  const point = char.codePointAt(0) ?? 0;
+  return point === 0x093c || (point >= 0x093e && point <= 0x094c) || (point >= 0x0901 && point <= 0x0903) || point === 0x0962 || point === 0x0963;
+}
+
+export interface EngineState {
+  /** Finished text, in Unicode logical order. */
+  text: string;
+  /**
+   * Typewriter layouts: a short-i typed before its consonant waits here, and the consonant or
+   * conjunct being typed after it collects in `cluster` until it is complete.
+   */
+  pendingShortI: boolean;
+  cluster: string;
+  /** True right after a waiting short-i was placed, so a following rakar or nukta can slot in before it. */
+  shortIJustPlaced: boolean;
+  /** Physical key presses that produced or changed text (backspace included). */
+  keyDepressions: number;
+}
+
+export const emptyState = (): EngineState => ({ text: '', pendingShortI: false, cluster: '', shortIJustPlaced: false, keyDepressions: 0 });
+
+/** Key spec used in layout maps: "Shift+AltGr+KeyA". */
+export function keySpec(stroke: KeyStroke): string {
+  return `${stroke.shift ? 'Shift+' : ''}${stroke.altGraph ? 'AltGr+' : ''}${stroke.code}`;
+}
+
+/** Text as it should look on screen while typing (a waiting short-i shows before its cluster). */
+export function displayText(state: EngineState): string {
+  return state.pendingShortI ? state.text + SHORT_I + state.cluster : state.text;
+}
+
+/** Text in Unicode logical order, used for scoring. A waiting short-i is placed after its cluster. */
+export function committedText(state: EngineState): string {
+  if (!state.pendingShortI) return state.text;
+  const hasConsonant = [...state.cluster].some(isDevanagariConsonant);
+  return hasConsonant ? state.text + state.cluster + SHORT_I : state.text + SHORT_I + state.cluster;
+}
+
+function applyContext(layout: IndicLayout, text: string, spec: string): string | null {
+  // Longest context first, so "क्‍" + ा wins over a shorter match.
+  let best: { context: string; output: string } | null = null;
+  for (const rule of layout.contextRules) {
+    if (rule.key !== spec || !text.endsWith(rule.context)) continue;
+    if (!best || rule.context.length > best.context.length) best = rule;
+  }
+  return best ? text.slice(0, text.length - best.context.length) + best.output : null;
+}
+
+/** Index where the syllable at the end of `text` starts (its first consonant), or -1. */
+function syllableStart(text: string): number {
+  const chars = [...text];
+  let index = chars.length - 1;
+  while (index >= 0 && isSyllableSign(chars[index])) index -= 1;
+  if (index < 0 || !isDevanagariConsonant(chars[index])) return -1;
+  // Walk back over conjunct members: consonant + halant + consonant ...
+  while (index >= 2 && chars[index - 1] === HALANT && isDevanagariConsonant(chars[index - 2])) index -= 2;
+  return chars.slice(0, index).join('').length;
+}
+
+/** True when `cluster` holds a consonant and does not end in a halant (the conjunct is complete). */
+function clusterComplete(cluster: string): boolean {
+  const chars = [...cluster];
+  const last = chars[chars.length - 1];
+  if (!chars.some(isDevanagariConsonant)) return false;
+  if (last === HALANT || last === '\u200D') return false;
+  return isDevanagariConsonant(last) || last === NUKTA;
+}
+
+/** Output starts a consonant cluster (a consonant or a half form). */
+function startsCluster(output: string): boolean {
+  return isDevanagariConsonant([...output][0]);
+}
+
+export interface PressResult {
+  state: EngineState;
+  /** False when the key has no meaning in this layout (the press is ignored). */
+  accepted: boolean;
+}
+
+/** Applies one key press. Unknown keys are ignored and leave the state unchanged. */
+export function press(layout: IndicLayout, state: EngineState, stroke: KeyStroke): PressResult {
+  const spec = keySpec(stroke);
+  const output = layout.keymap[spec];
+  const typewriter = layout.typewriter;
+  if (output === undefined) return { state, accepted: false };
+  const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1 };
+
+  if (!typewriter) {
+    next.text = applyContext(layout, state.text, spec) ?? state.text + output;
+    next.shortIJustPlaced = false;
+    return { state: next, accepted: true };
+  }
+
+  // Typewriter layouts (Remington GAIL, Kruti Dev keystrokes).
+  if (state.pendingShortI) {
+    if (output === SHORT_I) {
+      // A second short-i: give up on the first, keep it where it was typed.
+      next.text = state.text + SHORT_I + state.cluster;
+      next.cluster = '';
+      return { state: next, accepted: true };
+    }
+    const contextual = applyContext(layout, state.cluster, spec);
+    const grown = contextual ?? (state.cluster === '' && !startsCluster(output) ? null : state.cluster + output);
+    if (grown === null) {
+      // Not a consonant: the short-i stays where it was typed (it will show as a stray matra).
+      next.text = state.text + SHORT_I + output;
+      next.pendingShortI = false;
+      next.cluster = '';
+      next.shortIJustPlaced = false;
+      return { state: next, accepted: true };
+    }
+    if (clusterComplete(grown)) {
+      next.text = state.text + grown + SHORT_I;
+      next.pendingShortI = false;
+      next.cluster = '';
+      next.shortIJustPlaced = true;
+      return { state: next, accepted: true };
+    }
+    next.cluster = grown;
+    return { state: next, accepted: true };
+  }
+
+  if (typewriter.preBaseShortI && output === SHORT_I) {
+    next.pendingShortI = true;
+    next.cluster = '';
+    next.shortIJustPlaced = false;
+    return { state: next, accepted: true };
+  }
+
+  // Rakar or nukta typed right after a consonant whose short-i was just placed: slot in before the matra.
+  if (state.shortIJustPlaced && state.text.endsWith(SHORT_I)) {
+    const base = state.text.slice(0, -SHORT_I.length);
+    if (output === RAKAR) {
+      next.text = base + RAKAR + SHORT_I;
+      next.shortIJustPlaced = true;
+      return { state: next, accepted: true };
+    }
+    const withNukta = applyContext(layout, base, spec);
+    if (withNukta !== null && spec === 'Backquote') {
+      next.text = withNukta + SHORT_I;
+      next.shortIJustPlaced = true;
+      return { state: next, accepted: true };
+    }
+  }
+
+  const contextual = applyContext(layout, state.text, spec);
+  if (contextual !== null) {
+    next.text = contextual;
+    next.shortIJustPlaced = false;
+    return { state: next, accepted: true };
+  }
+
+  if (typewriter.postTypedReph && spec === typewriter.rephKey && output === REPH) {
+    const start = syllableStart(state.text);
+    next.text = start >= 0 ? state.text.slice(0, start) + REPH + state.text.slice(start) : state.text + REPH;
+    next.shortIJustPlaced = false;
+    return { state: next, accepted: true };
+  }
+
+  next.text = state.text + output;
+  next.shortIJustPlaced = false;
+  return { state: next, accepted: true };
+}
+
+/** Backspace removes one Unicode code point, as Windows Indic input does. */
+export function backspace(state: EngineState): EngineState {
+  const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1, shortIJustPlaced: false };
+  if (state.pendingShortI) {
+    if (state.cluster) {
+      const chars = [...state.cluster];
+      chars.pop();
+      next.cluster = chars.join('');
+    } else {
+      next.pendingShortI = false;
+    }
+    return next;
+  }
+  const chars = [...state.text];
+  chars.pop();
+  next.text = chars.join('');
+  return next;
+}
+
+/** Replays a list of strokes; "Backspace" codes delete. Handy for tests and replays. */
+export function replay(layout: IndicLayout, strokes: readonly KeyStroke[], from: EngineState = emptyState()): EngineState {
+  let state = from;
+  for (const stroke of strokes) {
+    state = stroke.code === 'Backspace' ? backspace(state) : press(layout, state, stroke).state;
+  }
+  return state;
+}
+
+/** Parses a key-spec string such as "Shift+KeyA" back into a stroke. */
+export function parseSpec(spec: string): KeyStroke {
+  const parts = spec.split('+');
+  const code = parts[parts.length - 1];
+  return { code, shift: parts.includes('Shift'), altGraph: parts.includes('AltGr') };
+}
