@@ -31,6 +31,8 @@ description, JSON-LD and FAQ. Add new routes to `INDIC_ROUTES` (`src/components/
   matra (ि, key F) is typed before its consonant or conjunct and placed after it; the reph (र्, Shift+Z) is
   typed after its consonant or conjunct and placed before it. A half letter followed by A or K becomes the full
   letter.
+- A halant typed after a placed short-i reopens the conjunct (ि द ् ध → द्धि). A space or sign while a half
+  letter is waiting leaves the short-i where it was typed, as a typewriter would.
 - Backspace removes one code point, as Windows Indic input does.
 - Kruti Dev mode reuses the Remington keystrokes and shows Unicode. Kruti Dev font files are never shipped.
   Alt codes are not supported yet.
@@ -46,6 +48,9 @@ passage is not counted. Practice rules ignore a last word cut off by the timer.
 - Gross WPM = words typed ÷ minutes
 - KDPH = key depressions (backspace included) per hour
 - Error % = mistakes × 100 ÷ passage words reached
+
+Key-depression presets (SSC CHSL, SSC DEST) also apply the published error cut-off, so speed alone cannot
+pass: 7% for the typing test and 5% for DEST (unreserved; other categories have had 10% and 7%).
 
 ## Exam presets
 
