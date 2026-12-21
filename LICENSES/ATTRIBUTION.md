@@ -14,6 +14,8 @@ Inventory date:21 October2026. No competitor source/assets are redistributed by 
 | Inter font | Rasmus Andersson and contributors | Preserve [bundled notice](../public/fonts/inter-LICENSE.txt). |
 | JetBrains Mono font | JetBrains and contributors | Preserve [bundled notice](../public/fonts/jetbrains-mono-LICENSE.txt). |
 | Sora font | Sora contributors | Preserve [bundled notice](../public/fonts/sora-LICENSE.txt). |
+| src/domain/krutidev/tables.ts — Kruti Dev 010 ⇄ Unicode character tables | Cross-checked against legacy-fonts-to-unicode 1.0.0 (Osama Mumtaz), @bharattype/hindi-transliteration 1.0.1 (BharatType) and @kovapdf/krutidev-unicode 1.0.1 (KovaPDF) | MIT (legacy-fonts-to-unicode: MIT AND Apache-2.0). Tables re-typed by SparowType; no Kruti Dev or DevLys font file is distributed. |
+| Noto Sans Devanagari 400 (public/fonts/noto-sans-devanagari-devanagari-400-normal.woff2) | The Noto Project Authors | Preserve [bundled notice](../public/fonts/noto-sans-devanagari-LICENSE.txt) (SIL OFL 1.1). |
 | PHP Unicode grapheme tables | Unicode data; existing repository-generated tables | Preserve [Unicode license](../backend/UNICODE-LICENSE.txt). |
 | User-imported custom passage/font/theme | User-supplied; local only by default | Not relicensed by SparowType; never included in the distributed corpus. |
 
