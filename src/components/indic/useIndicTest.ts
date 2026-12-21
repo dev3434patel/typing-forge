@@ -127,12 +127,6 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (phase === 'finished') return;
-      if (startedAt.current !== null && performance.now() - startedAt.current >= durationMs) {
-        // Time is up between timer ticks: the key is not scored.
-        event.preventDefault();
-        finish();
-        return;
-      }
       const action = classifyKey({
         code: event.code,
         key: event.key,
@@ -145,6 +139,12 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
         mac: IS_MAC,
       });
       if (action.type === 'pass') return;
+      if (startedAt.current !== null && performance.now() - startedAt.current >= durationMs) {
+        // Time is up between timer ticks: the key is not scored.
+        event.preventDefault();
+        finish();
+        return;
+      }
       if (action.type === 'ime') {
         setNotice('An Indian-language keyboard is switched on in your computer. Switch the computer to English (US); SparowType types the layout for you.');
         return;
