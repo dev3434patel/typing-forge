@@ -77,14 +77,16 @@ export default function KrutidevConverter({ direction }: Props) {
 
   const deferredInput = useDeferredValue(input);
   const output = useMemo(() => convert(deferredInput, direction), [deferredInput, direction]);
-  const inputCounts = countText(input);
-  const outputCounts = countText(output);
+  // Everything below runs on the deferred input, so typing stays fast on very long text.
+  const inputCounts = useMemo(() => countText(deferredInput), [deferredInput]);
+  const outputCounts = useMemo(() => countText(output), [output]);
   const fromKruti = direction === "kruti-to-unicode";
   const inputLabel = fromKruti ? "Kruti Dev 010 text" : "Unicode Hindi (Mangal) text";
   const outputLabel = fromKruti ? "Unicode Hindi (Mangal)" : "Kruti Dev 010";
-  const detected = detectEncoding(input);
+  // A sample is enough to tell Kruti Dev from Unicode.
+  const detected = useMemo(() => detectEncoding(deferredInput.slice(0, 2000)), [deferredInput]);
   const looksReversed = (fromKruti && detected === "unicode") || (!fromKruti && detected === "kruti");
-  const report = fromKruti ? null : inspectUnicodeInput(deferredInput);
+  const report = useMemo(() => (fromKruti ? null : inspectUnicodeInput(deferredInput)), [fromKruti, deferredInput]);
   const krutiPaneMissingFont = fontInstalled === false;
 
   const swap = () => {
@@ -94,23 +96,29 @@ export default function KrutidevConverter({ direction }: Props) {
     navigate(ROUTE_FOR[next]);
   };
 
+  // Clear first, so the same message (a second "Copied.") is announced again by screen readers.
+  const announce = (message: string) => {
+    setStatus("");
+    window.setTimeout(() => setStatus(message), 60);
+  };
+
   const paste = async () => {
     try {
       const text = await navigator.clipboard.readText();
       setInput(text);
     } catch {
-      setStatus("Your browser blocked clipboard access. Press Ctrl+V in the box instead.");
+      announce("Your browser blocked clipboard access. Press Ctrl+V in the box instead.");
     }
   };
 
   const copy = async () => {
     if (!output) return;
     if (await copyText(output)) {
-      setStatus("Copied.");
+      announce("Copied.");
       return;
     }
     outputRef.current?.select();
-    setStatus("Selected. Press Ctrl+C to copy.");
+    announce("Selected. Press Ctrl+C to copy.");
   };
 
   const download = () => {
@@ -157,6 +165,7 @@ export default function KrutidevConverter({ direction }: Props) {
                 className="forge-input kd-pane mt-2"
                 data-encoding={fromKruti ? "kruti" : "unicode"}
                 data-font-missing={fromKruti && krutiPaneMissingFont ? "true" : undefined}
+                lang={fromKruti ? undefined : "hi"}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder={SAMPLE[direction]}
@@ -203,6 +212,7 @@ export default function KrutidevConverter({ direction }: Props) {
                 className="forge-input kd-pane mt-2"
                 data-encoding={fromKruti ? "unicode" : "kruti"}
                 data-font-missing={!fromKruti && krutiPaneMissingFont ? "true" : undefined}
+                lang={fromKruti ? "hi" : undefined}
                 value={output}
                 readOnly
                 spellCheck={false}
@@ -220,6 +230,7 @@ export default function KrutidevConverter({ direction }: Props) {
 
           <p className="mt-3 min-h-5 text-sm text-muted-foreground" role="status" aria-live="polite">{status}</p>
 
+          <div role="status" aria-live="polite">
           {looksReversed && (
             <p className="mt-2 rounded-md border border-border bg-secondary px-3 py-2 text-sm">
               {fromKruti ? "This looks like Unicode Hindi, not Kruti Dev." : "This looks like Kruti Dev (or English) text, not Unicode Hindi."}{" "}
@@ -242,6 +253,7 @@ export default function KrutidevConverter({ direction }: Props) {
               <span className="font-mono">{report.lossy.join(" ")}</span> become the closest Kruti Dev glyph and come back slightly different.
             </p>
           )}
+          </div>
 
           {krutiPaneMissingFont && (
             <p className="mt-2 text-sm text-muted-foreground">

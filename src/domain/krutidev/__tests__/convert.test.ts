@@ -174,3 +174,32 @@ describe('helpers', () => {
     expect(countText('  ')).toEqual({ characters: 2, words: 0 });
   });
 });
+
+describe('review fixes', () => {
+  it('ह्र converts without a doubled virama, with and without short i', () => {
+    for (const word of ['ह्रास', 'ह्रि', 'ह्रस्व']) {
+      const kruti = unicodeToKruti(word);
+      expect(krutiToUnicode(kruti), kruti).toBe(nfc(word));
+    }
+    expect(krutiToUnicode('\u00BAzkl')).toBe('ह्रास');
+  });
+
+  it('a nukta on a half-and-bar letter keeps the bar when ए or ऐ follows', () => {
+    for (const consonant of ['ख', 'घ', 'ण', 'थ', 'ध', 'भ', 'श']) {
+      for (const sign of ['े', 'ै', 'ा', 'ो']) {
+        const word = nfc(consonant + '\u093C' + sign + 'र');
+        expect(krutiToUnicode(unicodeToKruti(word)), word).toBe(word);
+      }
+    }
+    expect(krutiToUnicode('[+kSj')).toBe(nfc('ख़ैर'));
+    expect(krutiToUnicode('[+ksek')).toBe(nfc('ख़ेमा'));
+  });
+
+  it('reports a colon after a Hindi letter, an eyelash reph and letters Kruti Dev cannot show', () => {
+    expect(inspectUnicodeInput('उदाहरण: राम').lossy).toContain(':');
+    expect(inspectUnicodeInput('समय: 10').lossy).toContain(':');
+    expect(inspectUnicodeInput('time: 10').lossy).not.toContain(':');
+    expect(inspectUnicodeInput('र्\u200Dया').lossy.length).toBeGreaterThan(0);
+    expect(inspectUnicodeInput('ऩ').unsupported).toContain('ऩ');
+  });
+});

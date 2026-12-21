@@ -167,6 +167,9 @@ export function buildKrutiToUnicodeTable(): Map<string, string> {
   for (const [kruti, consonant] of KD_HALF_CONSONANTS) {
     put(kruti, consonant + VIRAMA);
     put(kruti + 'k', consonant);
+    // Half glyph + nukta + bar is the nukta letter. Listed whole so the bar is not taken by a
+    // longer sign key such as "ks" (ो) in "[+ks" (ख़े).
+    put(kruti + '+k', consonant + NUKTA);
   }
   for (const [kruti, conjunct] of KD_HALF_CONJUNCTS) {
     put(kruti, conjunct + VIRAMA);
@@ -202,7 +205,7 @@ export const UNICODE_LIGATURES: Readonly<Record<string, string>> = {
   'क्ष': '{k', 'क्ष्': '{', 'त्र': '=', 'त्र्': '\u00AB', 'ज्ञ': 'K', 'श्र': 'J', 'द्ध': ')', 'द्व': '}',
   'द्य': '|', 'द्द': '\u00ED', 'ट्ट': '\u00EA', 'ट्ठ': '\u00EB', 'ड्ड': '\u00EC', 'ड्ढ': '\u00EF',
   'न्न': '\u00E9', 'न्न्': '\u2122', 'त्त': '\u00D9k', 'त्त्': '\u00D9', 'क्त': '\u00E4', 'क्क': '\u00F4',
-  'ह्न': '\u00E0', 'ह्य': '\u00E1', 'ह्म': '\u00E3', 'हृ': '\u00E2', 'ह्र': '\u00BAz',
+  'ह्न': '\u00E0', 'ह्य': '\u00E1', 'ह्म': '\u00E3', 'हृ': '\u00E2', 'ह्र': 'gz',
   'क्र': '\u00D8', 'प्र': 'iz', 'फ्र': '\u00DD', 'द्र': '\u00E6', 'ग्र': 'xz',
   'रु': '#', 'रू': ':',
 };

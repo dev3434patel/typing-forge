@@ -90,6 +90,8 @@ function mapLongestMatch(text: string, table: ReadonlyMap<string, string>, maxKe
 export function krutiToUnicode(input: string): string {
   if (!input) return '';
   let text = mapLongestMatch(input.replace(/\r\n?/g, '\n'), KRUTI_TO_UNICODE, KRUTI_MAX_KEY);
+  // A half glyph followed by a rakar or virama key gives a doubled virama (ºz = ह््र); keep one.
+  text = text.replace(/\u094D\u094D/gu, '\u094D');
   // A nukta typed after a half glyph belongs before the virama ([+ = ख़्).
   text = text.replace(/\u094D\u093C/gu, '\u093C\u094D');
   // Half glyph + the bar (k) completes the consonant.
@@ -147,11 +149,18 @@ export interface UnicodeInputReport {
 export function inspectUnicodeInput(input: string): UnicodeInputReport {
   const unsupported = new Set<string>();
   const lossy = new Set<string>();
-  for (const character of input) {
+  const characters = [...input];
+  characters.forEach((character, index) => {
+    const previous = characters[index - 1];
     if (LOSSY_UNICODE.has(character)) lossy.add(character);
+    // A colon straight after a Hindi letter reads back as a visarga (राम: → रामः).
+    else if (character === ':' && previous !== undefined && RE_DEVANAGARI.test(previous)) lossy.add(character);
+    // The eyelash reph (र्‍) loses its joiner; Kruti Dev has no glyph for ऩ ऱ ऴ.
+    else if (character === '\u200D') lossy.add('र्‍');
+    else if (character === 'ऩ' || character === 'ऱ' || character === 'ऴ') unsupported.add(character);
     else if (KRUTI_HAS_NO_GLYPH.test(character)) unsupported.add(character);
     else if (/\p{L}/u.test(character) && !RE_DEVANAGARI.test(character)) unsupported.add(character);
-  }
+  });
   return { unsupported: [...unsupported], lossy: [...lossy] };
 }
 
