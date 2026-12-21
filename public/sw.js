@@ -31,6 +31,15 @@ const PUBLIC_ROUTES = new Set([
   "/1-minute-typing-test",
   "/3-minute-typing-test",
   "/average-typing-speed",
+  "/hindi-typing-test",
+  "/mangal-typing-test",
+  "/remington-gail-typing-test",
+  "/krutidev-typing-test",
+  "/cpct-typing-test",
+  "/ssc-chsl-hindi-typing-test",
+  "/gujarati-typing-test",
+  "/marathi-typing-test",
+  "/indian-language-typing-test",
   ...(FRONTEND_ONLY
     ? ["/stats", "/settings", "/profile", "/auth", "/ranked", "/studio", "/progression", "/classroom"]
     : []),
