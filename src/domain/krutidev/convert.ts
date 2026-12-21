@@ -156,7 +156,7 @@ export function inspectUnicodeInput(input: string): UnicodeInputReport {
     // A colon straight after a Hindi letter reads back as a visarga (राम: → रामः).
     else if (character === ':' && previous !== undefined && RE_DEVANAGARI.test(previous)) lossy.add(character);
     // The eyelash reph (र्‍) loses its joiner; Kruti Dev has no glyph for ऩ ऱ ऴ.
-    else if (character === '\u200D') lossy.add('र्‍');
+    else if (character === '\u200D' && previous === '\u094D' && characters[index - 2] === 'र') lossy.add('र्‍');
     else if (character === 'ऩ' || character === 'ऱ' || character === 'ऴ') unsupported.add(character);
     else if (KRUTI_HAS_NO_GLYPH.test(character)) unsupported.add(character);
     else if (/\p{L}/u.test(character) && !RE_DEVANAGARI.test(character)) unsupported.add(character);

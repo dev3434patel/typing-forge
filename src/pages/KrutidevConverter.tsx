@@ -64,6 +64,8 @@ export default function KrutidevConverter({ direction }: Props) {
   const [status, setStatus] = useState("");
   const [fontInstalled, setFontInstalled] = useState<boolean | null>(null);
   const outputRef = useRef<HTMLTextAreaElement>(null);
+  const announceTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(announceTimer.current), []);
 
   useEffect(() => {
     setFontInstalled(krutiDevInstalled());
@@ -98,8 +100,9 @@ export default function KrutidevConverter({ direction }: Props) {
 
   // Clear first, so the same message (a second "Copied.") is announced again by screen readers.
   const announce = (message: string) => {
+    window.clearTimeout(announceTimer.current);
     setStatus("");
-    window.setTimeout(() => setStatus(message), 60);
+    announceTimer.current = window.setTimeout(() => setStatus(message), 60);
   };
 
   const paste = async () => {
@@ -230,7 +233,16 @@ export default function KrutidevConverter({ direction }: Props) {
 
           <p className="mt-3 min-h-5 text-sm text-muted-foreground" role="status" aria-live="polite">{status}</p>
 
-          <div role="status" aria-live="polite">
+          {/* A short summary for screen readers; the full lists below are not read on every keystroke. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {[
+              looksReversed ? "The text looks like the other encoding." : "",
+              report && report.unsupported.length > 0 ? `${report.unsupported.length} characters have no Kruti Dev glyph.` : "",
+              report && report.lossy.length > 0 ? `${report.lossy.length} characters change slightly.` : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
           {looksReversed && (
             <p className="mt-2 rounded-md border border-border bg-secondary px-3 py-2 text-sm">
               {fromKruti ? "This looks like Unicode Hindi, not Kruti Dev." : "This looks like Kruti Dev (or English) text, not Unicode Hindi."}{" "}
@@ -253,7 +265,6 @@ export default function KrutidevConverter({ direction }: Props) {
               <span className="font-mono">{report.lossy.join(" ")}</span> become the closest Kruti Dev glyph and come back slightly different.
             </p>
           )}
-          </div>
 
           {krutiPaneMissingFont && (
             <p className="mt-2 text-sm text-muted-foreground">
