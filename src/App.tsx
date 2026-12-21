@@ -37,6 +37,7 @@ const GamesHub = lazy(() => import("./arcade/ui/GamesHub"));
 const GamePage = lazy(() => import("./arcade/ui/GamePage"));
 const TimedTest = lazy(() => import("./pages/TimedTest"));
 const AverageTypingSpeed = lazy(() => import("./pages/AverageTypingSpeed"));
+const KrutidevConverter = lazy(() => import("./pages/KrutidevConverter"));
 const Ranked = lazy(() => import("./pages/Ranked"));
 const Settings = lazy(() => import("./pages/Settings"));
 const About = lazy(() => import("./pages/About"));
@@ -180,6 +181,9 @@ export default function App() {
                   <Route path="/1-minute-typing-test" element={<TimedTest seconds={60} />} />
                   <Route path="/3-minute-typing-test" element={<TimedTest seconds={180} />} />
                   <Route path="/average-typing-speed" element={<AverageTypingSpeed />} />
+                  <Route path="/krutidev-to-unicode" element={<KrutidevConverter direction="kruti-to-unicode" />} />
+                  <Route path="/unicode-to-krutidev" element={<KrutidevConverter direction="unicode-to-kruti" />} />
+                  <Route path="/mangal-to-krutidev" element={<KrutidevConverter direction="unicode-to-kruti" />} />
                   <Route path="/learn" element={<Learn />} />
                   <Route path="/lessons" element={<Lessons />} />
                   <Route path="/typing-practice" element={<Learn />} />
