@@ -89,7 +89,8 @@ export default function KrutidevConverter({ direction }: Props) {
 
   const swap = () => {
     const next: Direction = fromKruti ? "unicode-to-kruti" : "kruti-to-unicode";
-    setInput(output);
+    // Convert the latest input, not the deferred render, so a fast swap never loses text.
+    setInput(convert(input, direction));
     navigate(ROUTE_FOR[next]);
   };
 
@@ -221,7 +222,7 @@ export default function KrutidevConverter({ direction }: Props) {
 
           {looksReversed && (
             <p className="mt-2 rounded-md border border-border bg-secondary px-3 py-2 text-sm">
-              {fromKruti ? "This looks like Unicode Hindi, not Kruti Dev." : "This looks like Kruti Dev text, not Unicode."}{" "}
+              {fromKruti ? "This looks like Unicode Hindi, not Kruti Dev." : "This looks like Kruti Dev (or English) text, not Unicode Hindi."}{" "}
               <button type="button" className="underline underline-offset-4" onClick={() => navigate(ROUTE_FOR[fromKruti ? "unicode-to-kruti" : "kruti-to-unicode"])}>
                 Switch direction
               </button>
