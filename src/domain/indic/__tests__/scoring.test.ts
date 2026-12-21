@@ -125,3 +125,39 @@ describe('exam presets', () => {
     expect(getPreset('rrb-ntpc-hindi').backspaceAllowed).toBe(false);
   });
 });
+
+describe('review fixes', () => {
+  it('a finished wrong last word is still scored under practice rules', () => {
+    const score = scoreTyping({ passage: 'राम घर जाता है', typed: 'राम घर ज ', elapsedMs: 60_000, keyDepressions: 12, rules: PRACTICE_RULES });
+    expect(score.diffs.map((diff) => diff.kind)).toEqual(['match', 'match', 'substitution']);
+    expect(score.typedWords).toBe(3);
+  });
+
+  it('a last word cut off by the timer is not counted under practice rules', () => {
+    const score = scoreTyping({ passage: 'राम घर जाता है', typed: 'राम घर ज', elapsedMs: 60_000, keyDepressions: 11, rules: PRACTICE_RULES });
+    expect(score.diffs.map((diff) => diff.kind)).toEqual(['match', 'match']);
+    expect(score.typedWords).toBe(2);
+  });
+
+  it('holding one key for the whole SSC test cannot pass on key depressions alone', () => {
+    const preset = getPreset('ssc-chsl-hindi');
+    const score = scoreTyping({ passage: 'सरकार ने नई योजना शुरू की है।', typed: 'क'.repeat(20_000), elapsedMs: 600_000, keyDepressions: 20_000, rules: preset.rules });
+    expect(score.kdph).toBeGreaterThan(preset.passThreshold);
+    expect(judge(preset, score).passed).toBe(false);
+  });
+
+  it('every key-depression preset has an error limit', () => {
+    for (const preset of EXAM_PRESETS.filter((candidate) => candidate.passMetric === 'kdph')) {
+      expect(preset.maxErrorPercent, preset.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('skipping a long stretch of the passage still aligns the words after it', () => {
+    // 70 skipped words, then 100 copied ones: only a window wider than 60 words lets them all match.
+    const passage = Array.from({ length: 250 }, (_, index) => `w${index}`).join(' ');
+    const typed = ['w0', 'w1', ...Array.from({ length: 100 }, (_, index) => `w${index + 72}`)].join(' ');
+    const { diffs } = alignWords(tokenize(passage), tokenize(typed), SSC_RULES);
+    expect(diffs.filter((diff) => diff.kind === 'match')).toHaveLength(102);
+    expect(diffs.filter((diff) => diff.kind === 'omission')).toHaveLength(70);
+  });
+});

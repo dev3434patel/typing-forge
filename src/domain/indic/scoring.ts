@@ -105,10 +105,17 @@ export interface ScoreResult {
 }
 
 /** Aligns typed words with the passage and classifies every difference. */
-export function alignWords(passageWords: readonly string[], typedWords: readonly string[], rules: RuleSet = SSC_RULES): { diffs: WordDiff[]; attempted: number } {
+export function alignWords(
+  passageWords: readonly string[],
+  typedWords: readonly string[],
+  rules: RuleSet = SSC_RULES,
+  /** False when the typed text ends in a space: the last word is finished, so it cannot be "incomplete". */
+  lastWordOpen = true,
+): { diffs: WordDiff[]; attempted: number } {
   const m = typedWords.length;
   // Passage words far past what was typed can only be the untyped tail, which is never scored.
-  const n = Math.min(passageWords.length, m + 60);
+  // The slack lets a candidate skip up to 200 words (a whole line or paragraph) and still align.
+  const n = Math.min(passageWords.length, m + 200);
   const P = passageWords.slice(0, n);
   const T = typedWords;
   const width = m + 1;
@@ -142,7 +149,7 @@ export function alignWords(passageWords: readonly string[], typedWords: readonly
         const typed = T[j];
         if (expected === typed) relax(i, j, { di: 1, dj: 1, cost: 0, kind: 'match' });
         else if (stripPunctuation(expected) === stripPunctuation(typed) && stripPunctuation(expected) !== '') relax(i, j, { di: 1, dj: 1, cost: halfPunct, kind: 'punctuation' });
-        else if (j === m - 1 && expected.startsWith(typed)) relax(i, j, { di: 1, dj: 1, cost: 1, kind: 'incomplete' });
+        else if (lastWordOpen && j === m - 1 && expected.startsWith(typed)) relax(i, j, { di: 1, dj: 1, cost: 1, kind: 'incomplete' });
         else relax(i, j, { di: 1, dj: 1, cost: 1, kind: 'substitution' });
       }
       if (i + 1 < n + 1 && j < m && i + 2 <= n && T[j] === P[i] + P[i + 1]) relax(i, j, { di: 2, dj: 1, cost: halfSpacing, kind: 'spacing' });
@@ -189,10 +196,9 @@ export function alignWords(passageWords: readonly string[], typedWords: readonly
 export function scoreTyping({ passage, typed, elapsedMs, keyDepressions, rules = SSC_RULES }: ScoreInput): ScoreResult {
   const passageWords = tokenize(passage);
   const allTyped = tokenize(typed);
-  const { diffs, attempted } = alignWords(passageWords, allTyped, rules);
-  const typedWords = rules.scoreTrailingPartialWord || diffs.length === 0 || diffs[diffs.length - 1].kind !== 'incomplete'
-    ? diffs.reduce((sum, diff) => sum + (diff.typed ? diff.typed.split(' ').length : 0), 0)
-    : allTyped.length;
+  const { diffs, attempted } = alignWords(passageWords, allTyped, rules, !/\s$/u.test(typed));
+  // Count words from the alignment, so a last word dropped by practice rules is not counted either.
+  const typedWords = diffs.reduce((sum, diff) => sum + (diff.typed ? diff.typed.split(' ').length : 0), 0);
   const fullMistakes = diffs.filter((diff) => diff.weight === 1).length;
   const halfMistakes = diffs.filter((diff) => diff.weight === 0.5).length;
   const mistakes = fullMistakes + halfMistakes / 2;

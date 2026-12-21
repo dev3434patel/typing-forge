@@ -19,6 +19,8 @@ export interface IndicTestResult {
   verdict: PassVerdict;
 }
 
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/u.test(navigator.platform || navigator.userAgent);
+
 /** Keys the page never captures, so browser and accessibility shortcuts keep working. */
 const PASS_THROUGH = new Set(['Tab', 'Escape', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12']);
 
@@ -31,6 +33,8 @@ export interface KeyEventLike {
   metaKey: boolean;
   isComposing: boolean;
   altGraph: boolean;
+  /** macOS: Option is the only way to reach the AltGr layer, so plain Alt types instead of passing through. */
+  mac?: boolean;
 }
 
 export type KeyAction =
@@ -45,8 +49,11 @@ export function classifyKey(event: KeyEventLike): KeyAction {
   if (event.isComposing || event.key === 'Process') return { type: 'ime' };
   if (PASS_THROUGH.has(event.code) || event.metaKey) return { type: 'pass' };
   // Windows reports AltGr as Ctrl+Alt; any other Ctrl combination is a browser shortcut.
-  const altGraph = event.altGraph || (event.ctrlKey && event.altKey);
+  const optionAsAltGraph = Boolean(event.mac) && event.altKey && !event.ctrlKey;
+  const altGraph = event.altGraph || (event.ctrlKey && event.altKey) || optionAsAltGraph;
   if (event.ctrlKey && !altGraph) return { type: 'pass' };
+  // Plain Alt (Windows and Linux) opens browser menus and shortcuts: leave it alone.
+  if (event.altKey && !altGraph) return { type: 'pass' };
   if (event.code === 'Backspace') return { type: 'backspace' };
   if (event.code === 'Enter' || event.code === 'NumpadEnter') return { type: 'swallow' };
   return { type: 'type', shift: event.shiftKey, altGraph };
@@ -59,18 +66,23 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
   const [result, setResult] = useState<IndicTestResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const startedAt = useRef<number | null>(null);
+  // The latest engine state, updated in the key handler itself, so fast keys never read a stale render.
   const engineRef = useRef(engine);
-  engineRef.current = engine;
   const durationMs = preset.durationMinutes * 60_000;
 
+  const commit = useCallback((state: EngineState) => {
+    engineRef.current = state;
+    setEngine(state);
+  }, []);
+
   const reset = useCallback(() => {
-    setEngine(emptyState());
+    commit(emptyState());
     setPhase('ready');
     setElapsedMs(0);
     setResult(null);
     setNotice(null);
     startedAt.current = null;
-  }, []);
+  }, [commit]);
 
   // A new layout, preset or passage starts a fresh test.
   useEffect(() => {
@@ -115,6 +127,12 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (phase === 'finished') return;
+      if (startedAt.current !== null && performance.now() - startedAt.current >= durationMs) {
+        // Time is up between timer ticks: the key is not scored.
+        event.preventDefault();
+        finish();
+        return;
+      }
       const action = classifyKey({
         code: event.code,
         key: event.key,
@@ -124,6 +142,7 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
         metaKey: event.metaKey,
         isComposing: event.nativeEvent.isComposing,
         altGraph: event.getModifierState('AltGraph'),
+        mac: IS_MAC,
       });
       if (action.type === 'pass') return;
       if (action.type === 'ime') {
@@ -137,19 +156,19 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
           setNotice('Backspace is switched off for this exam, as in the real test.');
           return;
         }
-        if (phase === 'running') setEngine((state) => backspace(state));
+        if (phase === 'running') commit(backspace(engineRef.current));
         return;
       }
       const outcome = press(layout, engineRef.current, { code: event.code, shift: action.shift, altGraph: action.altGraph });
       if (!outcome.accepted) return;
       setNotice(null);
-      setEngine(outcome.state);
+      commit(outcome.state);
       if (phase === 'ready') {
         startedAt.current = performance.now();
         setPhase('running');
       }
     },
-    [backspaceAllowed, layout, phase],
+    [backspaceAllowed, commit, durationMs, finish, layout, phase],
   );
 
   return {

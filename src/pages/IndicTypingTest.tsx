@@ -89,6 +89,14 @@ export default function IndicTypingTest() {
                   </button>
                 );
               }
+              if (running) {
+                // Leaving mid-test would throw the attempt away; the links come back when it ends.
+                return (
+                  <span key={candidate.id} className="forge-chip opacity-60" aria-disabled="true" aria-current={current ? 'page' : undefined}>
+                    {label}
+                  </span>
+                );
+              }
               return (
                 <Link key={candidate.id} to={page} className="forge-chip" aria-current={current ? 'page' : undefined}>
                   {label}

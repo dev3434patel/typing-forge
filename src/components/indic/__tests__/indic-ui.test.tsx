@@ -35,6 +35,12 @@ describe('classifyKey', () => {
     expect(classifyKey(key({ ctrlKey: true, code: 'KeyC' }))).toEqual({ type: 'pass' });
     expect(classifyKey(key({ metaKey: true }))).toEqual({ type: 'pass' });
   });
+  it('leaves plain Alt shortcuts to the browser, but treats Option as AltGr on a Mac', () => {
+    expect(classifyKey(key({ altKey: true, code: 'KeyD' }))).toEqual({ type: 'pass' });
+    expect(classifyKey(key({ altKey: true, code: 'KeyD', mac: true }))).toEqual({ type: 'type', shift: false, altGraph: true });
+    expect(classifyKey(key({ altKey: true, altGraph: true }))).toEqual({ type: 'type', shift: false, altGraph: true });
+  });
+
   it('never captures Tab or function keys', () => {
     expect(classifyKey(key({ code: 'Tab' }))).toEqual({ type: 'pass' });
     expect(classifyKey(key({ code: 'F5' }))).toEqual({ type: 'pass' });

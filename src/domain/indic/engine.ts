@@ -12,6 +12,7 @@ const SHORT_I = '\u093F';
 const REPH = '\u0930\u094D';
 const RAKAR = '\u094D\u0930';
 const NUKTA = '\u093C';
+const ZWJ = '\u200D';
 
 /** Devanagari consonants, including precomposed nukta letters. */
 export function isDevanagariConsonant(char: string | undefined): boolean {
@@ -54,11 +55,13 @@ export function displayText(state: EngineState): string {
   return state.pendingShortI ? state.text + SHORT_I + state.cluster : state.text;
 }
 
-/** Text in Unicode logical order, used for scoring. A waiting short-i is placed after its cluster. */
+/**
+ * Text in Unicode logical order, used for scoring. A waiting short-i is placed after its cluster
+ * when the cluster is complete; otherwise it stays where it was typed (never after a halant).
+ */
 export function committedText(state: EngineState): string {
   if (!state.pendingShortI) return state.text;
-  const hasConsonant = [...state.cluster].some(isDevanagariConsonant);
-  return hasConsonant ? state.text + state.cluster + SHORT_I : state.text + SHORT_I + state.cluster;
+  return clusterComplete(state.cluster) ? state.text + state.cluster + SHORT_I : state.text + SHORT_I + state.cluster;
 }
 
 function applyContext(layout: IndicLayout, text: string, spec: string): string | null {
@@ -87,13 +90,20 @@ function clusterComplete(cluster: string): boolean {
   const chars = [...cluster];
   const last = chars[chars.length - 1];
   if (!chars.some(isDevanagariConsonant)) return false;
-  if (last === HALANT || last === '\u200D') return false;
+  if (last === HALANT || last === ZWJ) return false;
   return isDevanagariConsonant(last) || last === NUKTA;
 }
 
 /** Output starts a consonant cluster (a consonant or a half form). */
 function startsCluster(output: string): boolean {
   return isDevanagariConsonant([...output][0]);
+}
+
+/** Output can extend a cluster that is still being typed: a consonant, half form, halant, rakar, nukta or ZWJ. */
+function growsCluster(cluster: string, output: string): boolean {
+  if (startsCluster(output)) return true;
+  if (cluster === '') return false;
+  return output.startsWith(HALANT) || output === NUKTA || output === ZWJ;
 }
 
 export interface PressResult {
@@ -125,10 +135,11 @@ export function press(layout: IndicLayout, state: EngineState, stroke: KeyStroke
       return { state: next, accepted: true };
     }
     const contextual = applyContext(layout, state.cluster, spec);
-    const grown = contextual ?? (state.cluster === '' && !startsCluster(output) ? null : state.cluster + output);
+    const grown = contextual ?? (growsCluster(state.cluster, output) ? state.cluster + output : null);
     if (grown === null) {
-      // Not a consonant: the short-i stays where it was typed (it will show as a stray matra).
-      next.text = state.text + SHORT_I + output;
+      // Nothing that can finish the cluster (a space, sign or punctuation): the short-i stays where it
+      // was typed (a stray matra), and whatever was typed after it follows in order.
+      next.text = state.text + SHORT_I + state.cluster + output;
       next.pendingShortI = false;
       next.cluster = '';
       next.shortIJustPlaced = false;
@@ -152,19 +163,29 @@ export function press(layout: IndicLayout, state: EngineState, stroke: KeyStroke
     return { state: next, accepted: true };
   }
 
-  // Rakar or nukta typed right after a consonant whose short-i was just placed: slot in before the matra.
+  // Typed right after a consonant whose short-i was just placed: a rakar or nukta slots in before the
+  // matra, and a halant reopens the cluster (ि द ् ध → द्धि), so the short-i waits for the whole conjunct.
   if (state.shortIJustPlaced && state.text.endsWith(SHORT_I)) {
     const base = state.text.slice(0, -SHORT_I.length);
-    if (output === RAKAR) {
+    if (output === RAKAR && !base.endsWith(RAKAR)) {
       next.text = base + RAKAR + SHORT_I;
       next.shortIJustPlaced = true;
       return { state: next, accepted: true };
     }
-    const withNukta = applyContext(layout, base, spec);
-    if (withNukta !== null && spec === 'Backquote') {
-      next.text = withNukta + SHORT_I;
+    if (output === NUKTA && !base.endsWith(NUKTA)) {
+      next.text = (applyContext(layout, base, spec) ?? base + NUKTA) + SHORT_I;
       next.shortIJustPlaced = true;
       return { state: next, accepted: true };
+    }
+    if (output === HALANT) {
+      const start = syllableStart(base);
+      if (start >= 0) {
+        next.text = base.slice(0, start);
+        next.cluster = base.slice(start) + HALANT;
+        next.pendingShortI = true;
+        next.shortIJustPlaced = false;
+        return { state: next, accepted: true };
+      }
     }
   }
 
@@ -195,6 +216,13 @@ export function backspace(state: EngineState): EngineState {
       const chars = [...state.cluster];
       chars.pop();
       next.cluster = chars.join('');
+      // Deleting a halant can leave a complete consonant: the short-i goes after it, as on typing.
+      if (clusterComplete(next.cluster)) {
+        next.text = state.text + next.cluster + SHORT_I;
+        next.cluster = '';
+        next.pendingShortI = false;
+        next.shortIJustPlaced = true;
+      }
     } else {
       next.pendingShortI = false;
     }

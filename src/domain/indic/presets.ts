@@ -42,12 +42,14 @@ export const EXAM_PRESETS: readonly ExamPreset[] = [
     durationMinutes: 10,
     passMetric: 'kdph',
     passThreshold: 9000,
+    maxErrorPercent: 7,
     backspaceAllowed: true,
     highlightCurrentWord: false,
     rules: SSC_RULES,
-    source: 'SSC CHSL notice: Hindi typing 30 w.p.m. ≈ 9,000 key depressions per hour, 10 minutes.',
+    source:
+      'SSC CHSL notice: Hindi typing 30 w.p.m. ≈ 9,000 key depressions per hour, 10 minutes. Error cut-off from SSC skill-test result notes: 7% (UR), 10% (other categories).',
     sourceUrl: 'https://ssc.gov.in',
-    note: 'Candidates eligible for a scribe get 5 extra minutes.',
+    note: 'Error limit shown is the unreserved one (7%); other categories have had 10%. Candidates eligible for a scribe get 5 extra minutes.',
   },
   {
     id: 'ssc-deo',
@@ -58,11 +60,14 @@ export const EXAM_PRESETS: readonly ExamPreset[] = [
     durationMinutes: 15,
     passMetric: 'kdph',
     passThreshold: 8000,
+    maxErrorPercent: 5,
     backspaceAllowed: true,
     highlightCurrentWord: false,
     rules: SSC_RULES,
-    source: 'SSC data entry speed test: 8,000 key depressions per hour (some ministries ask 15,000).',
+    source:
+      'SSC data entry speed test: 8,000 key depressions per hour (some ministries ask 15,000). Error cut-off from SSC skill-test result notes: 5% (UR), 7% (other categories).',
     sourceUrl: 'https://ssc.gov.in',
+    note: 'Error limit shown is the unreserved one (5%); other categories have had 7%.',
   },
   {
     id: 'cpct-hindi',

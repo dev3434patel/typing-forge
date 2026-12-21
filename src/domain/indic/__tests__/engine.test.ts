@@ -102,7 +102,8 @@ describe('Remington GAIL typewriter order', () => {
     const waiting = replay(gail, typewriter('fD'));
     expect(waiting.pendingShortI).toBe(true);
     expect(displayText(waiting)).toBe('िक्');
-    expect(committedText(waiting)).toBe('क्ि');
+    // An unfinished half letter: the short-i stays where it was typed, never after a halant.
+    expect(committedText(waiting)).toBe('िक्');
   });
 
   it('backspace removes a waiting short-i', () => {
@@ -130,5 +131,33 @@ describe('InScript Gujarati', () => {
   });
   it('types કિ in logical order', () => {
     expect(committedText(replay(gujarati, specs('KeyK', 'KeyF')))).toBe('કિ');
+  });
+});
+
+describe('Remington GAIL short-i edge cases (review fixes)', () => {
+  it('a halant after the placed short-i reopens the conjunct: ि द ् ध → द्धि', () => {
+    const state = replay(gail, [...typewriter('fn+'), parseSpec('AltGr+KeyD')]);
+    expect(committedText(state)).toBe('द्धि');
+    expect(displayText(state)).toBe('द्धि');
+  });
+
+  it('a space while a half letter waits keeps the short-i in its own word', () => {
+    const state = replay(gail, typewriter('fD r'));
+    expect(committedText(state)).toBe('िक् त');
+  });
+
+  it('backspacing the halant of a waiting half letter places the short-i after the full letter', () => {
+    const state = replay(gail, [...typewriter('fD'), { code: 'Backspace', shift: false, altGraph: false }, ...typewriter('r')]);
+    expect(committedText(state)).toBe('कित');
+  });
+
+  it('never puts a short-i straight after a halant in committed text', () => {
+    const state = replay(gail, typewriter('fD'));
+    expect(committedText(state)).not.toContain('\u094D\u093F');
+  });
+
+  it('a second rakar does not slot in before the short-i again', () => {
+    expect(committedText(replay(gail, typewriter('fdz')))).toBe('क्रि');
+    expect(committedText(replay(gail, typewriter('fdzz')))).not.toContain('क्र्रि');
   });
 });

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { MistakeKind, WordDiff } from '@/domain/indic/scoring';
 import type { IndicTestResult } from './useIndicTest';
@@ -50,6 +51,12 @@ function DiffWord({ diff }: { diff: WordDiff }) {
 
 export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPassage }: Props) {
   const { score, verdict } = result;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // The typing box disappears when the test ends; move focus to the result so keyboard and
+  // screen-reader users are not dropped at the top of the page.
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
   const mistakes = score.diffs.filter((diff) => diff.kind !== 'match');
   const banner =
     verdict.passed === null
@@ -61,7 +68,7 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
   return (
     <section className="space-y-5" aria-labelledby="indic-result-title">
       <div className={`panel border-2 p-5 ${banner.tone}`}>
-        <h2 id="indic-result-title" className="text-xl font-semibold">
+        <h2 id="indic-result-title" ref={titleRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
           {banner.title}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{banner.text}</p>
