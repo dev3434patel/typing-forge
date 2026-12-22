@@ -1,0 +1,195 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { drawCertificate, downloadCertificatePdf, downloadCertificatePng, verifyUrl, type CertificateDrawing } from '@/components/hindi/certificate-draw';
+import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
+import { listResults, type HindiResultRecord } from '@/components/hindi/history-store';
+import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLocale } from '@/components/hindi/i18n';
+import { landingCopy } from '@/components/hindi/landing';
+import { layoutName, presetName } from '@/components/hindi/labels';
+import { checkCertificateEligibility } from '@/domain/indic/certificate-rules';
+import { getLayout } from '@/domain/indic/layouts';
+import { getPreset } from '@/domain/indic/presets';
+import { useAuth } from '@/hooks/useAuth';
+import { createCertificate, type HindiFailure, type HindiFailureReason } from '@/services/hindi-api';
+import '@/components/hindi/hindi.css';
+
+const FAILURE_TEXT: Partial<Record<HindiFailureReason, Record<HindiUiLocale, string>>> = {
+  offline: { en: 'You are offline. Connect to the internet to issue a verifiable certificate.', hi: 'आप ऑफ़लाइन हैं। जाँच योग्य प्रमाणपत्र के लिए इंटरनेट से जुड़ें।' },
+  unavailable: { en: 'The certificate service is not available on this copy of SparowType.', hi: 'SparowType की इस प्रति पर प्रमाणपत्र सेवा उपलब्ध नहीं है।' },
+  'not-installed': { en: 'The certificate service is not set up on this server yet.', hi: 'इस सर्वर पर प्रमाणपत्र सेवा अभी सेट नहीं है।' },
+  'rate-limited': { en: 'Too many certificates from this network in the last hour. Try again later.', hi: 'पिछले एक घंटे में इस नेटवर्क से बहुत प्रमाणपत्र बने। बाद में प्रयास करें।' },
+  ineligible: { en: 'This result does not meet the certificate rules.', hi: 'यह परिणाम प्रमाणपत्र के नियम पूरे नहीं करता।' },
+  invalid: { en: 'This result can no longer be certified. Certificates are issued within 24 hours of the test.', hi: 'इस परिणाम का प्रमाणपत्र अब नहीं बन सकता। प्रमाणपत्र टेस्ट के 24 घंटे के भीतर बनता है।' },
+};
+
+function safe<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn();
+  } catch {
+    return fallback;
+  }
+}
+
+/** /hindi-typing-certificate: turn a qualifying local result into a PDF certificate with a QR verification code. */
+export default function HindiCertificatePage() {
+  const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const locale = localeFromPath(pathname);
+  const hi = locale === 'hi';
+  const copy = landingCopy('/hindi-typing-certificate', locale)!;
+  const { user } = useAuth();
+  const [records, setRecords] = useState<HindiResultRecord[] | null>(null);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState<CertificateDrawing | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    void listResults().then(setRecords);
+  }, []);
+
+  const eligible = useMemo(
+    () => (records ?? []).filter((record) => checkCertificateEligibility({ duration_seconds: record.durationSeconds, net_wpm: record.netWpm, accuracy: record.accuracy }).ok),
+    [records],
+  );
+  const record = eligible.find((candidate) => candidate.id === params.get('result')) ?? null;
+
+  useEffect(() => {
+    if (drawing && canvasRef.current) void drawCertificate(canvasRef.current, drawing);
+  }, [drawing]);
+
+  const base = (id: string | null): CertificateDrawing | null =>
+    record
+      ? {
+          id,
+          holderName: name.trim(),
+          exam: safe(() => presetName(getPreset(record.presetId), 'en'), 'Custom test'),
+          layout: safe(() => getLayout(record.layoutId).name, record.layoutId),
+          netWpm: record.netWpm,
+          grossWpm: record.grossWpm,
+          accuracy: record.accuracy,
+          kdph: record.kdph,
+          durationSeconds: record.durationSeconds,
+          takenAt: new Date(record.at).toISOString(),
+        }
+      : null;
+
+  const issue = async () => {
+    if (!record || name.trim().length < 2) return;
+    setBusy(true);
+    setError(null);
+    const result = await createCertificate(
+      {
+        holder_name: name.trim(),
+        preset_id: record.presetId,
+        layout_id: record.layoutId,
+        passage_id: record.passageId.slice(0, 64),
+        duration_seconds: record.durationSeconds,
+        gross_wpm: record.grossWpm,
+        net_wpm: record.netWpm,
+        accuracy: record.accuracy,
+        error_percent: record.errorPercent,
+        kdph: record.kdph,
+        full_mistakes: record.fullMistakes,
+        half_mistakes: record.halfMistakes,
+        typed_words: record.typedWords,
+        taken_at: new Date(record.at).toISOString(),
+      },
+      user?.id,
+    );
+    setBusy(false);
+    if (result.ok) setDrawing(base(result.value.id));
+    else setError(FAILURE_TEXT[(result as HindiFailure).reason]?.[locale] ?? (hi ? 'प्रमाणपत्र नहीं बन सका। बाद में प्रयास करें।' : 'The certificate could not be issued. Try again later.'));
+  };
+
+  return (
+    <div className="forge-shell hx-page" data-locale={locale} lang={locale}>
+      <Header />
+      <main id="main-content" className="forge-main max-w-7xl space-y-8">
+        <HindiHero copy={copy} locale={locale} alternate={alternatePath(pathname, hi ? 'en' : 'hi') + (params.toString() ? `?${params}` : '')} />
+
+        {drawing ? (
+          <section className="hx-card space-y-4" aria-labelledby="hx-cert-ready">
+            <header>
+              <h2 id="hx-cert-ready">{drawing.id ? (hi ? 'आपका प्रमाणपत्र तैयार है' : 'Your certificate is ready') : hi ? 'बिना जाँच वाली प्रति' : 'Unverified copy'}</h2>
+              {drawing.id ? (
+                <Link className="text-sm underline" to={`/verify/${drawing.id}`}>
+                  {verifyUrl(drawing.id)}
+                </Link>
+              ) : null}
+            </header>
+            <canvas ref={canvasRef} className="w-full rounded-md border border-border" style={{ aspectRatio: '1754 / 1240', height: 'auto' }} aria-label={hi ? 'प्रमाणपत्र का पूर्वावलोकन' : 'Certificate preview'} />
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="forge-button" onClick={() => canvasRef.current && downloadCertificatePdf(canvasRef.current, drawing)}>
+                {hi ? 'पीडीएफ डाउनलोड करें' : 'Download PDF'}
+              </button>
+              <button type="button" className="forge-button-secondary" onClick={() => canvasRef.current && downloadCertificatePng(canvasRef.current, drawing)}>
+                {hi ? 'चित्र डाउनलोड करें' : 'Download image'}
+              </button>
+            </div>
+            <p className="hx-note">
+              {hi
+                ? 'प्रमाणपत्र आपके ब्राउज़र में बनता है। सर्वर पर केवल नाम, परिणाम का सारांश और आईडी रहती है, ताकि क्यूआर कोड से जाँच हो सके।'
+                : 'The certificate is drawn in your browser. The server keeps only the name, the result summary and the ID, so the QR code can be checked.'}
+            </p>
+          </section>
+        ) : record ? (
+          <section className="hx-card space-y-4" aria-labelledby="hx-cert-form">
+            <header>
+              <h2 id="hx-cert-form">{hi ? 'प्रमाणपत्र पर नाम' : 'Name on the certificate'}</h2>
+              <span className="text-xs text-muted-foreground">
+                {safe(() => presetName(getPreset(record.presetId), locale), '')} · {safe(() => layoutName(getLayout(record.layoutId), locale), '')} · {formatNumber(record.netWpm, 1)} WPM ·{' '}
+                {formatNumber(record.accuracy, 1)}%
+              </span>
+            </header>
+            <input className="forge-input max-w-xl" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} placeholder={hi ? 'पूरा नाम' : 'Full name'} aria-label={hi ? 'पूरा नाम' : 'Full name'} />
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="forge-button" disabled={busy || name.trim().length < 2} onClick={() => void issue()}>
+                {busy ? (hi ? 'बन रहा है…' : 'Issuing…') : hi ? 'जाँच योग्य प्रमाणपत्र बनाएँ' : 'Issue a verifiable certificate'}
+              </button>
+              {error ? (
+                <button type="button" className="forge-button-secondary" disabled={name.trim().length < 2} onClick={() => setDrawing(base(null))}>
+                  {hi ? 'बिना जाँच वाली प्रति लें' : 'Get an unverified copy'}
+                </button>
+              ) : null}
+            </div>
+            {error ? <p className="hx-notice">{error}</p> : null}
+          </section>
+        ) : (
+          <section className="hx-card space-y-3">
+            <h2 className="text-lg font-semibold">{hi ? 'प्रमाणपत्र योग्य परिणाम' : 'Results that qualify'}</h2>
+            <p className="text-sm text-muted-foreground">
+              {hi
+                ? 'कम से कम 10 मिनट का टेस्ट, 25 शुद्ध WPM और 90% शुद्धता। परिणाम इसी ब्राउज़र में सहेजे होने चाहिए।'
+                : 'A test of at least 10 minutes, 25 net WPM and 90% accuracy, saved in this browser.'}
+            </p>
+            {records === null ? null : eligible.length ? (
+              <div className="hx-links">
+                {eligible.slice(0, 12).map((candidate) => (
+                  <button key={candidate.id} type="button" className="hx-choice" onClick={() => setParams({ result: candidate.id })}>
+                    <span className="hx-choice-name">
+                      {formatNumber(candidate.netWpm, 1)} WPM · {formatNumber(candidate.accuracy, 1)}%
+                    </span>
+                    <span className="hx-choice-meta">
+                      {safe(() => presetName(getPreset(candidate.presetId), locale), '')} · {new Date(candidate.at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <Link className="forge-button" to={`${localPath('/hindi-typing-test', locale)}`}>
+                {hi ? '10 मिनट का टेस्ट दें' : 'Take a 10-minute test'}
+              </Link>
+            )}
+          </section>
+        )}
+
+        <HindiLanding copy={copy} locale={locale} path="/hindi-typing-certificate" />
+      </main>
+      <Footer />
+    </div>
+  );
+}

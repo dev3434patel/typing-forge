@@ -7,6 +7,7 @@ import type { WordDiff } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
 import { formatNumber, localPath, t, type HindiStringId, type HindiUiLocale } from './i18n';
 import { KeyboardView } from './KeyboardView';
+import { LeaderboardPanel } from './LeaderboardPanel';
 import { KIND_LABEL, layoutName, PATTERN_SHORT, presetName, verdictReason } from './labels';
 import { downloadResultImage } from './result-image';
 import type { ResolvedPassage } from './setup-model';
@@ -227,6 +228,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           </ol>
         </section>
       ) : null}
+
+      {preset.id !== 'custom' ? <LeaderboardPanel locale={locale} preset={preset} layout={layout} result={result} /> : null}
 
       <section className="hx-card" aria-labelledby="hx-cert-title">
         <header>

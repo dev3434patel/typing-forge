@@ -55,6 +55,8 @@ const IndicTypingTest = lazy(() => import("./pages/IndicTypingTest"));
 const HindiTestPage = lazy(() => import("./pages/hindi/HindiTestPage"));
 const HindiTutorPage = lazy(() => import("./pages/hindi/HindiTutorPage"));
 const HindiChartPage = lazy(() => import("./pages/hindi/HindiChartPage"));
+const HindiCertificatePage = lazy(() => import("./pages/hindi/HindiCertificatePage"));
+const VerifyCertificatePage = lazy(() => import("./pages/hindi/VerifyCertificatePage"));
 const AdLayer = ADS_BUILD_ENABLED ? lazy(() => import("./components/ads/AdLayer")) : null;
 const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
@@ -204,6 +206,9 @@ export default function App() {
                   <Route path="/hi/hindi-typing" element={<HindiTutorPage />} />
                   <Route path="/hindi-keyboard-chart" element={<HindiChartPage />} />
                   <Route path="/hi/hindi-keyboard-chart" element={<HindiChartPage />} />
+                  <Route path="/hindi-typing-certificate" element={<HindiCertificatePage />} />
+                  <Route path="/hi/hindi-typing-certificate" element={<HindiCertificatePage />} />
+                  <Route path="/verify/:id" element={<VerifyCertificatePage />} />
                   <Route path="/gujarati-typing-test" element={<IndicTypingTest />} />
                   <Route path="/marathi-typing-test" element={<IndicTypingTest />} />
                   <Route path="/indian-language-typing-test" element={<IndicTypingTest />} />

@@ -243,6 +243,7 @@ export default function HindiTestPage() {
                   <h2 id="hx-history-title">{t('history', locale)}</h2>
                   <span className="text-xs text-muted-foreground">{t('historyEmpty', locale)}</span>
                 </header>
+                <Sparkline values={history.slice(0, 30).map((entry) => entry.netWpm).reverse()} label={t('netWpm', locale)} />
                 <div className="mt-3 overflow-x-auto">
                   <table className="hx-table">
                     <thead>
@@ -294,4 +295,19 @@ function safeLayoutName(id: string, locale: 'en' | 'hi'): string {
   } catch {
     return id;
   }
+}
+
+/** Net speed over the last tests, oldest on the left. */
+function Sparkline({ values, label }: { values: number[]; label: string }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  const width = 600;
+  const height = 80;
+  const points = values.map((value, index) => `${(index / (values.length - 1)) * width},${height - ((value - min) / (max - min || 1)) * (height - 8) - 4}`).join(' ');
+  return (
+    <svg className="mt-4 w-full" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`${label}: ${values.join(', ')}`} style={{ height: 80 }}>
+      <polyline points={points} fill="none" stroke="hsl(var(--primary))" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
 }
