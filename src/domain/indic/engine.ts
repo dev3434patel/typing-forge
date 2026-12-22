@@ -231,6 +231,9 @@ export function backspace(state: EngineState): EngineState {
   const chars = [...state.text];
   chars.pop();
   next.text = chars.join('');
+  // Back on a placed short-i (कि after deleting a space): a rakar, nukta or halant can slot in again.
+  const before = chars[chars.length - 2];
+  next.shortIJustPlaced = chars[chars.length - 1] === SHORT_I && (isDevanagariConsonant(before) || before === NUKTA);
   return next;
 }
 

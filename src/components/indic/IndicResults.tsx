@@ -80,7 +80,11 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <Metric label="Net speed" value={`${score.netWpm} WPM`} hint="(words typed − mistakes) ÷ minutes" />
         <Metric label="Gross speed" value={`${score.grossWpm} WPM`} hint="Words typed ÷ minutes" />
-        <Metric label="Key depressions" value={`${score.kdph.toLocaleString('en-IN')}/hr`} hint={`${score.keystrokeWpm} WPM at 5 keys a word`} />
+        <Metric
+          label="Key depressions"
+          value={`${score.kdph.toLocaleString('en-IN')}/hr`}
+          hint={`From your typed text. All key presses, backspace included: ${score.keyPressesPerHour.toLocaleString('en-IN')}/hr`}
+        />
         <Metric label="Accuracy" value={`${score.accuracy}%`} hint="Correct share of words typed" />
         <Metric label="Mistakes" value={String(score.mistakes)} hint={`${score.fullMistakes} full + ${score.halfMistakes} half`} />
         <Metric label="Error rate" value={`${score.errorPercent}%`} hint={`Of ${score.attemptedPassageWords} passage words reached`} />

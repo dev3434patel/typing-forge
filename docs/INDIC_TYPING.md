@@ -46,7 +46,9 @@ passage is not counted. Practice rules ignore a last word cut off by the timer.
 
 - Net WPM = (words typed − mistakes) ÷ minutes
 - Gross WPM = words typed ÷ minutes
-- KDPH = key depressions (backspace included) per hour
+- KDPH = key depressions per hour, counted from the submitted text (characters, one space between words), the
+  way an examiner counts a typed script; typing and deleting does not raise it. All physical key presses,
+  backspace included, are shown separately and never used to pass
 - Error % = mistakes × 100 ÷ passage words reached
 
 Key-depression presets (SSC CHSL, SSC DEST) also apply the published error cut-off, so speed alone cannot

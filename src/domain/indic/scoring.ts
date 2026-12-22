@@ -94,10 +94,15 @@ export interface ScoreResult {
   grossWpm: number;
   /** (Words typed − mistakes) per minute. */
   netWpm: number;
-  /** Key depressions ÷ 5 per minute. */
+  /** Physical key presses (backspace included) ÷ 5 per minute. */
   keystrokeWpm: number;
-  /** Key depressions per hour. */
+  /**
+   * Key depressions per hour counted from the submitted text (characters, one space between words),
+   * the way an examiner counts a typed script. Typing and deleting does not raise it. Used for pass rules.
+   */
   kdph: number;
+  /** Every physical key press per hour, backspace included. Shown for practice; never used to pass. */
+  keyPressesPerHour: number;
   /** (Words typed − mistakes) ÷ words typed × 100. */
   accuracy: number;
   /** Mistakes × 100 ÷ passage words attempted. */
@@ -193,6 +198,11 @@ export function alignWords(
   return { diffs, attempted: endI };
 }
 
+/** Characters in the submitted text, with runs of whitespace counted as one space. */
+function textKeyDepressions(typed: string): number {
+  return [...typed.normalize('NFC').replace(/\s+/gu, ' ').trim()].length;
+}
+
 export function scoreTyping({ passage, typed, elapsedMs, keyDepressions, rules = SSC_RULES }: ScoreInput): ScoreResult {
   const passageWords = tokenize(passage);
   const allTyped = tokenize(typed);
@@ -216,7 +226,8 @@ export function scoreTyping({ passage, typed, elapsedMs, keyDepressions, rules =
     grossWpm: round2(grossWpm),
     netWpm: round2(netWpm),
     keystrokeWpm: round2(keyDepressions / 5 / minutes),
-    kdph: Math.round((keyDepressions / minutes) * 60),
+    kdph: Math.round((textKeyDepressions(typed) / minutes) * 60),
+    keyPressesPerHour: Math.round((keyDepressions / minutes) * 60),
     accuracy: typedWords ? round2(Math.max(0, ((typedWords - mistakes) / typedWords) * 100)) : 0,
     errorPercent: attempted ? round2((mistakes * 100) / attempted) : 0,
   };

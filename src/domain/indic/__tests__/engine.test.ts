@@ -161,3 +161,10 @@ describe('Remington GAIL short-i edge cases (review fixes)', () => {
     expect(committedText(replay(gail, typewriter('fdzz')))).not.toContain('क्र्रि');
   });
 });
+
+describe('backspace back onto a placed short-i', () => {
+  it('a rakar after deleting a stray space still slots in before the short-i', () => {
+    const strokes = [...typewriter('fd '), { code: 'Backspace', shift: false, altGraph: false }, ...typewriter('z')];
+    expect(committedText(replay(gail, strokes))).toBe('क्रि');
+  });
+});

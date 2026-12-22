@@ -68,11 +68,13 @@ describe('SSC mistake categories', () => {
 
 describe('metrics', () => {
   it('30 correct words a minute for 10 minutes is 30 WPM and 9,000 KDPH', () => {
-    const passage = Array.from({ length: 300 }, (_, index) => `शब्द${index}`).join(' ');
+    // Four characters and a space per word: 1,500 characters in 10 minutes is 9,000 an hour.
+    const passage = Array.from({ length: 300 }, () => 'कमलप').join(' ') + ' ';
     const score = scoreTyping({ passage, typed: passage, elapsedMs: 10 * 60_000, keyDepressions: 1500 });
     expect(score.grossWpm).toBe(30);
     expect(score.netWpm).toBe(30);
-    expect(score.kdph).toBe(9000);
+    expect(score.kdph).toBe(Math.round(((1500 - 1) / 10) * 60));
+    expect(score.keyPressesPerHour).toBe(9000);
     expect(score.keystrokeWpm).toBe(30);
     expect(score.accuracy).toBe(100);
     expect(score.errorPercent).toBe(0);
@@ -144,6 +146,19 @@ describe('review fixes', () => {
     const score = scoreTyping({ passage: 'सरकार ने नई योजना शुरू की है।', typed: 'क'.repeat(20_000), elapsedMs: 600_000, keyDepressions: 20_000, rules: preset.rules });
     expect(score.kdph).toBeGreaterThan(preset.passThreshold);
     expect(judge(preset, score).passed).toBe(false);
+  });
+
+  it('typing and deleting cannot pass a key-depression preset', () => {
+    const preset = getPreset('ssc-chsl-hindi');
+    const score = scoreTyping({ passage: 'सरकार ने नई योजना शुरू की है।', typed: '', elapsedMs: 600_000, keyDepressions: 3_000, rules: preset.rules });
+    expect(score.keyPressesPerHour).toBe(18_000);
+    expect(score.kdph).toBe(0);
+    expect(judge(preset, score).passed).toBe(false);
+  });
+
+  it('key depressions are counted from the typed text, spaces included', () => {
+    const score = scoreTyping({ passage: 'राम घर', typed: 'राम  घर ', elapsedMs: 60_000, keyDepressions: 40, rules: SSC_RULES });
+    expect(score.kdph).toBe([...'राम घर'].length * 60);
   });
 
   it('every key-depression preset has an error limit', () => {
