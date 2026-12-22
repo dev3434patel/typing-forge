@@ -1,5 +1,6 @@
 import { appPath, DEPLOYMENT_TARGET, PUBLIC_SITE_URL } from "./deployment";
 import seoRoutes from "./seo-routes.json";
+import { getUiLocale, intlLocale } from "@/i18n";
 
 export interface PageSeo {
   title: string;
@@ -201,7 +202,8 @@ export function applyRouteSeo(
     documentValue.head.querySelector('meta[property="og:url"]')?.remove();
   }
   const routeData = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"];
-  documentValue.documentElement.lang = routeData?.lang ?? "en";
+  // Hindi landing pages are always Hindi; every other page keeps the interface language the user chose.
+  documentValue.documentElement.lang = routeData?.lang ?? intlLocale(getUiLocale());
   applyAlternates(documentValue, routeData?.alternates, origin);
 }
 
