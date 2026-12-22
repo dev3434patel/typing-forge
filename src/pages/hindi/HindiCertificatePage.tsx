@@ -12,7 +12,7 @@ import { checkCertificateEligibility } from '@/domain/indic/certificate-rules';
 import { getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { useAuth } from '@/hooks/useAuth';
-import { createCertificate, type HindiFailure, type HindiFailureReason } from '@/services/hindi-api';
+import { certificatePassageId, createCertificate, type HindiFailure, type HindiFailureReason } from '@/services/hindi-api';
 import '@/components/hindi/hindi.css';
 
 const FAILURE_TEXT: Partial<Record<HindiFailureReason, Record<HindiUiLocale, string>>> = {
@@ -86,7 +86,7 @@ export default function HindiCertificatePage() {
         holder_name: name.trim(),
         preset_id: record.presetId,
         layout_id: record.layoutId,
-        passage_id: record.passageId.slice(0, 64),
+        passage_id: certificatePassageId(record.passageId),
         duration_seconds: record.durationSeconds,
         gross_wpm: record.grossWpm,
         net_wpm: record.netWpm,

@@ -6,6 +6,16 @@ import { ApiError, apiRequest } from './php-api';
  * visitors keep a working local test.
  */
 
+/**
+ * The passage id the certificate service stores: lowercase letters, digits and hyphens, at most 32
+ * characters (backend HindiRules::validateSummary). Long tests join bank passages as "gen-045+gen-001";
+ * the certificate records the passage the test started from.
+ */
+export function certificatePassageId(passageId: string): string {
+  const first = passageId.split('+')[0].toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+  return first || 'passage';
+}
+
 export type HindiFailureReason =
   | 'offline'
   | 'unavailable'

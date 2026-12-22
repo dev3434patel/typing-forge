@@ -177,3 +177,14 @@ describe('Hindi API requests', () => {
     });
   });
 });
+
+describe('certificatePassageId', () => {
+  it('keeps the first passage of a joined bank passage and fits the backend slug rule', async () => {
+    const { certificatePassageId } = await import('../hindi-api');
+    expect(certificatePassageId('gen-045+gen-001+gen-044')).toBe('gen-045');
+    expect(certificatePassageId('own')).toBe('own');
+    expect(certificatePassageId('Custom Text_1')).toBe('custom-text-1');
+    expect(certificatePassageId('+')).toBe('passage');
+    for (const id of ['adm-001+adm-002', 'x'.repeat(80), 'हिंदी']) expect(certificatePassageId(id)).toMatch(/^[a-z0-9-]{1,32}$/);
+  });
+});
