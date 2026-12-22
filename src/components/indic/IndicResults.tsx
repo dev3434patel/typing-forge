@@ -11,6 +11,7 @@ const KIND_LABEL: Record<MistakeKind, { en: string; hi: string }> = {
   incomplete: { en: 'Incomplete word', hi: 'अधूरा शब्द' },
   spacing: { en: 'Space missing or extra', hi: 'स्पेस की गलती' },
   punctuation: { en: 'Punctuation', hi: 'विराम चिह्न' },
+  transposition: { en: 'Words swapped', hi: 'शब्द उलटे क्रम में' },
 };
 
 interface Props {

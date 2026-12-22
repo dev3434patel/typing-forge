@@ -10,7 +10,11 @@
  * WPM or accuracy.
  */
 
-export type MistakeKind = 'omission' | 'substitution' | 'addition' | 'repetition' | 'incomplete' | 'spacing' | 'punctuation';
+import sscRules from '../../../rules/ssc-2022.json';
+import practiceRules from '../../../rules/practice.json';
+import strictRules from '../../../rules/strict-full.json';
+
+export type MistakeKind = 'omission' | 'substitution' | 'addition' | 'repetition' | 'incomplete' | 'spacing' | 'punctuation' | 'transposition';
 
 export interface WordDiff {
   kind: 'match' | MistakeKind;
@@ -25,32 +29,63 @@ export interface WordDiff {
 export interface RuleSet {
   id: string;
   name: string;
+  nameHi?: string;
   source: string;
+  sourceUrl?: string;
+  /** Date the rule set was last checked against its source. */
+  checked?: string;
   /** Punctuation-only differences count as half mistakes (otherwise full). */
   punctuationIsHalf: boolean;
   /** Missing or extra spaces inside a word count as half mistakes (otherwise full). */
   spacingIsHalf: boolean;
+  /** Two neighbouring words typed in swapped order count as one half mistake (otherwise two full). */
+  transpositionIsHalf: boolean;
   /** A half-typed last word (cut off by the timer) counts as an incomplete word. */
   scoreTrailingPartialWord: boolean;
 }
 
-export const SSC_RULES: RuleSet = {
-  id: 'ssc-2022',
-  name: 'SSC typing / DEST evaluation',
-  source: 'Staff Selection Commission, Revised guidelines for evaluation of typing test/DEST scripts (English/Hindi), 2022.',
-  punctuationIsHalf: true,
-  spacingIsHalf: true,
-  scoreTrailingPartialWord: true,
-};
+/** JSON shape of rules/<id>.json. Rule sets are data: a new exam's rules need no engine change. */
+export interface RuleSetJson {
+  id: string;
+  name: string;
+  name_hi?: string;
+  source: string;
+  source_url?: string;
+  checked?: string;
+  full_mistakes: string[];
+  half_mistakes: string[];
+  score_trailing_partial_word: boolean;
+  examples?: { name: string; passage: string; typed: string; expect: (string | number)[][] }[];
+}
 
+export function ruleSetFromJson(json: RuleSetJson): RuleSet {
+  const half = new Set(json.half_mistakes);
+  for (const kind of json.half_mistakes) if (!['spacing', 'punctuation', 'transposition'].includes(kind)) throw new Error(`${json.id}: ${kind} cannot be a half mistake`);
+  return {
+    id: json.id,
+    name: json.name,
+    nameHi: json.name_hi,
+    source: json.source,
+    sourceUrl: json.source_url || undefined,
+    checked: json.checked,
+    punctuationIsHalf: half.has('punctuation'),
+    spacingIsHalf: half.has('spacing'),
+    transpositionIsHalf: half.has('transposition'),
+    scoreTrailingPartialWord: json.score_trailing_partial_word,
+  };
+}
+
+export const RULE_SET_FILES: readonly RuleSetJson[] = [sscRules, practiceRules, strictRules] as RuleSetJson[];
+export const SSC_RULES: RuleSet = ruleSetFromJson(sscRules as RuleSetJson);
 /** Practice scoring: forgiving with a word the timer cut off. */
-export const PRACTICE_RULES: RuleSet = {
-  ...SSC_RULES,
-  id: 'practice',
-  name: 'SparowType practice',
-  source: 'SSC categories; a word cut off by the timer is not counted.',
-  scoreTrailingPartialWord: false,
-};
+export const PRACTICE_RULES: RuleSet = ruleSetFromJson(practiceRules as RuleSetJson);
+export const STRICT_RULES: RuleSet = ruleSetFromJson(strictRules as RuleSetJson);
+export const RULE_SETS: readonly RuleSet[] = [SSC_RULES, PRACTICE_RULES, STRICT_RULES];
+export function getRuleSet(id: string): RuleSet {
+  const rules = RULE_SETS.find((candidate) => candidate.id === id);
+  if (!rules) throw new Error(`Unknown rule set: ${id}`);
+  return rules;
+}
 
 const PUNCTUATION = /[\p{P}\u0964\u0965]/gu;
 
@@ -131,6 +166,7 @@ export function alignWords(
   cost[at(0, 0)] = 0;
   const halfSpacing = rules.spacingIsHalf ? 0.5 : 1;
   const halfPunct = rules.punctuationIsHalf ? 0.5 : 1;
+  const swap = rules.transpositionIsHalf ? 0.5 : 2;
 
   const relax = (i: number, j: number, step: Step) => {
     const ni = i + step.di;
@@ -157,6 +193,8 @@ export function alignWords(
         else if (lastWordOpen && j === m - 1 && expected.startsWith(typed)) relax(i, j, { di: 1, dj: 1, cost: 1, kind: 'incomplete' });
         else relax(i, j, { di: 1, dj: 1, cost: 1, kind: 'substitution' });
       }
+      // Two neighbouring words typed in swapped order ("hope I" for "I hope").
+      if (i + 2 <= n && j + 2 <= m && P[i] !== P[i + 1] && T[j] === P[i + 1] && T[j + 1] === P[i]) relax(i, j, { di: 2, dj: 2, cost: swap, kind: 'transposition' });
       if (i + 1 < n + 1 && j < m && i + 2 <= n && T[j] === P[i] + P[i + 1]) relax(i, j, { di: 2, dj: 1, cost: halfSpacing, kind: 'spacing' });
       if (i < n && j + 2 <= m && T[j] + T[j + 1] === P[i]) relax(i, j, { di: 1, dj: 2, cost: halfSpacing, kind: 'spacing' });
       if (i < n) relax(i, j, { di: 1, dj: 0, cost: 1, kind: 'omission' });
@@ -182,6 +220,13 @@ export function alignWords(
     const expected = P.slice(pi, i).join(' ');
     const typed = T.slice(pj, j).join(' ');
     const weight = (step.cost === 0 ? 0 : step.cost === 0.5 ? 0.5 : 1) as WordDiff['weight'];
+    // A transposition scored in full is two full mistakes (one per misplaced word).
+    if (step.kind === 'transposition' && step.cost === 2) {
+      diffs.push({ kind: step.kind, expected: P[pi + 1], typed: T[pj + 1], weight: 1 }, { kind: step.kind, expected: P[pi], typed: T[pj], weight: 1 });
+      i = pi;
+      j = pj;
+      continue;
+    }
     diffs.push({ kind: step.kind, expected, typed, weight });
     i = pi;
     j = pj;
