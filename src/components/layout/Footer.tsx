@@ -11,7 +11,7 @@ export const Footer = forwardRef<
   React.HTMLAttributes<HTMLElement>
 >((props, ref) => (
   <>
-  <LazyAdSlot placement="footer" className="mt-12 mb-8 px-5" />
+  <LazyAdSlot placement="footer" className="mt-12 mb-8" />
   <footer ref={ref} className="border-t border-border mt-auto" {...props}>
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-wrap justify-between gap-4 text-xs text-muted-foreground">
       <span className="flex flex-wrap gap-x-4 gap-y-2 items-center">

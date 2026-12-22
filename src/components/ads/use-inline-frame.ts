@@ -13,6 +13,8 @@ function contentWidth(element: HTMLElement | null): number {
  * The unit size for a slot, chosen from the width its column really has, not
  * the viewport: 728x90 only where 728 px fit, otherwise 300x250. Measured before
  * paint, so the reserved box never jumps.
+ * The slot itself must have no inline padding: the unit is sized to the whole column,
+ * so padding would push it past the edge (300 + 40 px on a 320 px phone).
  */
 export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind) {
   const [width, setWidth] = useState(0);
