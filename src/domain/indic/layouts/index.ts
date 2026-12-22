@@ -1,6 +1,7 @@
 import type { IndicLanguage, IndicLanguageId, IndicLayout, IndicScript } from '../types';
 import { INSCRIPT_KEYMAPS, type InscriptLayoutId } from './inscript-data';
-import { KRUTI_DEV, REMINGTON_GAIL } from './remington-gail';
+import { REMINGTON_CBI, REMINGTON_GAIL } from './remington-gail';
+import { DEVLYS, KRUTI_DEV } from './legacy-layouts';
 
 const INSCRIPT_SOURCE = 'Keyman basic keyboards imported from Windows InScript (MIT, SIL International).';
 
@@ -21,13 +22,15 @@ function inscript(
   usedFor: string,
   beta = false,
 ): IndicLayout {
-  return { id, family: 'inscript', language, script, name, nativeName, usedFor, keymap: { ...INSCRIPT_KEYMAPS[id], ...KEYMAP_ADDITIONS[id] }, contextRules: [], source: INSCRIPT_SOURCE, beta };
+  return { id, family: 'inscript', language, script, name, nativeName, usedFor, keymap: { ...INSCRIPT_KEYMAPS[id], ...KEYMAP_ADDITIONS[id] }, contextRules: [], source: INSCRIPT_SOURCE, beta, altCodes: true, backspace: 'codepoint' };
 }
 
 export const INDIC_LAYOUTS: readonly IndicLayout[] = [
   REMINGTON_GAIL,
   inscript('inscript-hindi', 'hi', 'Devanagari', 'InScript (Mangal)', 'इनस्क्रिप्ट', 'Government of India standard layout; accepted by SSC, CPCT and many central exams.'),
+  REMINGTON_CBI,
   KRUTI_DEV,
+  DEVLYS,
   inscript('inscript-marathi', 'mr', 'Devanagari', 'InScript Marathi', 'इनस्क्रिप्ट मराठी', 'Standard Marathi layout used by Maharashtra government typing tests.'),
   inscript('inscript-gujarati', 'gu', 'Gujarati', 'InScript Gujarati', 'ઇનસ્ક્રિપ્ટ ગુજરાતી', 'Standard Gujarati layout (Windows "Gujarati" keyboard).'),
   inscript('inscript-punjabi', 'pa', 'Gurmukhi', 'InScript Punjabi', 'ਇਨਸਕ੍ਰਿਪਟ ਪੰਜਾਬੀ', 'Standard Gurmukhi layout.', true),
@@ -42,7 +45,7 @@ export const INDIC_LAYOUTS: readonly IndicLayout[] = [
 const fonts = (family: string) => `"${family}", "Nirmala UI", "Noto Sans", sans-serif`;
 
 export const INDIC_LANGUAGES: readonly IndicLanguage[] = [
-  { id: 'hi', script: 'Devanagari', name: 'Hindi', nativeName: 'हिन्दी', layouts: ['remington-gail', 'inscript-hindi', 'krutidev'], fontStack: fonts('Noto Sans Devanagari'), fullStop: '।' },
+  { id: 'hi', script: 'Devanagari', name: 'Hindi', nativeName: 'हिन्दी', layouts: ['remington-gail', 'inscript-hindi', 'krutidev', 'remington-cbi', 'devlys'], fontStack: fonts('Noto Sans Devanagari'), fullStop: '।' },
   { id: 'gu', script: 'Gujarati', name: 'Gujarati', nativeName: 'ગુજરાતી', layouts: ['inscript-gujarati'], fontStack: fonts('Noto Sans Gujarati'), fullStop: '.' },
   { id: 'mr', script: 'Devanagari', name: 'Marathi', nativeName: 'मराठी', layouts: ['inscript-marathi'], fontStack: fonts('Noto Sans Devanagari'), fullStop: '.' },
   { id: 'pa', script: 'Gurmukhi', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', layouts: ['inscript-punjabi'], fontStack: fonts('Noto Sans Gurmukhi'), fullStop: '।', beta: true },

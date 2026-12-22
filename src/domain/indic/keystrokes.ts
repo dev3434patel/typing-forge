@@ -39,6 +39,12 @@ export function textToKeystrokes(layout: IndicLayout, text: string): KeystrokePl
       for (const part of parts) keys.push(byOutput.get(part) as string);
       continue;
     }
+    // Unicode layouts accept Alt + the decimal code point (Alt+2406 types ०), as Windows rich-text boxes do.
+    const point = char.codePointAt(0) ?? 0;
+    if (layout.altCodes && point >= 0x0900 && point <= 0x097f) {
+      keys.push(`Alt+${point}`);
+      continue;
+    }
     untypeable.push(char);
   }
   return { keys, untypeable };

@@ -27,7 +27,7 @@ export type IndicScript =
   | 'Kannada'
   | 'Malayalam';
 
-export type LayoutFamily = 'inscript' | 'remington';
+export type LayoutFamily = 'inscript' | 'remington' | 'legacy';
 
 /** Physical key, as KeyboardEvent.code, with the modifier layer that was active. */
 export interface KeyStroke {
@@ -35,7 +35,18 @@ export interface KeyStroke {
   shift?: boolean;
   /** AltGr (right Alt, or Ctrl+Alt on Windows). */
   altGraph?: boolean;
+  /**
+   * Alt + numpad code, typed as one unit (code "AltCode"): "0161" is Windows-1252, "161" is OEM 437,
+   * 256+ is a Unicode code point. Used by Kruti Dev and DevLys exams for characters with no key.
+   */
+  altCode?: string;
 }
+
+/**
+ * What Backspace removes. "codepoint": one Unicode code point of the text (Windows Indic input).
+ * "legacy-char": one legacy-font character, i.e. one glyph or one key press (Kruti Dev in a text box).
+ */
+export type BackspaceUnit = 'codepoint' | 'legacy-char';
 
 /**
  * Replace `context` at the end of the text with `output` when `key` is pressed.
@@ -81,6 +92,13 @@ export interface IndicLayout {
   source: string;
   /** Shown when the layout is new or not yet checked against exam software by native typists. */
   beta?: boolean;
+  /** Legacy-font layouts (Kruti Dev, DevLys): the text is stored in the font's encoding. */
+  legacy?: { encoding: 'krutidev-010' | 'devlys-010' };
+  /** Accept Alt + numpad codes (always on for legacy layouts; Unicode code points elsewhere). */
+  altCodes?: boolean;
+  backspace?: BackspaceUnit;
+  /** Exams that accept this layout, for menus and the layout notes. */
+  exams?: readonly string[];
 }
 
 export interface IndicLanguage {

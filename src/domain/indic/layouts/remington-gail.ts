@@ -10,8 +10,7 @@ import type { ContextRule, IndicLayout } from '../types';
  * matra is typed ahead of the consonant or conjunct and the reph is typed after it. Keyman's port
  * types both in Unicode order, so the typewriter order is applied by the engine (see TypewriterRules).
  *
- * Kruti Dev 010 uses the same typewriter keystrokes; SparowType's Kruti Dev mode reuses this map and
- * shows the text in Unicode, because Kruti Dev font files may not be redistributed.
+ * Kruti Dev 010 has its own key map (the number row and several symbols differ), see legacy-layouts.ts.
  */
 
 /** US QWERTY: printable character -> KeyboardEvent.code key spec. */
@@ -177,16 +176,25 @@ export const REMINGTON_GAIL: IndicLayout = {
   keymap: REMINGTON_GAIL_KEYMAP,
   contextRules: REMINGTON_GAIL_CONTEXT,
   typewriter: { preBaseShortI: true, postTypedReph: true, rephKey: 'Shift+KeyZ' },
+  altCodes: true,
+  backspace: 'codepoint',
   source: 'Keyman "Remington GAIL (SIL)" 1.1.2 (MIT, SIL Global); typing order per Microsoft Hindi Indic Input 3 guide.',
 };
 
-export const KRUTI_DEV: IndicLayout = {
+/**
+ * Remington (CBI): Microsoft's second Remington layout. It uses the same keys as Remington (GAIL); the
+ * difference documented by typing-exam trainers is that the short-i matra (ि) is typed after its
+ * consonant, in Unicode order (क + ि), instead of before it. The reph is still typed after its syllable.
+ * Not yet checked against Microsoft Indic Input 3 by a human: see layouts/NOTES.md.
+ */
+export const REMINGTON_CBI: IndicLayout = {
   ...REMINGTON_GAIL,
-  id: 'krutidev',
-  name: 'Kruti Dev 010 (Remington)',
-  nativeName: 'कृतिदेव',
-  usedFor: 'Kruti Dev typing tests (UPSSSC, Rajasthan, court exams). Shown in Unicode; Alt codes not yet supported.',
-  source: `${REMINGTON_GAIL.source} Kruti Dev 010 shares these typewriter keystrokes.`,
+  id: 'remington-cbi',
+  name: 'Remington CBI (Mangal)',
+  nativeName: 'रेमिंगटन सीबीआई',
+  usedFor: 'Microsoft Remington (CBI): GAIL keys, with ि typed after its consonant.',
+  typewriter: { preBaseShortI: false, postTypedReph: true, rephKey: 'Shift+KeyZ' },
+  source: `${REMINGTON_GAIL.source} CBI difference (short-i typed after the consonant) per typingwale.com Remington CBI guide; unverified against Microsoft Indic Input 3.`,
   beta: true,
 };
 

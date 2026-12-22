@@ -1,4 +1,6 @@
 import type { IndicLayout, KeyStroke } from './types';
+import { altCodeCharacter, LEGACY_ENCODINGS, legacyBufferToUnicode } from './legacy';
+import { US_QWERTY_KEYS } from './layouts/remington-gail';
 
 /**
  * Indic input engine: turns physical keystrokes (KeyboardEvent.code) into Unicode text for one
@@ -41,13 +43,27 @@ export interface EngineState {
   shortIJustPlaced: boolean;
   /** Physical key presses that produced or changed text (backspace included). */
   keyDepressions: number;
+  /** Legacy-font layouts: the typed text in the font's own encoding (Kruti Dev / DevLys). */
+  legacy?: string;
 }
 
 export const emptyState = (): EngineState => ({ text: '', pendingShortI: false, cluster: '', shortIJustPlaced: false, keyDepressions: 0 });
 
-/** Key spec used in layout maps: "Shift+AltGr+KeyA". */
+/** Key spec used in layout maps: "Shift+AltGr+KeyA"; an Alt code is "Alt+0161". */
 export function keySpec(stroke: KeyStroke): string {
+  if (stroke.code === 'AltCode') return `Alt+${stroke.altCode ?? ''}`;
   return `${stroke.shift ? 'Shift+' : ''}${stroke.altGraph ? 'AltGr+' : ''}${stroke.code}`;
+}
+
+/** US-keyboard character for a key spec ("Shift+Digit1" -> "!"), used by legacy-font layouts. */
+const US_CHAR_BY_SPEC: ReadonlyMap<string, string> = new Map(Object.entries(US_QWERTY_KEYS).map(([char, spec]) => [spec, char]));
+
+function pressLegacy(layout: IndicLayout, state: EngineState, stroke: KeyStroke): PressResult {
+  const encoding = LEGACY_ENCODINGS[layout.legacy!.encoding];
+  const char = stroke.code === 'AltCode' ? altCodeCharacter(stroke.altCode ?? '') : stroke.altGraph ? undefined : US_CHAR_BY_SPEC.get(keySpec(stroke));
+  if (!char) return { state, accepted: false };
+  const legacy = (state.legacy ?? '') + char;
+  return { state: { ...state, legacy, text: legacyBufferToUnicode(encoding, legacy), keyDepressions: state.keyDepressions + 1 }, accepted: true };
 }
 
 /** Text as it should look on screen while typing (a waiting short-i shows before its cluster). */
@@ -114,8 +130,11 @@ export interface PressResult {
 
 /** Applies one key press. Unknown keys are ignored and leave the state unchanged. */
 export function press(layout: IndicLayout, state: EngineState, stroke: KeyStroke): PressResult {
+  if (layout.legacy) return pressLegacy(layout, state, stroke);
   const spec = keySpec(stroke);
-  const output = layout.keymap[spec];
+  // Unicode layouts: an Alt code of 256 or more inserts that code point, as Windows rich-text boxes do.
+  const altChar = stroke.code === 'AltCode' && layout.altCodes ? altCodeCharacter(stroke.altCode ?? '') : null;
+  const output = altChar && (altChar.codePointAt(0) ?? 0) >= 0x0900 ? altChar : layout.keymap[spec];
   const typewriter = layout.typewriter;
   if (output === undefined) return { state, accepted: false };
   const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1 };
@@ -208,8 +227,16 @@ export function press(layout: IndicLayout, state: EngineState, stroke: KeyStroke
   return { state: next, accepted: true };
 }
 
-/** Backspace removes one Unicode code point, as Windows Indic input does. */
-export function backspace(state: EngineState): EngineState {
+/**
+ * Backspace. Unicode layouts remove one Unicode code point, as Windows Indic input does. Legacy-font
+ * layouts remove one legacy character (one glyph), as a Kruti Dev text box does; pass the layout.
+ */
+export function backspace(state: EngineState, layout?: IndicLayout): EngineState {
+  if (layout?.legacy) {
+    const encoding = LEGACY_ENCODINGS[layout.legacy.encoding];
+    const legacy = (state.legacy ?? '').slice(0, -1);
+    return { ...state, legacy, text: legacyBufferToUnicode(encoding, legacy), keyDepressions: state.keyDepressions + 1 };
+  }
   const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1, shortIJustPlaced: false };
   if (state.pendingShortI) {
     if (state.cluster) {
@@ -241,13 +268,14 @@ export function backspace(state: EngineState): EngineState {
 export function replay(layout: IndicLayout, strokes: readonly KeyStroke[], from: EngineState = emptyState()): EngineState {
   let state = from;
   for (const stroke of strokes) {
-    state = stroke.code === 'Backspace' ? backspace(state) : press(layout, state, stroke).state;
+    state = stroke.code === 'Backspace' ? backspace(state, layout) : press(layout, state, stroke).state;
   }
   return state;
 }
 
 /** Parses a key-spec string such as "Shift+KeyA" back into a stroke. */
 export function parseSpec(spec: string): KeyStroke {
+  if (spec.startsWith('Alt+')) return { code: 'AltCode', altCode: spec.slice(4) };
   const parts = spec.split('+');
   const code = parts[parts.length - 1];
   return { code, shift: parts.includes('Shift'), altGraph: parts.includes('AltGr') };
