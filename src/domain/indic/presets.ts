@@ -1,17 +1,41 @@
 import type { IndicLanguageId } from './types';
-import { PRACTICE_RULES, SSC_RULES, type RuleSet, type ScoreResult } from './scoring';
+import { getRuleSet, PRACTICE_RULES, type RuleSet, type ScoreResult } from './scoring';
+import ssc from '../../../presets/ssc-chsl-hindi.json';
+import deo from '../../../presets/ssc-deo.json';
+import cpct from '../../../presets/cpct-hindi.json';
+import rrb from '../../../presets/rrb-ntpc-hindi.json';
+import upsssc from '../../../presets/upsssc-hindi.json';
+import highCourt from '../../../presets/high-court-hindi.json';
 
 /**
  * Exam presets. Values are defaults from published notices and recruitment guides; every preset
  * shows a "check your official notification" note because rules change between recruitments.
  */
 export type PassMetric = 'netWpm' | 'grossWpm' | 'kdph' | 'none';
+/** How the passage pane follows the typist: none (fixed), one line at a time, or smooth. */
+export type ScrollMode = 'none' | 'auto-line' | 'smooth';
+export type Numerals = 'latin' | 'devanagari';
+export interface ScoreBand {
+  min: number;
+  max: number;
+  /** Score (percent) awarded in this band, e.g. CPCT. */
+  score: number;
+}
 
 export interface ExamPreset {
   id: string;
   name: string;
+  nameHi?: string;
   /** Short line under the name. */
   summary: string;
+  summaryHi?: string;
+  scroll?: ScrollMode;
+  numerals?: Numerals;
+  lastVerified?: string;
+  compensatoryMinutes?: number;
+  scoreBands?: readonly ScoreBand[];
+  /** A real exam pattern (false for practice and custom tests). */
+  exam?: boolean;
   languages: readonly IndicLanguageId[];
   /** Layout ids allowed; the first is preselected. */
   layouts: readonly string[];
@@ -30,108 +54,73 @@ export interface ExamPreset {
   note?: string;
 }
 
-const HINDI_LAYOUTS = ['remington-gail', 'inscript-hindi', 'krutidev'] as const;
+/** JSON shape of presets/<id>.json. Presets are data: a new exam needs no engine change (docs/presets.md). */
+export interface PresetJson {
+  schema: 1;
+  id: string;
+  name: string;
+  name_hi: string;
+  summary: string;
+  summary_hi: string;
+  languages: IndicLanguageId[];
+  layouts: string[];
+  duration_minutes: number;
+  pass_metric: PassMetric;
+  pass_threshold: number;
+  max_error_percent?: number;
+  backspace_allowed: boolean;
+  highlight_current_word: boolean;
+  scroll: ScrollMode;
+  rule_set: string;
+  numerals: Numerals;
+  compensatory_minutes?: number;
+  compensatory_note?: string;
+  error_allowance_note?: string;
+  english_equivalent?: string;
+  score_bands?: ScoreBand[];
+  source: string;
+  source_url: string;
+  last_verified: string;
+}
+
+export function presetFromJson(json: PresetJson): ExamPreset {
+  return {
+    id: json.id,
+    name: json.name,
+    nameHi: json.name_hi,
+    summary: json.summary,
+    summaryHi: json.summary_hi,
+    languages: json.languages,
+    layouts: json.layouts,
+    durationMinutes: json.duration_minutes,
+    passMetric: json.pass_metric,
+    passThreshold: json.pass_threshold,
+    maxErrorPercent: json.max_error_percent,
+    backspaceAllowed: json.backspace_allowed,
+    highlightCurrentWord: json.highlight_current_word,
+    scroll: json.scroll,
+    numerals: json.numerals,
+    rules: getRuleSet(json.rule_set),
+    source: json.source,
+    sourceUrl: json.source_url || undefined,
+    lastVerified: json.last_verified,
+    compensatoryMinutes: json.compensatory_minutes,
+    note: [json.error_allowance_note, json.compensatory_note, json.english_equivalent].filter(Boolean).join(' ') || undefined,
+    scoreBands: json.score_bands,
+    exam: true,
+  };
+}
+
+export const PRESET_FILES: readonly PresetJson[] = [ssc, deo, cpct, rrb, upsssc, highCourt] as PresetJson[];
 
 export const EXAM_PRESETS: readonly ExamPreset[] = [
-  {
-    id: 'ssc-chsl-hindi',
-    name: 'SSC CHSL (LDC/JSA) Hindi',
-    summary: '30 WPM (about 9,000 key depressions an hour) in 10 minutes',
-    languages: ['hi'],
-    layouts: ['inscript-hindi', 'remington-gail'],
-    durationMinutes: 10,
-    passMetric: 'kdph',
-    passThreshold: 9000,
-    maxErrorPercent: 7,
-    backspaceAllowed: true,
-    highlightCurrentWord: false,
-    rules: SSC_RULES,
-    source:
-      'SSC CHSL notice: Hindi typing 30 w.p.m. ≈ 9,000 key depressions per hour, 10 minutes. Error cut-off from SSC skill-test result notes: 7% (UR), 10% (other categories).',
-    sourceUrl: 'https://ssc.gov.in',
-    note: 'Error limit shown is the unreserved one (7%); other categories have had 10%. Candidates eligible for a scribe get 5 extra minutes.',
-  },
-  {
-    id: 'ssc-deo',
-    name: 'SSC DEO / DEST',
-    summary: '8,000 key depressions an hour in 15 minutes',
-    languages: ['hi'],
-    layouts: ['inscript-hindi', 'remington-gail'],
-    durationMinutes: 15,
-    passMetric: 'kdph',
-    passThreshold: 8000,
-    maxErrorPercent: 5,
-    backspaceAllowed: true,
-    highlightCurrentWord: false,
-    rules: SSC_RULES,
-    source:
-      'SSC data entry speed test: 8,000 key depressions per hour (some ministries ask 15,000). Error cut-off from SSC skill-test result notes: 5% (UR), 7% (other categories).',
-    sourceUrl: 'https://ssc.gov.in',
-    note: 'Error limit shown is the unreserved one (5%); other categories have had 7%.',
-  },
-  {
-    id: 'cpct-hindi',
-    name: 'CPCT Hindi (Madhya Pradesh)',
-    summary: 'Qualify at 20 net WPM in 15 minutes',
-    languages: ['hi'],
-    layouts: ['remington-gail', 'inscript-hindi'],
-    durationMinutes: 15,
-    passMetric: 'netWpm',
-    passThreshold: 20,
-    backspaceAllowed: true,
-    highlightCurrentWord: true,
-    rules: SSC_RULES,
-    source: 'CPCT: Hindi typing test 15 minutes, Remington or InScript; 20–25 NWPM scores 50%.',
-    sourceUrl: 'https://www.cpct.mp.gov.in',
-    note: 'CPCT score bands: 20–25 NWPM 50%, 26–30 60%, 31–35 70%, 36–40 80%, 41–50 90%.',
-  },
-  {
-    id: 'rrb-ntpc-hindi',
-    name: 'RRB NTPC Hindi typing',
-    summary: '25 WPM in 10 minutes, backspace off',
-    languages: ['hi'],
-    layouts: ['remington-gail', 'krutidev', 'inscript-hindi'],
-    durationMinutes: 10,
-    passMetric: 'netWpm',
-    passThreshold: 25,
-    backspaceAllowed: false,
-    highlightCurrentWord: false,
-    rules: SSC_RULES,
-    source: 'RRB NTPC typing skill test: Hindi 25 WPM, 10 minutes; backspace disabled in recent notices.',
-  },
-  {
-    id: 'upsssc-hindi',
-    name: 'UPSSSC Junior Assistant Hindi',
-    summary: '25 WPM, Kruti Dev (Remington)',
-    languages: ['hi'],
-    layouts: ['krutidev', 'remington-gail'],
-    durationMinutes: 10,
-    passMetric: 'netWpm',
-    passThreshold: 25,
-    backspaceAllowed: false,
-    highlightCurrentWord: false,
-    rules: SSC_RULES,
-    source: 'UPSSSC Junior Assistant: Hindi typing 25 WPM on Kruti Dev (Remington). Duration and backspace rule vary by notice.',
-    sourceUrl: 'https://upsssc.gov.in',
-  },
-  {
-    id: 'high-court-hindi',
-    name: 'High Court clerk Hindi',
-    summary: '30 WPM in 10 minutes (varies by court)',
-    languages: ['hi'],
-    layouts: [...HINDI_LAYOUTS],
-    durationMinutes: 10,
-    passMetric: 'netWpm',
-    passThreshold: 30,
-    backspaceAllowed: true,
-    highlightCurrentWord: false,
-    rules: SSC_RULES,
-    source: 'Most state High Courts ask 25–30 WPM in Hindi over 10–15 minutes.',
-  },
+  ...PRESET_FILES.map(presetFromJson),
   ...([2, 5, 10, 15] as const).map((minutes): ExamPreset => ({
     id: `practice-${minutes}`,
     name: `${minutes}-minute practice`,
     summary: 'Speed and accuracy with every mistake explained',
+    nameHi: `${minutes} मिनट अभ्यास`,
+    summaryHi: 'हर गलती की व्याख्या के साथ गति और शुद्धता',
     languages: ['hi', 'gu', 'mr', 'pa', 'bn', 'or', 'ta', 'te', 'kn', 'ml'],
     layouts: [],
     durationMinutes: minutes,
@@ -143,6 +132,33 @@ export const EXAM_PRESETS: readonly ExamPreset[] = [
     source: 'SparowType practice settings.',
   })),
 ];
+
+/** A user-defined test: any combination of the preset fields. */
+export function customPreset(fields: Partial<ExamPreset> & Pick<ExamPreset, 'durationMinutes'>): ExamPreset {
+  return {
+    ...getPreset('practice-10'),
+    id: 'custom',
+    name: 'Custom test',
+    nameHi: 'कस्टम टेस्ट',
+    summary: 'Your own duration, pass mark and rules',
+    summaryHi: 'आपकी अपनी अवधि, पास अंक और नियम',
+    source: 'Set by you.',
+    ...fields,
+  };
+}
+
+/** CPCT-style score band for a net speed, or null when the preset has none or the speed is below it. */
+export function scoreBand(preset: ExamPreset, netWpm: number): ScoreBand | null {
+  const speed = Math.floor(netWpm);
+  return preset.scoreBands?.find((band) => speed >= band.min && speed <= band.max) ?? (preset.scoreBands && speed > preset.scoreBands[preset.scoreBands.length - 1].max ? preset.scoreBands[preset.scoreBands.length - 1] : null);
+}
+
+/** Converts Latin digits to Devanagari digits or back, so a passage matches the preset's numerals. */
+export function applyNumerals(text: string, numerals: Numerals | undefined): string {
+  if (numerals === 'devanagari') return text.replace(/[0-9]/gu, (digit) => String.fromCodePoint(0x0966 + Number(digit)));
+  if (numerals === 'latin') return text.replace(/[\u0966-\u096F]/gu, (digit) => String((digit.codePointAt(0) ?? 0x0966) - 0x0966));
+  return text;
+}
 
 export function getPreset(id: string): ExamPreset {
   const preset = EXAM_PRESETS.find((candidate) => candidate.id === id);
