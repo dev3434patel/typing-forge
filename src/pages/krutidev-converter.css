@@ -1,0 +1,36 @@
+/* Kruti Dev 010 may not be redistributed, so SparowType never ships it: this face only resolves
+   when the visitor already has the font installed. */
+@font-face {
+  font-family: "SparowType Kruti Dev";
+  src: local("Kruti Dev 010"), local("KrutiDev010"), local("Kruti_Dev_010"), local("Kruti Dev 010 Regular");
+  font-display: swap;
+}
+
+.kd-pane {
+  min-height: 16rem;
+  resize: vertical;
+  font-size: 1.125rem;
+  line-height: 1.9;
+}
+
+@media (min-width: 1024px) {
+  .kd-pane {
+    min-height: 22rem;
+  }
+}
+
+.kd-pane[data-encoding="unicode"] {
+  font-family: "Nirmala UI", "Mangal", "Noto Sans Devanagari", "SparowType Devanagari", "Inter Variable", sans-serif;
+}
+
+.kd-pane[data-encoding="kruti"] {
+  font-family: "SparowType Kruti Dev", "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+.kd-pane[data-encoding="kruti"][data-font-missing="true"] {
+  font-size: 1rem;
+}
+
+.kd-devanagari {
+  font-family: "Nirmala UI", "Mangal", "Noto Sans Devanagari", "SparowType Devanagari", "Inter Variable", sans-serif;
+}
