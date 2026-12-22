@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyNumerals, EXAM_PRESETS, judge, PRESET_FILES, scoreBand } from '../presets';
+import { applyNumerals, EXAM_PRESETS, judge, PRESET_FILES, presetProblems, scoreBand } from '../presets';
+import { INDIC_LAYOUTS } from '../layouts';
+import { RULE_SETS } from '../scoring';
 import type { ScoreResult } from '../scoring';
 
 const score = (fields: Partial<ScoreResult>): ScoreResult => ({
@@ -46,5 +48,17 @@ describe('preset data', () => {
   it('numerals follow the preset', () => {
     expect(applyNumerals('वर्ष 2026 और ४५', 'devanagari')).toBe('वर्ष २०२६ और ४५');
     expect(applyNumerals('वर्ष २०२६ और 45', 'latin')).toBe('वर्ष 2026 और 45');
+  });
+});
+
+describe('preset files are valid', () => {
+  it.each(PRESET_FILES.map((json) => [json.id, json] as const))('%s has no problems', (_id, json) => {
+    expect(presetProblems(json, INDIC_LAYOUTS.map((layout) => layout.id), RULE_SETS.map((rules) => rules.id))).toEqual([]);
+  });
+
+  it('reports a broken preset in plain words', () => {
+    const problems = presetProblems({ ...PRESET_FILES[0], layouts: ['qwerty'], duration_minutes: 0 }, ['inscript-hindi'], ['ssc-2022']);
+    expect(problems).toContain('Unknown layout: qwerty.');
+    expect(problems.some((problem) => problem.startsWith('duration_minutes'))).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import { PASSAGE_STYLES } from '@/domain/indic/passages/bank/model';
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { IndicLayout } from '@/domain/indic/types';
 import { formatNumber, t, type HindiUiLocale } from './i18n';
+import { ProBadge, ProNote } from './ProNote';
 import { layoutName, layoutUsedFor, passMark, presetName, presetSummary } from './labels';
 import { HINDI_EXAM_PRESETS, HINDI_LAYOUTS, PRACTICE_MINUTES, newSeed, type HindiTestSetup, type ResolvedPassage } from './setup-model';
 
@@ -14,6 +15,9 @@ interface Props {
   /** Null while the passage loads. */
   passage: ResolvedPassage | null;
   backspace: boolean;
+  /** Hindi Pro: custom length and own passage. */
+  pro: boolean;
+  signedIn: boolean;
   onChange: (patch: Partial<HindiTestSetup>) => void;
   onStart: () => void;
 }
@@ -36,7 +40,7 @@ const DIFFICULTIES = [
  * Three-step setup: exam, layout, passage. Every step has a sensible default, so the Start button works
  * straight away; the summary on the right always says exactly what the test will be.
  */
-export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, backspace, onChange, onStart }: Props) {
+export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, backspace, pro, signedIn, onChange, onStart }: Props) {
   const tr = (id: Parameters<typeof t>[0]) => t(id, locale);
   const isPractice = !preset.exam;
   return (
@@ -60,11 +64,14 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
                 </button>
               );
             })}
-            <button type="button" className="hx-choice" aria-pressed={setup.presetId === 'custom'} onClick={() => onChange({ presetId: 'custom' })}>
-              <span className="hx-choice-name">{tr('custom')}</span>
+            <button type="button" className="hx-choice" aria-pressed={setup.presetId === 'custom'} disabled={!pro} onClick={() => onChange({ presetId: 'custom' })}>
+              <span className="hx-choice-name">
+                {tr('custom')} {!pro ? <ProBadge locale={locale} /> : null}
+              </span>
               <span className="hx-choice-meta">1–60 {tr('minutes')}</span>
             </button>
           </div>
+          {!pro ? <div className="mt-2"><ProNote feature="custom-test" locale={locale} signedIn={signedIn} /></div> : null}
           {setup.presetId === 'custom' ? (
             <label className="mt-3 flex items-center gap-3 text-sm">
               <span>{locale === 'hi' ? 'अवधि (मिनट)' : 'Duration (minutes)'}</span>
@@ -159,21 +166,27 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
             </button>
           </div>
           <p className="hx-preview" lang="hi" aria-busy={!passage}>
-            {passage ? passage.text : locale === 'hi' ? 'अनुच्छेद लोड हो रहा है…' : 'Loading the passage…'}
+            <span>{passage ? passage.text : locale === 'hi' ? 'अनुच्छेद लोड हो रहा है…' : 'Loading the passage…'}</span>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {passage ? `${setup.ownText ? (locale === 'hi' ? 'आपका पाठ' : 'Your text') : passage.title} · ${formatNumber(passage.words)} ${locale === 'hi' ? 'शब्द' : 'words'}` : '\u00a0'}
           </p>
-          <details className="hx-own mt-3" open={Boolean(setup.ownText)}>
-            <summary className="cursor-pointer text-sm font-medium">{tr('pasteOwn')}</summary>
-            <textarea
-              lang="hi"
-              placeholder={tr('pastePlaceholder')}
-              value={setup.ownText ?? ''}
-              onChange={(event) => onChange({ ownText: event.target.value || null })}
-              aria-label={tr('pasteOwn')}
-            />
-          </details>
+          {pro ? (
+            <details className="hx-own mt-3" open={Boolean(setup.ownText)}>
+              <summary className="cursor-pointer text-sm font-medium">{tr('pasteOwn')}</summary>
+              <textarea
+                lang="hi"
+                placeholder={tr('pastePlaceholder')}
+                value={setup.ownText ?? ''}
+                onChange={(event) => onChange({ ownText: event.target.value || null })}
+                aria-label={tr('pasteOwn')}
+              />
+            </details>
+          ) : (
+            <div className="mt-3">
+              <ProNote feature="own-passage" locale={locale} signedIn={signedIn} />
+            </div>
+          )}
           {isPractice ? (
             <label className="hx-toggle mt-3">
               <input type="checkbox" checked={setup.backspace} onChange={(event) => onChange({ backspace: event.target.checked })} />

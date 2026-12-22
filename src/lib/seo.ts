@@ -41,6 +41,7 @@ export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = Object.fromE
   Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, true, data.canonicalPath)]),
 );
 const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
+  "/hindi-admin": page("Hindi typing admin", "Pro access and exam preset tools for administrators.", false),
   "/studio": page("Practice studio", "Local themes, passage fonts and interface-language choices for your practice workspace.", false),
   "/progression": page("Your practice journey", "Owner-scoped quests, progression receipts, cosmetic rewards and practice goals.", false),
   "/classroom": page("Private classroom", "Manage private class codes and aggregate practice summaries without sharing keystroke content.", false),
@@ -91,6 +92,8 @@ export function getRouteSeo(pathname: string): PageSeo {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
   if (Object.hasOwn(PUBLIC_SEO_ROUTES, path)) return PUBLIC_SEO_ROUTES[path];
   if (Object.hasOwn(PRIVATE_PAGES, path)) return PRIVATE_PAGES[path];
+  if (/^\/verify\/[^/]+$/.test(path))
+    return page("Certificate check", "Check a SparowType Hindi typing certificate by its ID.", false);
   if (/^\/race\/[^/]+$/.test(path))
     return page(
       "Private race room",

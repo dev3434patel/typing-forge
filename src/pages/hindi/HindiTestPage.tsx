@@ -32,6 +32,9 @@ import { PASSAGE_COUNT } from '@/domain/indic/passages/bank/model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { useAuth } from '@/hooks/useAuth';
+import { useHindiPro } from '@/components/hindi/useEntitlement';
+import { FREE_HISTORY_LIMIT } from '@/domain/indic/plans';
+import { ProNote } from '@/components/hindi/ProNote';
 import '@/components/hindi/hindi.css';
 
 type Stage = 'setup' | 'check' | 'exam' | 'result';
@@ -73,6 +76,7 @@ export default function HindiTestPage() {
   const route = HINDI_TEST_ROUTES.find((candidate) => candidate.path === path) ?? HINDI_TEST_ROUTES[0];
   const copy = landingCopy(route.path, locale) ?? landingCopy('/hindi-typing-test', locale)!;
   const { user } = useAuth();
+  const { pro, signedIn } = useHindiPro();
   const touchOnly = useTouchOnly();
   const fontStack = getLanguage('hi').fontStack;
 
@@ -99,23 +103,28 @@ export default function HindiTestPage() {
     };
   }, [record]);
 
-  const preset = useMemo(() => resolvePreset(setup), [setup]);
+  // Pro-only choices (custom length, own passage) fall back to the free defaults without Pro.
+  const effective = useMemo<HindiTestSetup>(
+    () => (pro ? setup : { ...setup, presetId: setup.presetId === 'custom' ? 'practice-10' : setup.presetId, ownText: null }),
+    [pro, setup],
+  );
+  const preset = useMemo(() => resolvePreset(effective), [effective]);
   const allowedLayouts = useMemo(() => layoutsForPreset(preset), [preset]);
-  const layout = useMemo(() => resolveLayout(setup, preset), [setup, preset]);
+  const layout = useMemo(() => resolveLayout(effective, preset), [effective, preset]);
   const [passage, setPassage] = useState<ResolvedPassage | null>(null);
   useEffect(() => {
     let live = true;
     setPassage(null);
-    void loadPassage(setup, preset).then((loaded) => live && setPassage(loaded));
+    void loadPassage(effective, preset).then((loaded) => live && setPassage(loaded));
     return () => {
       live = false;
     };
     // Only the passage fields matter; layout or backspace changes keep the same passage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setup.ownText, setup.style, setup.difficulty, setup.seed, preset]);
+  }, [effective.ownText, effective.style, effective.difficulty, effective.seed, preset]);
   // "Another passage" from the results starts the test as soon as the new passage has loaded.
   const [startWhenReady, setStartWhenReady] = useState(false);
-  const backspace = resolveBackspace(setup, preset);
+  const backspace = resolveBackspace(effective, preset);
 
   const change = useCallback((patch: Partial<HindiTestSetup>) => {
     setSetup((current) => {
@@ -203,6 +212,8 @@ export default function HindiTestPage() {
             allowedLayouts={allowedLayouts}
             passage={passage}
             backspace={backspace}
+            pro={pro}
+            signedIn={signedIn}
             onChange={change}
             onStart={start}
           />
@@ -263,7 +274,7 @@ export default function HindiTestPage() {
                   <h2 id="hx-history-title">{t('history', locale)}</h2>
                   <span className="text-xs text-muted-foreground">{t('historyEmpty', locale)}</span>
                 </header>
-                <Sparkline values={history.slice(0, 30).map((entry) => entry.netWpm).reverse()} label={t('netWpm', locale)} />
+                <Sparkline values={history.slice(0, pro ? 60 : FREE_HISTORY_LIMIT).map((entry) => entry.netWpm).reverse()} label={t('netWpm', locale)} />
                 <div className="mt-3 overflow-x-auto">
                   <table className="hx-table">
                     <thead>
@@ -277,7 +288,7 @@ export default function HindiTestPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {history.slice(0, 6).map((entry) => (
+                      {history.slice(0, pro ? 50 : Math.min(6, FREE_HISTORY_LIMIT)).map((entry) => (
                         <tr key={entry.id}>
                           <td>{new Date(entry.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                           <td>{safePresetName(entry.presetId, locale)}</td>
@@ -289,6 +300,15 @@ export default function HindiTestPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+                <div className="mt-4">
+                  {pro ? (
+                    <button type="button" className="forge-button-secondary" onClick={() => exportHistory(history)}>
+                      {locale === 'hi' ? 'इतिहास CSV में डाउनलोड करें' : 'Download history as CSV'}
+                    </button>
+                  ) : (
+                    <ProNote feature="full-history" locale={locale} signedIn={signedIn} />
+                  )}
                 </div>
               </section>
             ) : null}
@@ -330,4 +350,17 @@ function Sparkline({ values, label }: { values: number[]; label: string }) {
       <polyline points={points} fill="none" stroke="hsl(var(--primary))" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
+}
+
+function exportHistory(records: readonly HindiResultRecord[]) {
+  const header = ['date', 'preset', 'layout', 'passage', 'seconds', 'net_wpm', 'gross_wpm', 'accuracy', 'error_percent', 'kdph', 'full_mistakes', 'half_mistakes', 'words', 'passed'];
+  const rows = records.map((record) =>
+    [new Date(record.at).toISOString(), record.presetId, record.layoutId, record.passageId, record.durationSeconds, record.netWpm, record.grossWpm, record.accuracy, record.errorPercent, record.kdph, record.fullMistakes, record.halfMistakes, record.typedWords, record.passed === null ? '' : String(record.passed)].join(','),
+  );
+  const url = URL.createObjectURL(new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'sparowtype-hindi-history.csv';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

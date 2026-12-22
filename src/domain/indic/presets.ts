@@ -190,3 +190,25 @@ export function judge(preset: ExamPreset, score: ScoreResult): PassVerdict {
   }
   return { passed: true, measured, threshold: preset.passThreshold, reason: `${measured} ${label}; the pass mark is ${preset.passThreshold}.` };
 }
+
+/** Problems with a preset file, in plain words (empty when it is valid). Used by tests and the admin editor. */
+export function presetProblems(json: Partial<PresetJson>, knownLayouts: readonly string[], knownRuleSets: readonly string[]): string[] {
+  const problems: string[] = [];
+  if (json.schema !== 1) problems.push('schema must be 1.');
+  if (!json.id || !/^[a-z0-9-]{1,48}$/u.test(json.id)) problems.push('id must be 1–48 lowercase letters, digits or hyphens.');
+  if (!json.name?.trim()) problems.push('name is required.');
+  if (!json.name_hi?.trim()) problems.push('name_hi (Hindi name) is required.');
+  if (!json.summary?.trim() || !json.summary_hi?.trim()) problems.push('summary and summary_hi are required.');
+  if (!json.layouts?.length) problems.push('layouts must list at least one layout.');
+  for (const layout of json.layouts ?? []) if (!knownLayouts.includes(layout)) problems.push(`Unknown layout: ${layout}.`);
+  if (!Number.isInteger(json.duration_minutes) || (json.duration_minutes ?? 0) < 1 || (json.duration_minutes ?? 0) > 60) problems.push('duration_minutes must be a whole number from 1 to 60.');
+  if (!['netWpm', 'grossWpm', 'kdph', 'none'].includes(json.pass_metric ?? '')) problems.push('pass_metric must be netWpm, grossWpm, kdph or none.');
+  if (typeof json.pass_threshold !== 'number' || json.pass_threshold < 0) problems.push('pass_threshold must be a number of 0 or more.');
+  if (json.max_error_percent !== undefined && (json.max_error_percent < 0 || json.max_error_percent > 100)) problems.push('max_error_percent must be from 0 to 100.');
+  if (!knownRuleSets.includes(json.rule_set ?? '')) problems.push(`rule_set must be one of ${knownRuleSets.join(', ')}.`);
+  if (!['none', 'auto-line', 'smooth'].includes(json.scroll ?? '')) problems.push('scroll must be none, auto-line or smooth.');
+  if (!['latin', 'devanagari'].includes(json.numerals ?? '')) problems.push('numerals must be latin or devanagari.');
+  if (!json.source?.trim()) problems.push('source is required: say where the rule comes from.');
+  if (json.last_verified && !/^\d{4}-\d{2}-\d{2}$/u.test(json.last_verified)) problems.push('last_verified must be a date like 2026-12-22.');
+  return problems;
+}

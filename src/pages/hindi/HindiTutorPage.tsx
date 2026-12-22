@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -9,6 +9,8 @@ import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLoc
 import { landingCopy } from '@/components/hindi/landing';
 import { layoutName } from '@/components/hindi/labels';
 import { HINDI_LAYOUTS } from '@/components/hindi/setup-model';
+import { useHindiPro } from '@/components/hindi/useEntitlement';
+import { ProBadge, ProNote } from '@/components/hindi/ProNote';
 import { loadProgress, saveProgress, type TutorProgress } from '@/components/hindi/tutor-store';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
 import { planKeystrokes } from '@/domain/indic/inverse';
@@ -48,6 +50,7 @@ export default function HindiTutorPage() {
   const tx = useText(locale);
   const copy = landingCopy('/hindi-typing', locale)!;
   const fontStack = getLanguage('hi').fontStack;
+  const { pro, signedIn } = useHindiPro();
 
   const [layoutId, setLayoutId] = useState(() => {
     const wanted = params.get('layout') ?? (typeof window !== 'undefined' ? window.localStorage.getItem(LAYOUT_KEY) : null);
@@ -71,19 +74,29 @@ export default function HindiTutorPage() {
   }, []);
 
   // Words sent from a test result join the review deck.
+  // The result screen's "Open the drill" is free: those words are practised once here.
+  const [oneOff, setOneOff] = useState(false);
   useEffect(() => {
     const words = params.get('words')?.split(/\s+/u).filter(Boolean).slice(0, 40);
-    if (words?.length) update((current) => ({ ...current, review: addReviewWords(current.review, words) }));
+    if (!words?.length) return;
+    update((current) => ({ ...current, review: addReviewWords(current.review, words) }));
+    setReviewWords(words);
+    setOneOff(true);
   }, [params, update]);
 
+  const firstLayout = useRef(layoutId);
   useEffect(() => {
     try {
       window.localStorage.setItem(LAYOUT_KEY, layoutId);
     } catch {
       // Not remembered.
     }
+    // Switching layout starts the drill again; the first render keeps words sent from a result.
+    if (firstLayout.current === layoutId) return;
+    firstLayout.current = layoutId;
     setOutcome(null);
     setReviewWords(null);
+    setOneOff(false);
   }, [layoutId]);
 
   const lesson = LESSONS[lessonIndex];
@@ -138,6 +151,7 @@ export default function HindiTutorPage() {
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
               {tx(id)}
               {id === 'review' && due.length ? ` (${due.length})` : ''}
+              {id === 'review' && !pro ? <> <ProBadge locale={locale} /></> : null}
             </button>
           ))}
         </div>
@@ -209,7 +223,18 @@ export default function HindiTutorPage() {
           </div>
         ) : null}
 
-        {tab === 'review' ? (
+        {tab === 'review' && !pro && !oneOff ? (
+          <section className="hx-card space-y-3">
+            <ProNote feature="review-deck" locale={locale} signedIn={signedIn} />
+            <ProNote feature="weak-key-drill" locale={locale} signedIn={signedIn} />
+            <p className="text-sm text-muted-foreground">
+              {locale === 'hi'
+                ? `आपके ${progress.review.length} छूटे शब्द और कमज़ोर कुंजियाँ इसी ब्राउज़र में सहेजे जा रहे हैं।`
+                : `Your ${progress.review.length} missed words and weak keys are being saved in this browser.`}
+            </p>
+          </section>
+        ) : null}
+        {tab === 'review' && (pro || oneOff) ? (
           <section className="hx-card space-y-4">
             {reviewWords && !outcome ? (
               <DrillPad key={reviewWords.join(' ')} locale={locale} layout={layout} words={reviewWords} fontStack={fontStack} onDone={(result) => record(result)} />
@@ -222,6 +247,7 @@ export default function HindiTutorPage() {
                     onAgain={() => {
                       setOutcome(null);
                       setReviewWords(null);
+                      setOneOff(false);
                     }}
                   />
                 ) : null}
