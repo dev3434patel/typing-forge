@@ -26,13 +26,16 @@ describe('passage round trip', () => {
       }
     });
   }
-  it('every passage in the bank is typeable on every Hindi layout', () => {
-    for (const id of ['remington-gail', 'remington-cbi', 'inscript-hindi', 'krutidev', 'devlys']) {
+  // One test per layout: planning all 300 passages takes over a second per layout on CI runners.
+  it.each(['remington-gail', 'remington-cbi', 'inscript-hindi', 'krutidev', 'devlys'])(
+    'every passage in the bank is typeable on %s',
+    (id) => {
       const layout = getLayout(id);
       const bad = HINDI_PASSAGE_BANK.filter((passage) => planKeystrokes(layout, passage.text).untypeable.length).map((passage) => passage.id);
       expect(bad, id).toEqual([]);
-    }
-  });
+    },
+    20_000,
+  );
 });
 
 describe('passage bank loading', () => {
