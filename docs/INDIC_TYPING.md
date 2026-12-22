@@ -34,8 +34,8 @@ description, JSON-LD and FAQ. Add new routes to `INDIC_ROUTES` (`src/components/
 - A halant typed after a placed short-i reopens the conjunct (ि द ् ध → द्धि). A space or sign while a half
   letter is waiting leaves the short-i where it was typed, as a typewriter would.
 - Backspace removes one code point, as Windows Indic input does.
-- Kruti Dev mode reuses the Remington keystrokes and shows Unicode. Kruti Dev font files are never shipped.
-  Alt codes are not supported yet.
+- Kruti Dev 010 and DevLys 010 have their own legacy engine with Alt + numpad codes; Remington CBI and
+  DevLys are beta. Kruti Dev font files are never shipped. See `docs/hindi-layouts.md`.
 
 ## Scoring
 
@@ -77,8 +77,12 @@ appending to `EXAM_PRESETS`; `presets.test.ts` checks that every preset names a 
 - Presets: SSC CHSL notice (30 WPM ≈ 9,000 KDPH, 10 minutes), CPCT rule book (15 minutes, 20 NWPM = 50%),
   RRB NTPC, UPSSSC and High Court notices.
 
+## Hindi
+
+Hindi routes now use the exam UI in `src/pages/hindi/` and `src/components/hindi/`. See
+`docs/hindi-layouts.md`, `docs/scoring.md`, `docs/presets.md`, `docs/content.md` and
+`docs/hindi-upgrade-report.md`.
+
 ## Not yet built
 
-Server leaderboard and verifiable certificates (need PHP parity and a migration), Pro gating, Remington CBI,
-DevLys and Kruti Dev Alt codes, an Indic lessons path, Hindi-language landing pages, and native-editor review
-of the beta languages' passages.
+Native-editor review of the beta languages' passages, and lessons for languages other than Hindi.

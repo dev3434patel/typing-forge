@@ -7,7 +7,7 @@ import { US_QWERTY_KEYS } from './remington-gail';
  * Devanagari glyph; the engine keeps the legacy text and shows it in Unicode (see ../legacy.ts).
  *
  * The key map below is only for charts and the on-screen keyboard: each key's glyph converted to
- * Unicode. The conversion table comes from SparowType's Kruti Dev converter (src/domain/krutidev),
+ * Unicode. The conversion table comes from the Kruti Dev tables in ../kruti/tables.ts,
  * which is cross-checked against two MIT-licensed reference converters.
  */
 function glyphKeymap(encoding: LegacyEncodingId): Record<string, string> {

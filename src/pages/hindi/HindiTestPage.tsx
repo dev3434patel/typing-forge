@@ -275,7 +275,7 @@ export default function HindiTestPage() {
                   <span className="text-xs text-muted-foreground">{t('historyEmpty', locale)}</span>
                 </header>
                 <Sparkline values={history.slice(0, pro ? 60 : FREE_HISTORY_LIMIT).map((entry) => entry.netWpm).reverse()} label={t('netWpm', locale)} />
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={t('history', locale)}>
                   <table className="hx-table">
                     <thead>
                       <tr>

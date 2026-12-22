@@ -145,6 +145,14 @@ export function useHindiLocale(): { locale: HindiUiLocale; tr: (id: HindiStringI
 }
 
 /** Numbers in the interface: Latin digits in both languages (as exam result sheets print them). */
+const NUMBER_FORMATS = new Map<number, Intl.NumberFormat>();
+
+/** Indian digit grouping; formatters are cached because toLocaleString builds a new one on every call. */
 export function formatNumber(value: number, digits = 0): string {
-  return value.toLocaleString('en-IN', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  let format = NUMBER_FORMATS.get(digits);
+  if (!format) {
+    format = new Intl.NumberFormat('en-IN', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+    NUMBER_FORMATS.set(digits, format);
+  }
+  return format.format(value);
 }

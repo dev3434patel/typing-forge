@@ -162,7 +162,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
             <h2 id="hx-heat-title">{tr('heatmapTitle')}</h2>
             <span className="text-xs text-muted-foreground">{layoutName(layout, locale)}</span>
           </header>
-          <div className="hk-scroll mt-4">
+          <div className="hk-scroll mt-4" tabIndex={0} role="region" aria-label={tr('heatmapTitle')}>
             <KeyboardView layout={layout} heat={analysis.keys} compact label={tr('heatmapTitle')} fontStack={fontStack} />
           </div>
           {!heatKeys ? <p className="mt-3 text-sm text-muted-foreground">{tr('noMistakes')}</p> : null}
