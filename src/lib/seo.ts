@@ -27,6 +27,13 @@ interface SeoRouteData {
   faq?: { q: string; a: string }[];
   h1: string;
   intro?: string;
+  /** Page language when it is not English (the Hindi pages). */
+  lang?: "en" | "hi";
+  /** The same page in each language, for hreflang. */
+  alternates?: { en: string; hi: string };
+  breadcrumb?: string;
+  /** Landing-copy key in src/domain/indic/landing/content.json. */
+  landing?: string;
 }
 /** One source for route metadata: the app and the static build both read seo-routes.json. */
 export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = seoRoutes.routes as Record<string, SeoRouteData>;
@@ -189,6 +196,29 @@ export function applyRouteSeo(
   } else {
     link?.remove();
     documentValue.head.querySelector('meta[property="og:url"]')?.remove();
+  }
+  const routeData = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"];
+  documentValue.documentElement.lang = routeData?.lang ?? "en";
+  applyAlternates(documentValue, routeData?.alternates, origin);
+}
+
+/** hreflang links for pages that exist in English and Hindi; removed on every other page. */
+function applyAlternates(documentValue: Document, alternates: SeoRouteData["alternates"], origin: string) {
+  documentValue.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove());
+  if (!alternates) return;
+  let base: URL;
+  try {
+    base = new URL(PUBLIC_SITE_URL || origin);
+  } catch {
+    return;
+  }
+  const entries: [string, string][] = [["en", alternates.en], ["hi", alternates.hi], ["x-default", alternates.en]];
+  for (const [hreflang, path] of entries) {
+    const link = documentValue.createElement("link");
+    link.rel = "alternate";
+    link.hreflang = hreflang;
+    link.href = new URL(appPath(DEPLOYMENT_TARGET === "github-pages" ? `${path}/` : path), base.origin).href;
+    documentValue.head.append(link);
   }
 }
 

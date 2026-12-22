@@ -10,6 +10,7 @@ import { IndicResults } from '../IndicResults';
 import { LayoutChart } from '../LayoutChart';
 import { INDIC_ROUTES } from '../indic-routes';
 import { classifyKey, type KeyEventLike } from '../useIndicTest';
+import { landingCopy } from '@/components/hindi/landing';
 import { SEO_ROUTE_DATA } from '@/lib/seo';
 
 const route = vi.hoisted(() => ({ pathname: '/cpct-typing-test' }));
@@ -97,7 +98,9 @@ describe('Indic routes', () => {
       expect(data, config.path).toBeDefined();
       expect(data.h1.length).toBeGreaterThan(5);
       expect(data.intro?.length ?? 0).toBeGreaterThan(20);
-      expect(data.faq?.length ?? 0).toBeGreaterThan(1);
+      // Hindi pages keep their FAQ in the landing copy (src/domain/indic/landing/content.json).
+      const faq = data.landing ? landingCopy(data.landing, data.lang ?? 'en')?.faq : data.faq;
+      expect(faq?.length ?? 0, config.path).toBeGreaterThan(1);
       expect(data.description.length).toBeLessThanOrEqual(240);
     }
   });

@@ -34,3 +34,21 @@ describe('passage round trip', () => {
     }
   });
 });
+
+describe('passage bank loading', () => {
+  it('PASSAGE_COUNT matches the bank files', async () => {
+    const { PASSAGE_COUNT } = await import('../passages/bank/model');
+    expect(HINDI_PASSAGE_BANK.length).toBe(PASSAGE_COUNT);
+  });
+
+  it('loads one style lazily and gives the same passage for a seed', async () => {
+    const { loadBankPassage, styleForChoice } = await import('../passages/bank/lazy');
+    const choice = { style: 'any' as const, difficulty: 0 as const, durationMinutes: 10, seed: 42 };
+    const first = await loadBankPassage(choice);
+    const second = await loadBankPassage(choice);
+    expect(first).toEqual(second);
+    const style = styleForChoice(choice);
+    for (const id of first.id.split('+')) expect(HINDI_PASSAGE_BANK.find((passage) => passage.id === id)?.style).toBe(style);
+    expect(first.words).toBeGreaterThanOrEqual(450);
+  });
+});

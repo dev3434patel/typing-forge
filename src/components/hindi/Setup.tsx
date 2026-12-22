@@ -1,4 +1,4 @@
-import { PASSAGE_STYLES } from '@/domain/indic/passages/bank';
+import { PASSAGE_STYLES } from '@/domain/indic/passages/bank/model';
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { IndicLayout } from '@/domain/indic/types';
 import { formatNumber, t, type HindiUiLocale } from './i18n';
@@ -11,7 +11,8 @@ interface Props {
   preset: ExamPreset;
   layout: IndicLayout;
   allowedLayouts: readonly IndicLayout[];
-  passage: ResolvedPassage;
+  /** Null while the passage loads. */
+  passage: ResolvedPassage | null;
   backspace: boolean;
   onChange: (patch: Partial<HindiTestSetup>) => void;
   onStart: () => void;
@@ -157,11 +158,11 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
               {tr('newPassage')}
             </button>
           </div>
-          <p className="hx-preview" lang="hi">
-            {passage.text}
+          <p className="hx-preview" lang="hi" aria-busy={!passage}>
+            {passage ? passage.text : locale === 'hi' ? 'अनुच्छेद लोड हो रहा है…' : 'Loading the passage…'}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            {setup.ownText ? (locale === 'hi' ? 'आपका पाठ' : 'Your text') : passage.title} · {formatNumber(passage.words)} {locale === 'hi' ? 'शब्द' : 'words'}
+            {passage ? `${setup.ownText ? (locale === 'hi' ? 'आपका पाठ' : 'Your text') : passage.title} · ${formatNumber(passage.words)} ${locale === 'hi' ? 'शब्द' : 'words'}` : '\u00a0'}
           </p>
           <details className="hx-own mt-3" open={Boolean(setup.ownText)}>
             <summary className="cursor-pointer text-sm font-medium">{tr('pasteOwn')}</summary>
@@ -205,7 +206,7 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
           <dt>{locale === 'hi' ? 'जाँच नियम' : 'Rules'}</dt>
           <dd>{locale === 'hi' && preset.rules.nameHi ? preset.rules.nameHi : preset.rules.name}</dd>
         </dl>
-        <button type="button" className="hx-start" onClick={onStart}>
+        <button type="button" className="hx-start" onClick={onStart} disabled={!passage}>
           {tr('start')}
           <span aria-hidden="true">→</span>
         </button>

@@ -1,5 +1,6 @@
 import { getLayout, layoutsFor } from '@/domain/indic/layouts';
-import { buildBankPassage, wordCount, type PassageStyle } from '@/domain/indic/passages/bank';
+import { loadBankPassage } from '@/domain/indic/passages/bank/lazy';
+import { wordCount, type PassageStyle } from '@/domain/indic/passages/bank/model';
 import { applyNumerals, customPreset, EXAM_PRESETS, getPreset, type ExamPreset } from '@/domain/indic/presets';
 import type { IndicLayout } from '@/domain/indic/types';
 
@@ -83,12 +84,13 @@ export interface ResolvedPassage {
   words: number;
 }
 
-export function resolvePassage(setup: HindiTestSetup, preset: ExamPreset): ResolvedPassage {
+/** The passage for a setup: the visitor's own text, or bank passages (one style loaded on demand). */
+export async function loadPassage(setup: HindiTestSetup, preset: ExamPreset): Promise<ResolvedPassage> {
   if (setup.ownText && setup.ownText.trim()) {
     const text = applyNumerals(setup.ownText.replace(/\s+/gu, ' ').trim(), preset.numerals);
     return { id: 'own', title: 'Your passage', text, words: wordCount(text) };
   }
-  const built = buildBankPassage({ style: setup.style, difficulty: setup.difficulty, durationMinutes: preset.durationMinutes, seed: setup.seed });
+  const built = await loadBankPassage({ style: setup.style, difficulty: setup.difficulty, durationMinutes: preset.durationMinutes, seed: setup.seed });
   return { ...built, text: applyNumerals(built.text, preset.numerals) };
 }
 

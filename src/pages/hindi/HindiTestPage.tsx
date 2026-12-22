@@ -21,13 +21,14 @@ import {
   loadSetup,
   newSeed,
   resolveLayout,
-  resolvePassage,
+  loadPassage,
   resolvePreset,
   saveSetup,
   type HindiTestSetup,
+  type ResolvedPassage,
 } from '@/components/hindi/setup-model';
 import type { HindiExamResult } from '@/components/hindi/useHindiExam';
-import { HINDI_PASSAGE_BANK } from '@/domain/indic/passages/bank';
+import { PASSAGE_COUNT } from '@/domain/indic/passages/bank/model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { useAuth } from '@/hooks/useAuth';
@@ -101,7 +102,19 @@ export default function HindiTestPage() {
   const preset = useMemo(() => resolvePreset(setup), [setup]);
   const allowedLayouts = useMemo(() => layoutsForPreset(preset), [preset]);
   const layout = useMemo(() => resolveLayout(setup, preset), [setup, preset]);
-  const passage = useMemo(() => resolvePassage(setup, preset), [setup, preset]);
+  const [passage, setPassage] = useState<ResolvedPassage | null>(null);
+  useEffect(() => {
+    let live = true;
+    setPassage(null);
+    void loadPassage(setup, preset).then((loaded) => live && setPassage(loaded));
+    return () => {
+      live = false;
+    };
+    // Only the passage fields matter; layout or backspace changes keep the same passage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setup.ownText, setup.style, setup.difficulty, setup.seed, preset]);
+  // "Another passage" from the results starts the test as soon as the new passage has loaded.
+  const [startWhenReady, setStartWhenReady] = useState(false);
   const backspace = resolveBackspace(setup, preset);
 
   const change = useCallback((patch: Partial<HindiTestSetup>) => {
@@ -122,6 +135,13 @@ export default function HindiTestPage() {
     scrollTop();
   };
 
+  useEffect(() => {
+    if (!startWhenReady || !passage) return;
+    setStartWhenReady(false);
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startWhenReady, passage]);
+
   const finished = useCallback(
     (outcome: HindiExamResult) => {
       setResult(outcome);
@@ -133,7 +153,7 @@ export default function HindiTestPage() {
         at: Date.now(),
         presetId: preset.id,
         layoutId: layout.id,
-        passageId: passage.id,
+        passageId: passage?.id ?? 'unknown',
         durationSeconds: Math.round(outcome.elapsedMs / 1000),
         netWpm: outcome.score.netWpm,
         grossWpm: outcome.score.grossWpm,
@@ -149,12 +169,12 @@ export default function HindiTestPage() {
       const best = outcome.score.typedWords >= 10 && (!previousBest || entry.netWpm > previousBest.netWpm);
       void addResult(entry).then(() => setRecord({ id, best }));
     },
-    [history, layout.id, passage.id, preset.id],
+    [history, layout.id, passage?.id, preset.id],
   );
 
   const facts = [
     { label: locale === 'hi' ? 'लेआउट' : 'Layouts', value: String(HINDI_LAYOUTS.length) },
-    { label: locale === 'hi' ? 'अनुच्छेद' : 'Passages', value: String(HINDI_PASSAGE_BANK.length) },
+    { label: locale === 'hi' ? 'अनुच्छेद' : 'Passages', value: String(PASSAGE_COUNT) },
     streakDays(history) > 0
       ? { label: locale === 'hi' ? 'लगातार दिन' : 'Day streak', value: String(streakDays(history)) }
       : { label: locale === 'hi' ? 'परीक्षा पैटर्न' : 'Exam patterns', value: String(HINDI_EXAM_PRESETS.length) },
@@ -201,7 +221,7 @@ export default function HindiTestPage() {
           />
         ) : null}
 
-        {stage === 'exam' ? (
+        {stage === 'exam' && passage ? (
           <ExamConsole
             key={attempt}
             locale={locale}
@@ -216,7 +236,7 @@ export default function HindiTestPage() {
           />
         ) : null}
 
-        {stage === 'result' && result ? (
+        {stage === 'result' && result && passage ? (
           <Results
             locale={locale}
             layout={layout}
@@ -229,7 +249,7 @@ export default function HindiTestPage() {
             onRetry={start}
             onNewPassage={() => {
               change({ seed: newSeed(), ownText: null });
-              start();
+              setStartWhenReady(true);
             }}
             onChangeSetup={() => setStage('setup')}
           />
