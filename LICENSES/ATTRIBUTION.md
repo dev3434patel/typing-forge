@@ -14,8 +14,6 @@ Inventory date:21 October2026. No competitor source/assets are redistributed by 
 | Inter font | Rasmus Andersson and contributors | Preserve [bundled notice](../public/fonts/inter-LICENSE.txt). |
 | JetBrains Mono font | JetBrains and contributors | Preserve [bundled notice](../public/fonts/jetbrains-mono-LICENSE.txt). |
 | Sora font | Sora contributors | Preserve [bundled notice](../public/fonts/sora-LICENSE.txt). |
-| src/domain/krutidev/tables.ts — Kruti Dev 010 ⇄ Unicode character tables | Cross-checked against legacy-fonts-to-unicode 1.0.0 (Osama Mumtaz), @bharattype/hindi-transliteration 1.0.1 (BharatType) and @kovapdf/krutidev-unicode 1.0.1 (KovaPDF) | MIT (legacy-fonts-to-unicode: MIT AND Apache-2.0). Tables re-typed by SparowType; MIT notices in [krutidev-reference-converters-MIT.txt](./krutidev-reference-converters-MIT.txt). No Kruti Dev or DevLys font file is distributed. |
-| Noto Sans Devanagari 400 (public/fonts/noto-sans-devanagari-devanagari-400-normal.woff2) | The Noto Project Authors | Preserve [bundled notice](../public/fonts/noto-sans-devanagari-LICENSE.txt) (SIL OFL 1.1). |
 | PHP Unicode grapheme tables | Unicode data; existing repository-generated tables | Preserve [Unicode license](../backend/UNICODE-LICENSE.txt). |
 | src/domain/indic/layouts/inscript-data.ts — InScript key maps (10 scripts) | Keyman basic keyboards, SIL International (imported from Windows InScript), https://github.com/keymanapp/keyboards | MIT. Copyright © SIL International. |
 | src/domain/indic/layouts/remington-gail.ts — Remington GAIL key map | Keyman "Remington GAIL (SIL)" 1.1.2, SIL Global | MIT. Copyright © 2022–2026 SIL Global. Typing order per Microsoft Hindi Indic Input 3 guide (no code copied). |

@@ -182,11 +182,8 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     (file) =>
       !file.includes("/") && /\.(?:svg|png|ico|webmanifest)$/.test(file),
   );
-  // The Devanagari font is only needed on Hindi pages, so it is not precached for every visitor.
-  const publicFontFiles = allOutputFiles.filter(
-    (file) =>
-      /^fonts\/[^/]+\.(?:css|woff2?)$/.test(file) &&
-      !file.startsWith("fonts/noto-sans-devanagari"),
+  const publicFontFiles = allOutputFiles.filter((file) =>
+    /^fonts\/[^/]+\.(?:css|woff2?)$/.test(file),
   );
   const relativePaths = [
     "/index.html",

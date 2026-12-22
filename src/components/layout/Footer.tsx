@@ -26,7 +26,6 @@ export const Footer = forwardRef<
         </Link>
         <Link to="/touch-typing" className="inline-flex min-h-11 items-center hover:text-foreground">Touch typing guide</Link>
         <Link to="/average-typing-speed" className="inline-flex min-h-11 items-center hover:text-foreground">Average typing speed</Link>
-        <Link to="/krutidev-to-unicode" className="inline-flex min-h-11 items-center hover:text-foreground">Kruti Dev converter</Link>
         <Link to="/1-minute-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">1 minute test</Link>
         <Link to="/hindi-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">Hindi typing test</Link>
         <Link to="/gujarati-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">Gujarati typing test</Link>

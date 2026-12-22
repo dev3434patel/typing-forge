@@ -40,9 +40,6 @@ const PUBLIC_ROUTES = new Set([
   "/gujarati-typing-test",
   "/marathi-typing-test",
   "/indian-language-typing-test",
-  "/krutidev-to-unicode",
-  "/unicode-to-krutidev",
-  "/mangal-to-krutidev",
   ...(FRONTEND_ONLY
     ? ["/stats", "/settings", "/profile", "/auth", "/ranked", "/studio", "/progression", "/classroom"]
     : []),
