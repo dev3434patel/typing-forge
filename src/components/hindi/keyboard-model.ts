@@ -55,3 +55,12 @@ export function heatLevel(stat: KeyStat | undefined): number {
   const rate = stat.errors / Math.max(stat.needed, 1);
   return rate >= 0.3 ? 3 : rate >= 0.12 ? 2 : 1;
 }
+
+/** "Shift+KeyF" -> "Shift + F"; "Alt+0216" -> "Alt 0216". */
+export function keyLabel(spec: string): string {
+  if (spec.startsWith('Alt+')) return `Alt ${spec.slice(4)}`;
+  return spec
+    .split('+')
+    .map((part) => (part === 'Shift' || part === 'AltGr' ? part : part === 'Space' ? 'Space' : latinLabel(part)))
+    .join(' + ');
+}

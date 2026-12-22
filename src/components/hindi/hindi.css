@@ -747,3 +747,76 @@
 /* "Show in my installed Kruti Dev font": only ever the visitor's own installed font, never a bundled file. */
 @font-face { font-family: "SparowLocalKruti"; src: local("Kruti Dev 010"), local("KrutiDev010"), local("Kruti Dev 010 Regular"); font-display: swap; }
 @font-face { font-family: "SparowLocalDevLys"; src: local("DevLys 010"), local("DevLys010"), local("DevLys 010 Regular"); font-display: swap; }
+
+/* ---------- Tutor ---------- */
+.hx-tutor { display: grid; gap: var(--hx-gap); }
+@media (min-width: 1024px) { .hx-tutor { grid-template-columns: 18rem minmax(0, 1fr); align-items: start; } }
+.hx-path { display: grid; gap: 0; border: 1px solid var(--hx-line); border-radius: 8px; background: hsl(var(--card)); overflow: hidden; }
+.hx-path button {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.9rem;
+  text-align: start;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-size: 0.9rem;
+}
+.hx-path button + button { border-top: 1px solid var(--hx-line); }
+.hx-path button:hover { background: var(--hx-soft); }
+.hx-path button[aria-current="step"] { background: hsl(var(--primary) / 0.08); box-shadow: inset 3px 0 0 var(--hx-accent); }
+.hx-path .hx-step-num[data-done="true"] { border-color: var(--hx-good); color: var(--hx-good); }
+.hx-path small { display: block; color: hsl(var(--muted-foreground)); font-size: 0.75rem; font-family: var(--hx-dev); }
+.hx-drill-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-size: 1.45rem;
+  line-height: 1.8;
+}
+.hx-drill-words span { color: hsl(var(--muted-foreground)); border-bottom: 2px solid transparent; }
+.hx-drill-words span[data-state="current"] { color: hsl(var(--foreground)); border-color: var(--hx-accent); }
+.hx-drill-words span[data-state="ok"] { color: var(--hx-good); }
+.hx-drill-words span[data-state="bad"] { color: var(--hx-bad); text-decoration: line-through; }
+.hx-drill-input {
+  min-height: 4.25rem;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid hsl(var(--input));
+  border-radius: 6px;
+  background: hsl(var(--background));
+  font-size: 2rem;
+  outline: none;
+}
+.hx-drill-input:focus-visible { border-color: var(--hx-accent); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2); }
+.hx-drill-input[data-wrong="true"] { border-color: var(--hx-bad); }
+.hx-guide { font-size: 0.95rem; }
+.hx-guide kbd, .hx-keys kbd {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--hx-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: hsl(var(--popover));
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 0.85em;
+  text-align: center;
+}
+.hx-keys { display: grid; gap: 0.6rem; margin-top: 1rem; }
+.hx-keys > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.6rem 0; border-top: 1px solid var(--hx-line); }
+.hx-keys > div > strong { min-width: 6rem; font-family: var(--hx-dev); font-size: 1.25rem; font-weight: 600; }
+.hx-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--hx-line); }
+.hx-tabs button { min-height: 2.75rem; padding: 0 1rem; color: hsl(var(--muted-foreground)); background: transparent; font-size: 0.9rem; font-weight: 500; }
+.hx-tabs button[aria-selected="true"] { color: hsl(var(--foreground)); box-shadow: inset 0 -2px 0 var(--hx-accent); }
+.hx-alt-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.4rem; margin-top: 1rem; }
+.hx-alt-table div { display: flex; justify-content: space-between; align-items: baseline; padding: 0.45rem 0.6rem; border: 1px solid var(--hx-line); border-radius: 4px; }
+.hx-alt-table code { font-family: "JetBrains Mono Variable", monospace; font-size: 0.78rem; color: hsl(var(--muted-foreground)); }
+.hx-alt-table span { font-family: var(--hx-dev); font-size: 1.2rem; }
+@media print {
+  .hx-alt-table div { border-color: #999; }
+  .hx-alt-table code { color: #333; }
+}
