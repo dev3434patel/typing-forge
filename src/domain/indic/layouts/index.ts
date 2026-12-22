@@ -45,9 +45,9 @@ export const INDIC_LAYOUTS: readonly IndicLayout[] = [
 const fonts = (family: string) => `"${family}", "Nirmala UI", "Noto Sans", sans-serif`;
 
 export const INDIC_LANGUAGES: readonly IndicLanguage[] = [
-  { id: 'hi', script: 'Devanagari', name: 'Hindi', nativeName: 'हिन्दी', layouts: ['remington-gail', 'inscript-hindi', 'krutidev', 'remington-cbi', 'devlys'], fontStack: fonts('Noto Sans Devanagari'), fullStop: '।' },
+  { id: 'hi', script: 'Devanagari', name: 'Hindi', nativeName: 'हिन्दी', layouts: ['remington-gail', 'inscript-hindi', 'krutidev', 'remington-cbi', 'devlys'], fontStack: '"Noto Sans Devanagari Variable", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif', fullStop: '।' },
   { id: 'gu', script: 'Gujarati', name: 'Gujarati', nativeName: 'ગુજરાતી', layouts: ['inscript-gujarati'], fontStack: fonts('Noto Sans Gujarati'), fullStop: '.' },
-  { id: 'mr', script: 'Devanagari', name: 'Marathi', nativeName: 'मराठी', layouts: ['inscript-marathi'], fontStack: fonts('Noto Sans Devanagari'), fullStop: '.' },
+  { id: 'mr', script: 'Devanagari', name: 'Marathi', nativeName: 'मराठी', layouts: ['inscript-marathi'], fontStack: '"Noto Sans Devanagari Variable", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif', fullStop: '.' },
   { id: 'pa', script: 'Gurmukhi', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', layouts: ['inscript-punjabi'], fontStack: fonts('Noto Sans Gurmukhi'), fullStop: '।', beta: true },
   { id: 'bn', script: 'Bengali', name: 'Bengali', nativeName: 'বাংলা', layouts: ['inscript-bengali'], fontStack: fonts('Noto Sans Bengali'), fullStop: '।', beta: true },
   { id: 'or', script: 'Oriya', name: 'Odia', nativeName: 'ଓଡ଼ିଆ', layouts: ['inscript-odia'], fontStack: fonts('Noto Sans Oriya'), fullStop: '।', beta: true },

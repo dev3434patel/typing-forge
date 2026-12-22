@@ -1,0 +1,297 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
+import { ExamConsole } from '@/components/hindi/ExamConsole';
+import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
+import { addResult, listResults, newRecordId, personalBests, streakDays, type HindiResultRecord } from '@/components/hindi/history-store';
+import { alternatePath, basePath, formatNumber, localeFromPath, t } from '@/components/hindi/i18n';
+import { HINDI_TEST_ROUTES, landingCopy } from '@/components/hindi/landing';
+import { layoutName, presetName } from '@/components/hindi/labels';
+import { LayoutCheck } from '@/components/hindi/LayoutCheck';
+import { Results } from '@/components/hindi/Results';
+import { Setup } from '@/components/hindi/Setup';
+import {
+  backspaceAllowed as resolveBackspace,
+  defaultSetup,
+  HINDI_EXAM_PRESETS,
+  HINDI_LAYOUTS,
+  layoutsForPreset,
+  loadSetup,
+  newSeed,
+  resolveLayout,
+  resolvePassage,
+  resolvePreset,
+  saveSetup,
+  type HindiTestSetup,
+} from '@/components/hindi/setup-model';
+import type { HindiExamResult } from '@/components/hindi/useHindiExam';
+import { HINDI_PASSAGE_BANK } from '@/domain/indic/passages/bank';
+import { getLanguage, getLayout } from '@/domain/indic/layouts';
+import { getPreset } from '@/domain/indic/presets';
+import { useAuth } from '@/hooks/useAuth';
+import '@/components/hindi/hindi.css';
+
+type Stage = 'setup' | 'check' | 'exam' | 'result';
+const CHECKED_KEY = 'sparowtype.hindi.layout-checked.v1';
+
+function checkedLayouts(): Set<string> {
+  try {
+    return new Set(JSON.parse(window.localStorage.getItem(CHECKED_KEY) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
+function markChecked(layoutId: string) {
+  try {
+    const known = checkedLayouts();
+    known.add(layoutId);
+    window.localStorage.setItem(CHECKED_KEY, JSON.stringify([...known]));
+  } catch {
+    // Asked again next time.
+  }
+}
+
+function useTouchOnly(): boolean {
+  const [touchOnly, setTouchOnly] = useState(false);
+  useEffect(() => {
+    setTouchOnly(Boolean(window.matchMedia?.('(hover: none) and (pointer: coarse)').matches));
+  }, []);
+  return touchOnly;
+}
+
+/**
+ * Hindi typing test pages (/hindi-typing-test, exam and layout pages, and their /hi/ versions):
+ * a three-step setup, an optional layout check, the exam console and the result report.
+ */
+export default function HindiTestPage() {
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const path = basePath(pathname);
+  const route = HINDI_TEST_ROUTES.find((candidate) => candidate.path === path) ?? HINDI_TEST_ROUTES[0];
+  const copy = landingCopy(route.path, locale) ?? landingCopy('/hindi-typing-test', locale)!;
+  const { user } = useAuth();
+  const touchOnly = useTouchOnly();
+  const fontStack = getLanguage('hi').fontStack;
+
+  const [setup, setSetup] = useState<HindiTestSetup>(() => defaultSetup({ presetId: route.preset, layoutId: route.layout }));
+  const [stage, setStage] = useState<Stage>('setup');
+  const [result, setResult] = useState<HindiExamResult | null>(null);
+  const [record, setRecord] = useState<{ id: string; best: boolean } | null>(null);
+  const [history, setHistory] = useState<HindiResultRecord[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // A new route (or language) opens on that page's own exam and layout; the general page remembers the last setup.
+  useEffect(() => {
+    setSetup(defaultSetup({ presetId: route.preset, layoutId: route.layout, ...(route.remember ? loadSetup() : {}) }));
+    setStage('setup');
+    setResult(null);
+  }, [route]);
+
+  useEffect(() => {
+    let live = true;
+    void listResults().then((records) => live && setHistory(records));
+    return () => {
+      live = false;
+    };
+  }, [record]);
+
+  const preset = useMemo(() => resolvePreset(setup), [setup]);
+  const allowedLayouts = useMemo(() => layoutsForPreset(preset), [preset]);
+  const layout = useMemo(() => resolveLayout(setup, preset), [setup, preset]);
+  const passage = useMemo(() => resolvePassage(setup, preset), [setup, preset]);
+  const backspace = resolveBackspace(setup, preset);
+
+  const change = useCallback((patch: Partial<HindiTestSetup>) => {
+    setSetup((current) => {
+      const next = { ...current, ...patch };
+      if (route.remember) saveSetup(next);
+      return next;
+    });
+  }, [route.remember]);
+
+  const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+
+  const start = () => {
+    setResult(null);
+    setRecord(null);
+    setAttempt((value) => value + 1);
+    setStage(checkedLayouts().has(layout.id) ? 'exam' : 'check');
+    scrollTop();
+  };
+
+  const finished = useCallback(
+    (outcome: HindiExamResult) => {
+      setResult(outcome);
+      setStage('result');
+      scrollTop();
+      const id = newRecordId();
+      const entry: HindiResultRecord = {
+        id,
+        at: Date.now(),
+        presetId: preset.id,
+        layoutId: layout.id,
+        passageId: passage.id,
+        durationSeconds: Math.round(outcome.elapsedMs / 1000),
+        netWpm: outcome.score.netWpm,
+        grossWpm: outcome.score.grossWpm,
+        accuracy: outcome.score.accuracy,
+        errorPercent: outcome.score.errorPercent,
+        kdph: outcome.score.kdph,
+        fullMistakes: outcome.score.fullMistakes,
+        halfMistakes: outcome.score.halfMistakes,
+        typedWords: outcome.score.typedWords,
+        passed: outcome.verdict.passed,
+      };
+      const previousBest = personalBests(history).get(`${preset.id}|${layout.id}`);
+      const best = outcome.score.typedWords >= 10 && (!previousBest || entry.netWpm > previousBest.netWpm);
+      void addResult(entry).then(() => setRecord({ id, best }));
+    },
+    [history, layout.id, passage.id, preset.id],
+  );
+
+  const facts = [
+    { label: locale === 'hi' ? 'लेआउट' : 'Layouts', value: String(HINDI_LAYOUTS.length) },
+    { label: locale === 'hi' ? 'अनुच्छेद' : 'Passages', value: String(HINDI_PASSAGE_BANK.length) },
+    streakDays(history) > 0
+      ? { label: locale === 'hi' ? 'लगातार दिन' : 'Day streak', value: String(streakDays(history)) }
+      : { label: locale === 'hi' ? 'परीक्षा पैटर्न' : 'Exam patterns', value: String(HINDI_EXAM_PRESETS.length) },
+  ];
+  const focused = stage === 'exam' || stage === 'check';
+
+  return (
+    <div className="forge-shell hx-page" data-locale={locale} lang={locale}>
+      <Header />
+      <main id="main-content" className="forge-main max-w-7xl space-y-8">
+        <div ref={topRef} />
+        {!focused && stage !== 'result' ? <HindiHero copy={copy} locale={locale} alternate={alternatePath(pathname, locale === 'hi' ? 'en' : 'hi')} facts={facts} /> : null}
+
+        {touchOnly && stage === 'setup' ? (
+          <p className="hx-notice">
+            {t('touchNotice', locale)} {t('touchLessons', locale)}
+          </p>
+        ) : null}
+
+        {stage === 'setup' ? (
+          <Setup
+            locale={locale}
+            setup={setup}
+            preset={preset}
+            layout={layout}
+            allowedLayouts={allowedLayouts}
+            passage={passage}
+            backspace={backspace}
+            onChange={change}
+            onStart={start}
+          />
+        ) : null}
+
+        {stage === 'check' ? (
+          <LayoutCheck
+            locale={locale}
+            layout={layout}
+            fontStack={fontStack}
+            onSwitch={(layoutId) => change({ layoutId })}
+            onDone={() => {
+              markChecked(layout.id);
+              setStage('exam');
+            }}
+          />
+        ) : null}
+
+        {stage === 'exam' ? (
+          <ExamConsole
+            key={attempt}
+            locale={locale}
+            layout={layout}
+            preset={preset}
+            passage={passage}
+            backspaceAllowed={backspace}
+            fontStack={fontStack}
+            candidate={user?.email ? user.email.split('@')[0] : t('guest', locale)}
+            onFinished={finished}
+            onQuit={() => setStage('setup')}
+          />
+        ) : null}
+
+        {stage === 'result' && result ? (
+          <Results
+            locale={locale}
+            layout={layout}
+            preset={preset}
+            passage={passage}
+            result={result}
+            fontStack={fontStack}
+            recordId={record?.id ?? null}
+            personalBest={Boolean(record?.best)}
+            onRetry={start}
+            onNewPassage={() => {
+              change({ seed: newSeed(), ownText: null });
+              start();
+            }}
+            onChangeSetup={() => setStage('setup')}
+          />
+        ) : null}
+
+        {!focused ? (
+          <>
+            {history.length ? (
+              <section className="hx-card" aria-labelledby="hx-history-title">
+                <header>
+                  <h2 id="hx-history-title">{t('history', locale)}</h2>
+                  <span className="text-xs text-muted-foreground">{t('historyEmpty', locale)}</span>
+                </header>
+                <div className="mt-3 overflow-x-auto">
+                  <table className="hx-table">
+                    <thead>
+                      <tr>
+                        <th>{locale === 'hi' ? 'तारीख' : 'Date'}</th>
+                        <th>{t('step1', locale)}</th>
+                        <th>{t('step2', locale)}</th>
+                        <th>{t('netWpm', locale)}</th>
+                        <th>{t('accuracy', locale)}</th>
+                        <th>{t('result', locale)}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.slice(0, 6).map((entry) => (
+                        <tr key={entry.id}>
+                          <td>{new Date(entry.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                          <td>{safePresetName(entry.presetId, locale)}</td>
+                          <td>{safeLayoutName(entry.layoutId, locale)}</td>
+                          <td className="font-mono">{formatNumber(entry.netWpm, 1)}</td>
+                          <td className="font-mono">{formatNumber(entry.accuracy, 1)}%</td>
+                          <td>{entry.passed === null ? t('practice', locale) : entry.passed ? t('passed', locale) : t('failed', locale)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : null}
+            <LazyAdSlot placement="inContent" />
+            <HindiLanding copy={copy} locale={locale} path={route.path} />
+          </>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function safePresetName(id: string, locale: 'en' | 'hi'): string {
+  try {
+    return presetName(getPreset(id), locale);
+  } catch {
+    return locale === 'hi' ? 'कस्टम' : 'Custom';
+  }
+}
+function safeLayoutName(id: string, locale: 'en' | 'hi'): string {
+  try {
+    return layoutName(getLayout(id), locale);
+  } catch {
+    return id;
+  }
+}

@@ -52,6 +52,7 @@ const Classroom = lazy(() => import("./pages/Classroom"));
 const Friends = lazy(() => import('./pages/Friends'));
 const Arena = lazy(() => import('./pages/Arena'));
 const IndicTypingTest = lazy(() => import("./pages/IndicTypingTest"));
+const HindiTestPage = lazy(() => import("./pages/hindi/HindiTestPage"));
 const AdLayer = ADS_BUILD_ENABLED ? lazy(() => import("./components/ads/AdLayer")) : null;
 const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
@@ -181,12 +182,22 @@ export default function App() {
                   <Route path="/1-minute-typing-test" element={<TimedTest seconds={60} />} />
                   <Route path="/3-minute-typing-test" element={<TimedTest seconds={180} />} />
                   <Route path="/average-typing-speed" element={<AverageTypingSpeed />} />
-                  <Route path="/hindi-typing-test" element={<IndicTypingTest />} />
-                  <Route path="/mangal-typing-test" element={<IndicTypingTest />} />
-                  <Route path="/remington-gail-typing-test" element={<IndicTypingTest />} />
-                  <Route path="/krutidev-typing-test" element={<IndicTypingTest />} />
-                  <Route path="/cpct-typing-test" element={<IndicTypingTest />} />
-                  <Route path="/ssc-chsl-hindi-typing-test" element={<IndicTypingTest />} />
+                  <Route path="/hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/mangal-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/mangal-typing-test" element={<HindiTestPage />} />
+                  <Route path="/remington-gail-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/remington-gail-typing-test" element={<HindiTestPage />} />
+                  <Route path="/inscript-hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/inscript-hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/krutidev-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/krutidev-typing-test" element={<HindiTestPage />} />
+                  <Route path="/cpct-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/cpct-typing-test" element={<HindiTestPage />} />
+                  <Route path="/ssc-chsl-hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/ssc-chsl-hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/rrb-ntpc-hindi-typing-test" element={<HindiTestPage />} />
+                  <Route path="/hi/rrb-ntpc-hindi-typing-test" element={<HindiTestPage />} />
                   <Route path="/gujarati-typing-test" element={<IndicTypingTest />} />
                   <Route path="/marathi-typing-test" element={<IndicTypingTest />} />
                   <Route path="/indian-language-typing-test" element={<IndicTypingTest />} />

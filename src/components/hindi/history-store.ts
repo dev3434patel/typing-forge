@@ -1,0 +1,103 @@
+/**
+ * Hindi test history for guests, kept in this browser's IndexedDB until the person signs in.
+ * Only result summaries are stored: never keystrokes or typed text.
+ */
+export interface HindiResultRecord {
+  id: string;
+  at: number;
+  presetId: string;
+  layoutId: string;
+  passageId: string;
+  durationSeconds: number;
+  netWpm: number;
+  grossWpm: number;
+  accuracy: number;
+  errorPercent: number;
+  kdph: number;
+  fullMistakes: number;
+  halfMistakes: number;
+  typedWords: number;
+  passed: boolean | null;
+}
+
+const DB = 'sparowtype-hindi';
+const STORE = 'results';
+const MAX_RECORDS = 1000;
+let memory: HindiResultRecord[] = [];
+
+function open(): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null);
+    try {
+      const request = indexedDB.open(DB, 1);
+      request.onupgradeneeded = () => {
+        const store = request.result.createObjectStore(STORE, { keyPath: 'id' });
+        store.createIndex('at', 'at');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+      request.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export async function addResult(record: HindiResultRecord): Promise<void> {
+  memory = [record, ...memory].slice(0, MAX_RECORDS);
+  const db = await open();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+  db.close();
+}
+
+export async function listResults(): Promise<HindiResultRecord[]> {
+  const db = await open();
+  if (!db) return memory;
+  const all = await new Promise<HindiResultRecord[]>((resolve) => {
+    const request = db.transaction(STORE).objectStore(STORE).getAll();
+    request.onsuccess = () => resolve(request.result as HindiResultRecord[]);
+    request.onerror = () => resolve([]);
+  });
+  db.close();
+  return all.sort((a, b) => b.at - a.at);
+}
+
+/** Best net speed per preset and layout. */
+export function personalBests(records: readonly HindiResultRecord[]): Map<string, HindiResultRecord> {
+  const best = new Map<string, HindiResultRecord>();
+  for (const record of records) {
+    const key = `${record.presetId}|${record.layoutId}`;
+    const known = best.get(key);
+    if (!known || record.netWpm > known.netWpm) best.set(key, record);
+  }
+  return best;
+}
+
+/** Consecutive local days, ending today or yesterday, with at least one test. */
+export function streakDays(records: readonly HindiResultRecord[], now = Date.now()): number {
+  const day = (ms: number) => {
+    const date = new Date(ms);
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  };
+  const days = new Set(records.map((record) => day(record.at)));
+  let current = day(now);
+  if (!days.has(current)) current -= 1;
+  let streak = 0;
+  while (days.has(current)) {
+    streak += 1;
+    current -= 1;
+  }
+  return streak;
+}
+
+export function newRecordId(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
