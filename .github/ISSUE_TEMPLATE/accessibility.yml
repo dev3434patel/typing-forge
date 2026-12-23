@@ -1,0 +1,25 @@
+name: Accessibility barrier
+description: Something is hard or impossible to use with a keyboard, screen reader, zoom or other aid
+labels: [bug]
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What could you not do?
+    validations: { required: true }
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: /lessons
+    validations: { required: true }
+  - type: input
+    id: tools
+    attributes:
+      label: Browser, device and assistive technology
+      description: Share only what you are comfortable with.
+      placeholder: NVDA 2026.3 with Firefox on Windows
+  - type: textarea
+    id: better
+    attributes:
+      label: What would work better for you?

@@ -1,0 +1,15 @@
+name: Documentation problem
+description: Something in the documentation is wrong, missing or hard to follow
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: If a command failed, paste the command and the message.
+    validations: { required: true }

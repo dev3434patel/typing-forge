@@ -2,6 +2,15 @@
   "name": "sparowtype",
   "private": true,
   "version": "3.0.0",
+  "description": "Typing practice app and the typing engine behind it",
+  "license": "MIT",
+  "author": "Dev Patel",
+  "homepage": "https://www.darvikstore.in/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev3434patel/typing-forge.git"
+  },
+  "bugs": "https://github.com/dev3434patel/typing-forge/issues",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +25,9 @@
     "check": "npm run typecheck && npm run lint && npm run test:run && npm run build",
     "test:database": "node supabase/tests/compatibility-check.mjs node_modules/@electric-sql/pglite",
     "test:content": "node scripts/verify-content.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "build:toolkit": "node scripts/build-toolkit.mjs",
+    "test:toolkit": "node scripts/test-toolkit.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:release-origin": "node scripts/check-release-origin.mjs",
     "release": "npm run check:release-origin && npm run typecheck && npm run lint && npm run test:run && npm run test:php && npm run test:course-php && npm run test:progression-php && npm run test:classroom-php && npm run test:social-php && npm run test:daily-php && npm run test:arena-php && npm run test:race-clock-php && npm run build && npm run check:bundle",

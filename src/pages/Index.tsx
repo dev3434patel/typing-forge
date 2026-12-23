@@ -19,6 +19,7 @@ import { usePreferences } from "@/contexts/PreferencesContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useTestResults } from "@/hooks/useTestResults";
 import {
+  CONTENT_PACKS,
   getContentPack,
 } from "@/lib/content-packs";
 import { getRandomCodeSnippet } from "@/lib/content-library";
@@ -35,6 +36,11 @@ const SessionResults = lazy(() =>
     default: module.SessionResults,
   })),
 );
+// Opened only for custom practice, so the first page stays small.
+const PracticePackPicker = lazy(() => import("@/components/typing/PracticePackPicker"));
+/** Id of the built-in language that provides the font and direction, if there is one. */
+const builtInLanguage = (tag: string | null) =>
+  tag && (CONTENT_PACKS.find((item) => item.id === tag) ?? CONTENT_PACKS.find((item) => item.id === tag.split("-")[0]))?.id;
 export default function Index() {
   const [params] = useSearchParams();
   const { settings, resetTest } = useTestStore(),
@@ -47,13 +53,15 @@ export default function Index() {
     [result, setResult] = useState<SessionResult | null>(null),
     [custom, setCustom] = useState(""),
     [customReady, setCustomReady] = useState(false),
+    // Language tag of the practice pack the custom passage came from.
+    [packLanguage, setPackLanguage] = useState<string | null>(null),
     [repeat, setRepeat] = useState<string | null>(null),
     [error, setError] = useState("");
   const saved = useRef(new Set<string>()),
     appendCounter = useRef(0);
   useEffect(() => sessionRepository.subscribe(event => {
     if (event.type !== 'remove' || event.ownerId !== (user?.id ?? 'guest') || event.sessionId !== result?.clientSessionId) return;
-    setResult(null); setCustom(''); setCustomReady(false); setRepeat(null); setNonce(value => value + 1);
+    setResult(null); setCustom(''); setPackLanguage(null); setCustomReady(false); setRepeat(null); setNonce(value => value + 1);
     setError('This session was deleted from your workspace. Start a fresh practice.');
   }), [user?.id, result?.clientSessionId]);
   const [retestConfiguration, setRetestConfiguration] =
@@ -102,7 +110,7 @@ export default function Index() {
     if (retestConfiguration) return retestConfiguration;
     const seed = crypto.randomUUID(),
       mode = settings.mode === "keybr" ? "time" : settings.mode,
-      pack = getContentPack(mode === "quote" || mode === "code" ? "en" : p.language);
+      pack = getContentPack(mode === "quote" || mode === "code" ? "en" : mode === "custom" && builtInLanguage(packLanguage) || p.language);
     const generatedWords = ["time", "words", "zen"].includes(mode) &&
       !(mode === "zen" && settings.zenStyle === "free");
     const words = (count: number) =>
@@ -313,7 +321,10 @@ export default function Index() {
                 className="forge-input min-h-48 font-mono leading-relaxed"
                 value={custom}
                 maxLength={10000}
-                onChange={(e) => setCustom(e.target.value)}
+                onChange={(e) => {
+                  setCustom(e.target.value);
+                  if (!e.target.value) setPackLanguage(null);
+                }}
                 placeholder="Add something you want to get better at typing…"
               />
               <button
@@ -327,6 +338,16 @@ export default function Index() {
                 Start private practice
                 <ArrowUpRight size={16} />
               </button>
+              <Suspense fallback={null}>
+                <PracticePackPicker
+                  text={custom}
+                  language={packLanguage ?? p.language}
+                  onPick={(text, language) => {
+                    setCustom(text);
+                    setPackLanguage(language);
+                  }}
+                />
+              </Suspense>
             </section>
           ) : (
             <TypingArea

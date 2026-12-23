@@ -21,6 +21,7 @@ import {
 import {
   SessionController,
   graphemes,
+  graphemeChange,
   utf16ToGraphemeOffset,
   type SessionConfig,
   type SessionResult,
@@ -445,24 +446,8 @@ function TypingAreaContent({
           ? newValue
           : newValue.normalize("NFC"),
       );
-    let start = 0;
-    while (
-      start < oldUnits.length &&
-      start < newUnits.length &&
-      oldUnits[start] === newUnits[start]
-    )
-      start++;
-    let end = oldUnits.length,
-      newEnd = newUnits.length;
-    while (
-      end > start &&
-      newEnd > start &&
-      oldUnits[end - 1] === newUnits[newEnd - 1]
-    ) {
-      end--;
-      newEnd--;
-    }
-    if (start === end && start === newEnd) {
+    const change = graphemeChange(oldUnits, newUnits);
+    if (!change) {
       if (textarea.current) textarea.current.value = controller.currentText;
       setValue(controller.currentText);
       if (source === "autocorrect") {
@@ -480,7 +465,7 @@ function TypingAreaContent({
       }
       return;
     }
-    const text = newUnits.slice(start, newEnd).join("");
+    const { start, end, text } = change;
     if (
       !compositionId &&
       source === "keyboard" &&

@@ -1,0 +1,38 @@
+name: Something is broken
+description: Report a bug in the app, the server or the package
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out email addresses, passwords and student names.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open the typing test
+        2. Choose Words
+        3. …
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [The public site, My own copy without a server, My own copy with the PHP server, "@sparowtype/core"]
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 146 on Windows 11, external keyboard
+    validations: { required: true }
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or exported result
+      description: An exported result contains the text you typed. Check it before you attach it.

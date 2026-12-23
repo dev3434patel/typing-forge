@@ -1,15 +1,20 @@
 ## Summary
 
 - What changed and why:
-- Touched subsystems:
+- Issue, if there is one:
 
-## Verification Output
+## Checks
 
-- [ ] `npm run typecheck` passed
-- [ ] `npm run lint` passed
-- [ ] Unit/parity suites run (paste real output summary; report exact measured counts rather than superlative prose):
+- [ ] `npm run check` passes (paste the test counts)
+- [ ] A new test fails without this change, or I explained why there is none
+- [ ] Scoring, replay and saved results are unchanged, or an issue agreed on the change and PHP matches
+- [ ] No new personal data is stored or sent, and no text, font or image was added without a license that allows it
+
+Screenshots, for anything visible:
 
 ---
+
+*Delete the rest if nothing visible changed.*
 
 ## Arcade & UI Anti-"AI Look" Checklist (§6.2)
 

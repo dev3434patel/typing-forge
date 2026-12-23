@@ -1,0 +1,33 @@
+name: A language or keyboard layout
+description: Offer or ask for a language, words, passages or a layout
+labels: [enhancement]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and script
+      placeholder: Gujarati, in Gujarati script
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options: [A new language, Mistakes in an existing word list, Practice passages, A keyboard layout, Interface translation]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For wrong words, list each one and its correction. For layouts, link the official chart.
+    validations: { required: true }
+  - type: dropdown
+    id: speaker
+    attributes:
+      label: Do you read and write this language?
+      options: [It is my first language, Well, A little, "No"]
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Where does the text come from?
+      description: Text must be your own or allow free reuse. Give the source and its license.

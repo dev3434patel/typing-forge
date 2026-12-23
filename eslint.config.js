@@ -9,6 +9,7 @@ export default tseslint.config(
     ignores: [
       "dist",
       "dist-static-*",
+      "packages/*/dist",
       "coverage",
       "playwright-report",
       "test-results",
@@ -42,6 +43,8 @@ export default tseslint.config(
       "src/components/ui/**/*.tsx",
       "src/hooks/useAuth.tsx",
       "src/pages/Settings.tsx",
+      "src/toolkit/react.tsx",
+      "examples/**/*.tsx",
     ],
     rules: {
       "react-refresh/only-export-components": "off",

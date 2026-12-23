@@ -1,0 +1,19 @@
+{
+  // Builds the package from the same source files the website uses.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "ES2022.Intl", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "types": [],
+    "typeRoots": ["../../node_modules/@types"],
+    "rootDir": "../../src",
+    "outDir": "dist"
+  },
+  "files": ["../../src/toolkit/core.ts", "../../src/toolkit/react.tsx"]
+}

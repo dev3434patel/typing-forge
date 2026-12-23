@@ -24,9 +24,19 @@ export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind)
     measure();
     const parent = ref.current?.parentElement;
     if (!parent || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(measure);
+    // A new frame size changes the parent's height, which this observer also watches.
+    // Resizing inside the callback makes WebKit raise "ResizeObserver loop completed
+    // with undelivered notifications", so apply it in the next frame.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     observer.observe(parent);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [ref, kind]);
   return kind === "rail" ? RAIL_FRAME : inlineFrame(width);
 }

@@ -1,0 +1,28 @@
+name: An idea
+description: Suggest something new or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation matters more than the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is it for?
+      multiple: true
+      options: [Learners, Teachers, Developers, People hosting their own copy]
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Does it affect any of these?
+      options:
+        - label: How speed or accuracy is calculated
+        - label: What personal data is stored or sent
