@@ -599,7 +599,8 @@ export function KeybrLessonMode({
   ) => {
     composed.current = false;
     const text = event.data || event.currentTarget.value;
-    compositionEcho.current.remember(text);
+    // The echo carries the whole field: a letter waiting for its vowel sign plus the sign.
+    compositionEcho.current.remember(event.currentTarget.value || text);
     commitComplete(event.data ? pendingCluster.current + text : text, "composition");
   };
   const stats = useMemo(() => {

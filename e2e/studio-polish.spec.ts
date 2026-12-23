@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { THEMES } from '../src/lib/themes';
+import { ADSENSE_SCRIPT_ORIGIN } from '../src/lib/ads/adsense-loader';
 import axe from 'axe-core';
 import { settlePageVisuals, focusTyping } from './helpers';
 
@@ -8,9 +9,12 @@ test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorag
 test('studio themes, local JSON and Hindi navigation survive reload without network fonts', async ({ page, baseURL }) => {
   const foreign: string[] = [];
   const applicationOrigin = new URL(baseURL!).origin;
+  // The page's side ads request exactly this one script. Any other outside request, fonts included, still fails.
+  const adLoader = `${ADSENSE_SCRIPT_ORIGIN}/pagead/js/adsbygoogle.js`;
+  await page.route(url => url.origin + url.pathname === adLoader, route => route.abort());
   page.on('request', request => {
     const url = new URL(request.url());
-    if (url.protocol.startsWith('http') && url.origin !== applicationOrigin) foreign.push(url.origin);
+    if (url.protocol.startsWith('http') && url.origin !== applicationOrigin && url.origin + url.pathname !== adLoader) foreign.push(url.href);
   });
   await page.goto('/studio');
   await page.getByRole('button', { name: 'Skyline', exact: true }).click();
