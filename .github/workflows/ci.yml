@@ -102,6 +102,8 @@ jobs:
           npm run test:classroom-php
           npm run test:arena-php
           npm run test:race-clock-php
+          npm run test:daily-php
+          npm run test:hindi-php
       - run: php backend/tests/password-policy.php
       - run: php backend/bin/install-schema.php --config=backend/config.example.php --database=sparowtype_audit --install
       - name: Start local PHP API and run native lifecycle acceptance

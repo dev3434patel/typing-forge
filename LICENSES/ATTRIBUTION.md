@@ -32,8 +32,8 @@ No source code or assets from competing products are included.
 | JetBrains Mono font | JetBrains and contributors | Preserve [bundled notice](../public/fonts/jetbrains-mono-LICENSE.txt). |
 | Sora font | Sora contributors | Preserve [bundled notice](../public/fonts/sora-LICENSE.txt). |
 | PHP Unicode grapheme tables | Unicode data; existing repository-generated tables | Preserve [Unicode license](../backend/UNICODE-LICENSE.txt). |
-| src/domain/indic/layouts/inscript-data.ts — InScript key maps (10 scripts) | Keyman basic keyboards, SIL International (imported from Windows InScript), https://github.com/keymanapp/keyboards | MIT. Copyright © SIL International. |
-| src/domain/indic/layouts/remington-gail.ts — Remington GAIL key map | Keyman "Remington GAIL (SIL)" 1.1.2, SIL Global | MIT. Copyright © 2022–2026 SIL Global. Typing order per Microsoft Hindi Indic Input 3 guide (no code copied). |
+| src/domain/indic/layouts/inscript-data.ts — InScript key maps (10 scripts) | Keyman basic keyboards, SIL International (imported from Windows InScript), https://github.com/keymanapp/keyboards | MIT. Copyright © SIL International. [Notice](keyman-keyboards-MIT.txt). |
+| src/domain/indic/layouts/remington-gail.ts — Remington GAIL key map | Keyman "Remington GAIL (SIL)" 1.1.2, SIL Global | MIT. Copyright © 2022–2026 SIL Global. Typing order per Microsoft Hindi Indic Input 3 guide (no code copied). [Notice](keyman-keyboards-MIT.txt). |
 | Noto Sans Devanagari and Noto Serif Devanagari fonts | Google and the Noto project authors | SIL OFL 1.1. Preserve the bundled notices in public/fonts/. |
 | src/domain/indic/kruti/tables.ts — Kruti Dev 010 tables | Font encoding facts, cross-checked with three MIT converters | MIT notices in [krutidev-reference-converters-MIT.txt](krutidev-reference-converters-MIT.txt). |
 | src/domain/indic/passages/bank, words, landing — Hindi passages, word lists and page copy | Original SparowType text | CC0-1.0. |

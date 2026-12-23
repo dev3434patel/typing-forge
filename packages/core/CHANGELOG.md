@@ -2,7 +2,7 @@
 
 This package follows [semantic versioning](https://semver.org/). Before 1.0, a minor version can change the API.
 
-## 0.1.0 - 2026-12-24
+## 0.1.0
 
 - Sessions, scoring, statistics and replay, built from the engine the SparowType site runs.
 - `editFromText` and `splitPendingCluster` for connecting a text field.

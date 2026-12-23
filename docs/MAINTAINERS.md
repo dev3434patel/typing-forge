@@ -25,7 +25,7 @@ Never move a tag or invent an old release.
 ## Release the app
 
 1. `main` is green.
-2. Move the notes under "Unreleased" in [CHANGELOG.md](../CHANGELOG.md) to the new version with today's date, and update `package.json`.
+2. Move the notes under "Unreleased" in [CHANGELOG.md](../CHANGELOG.md) to the new version, and update `package.json`.
 3. Run `npm run release` with `SPAROWTYPE_SITE_URL` set. It needs PHP.
 4. If there are new files in `backend/migrations/`, back up the database and apply them before the new code goes live. Say so in the release notes.
 5. Merge, tag, and create the GitHub release from the changelog.
@@ -40,7 +40,7 @@ Once, before the first time: create the free `sparowtype` organization on npm, b
 2. `npm run test:toolkit`
 3. `cd packages/core && npm publish --access public --dry-run`, and read the list of files.
 4. Run it again without `--dry-run`. A published version cannot be replaced, only followed by a new one.
-5. Tag the commit you published from.
+5. Update the notes about npm in both READMEs, then tag the commit you published from.
 
 ## What works with what
 

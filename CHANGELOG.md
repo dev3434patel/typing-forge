@@ -1,14 +1,14 @@
 # Changelog
 
 Changes to the SparowType app. The library has [its own changelog](packages/core/CHANGELOG.md).
-The format follows [Keep a Changelog](https://keepachangelog.com/). 3.1.0 is the first tagged version. Before it, `package.json` said 3.0.0 from the third design of the app on, without a release. Work before December 2026 is described in the [archived README](docs/archive/root-reports/README_2026-11-11.md) and the Git history.
+The format follows [Keep a Changelog](https://keepachangelog.com/). A version is out only when it is on the [releases page](https://github.com/dev3434patel/typing-forge/releases), which also has its date. 3.1.0 is the first one prepared this way. Before it, `package.json` said 3.0.0 from the third design of the app on, without a release. Work before December 2026 is described in the [archived README](docs/archive/root-reports/README_2026-11-11.md) and the Git history.
 
 ## Unreleased
 
-## 3.1.0 - 2026-12-24
+## 3.1.0
 
 ### Added
-- Hindi typing tests with InScript, Remington and Kruti Dev keyboards, practice settings modeled on exams, a tutor, a keyboard chart and a practice certificate. Remington CBI and DevLys 010 are beta. These are not official exam tests.
+- Hindi typing tests with InScript, Remington and Kruti Dev keyboards, practice settings modeled on exams, a tutor, a keyboard chart and a practice certificate. On the public site the certificate is an unverified copy, because checking it online needs the account server. Remington CBI and DevLys 010 are beta. These are not official exam tests.
 - Typing tests for Gujarati, Marathi and seven more Indian languages.
 - MIT license.
 - `@sparowtype/core`, the typing engine as a package, with a React hook and two tested examples.

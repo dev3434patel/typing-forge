@@ -20,7 +20,7 @@ What SparowType is for, and what is known about its use. Only add a number here 
 | --- | --- |
 | Public site | [www.darvikstore.in](https://www.darvikstore.in/), web-only version |
 | Languages | Ten built-in word lists, typing tests for ten Indian languages, and any language with custom text |
-| Reusable parts | `@sparowtype/core` 0.1.0. Practice pack format with three packs. |
+| Reusable parts | `@sparowtype/core` 0.1.0, prepared but not published. Practice pack format with three packs. |
 | Known users of the package | None |
 | Outside contributors | None |
 | GitHub stars and forks | 0 and 0 |
@@ -41,4 +41,4 @@ Nothing below is switched on. Each one would need the maintainer's agreement and
 
 ## Known limits
 
-The course is English only, the Indian keyboard tests are still under review, most of the interface is in English, and accessibility has not been checked by people using assistive technology.
+The course is English only, the Indian language tests need a check by fluent speakers, most of the interface is in English, and accessibility has not been checked by people using assistive technology.

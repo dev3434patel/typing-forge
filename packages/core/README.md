@@ -11,11 +11,7 @@ This is version 0.1. The API can still change between minor versions.
 
 ## Install
 
-```sh
-npm install @sparowtype/core
-```
-
-Or build it from the repository and install the archive:
+When a version is [on npm](https://www.npmjs.com/package/@sparowtype/core), use `npm install @sparowtype/core`. Before the first one is there, build it from the repository and install the archive:
 
 ```sh
 git clone https://github.com/dev3434patel/typing-forge.git
