@@ -6,10 +6,11 @@
 | --- | --- |
 | Built-in word lists | English, Spanish, French, German, Portuguese, Italian, Russian, Hindi, Arabic, Gujarati in Latin letters |
 | Custom text and practice packs | Any language |
+| [Indian language tests](INDIC_TYPING.md) with their own keyboards | Hindi, Gujarati, Marathi and seven more |
 | Course and ranked tests | English |
 | Right-to-left display | Arabic |
 
-[#24](https://github.com/dev3434patel/typing-forge/pull/24) and [#26](https://github.com/dev3434patel/typing-forge/pull/26) add separate Hindi and Gujarati tests with InScript and Remington layouts and rules modeled on exams. They are not merged, and they score with their own documented rules.
+The Indian language tests are separate from the main typing test. They use rules modeled on exams and [score with their own documented rules](INDIC_TYPING.md#scoring), so their results are not comparable with the main test.
 
 SparowType does not claim to match any official government exam.
 

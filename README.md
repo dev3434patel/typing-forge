@@ -53,7 +53,7 @@ input.addEventListener('input', () => {
 });
 ```
 
-It has no runtime dependencies and also includes a React hook. The package is **not on npm yet**: [build it from this repository](packages/core/README.md#install). The [React example](examples/react-typing-test) and the [Node example](examples/node-replay) are tested in CI from a clean project.
+It has no runtime dependencies and also includes a React hook. [Install it](packages/core/README.md#install) from npm, or build it from this repository. The [React example](examples/react-typing-test) and the [Node example](examples/node-replay) are tested in CI from a clean project.
 
 ## Languages and keyboards
 
@@ -64,7 +64,7 @@ It has no runtime dependencies and also includes a React hook. The package is **
 | Keyboard guides | QWERTY, Dvorak, Colemak, Colemak-DH, Workman, AZERTY, QWERTZ |
 | Course | English on US QWERTY |
 
-A Hindi and Gujarati typing test with InScript and Remington layouts is being reviewed in [#24](https://github.com/dev3434patel/typing-forge/pull/24) and [#26](https://github.com/dev3434patel/typing-forge/pull/26). See [languages](docs/MULTILINGUAL.md) for how scoring treats each script and what is missing.
+There are also [separate typing tests](docs/INDIC_TYPING.md) for Hindi, Gujarati, Marathi and seven more Indian languages. They bring their own InScript keyboard, and Remington and Kruti Dev for Hindi. See [languages](docs/MULTILINGUAL.md) for how scoring treats each script and what is missing.
 
 ## How it fits together
 

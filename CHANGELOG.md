@@ -1,13 +1,17 @@
 # Changelog
 
 Changes to the SparowType app. The library has [its own changelog](packages/core/CHANGELOG.md).
-The format follows [Keep a Changelog](https://keepachangelog.com/). No version has been tagged so far; `package.json` has said 3.0.0 since the third design of the app. Work before December 2026 is described in the [archived README](docs/archive/root-reports/README_2026-11-11.md) and the Git history.
+The format follows [Keep a Changelog](https://keepachangelog.com/). 3.1.0 is the first tagged version. Before it, `package.json` said 3.0.0 from the third design of the app on, without a release. Work before December 2026 is described in the [archived README](docs/archive/root-reports/README_2026-11-11.md) and the Git history.
 
 ## Unreleased
 
+## 3.1.0 - 2026-12-24
+
 ### Added
+- Hindi typing tests with InScript, Remington and Kruti Dev keyboards, practice settings modeled on exams, a tutor, a keyboard chart and a practice certificate. Remington CBI and DevLys 010 are beta. These are not official exam tests.
+- Typing tests for Gujarati, Marathi and seven more Indian languages.
 - MIT license.
-- `@sparowtype/core`, the typing engine as a package, with a React hook and two tested examples. Not published yet.
+- `@sparowtype/core`, the typing engine as a package, with a React hook and two tested examples.
 - Practice packs: open and save passages as files in custom practice.
 - Guides for contributors, issue forms and a check for broken documentation links.
 
@@ -20,4 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). No version h
 - Vite updated to 7.3.8 for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), which affects the development server.
 
 ### Changed
+- Side ads show from a screen width of 1024 pixels, and typing pages have a footer ad.
 - Checks run once for each pull request instead of twice.
+
+### Upgrading a self-hosted server
+Back up the database, then apply `backend/migrations/007_hindi_typing.sql` before the new code goes live. It only adds tables. It has not been tried on a production database. Without it, the Hindi tests still work, but certificates cannot be verified and the Hindi leaderboard is off.

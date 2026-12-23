@@ -19,8 +19,8 @@ What SparowType is for, and what is known about its use. Only add a number here 
 | | Status on 23 December 2026 |
 | --- | --- |
 | Public site | [www.darvikstore.in](https://www.darvikstore.in/), web-only version |
-| Languages | Ten built-in word lists, and any language with custom text |
-| Reusable parts | `@sparowtype/core`, not yet on npm. Practice pack format with three packs. |
+| Languages | Ten built-in word lists, typing tests for ten Indian languages, and any language with custom text |
+| Reusable parts | `@sparowtype/core` 0.1.0. Practice pack format with three packs. |
 | Known users of the package | None |
 | Outside contributors | None |
 | GitHub stars and forks | 0 and 0 |

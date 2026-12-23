@@ -40,7 +40,7 @@ Once, before the first time: create the free `sparowtype` organization on npm, b
 2. `npm run test:toolkit`
 3. `cd packages/core && npm publish --access public --dry-run`, and read the list of files.
 4. Run it again without `--dry-run`. A published version cannot be replaced, only followed by a new one.
-5. Remove the "not on npm yet" notes from both READMEs, then tag.
+5. Tag the commit you published from.
 
 ## What works with what
 
