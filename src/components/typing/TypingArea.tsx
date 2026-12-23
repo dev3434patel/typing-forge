@@ -415,12 +415,8 @@ function TypingAreaContent({
     controller,
     inputRef: textarea,
     composing,
-    discardPending: () => {
-      if (!pendingCluster.current) return false;
-      pendingCluster.current = "";
-      showText(controller.currentText);
-      return true;
-    },
+    pending: pendingCluster,
+    onPendingDiscarded: () => showText(controller.currentText),
     onSnapshot: (next) => {
       pendingCluster.current = "";
       compositionEcho.current.reset();

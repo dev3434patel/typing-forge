@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). No version h
 - Guides for contributors, issue forms and a check for broken documentation links.
 
 ### Fixed
-- The typing test no longer counts a half-typed Hindi or Gujarati letter as a mistake. English scoring and saved results are unchanged.
+- The typing test and the lessons no longer count a half-typed Hindi or Gujarati letter as a mistake. English scoring and saved results are unchanged.
 - The footer ad no longer pushes pages wider than a phone screen.
 - An ad slot no longer resizes itself inside its own resize event, which made browser tests fail at random in WebKit.
 
