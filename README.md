@@ -53,7 +53,7 @@ input.addEventListener('input', () => {
 });
 ```
 
-It has no runtime dependencies and also includes a React hook. Version 0.1.0 is prepared but not published: until it appears [on npm](https://www.npmjs.com/package/@sparowtype/core), [build it from this repository](packages/core/README.md#install). The [React example](examples/react-typing-test) and the [Node example](examples/node-replay) are tested in CI from a clean project.
+It has no runtime dependencies and also includes a React hook. Version 0.1.0 is prepared but not published: until it appears on npm, [build it from this repository](packages/core/README.md#install). The [React example](examples/react-typing-test) and the [Node example](examples/node-replay) are tested in CI from a clean project.
 
 ## Languages and keyboards
 
