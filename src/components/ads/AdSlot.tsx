@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useInlineFrame } from "./use-inline-frame";
 import { useLocation } from "react-router-dom";
 import { ADS_CONFIG, type AdPlacement, type AdsConfig } from "@/lib/ads/config";
 import { loadAdSense, requestAdFill, whenPageSettled } from "@/lib/ads/adsense-loader";
 import { placementAllowed } from "@/lib/ads/placement-policy";
-import { adKind, MIN_REFILL_MS } from "./ad-units";
+import { resultsPresence, resultsUnitMounted } from "@/lib/ads/results-presence";
+import { adKind, MIN_REFILL_MS, type RailWidth } from "./ad-units";
 import "./ads.css";
 
 const lastFill = new Map<AdPlacement, number>();
@@ -13,6 +14,8 @@ export interface AdSlotProps {
   placement: AdPlacement;
   className?: string;
   config?: AdsConfig;
+  /** Rails only: the width that fits this page's gutter. */
+  railWidth?: RailWidth;
 }
 
 /**
@@ -21,10 +24,12 @@ export interface AdSlotProps {
  * page while the visitor types; placement-policy keeps them away from the
  * typing area, keyboard and games.
  */
-export default function AdSlot({ placement, className = "", config = ADS_CONFIG }: AdSlotProps) {
+export default function AdSlot({ placement, className = "", config = ADS_CONFIG, railWidth }: AdSlotProps) {
   const { pathname } = useLocation();
   const slot = config.slots[placement];
-  const allowed = config.enabled && !!slot && placementAllowed(placement, pathname);
+  const resultsShown = useSyncExternalStore(resultsPresence.subscribe, resultsPresence.shown, () => false);
+  const allowed =
+    config.enabled && !!slot && placementAllowed(placement, pathname) && !(placement === "footer" && resultsShown);
   const kind = adKind(placement);
   const box = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
@@ -32,7 +37,11 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG 
   const [unit, setUnit] = useState<number | null>(null);
   const unitRef = useRef<number | null>(null);
   unitRef.current = unit;
-  const frame = useInlineFrame(box, kind);
+  const frame = useInlineFrame(box, kind, railWidth);
+
+  useEffect(() => {
+    if (placement === "results" && allowed && !blocked) return resultsUnitMounted();
+  }, [placement, allowed, blocked]);
 
   useEffect(() => {
     const element = box.current;

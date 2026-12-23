@@ -14,6 +14,10 @@
   letter-spacing: 0.02em;
   color: hsl(var(--muted-foreground));
 }
+/* The label shows only with a real ad, never above an empty box. */
+.ad-slot:not(:has(ins.adsbygoogle[data-ad-status="filled"])) .ad-slot__label {
+  visibility: hidden;
+}
 .ad-slot__frame {
   max-width: 100%;
   display: flex;
@@ -25,12 +29,11 @@
 .ad-unit {
   display: inline-block;
 }
-/* Side rails: 160x600 skyscrapers in the page gutters on very wide screens. */
+/* Side rails: 160x600 or 120x600 in the page gutters (offsets match ad-units.ts). */
 .ad-rail {
   position: absolute;
   top: 112px;
   z-index: 1;
-  width: 160px;
 }
 .ad-rail--left {
   left: 16px;

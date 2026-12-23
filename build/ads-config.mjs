@@ -53,7 +53,7 @@ export const GOOGLE_ADS_TXT_CERTIFICATION = "f08c47fec0942fa0";
  * deployment carries the verification tag and ads.txt without extra setup.
  * Set VITE_ADSENSE_DISABLED=true for an ad-free build.
  */
-export const DEFAULT_ADSENSE_CLIENT = "ca-pub-2617782954691538";
+export const DEFAULT_ADSENSE_CLIENT = "ca-pub-3257664301441929";
 
 export function adsenseClient(environment = {}) {
   const client = (environment.VITE_ADSENSE_CLIENT || DEFAULT_ADSENSE_CLIENT).trim();
@@ -63,16 +63,16 @@ export function adsenseClient(environment = {}) {
 }
 
 /**
- * SparowType's AdSense display units (created 10 Dec 2026 in the publisher
+ * SparowType's AdSense display units (created 23 Dec 2026 in the publisher
  * account above). Slot IDs are public: they appear in every page's markup.
  * A VITE_ADSENSE_SLOT_* variable overrides the matching default.
  */
 export const DEFAULT_ADSENSE_SLOTS = Object.freeze({
-  VITE_ADSENSE_SLOT_RAIL_LEFT: "4939478127",
-  VITE_ADSENSE_SLOT_RAIL_RIGHT: "4043977669",
-  VITE_ADSENSE_SLOT_IN_CONTENT: "1999609118",
-  VITE_ADSENSE_SLOT_RESULTS: "7834389722",
-  VITE_ADSENSE_SLOT_FOOTER: "1681538207",
+  VITE_ADSENSE_SLOT_RAIL_LEFT: "9746899907",
+  VITE_ADSENSE_SLOT_RAIL_RIGHT: "8761121298",
+  VITE_ADSENSE_SLOT_IN_CONTENT: "5141440482",
+  VITE_ADSENSE_SLOT_RESULTS: "7120736568",
+  VITE_ADSENSE_SLOT_FOOTER: "2515277144",
 });
 
 /**

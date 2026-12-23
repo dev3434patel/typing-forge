@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
-import { type AdKind, inlineFrame, RAIL_FRAME } from "./ad-units";
+import { type AdKind, inlineFrame, RAIL_HEIGHT, type RailWidth } from "./ad-units";
 
 /** Width available to a slot: its parent's content box (padding excluded). */
 function contentWidth(element: HTMLElement | null): number {
@@ -16,7 +16,7 @@ function contentWidth(element: HTMLElement | null): number {
  * The slot itself must have no inline padding: the unit is sized to the whole column,
  * so padding would push it past the edge (300 + 40 px on a 320 px phone).
  */
-export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind) {
+export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind, railWidth: RailWidth = 160) {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     if (kind === "rail") return;
@@ -38,5 +38,5 @@ export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind)
       observer.disconnect();
     };
   }, [ref, kind]);
-  return kind === "rail" ? RAIL_FRAME : inlineFrame(width);
+  return kind === "rail" ? { width: railWidth, height: RAIL_HEIGHT } : inlineFrame(width);
 }
