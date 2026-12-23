@@ -15,6 +15,7 @@ use SparowType\SocialService;
 use SparowType\ArenaService;
 use SparowType\RequestBody;
 use SparowType\DailyGauntletService;
+use SparowType\HindiService;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -97,6 +98,19 @@ try {
         $result = (new DailyGauntletService($db, $validator, $config))->today();
     } elseif ($method === 'GET' && $path === '/arcade/daily/board') {
         $result = (new DailyGauntletService($db, $validator, $config))->board($_GET, $auth->user());
+    } elseif ($method === 'POST' && $path === '/hindi/certificates') {
+        Security::rate($db, $config, 'hindi-cert', 5, 3600);
+        $certificateUser = $auth->user();
+        if ($certificateUser !== null) Security::owner($body, $certificateUser['id'], false);
+        $result = (new HindiService($db, $config))->createCertificate($certificateUser, $body);
+        http_response_code(201);
+    } elseif ($method === 'GET' && preg_match('~^/hindi/certificates/([^/]{1,64})$~D', $path, $match)) {
+        Security::rate($db, $config, 'hindi-cert-read', 60, 60);
+        $result = (new HindiService($db, $config))->getCertificate($match[1]);
+    } elseif ($method === 'GET' && $path === '/hindi/leaderboard') {
+        $result = (new HindiService($db, $config))->board($_GET, $auth->user());
+    } elseif ($method === 'GET' && $path === '/hindi/entitlement') {
+        $result = (new HindiService($db, $config))->entitlement($auth->user());
     } elseif ($method === 'GET' && $path === '/leaderboards/cohorts') {
         $result = $data->cohorts();
     } elseif ($method === 'GET' && $path === '/leaderboards') {
@@ -167,6 +181,21 @@ try {
             Security::owner($body, $user['id'], false);
             Security::rate($db, $config, 'daily-gauntlet', 10, 60, $user['id']);
             $result = (new DailyGauntletService($db, $validator, $config))->submit($user, $body);
+        } elseif ($method === 'POST' && $path === '/hindi/leaderboard') {
+            Security::owner($body, $user['id'], false);
+            Security::rate($db, $config, 'hindi-leaderboard', 10, 60, $user['id']);
+            $result = (new HindiService($db, $config))->submitLeaderboard($user, $body);
+        } elseif ($method === 'GET' && $path === '/hindi/admin/entitlements') {
+            Security::rate($db, $config, 'hindi-admin', 60, 60, $user['id']);
+            $result = (new HindiService($db, $config))->adminList($user);
+        } elseif ($method === 'POST' && $path === '/hindi/admin/entitlements') {
+            Security::owner($body, $user['id'], false);
+            Security::rate($db, $config, 'hindi-admin', 60, 60, $user['id']);
+            $result = (new HindiService($db, $config))->adminGrant($user, $body);
+        } elseif ($method === 'DELETE' && preg_match('~^/hindi/admin/entitlements/([^/]{1,64})$~D', $path, $match)) {
+            Security::owner($body, $user['id'], false);
+            Security::rate($db, $config, 'hindi-admin', 60, 60, $user['id']);
+            $result = (new HindiService($db, $config))->adminRevoke($user, $match[1]);
         } elseif ($method === 'POST' && $path === '/challenges/issue') {
             Security::rate($db, $config, 'challenge', 10, 60, $user['id']);
             Security::owner($body, $user['id'], false);

@@ -22,5 +22,18 @@ return [
     'session_save_path' => getenv('SPAROWTYPE_SESSION_PATH') ?: '',
     'max_body_bytes' => 2000000,
     'evidence_retention_days' => 90,
+    // Hindi typing certificates: a finished test needs all three minimums. Keep these in step with
+    // DEFAULT_CERTIFICATE_THRESHOLDS in src/domain/indic/certificate-rules.ts (the UI shows those).
+    'hindi_certificate' => [
+        'min_duration_seconds' => 600,
+        'min_net_wpm' => 25,
+        'min_accuracy' => 90,
+    ],
+    // Accounts allowed to grant and revoke Hindi Pro access (/hindi/admin/*). Comma-separated emails in
+    // SPAROWTYPE_ADMIN_EMAILS; empty means nobody is an administrator.
+    'admin_emails' => array_values(array_filter(array_map(
+        static fn (string $email): string => strtolower(trim($email)),
+        explode(',', getenv('SPAROWTYPE_ADMIN_EMAILS') ?: '')
+    ))),
     'debug' => false,
 ];

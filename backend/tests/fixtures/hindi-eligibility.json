@@ -1,0 +1,69 @@
+{
+  "defaults": { "min_duration_seconds": 600, "min_net_wpm": 25, "min_accuracy": 90 },
+  "cases": [
+    {
+      "name": "exactly at every threshold",
+      "summary": { "duration_seconds": 600, "net_wpm": 25, "accuracy": 90 },
+      "expected": { "ok": true, "reasons": [] }
+    },
+    {
+      "name": "above every threshold",
+      "summary": { "duration_seconds": 601, "net_wpm": 25.01, "accuracy": 90.01 },
+      "expected": { "ok": true, "reasons": [] }
+    },
+    {
+      "name": "duration one second short",
+      "summary": { "duration_seconds": 599, "net_wpm": 40, "accuracy": 98 },
+      "expected": { "ok": false, "reasons": ["duration-too-short"] }
+    },
+    {
+      "name": "net wpm just below",
+      "summary": { "duration_seconds": 900, "net_wpm": 24.99, "accuracy": 98 },
+      "expected": { "ok": false, "reasons": ["net-wpm-too-low"] }
+    },
+    {
+      "name": "accuracy just below",
+      "summary": { "duration_seconds": 900, "net_wpm": 40, "accuracy": 89.99 },
+      "expected": { "ok": false, "reasons": ["accuracy-too-low"] }
+    },
+    {
+      "name": "everything below, reasons in fixed order",
+      "summary": { "duration_seconds": 60, "net_wpm": 10, "accuracy": 50 },
+      "expected": { "ok": false, "reasons": ["duration-too-short", "net-wpm-too-low", "accuracy-too-low"] }
+    },
+    {
+      "name": "config override lowers every threshold",
+      "summary": { "duration_seconds": 300, "net_wpm": 20, "accuracy": 85 },
+      "config": { "hindi_certificate": { "min_duration_seconds": 300, "min_net_wpm": 20, "min_accuracy": 85 } },
+      "expected": { "ok": true, "reasons": [] }
+    },
+    {
+      "name": "config override is still a minimum",
+      "summary": { "duration_seconds": 299, "net_wpm": 19.5, "accuracy": 84.9 },
+      "config": { "hindi_certificate": { "min_duration_seconds": 300, "min_net_wpm": 20, "min_accuracy": 85 } },
+      "expected": { "ok": false, "reasons": ["duration-too-short", "net-wpm-too-low", "accuracy-too-low"] }
+    },
+    {
+      "name": "config override can raise a threshold",
+      "summary": { "duration_seconds": 600, "net_wpm": 30, "accuracy": 95 },
+      "config": { "hindi_certificate": { "min_net_wpm": 35 } },
+      "expected": { "ok": false, "reasons": ["net-wpm-too-low"] }
+    },
+    {
+      "name": "invalid overrides fall back to defaults",
+      "summary": { "duration_seconds": 599, "net_wpm": 25, "accuracy": 90 },
+      "config": { "hindi_certificate": { "min_duration_seconds": "10", "min_net_wpm": -1, "min_accuracy": null } },
+      "expected": { "ok": false, "reasons": ["duration-too-short"] }
+    },
+    {
+      "name": "non-numeric metrics never qualify",
+      "summary": { "duration_seconds": "900", "net_wpm": true, "accuracy": 95 },
+      "expected": { "ok": false, "reasons": ["duration-too-short", "net-wpm-too-low"] }
+    },
+    {
+      "name": "missing metrics never qualify",
+      "summary": {},
+      "expected": { "ok": false, "reasons": ["duration-too-short", "net-wpm-too-low", "accuracy-too-low"] }
+    }
+  ]
+}

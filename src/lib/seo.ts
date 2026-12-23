@@ -1,5 +1,6 @@
 import { appPath, DEPLOYMENT_TARGET, PUBLIC_SITE_URL } from "./deployment";
 import seoRoutes from "./seo-routes.json";
+import { getUiLocale, intlLocale } from "@/i18n";
 
 export interface PageSeo {
   title: string;
@@ -27,6 +28,13 @@ interface SeoRouteData {
   faq?: { q: string; a: string }[];
   h1: string;
   intro?: string;
+  /** Page language when it is not English (the Hindi pages). */
+  lang?: "en" | "hi";
+  /** The same page in each language, for hreflang. */
+  alternates?: { en: string; hi: string };
+  breadcrumb?: string;
+  /** Landing-copy key in src/domain/indic/landing/content.json. */
+  landing?: string;
 }
 /** One source for route metadata: the app and the static build both read seo-routes.json. */
 export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = seoRoutes.routes as Record<string, SeoRouteData>;
@@ -34,6 +42,7 @@ export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = Object.fromE
   Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, true, data.canonicalPath)]),
 );
 const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
+  "/hindi-admin": page("Hindi typing admin", "Pro access and exam preset tools for administrators.", false),
   "/studio": page("Practice studio", "Local themes, passage fonts and interface-language choices for your practice workspace.", false),
   "/progression": page("Your practice journey", "Owner-scoped quests, progression receipts, cosmetic rewards and practice goals.", false),
   "/classroom": page("Private classroom", "Manage private class codes and aggregate practice summaries without sharing keystroke content.", false),
@@ -84,6 +93,8 @@ export function getRouteSeo(pathname: string): PageSeo {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
   if (Object.hasOwn(PUBLIC_SEO_ROUTES, path)) return PUBLIC_SEO_ROUTES[path];
   if (Object.hasOwn(PRIVATE_PAGES, path)) return PRIVATE_PAGES[path];
+  if (/^\/verify\/[^/]+$/.test(path))
+    return page("Certificate check", "Check a SparowType Hindi typing certificate by its ID.", false);
   if (/^\/race\/[^/]+$/.test(path))
     return page(
       "Private race room",
@@ -189,6 +200,30 @@ export function applyRouteSeo(
   } else {
     link?.remove();
     documentValue.head.querySelector('meta[property="og:url"]')?.remove();
+  }
+  const routeData = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"];
+  // Hindi landing pages are always Hindi; every other page keeps the interface language the user chose.
+  documentValue.documentElement.lang = routeData?.lang ?? intlLocale(getUiLocale());
+  applyAlternates(documentValue, routeData?.alternates, origin);
+}
+
+/** hreflang links for pages that exist in English and Hindi; removed on every other page. */
+function applyAlternates(documentValue: Document, alternates: SeoRouteData["alternates"], origin: string) {
+  documentValue.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((element) => element.remove());
+  if (!alternates) return;
+  let base: URL;
+  try {
+    base = new URL(PUBLIC_SITE_URL || origin);
+  } catch {
+    return;
+  }
+  const entries: [string, string][] = [["en", alternates.en], ["hi", alternates.hi], ["x-default", alternates.en]];
+  for (const [hreflang, path] of entries) {
+    const link = documentValue.createElement("link");
+    link.rel = "alternate";
+    link.hreflang = hreflang;
+    link.href = new URL(appPath(DEPLOYMENT_TARGET === "github-pages" ? `${path}/` : path), base.origin).href;
+    documentValue.head.append(link);
   }
 }
 
