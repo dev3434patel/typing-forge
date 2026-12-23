@@ -1,7 +1,7 @@
 # Google AdSense setup for SparowType
 
 This guide takes you from "no AdSense account" to "ads earning on sparowtype", in order.
-The code side is already done. SparowType's publisher ID (`ca-pub-2617782954691538`) is
+The code side is already done. SparowType's publisher ID (`ca-pub-3257664301441929`) is
 built in, so every deployment already carries the verification tag and `ads.txt`. Ads
 themselves only appear once you add slot IDs (Step 7). `VITE_ADSENSE_DISABLED=true` builds an
 ad-free site with no ad code at all.
@@ -10,11 +10,11 @@ ad-free site with no ad code at all.
 
 | Placement | Where it shows | Size | Env variable |
 |---|---|---|---|
-| Left rail | Left page gutter, wide desktop screens only (1600 px and up, mouse/trackpad) | 160×600 | `VITE_ADSENSE_SLOT_RAIL_LEFT` |
-| Right rail | Right page gutter, same rules | 160×600 | `VITE_ADSENSE_SLOT_RAIL_RIGHT` |
+| Left rail | Left page gutter on laptops and desktops (mouse/trackpad), wherever the page leaves room | 160×600, or 120×600 on ordinary laptops | `VITE_ADSENSE_SLOT_RAIL_LEFT` |
+| Right rail | Right page gutter, same rules | same | `VITE_ADSENSE_SLOT_RAIL_RIGHT` |
 | In-content | Between sections on About, Touch typing, Average typing speed and the Games hub | 300×250 phone, 728×90 tablet and up | `VITE_ADSENSE_SLOT_IN_CONTENT` |
 | Results | Below the result after a finished typing test | same | `VITE_ADSENSE_SLOT_RESULTS` |
-| Footer band | Above the footer on content pages (Stats, Rankings, About, guides, Games hub…) | same | `VITE_ADSENSE_SLOT_FOOTER` |
+| Footer band | Above the footer on every page that allows ads, phones included. On typing pages it sits over 150 px below the keyboard, and it steps aside while the results unit shows | same | `VITE_ADSENSE_SLOT_FOOTER` |
 
 Rules the code enforces for you:
 
@@ -23,10 +23,10 @@ Rules the code enforces for you:
   with CSS: AdSense forbids hiding ad units (`display:none`).
 - **No ads where accidental clicks are likely:** none inside games (`/games/<id>`), race and
   Arena rooms, Ranked, Classroom, Keyboard Lab, sign-in or the offline page. On typing pages
-  (Test, Learn, Lessons, Race lobby, Studio) only the far-away rails and the post-test
-  results unit are allowed. Nothing is ever placed beside the passage or on-screen keyboard.
+  (Test, Learn, Lessons, Race lobby, Studio) only the side rails, the post-test results
+  unit and the footer unit are allowed. Nothing is ever placed beside the passage or on-screen keyboard.
 - **Rails never touch content.** They render only if they fit 24 px clear of the page's main
-  column; otherwise they don't render at all.
+  column, at 160 px or else 120 px wide; otherwise they don't render at all.
 - **No layout shift.** Every slot reserves its final size before the ad loads. Empty
   (unfilled) units collapse, which AdSense explicitly allows.
 - **Lazy loading.** Google's script loads only after the opening animation has finished and
@@ -77,7 +77,7 @@ AdSense reviews the site before approving it. Make sure, on the live domain:
 
 ## Step 3. Publisher ID in the build (already done)
 
-`ca-pub-2617782954691538` is the default in `build/ads-config.mjs`, so you don't need to set
+`ca-pub-3257664301441929` is the default in `build/ads-config.mjs`, so you don't need to set
 anything. To use a different account, set this environment variable where the site is
 built, then redeploy:
 
@@ -151,13 +151,13 @@ In AdSense > **Ads** > **By ad unit** > **Display ads**, create one unit per pla
 
 | Name it | Ad size | Then set | SparowType's unit (built in) |
 |---|---|---|---|
-| `sparow-rail-left` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_LEFT` | `4939478127` |
-| `sparow-rail-right` | **Fixed**, 160 × 600 | `VITE_ADSENSE_SLOT_RAIL_RIGHT` | `4043977669` |
-| `sparow-in-content` | **Responsive** | `VITE_ADSENSE_SLOT_IN_CONTENT` | `1999609118` |
-| `sparow-results` | **Responsive** | `VITE_ADSENSE_SLOT_RESULTS` | `7834389722` |
-| `sparow-footer` | **Responsive** | `VITE_ADSENSE_SLOT_FOOTER` | `1681538207` |
+| `sparow-rail-left` | **Responsive** | `VITE_ADSENSE_SLOT_RAIL_LEFT` | `9746899907` |
+| `sparow-rail-right` | **Responsive** | `VITE_ADSENSE_SLOT_RAIL_RIGHT` | `8761121298` |
+| `sparow-in-content` | **Responsive** | `VITE_ADSENSE_SLOT_IN_CONTENT` | `5141440482` |
+| `sparow-results` | **Responsive** | `VITE_ADSENSE_SLOT_RESULTS` | `7120736568` |
+| `sparow-footer` | **Responsive** | `VITE_ADSENSE_SLOT_FOOTER` | `2515277144` |
 
-SparowType's own units were created on 10 Dec 2026 and are built in as defaults
+SparowType's own units were created on 23 Dec 2026 and are built in as defaults
 (`build/ads-config.mjs`), so no environment variables are needed for darvikstore.in.
 A set variable overrides its default, and setting one to an empty value turns that
 placement off. A build with a different `VITE_ADSENSE_CLIENT` gets none of these IDs and
@@ -202,10 +202,11 @@ If you still decide to enable the anchor, do it knowing it sits beside the keybo
 
 ## Step 9. Check it is working
 
-1. Visit the live site on a wide desktop window (1600 px or wider). Rails appear in the
+1. Visit the live site on a laptop or desktop window about 1530 px or wider. Rails appear in the
    side gutters after a moment and stay there while you type. Finish the test: a unit
    appears under the result.
-2. Visit `/about` on a phone: one unit between sections, one above the footer.
+2. Visit `/about` on a phone: one unit between sections, one above the footer. The test
+   page has the footer unit too.
 3. Open a game: no ads at all.
 4. Browser DevTools console should show no "Content Security Policy" errors. The app's
    security headers (`vercel.json`, `public/_headers`, and the generated PHP `.htaccess`)

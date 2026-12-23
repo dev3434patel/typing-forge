@@ -22,8 +22,8 @@ const AD_FREE_ROUTES = [
 
 /**
  * Routes whose main content is a typing surface with an on-screen keyboard.
- * Only the far-away side rails and the post-test results unit are allowed here;
- * no unit is ever placed in the page flow beside the passage or keyboard.
+ * Allowed here: the side rails, the post-test results unit and the footer unit
+ * far below the keyboard. Nothing is placed beside the passage or keyboard.
  */
 const TYPING_ROUTES = [
   "/",
@@ -53,7 +53,6 @@ export function isTypingRoute(pathname: string): boolean {
 
 export function placementAllowed(placement: AdPlacement, pathname: string): boolean {
   if (isAdFreeRoute(pathname)) return false;
-  if (placement === "railLeft" || placement === "railRight" || placement === "results") return true;
-  // In-content and footer units sit in the page flow: content pages only.
-  return !isTypingRoute(pathname);
+  // In-content units sit in the middle of the page flow: content pages only.
+  return placement !== "inContent" || !isTypingRoute(pathname);
 }

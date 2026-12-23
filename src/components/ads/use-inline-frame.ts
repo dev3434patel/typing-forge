@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
-import { type AdKind, inlineFrame, RAIL_FRAME } from "./ad-units";
+import { type AdKind, inlineFrame, RAIL_HEIGHT, type RailWidth } from "./ad-units";
 
 /** Width available to a slot: its parent's content box (padding excluded). */
 function contentWidth(element: HTMLElement | null): number {
@@ -14,7 +14,7 @@ function contentWidth(element: HTMLElement | null): number {
  * the viewport: 728x90 only where 728 px fit, otherwise 300x250. Measured before
  * paint, so the reserved box never jumps.
  */
-export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind) {
+export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind, railWidth: RailWidth = 160) {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     if (kind === "rail") return;
@@ -26,5 +26,5 @@ export function useInlineFrame(ref: RefObject<HTMLElement | null>, kind: AdKind)
     observer.observe(parent);
     return () => observer.disconnect();
   }, [ref, kind]);
-  return kind === "rail" ? RAIL_FRAME : inlineFrame(width);
+  return kind === "rail" ? { width: railWidth, height: RAIL_HEIGHT } : inlineFrame(width);
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { publisherId, resolveAdsConfig } from "../config";
 import { isAdFreeRoute, placementAllowed } from "../placement-policy";
-import { inlineFrame } from "../../../components/ads/ad-units";
+import { inlineFrame, railWidthFor } from "../../../components/ads/ad-units";
 import { adsenseScriptUrl } from "../adsense-loader";
 import {
   adsenseClient, adsenseSlots, adsTxt, HEADER_CSP, STRICT_CSP, STRICT_META_CSP,
@@ -65,10 +65,10 @@ describe("ad placement policy", () => {
     }
   });
 
-  it("keeps in-flow units away from typing pages but allows far rails and results", () => {
+  it("keeps in-content units off typing pages but allows rails, results and the footer", () => {
     for (const route of ["/", "/lessons", "/learn", "/1-minute-typing-test", "/race"]) {
       expect(placementAllowed("inContent", route)).toBe(false);
-      expect(placementAllowed("footer", route)).toBe(false);
+      expect(placementAllowed("footer", route)).toBe(true);
       expect(placementAllowed("railLeft", route)).toBe(true);
       expect(placementAllowed("results", route)).toBe(true);
     }
@@ -77,6 +77,15 @@ describe("ad placement policy", () => {
   it("allows every placement on content pages", () => {
     for (const route of ["/about", "/games", "/stats", "/touch-typing", "/average-typing-speed"])
       expect(placementAllowed("inContent", route) && placementAllowed("footer", route)).toBe(true);
+  });
+});
+
+describe("rail size", () => {
+  it("picks the widest rail the gutter can hold", () => {
+    expect(railWidthFor(159)).toBe(0);
+    expect(railWidthFor(160)).toBe(120); // 1536 px laptop: about 184 px of gutter
+    expect(railWidthFor(199)).toBe(120);
+    expect(railWidthFor(200)).toBe(160);
   });
 });
 
@@ -94,10 +103,10 @@ describe("AdSense build output", () => {
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: CLIENT })).toBe(CLIENT);
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: "pub-1" })).toBe("");
     // Without an explicit value the site's own publisher ID is used.
-    expect(adsenseClient({})).toBe("ca-pub-2617782954691538");
-    expect(adsTxt(adsenseClient({}))).toBe("google.com, pub-2617782954691538, DIRECT, f08c47fec0942fa0\n");
+    expect(adsenseClient({})).toBe("ca-pub-3257664301441929");
+    expect(adsTxt(adsenseClient({}))).toBe("google.com, pub-3257664301441929, DIRECT, f08c47fec0942fa0\n");
     expect(adsenseClient({ VITE_ADSENSE_CLIENT: CLIENT, VITE_ADSENSE_DISABLED: "true" })).toBe("");
-    expect(adsenseSlots({}).VITE_ADSENSE_SLOT_RAIL_LEFT).toBe("4939478127");
+    expect(adsenseSlots({}).VITE_ADSENSE_SLOT_RAIL_LEFT).toBe("9746899907");
     expect(adsenseSlots({ VITE_ADSENSE_SLOT_FOOTER: " 1234567 " }).VITE_ADSENSE_SLOT_FOOTER).toBe("1234567");
     expect(Object.values(adsenseSlots({ VITE_ADSENSE_DISABLED: "true" }))).toEqual(["", "", "", "", ""]);
     // An explicitly empty variable turns that one placement off.
