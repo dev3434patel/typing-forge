@@ -205,7 +205,7 @@ function PresetEditor() {
           </select>
         </label>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="id" value={draft.id} onChange={(value) => set('id', value)} />
           <Field label="Last verified (YYYY-MM-DD)" value={draft.last_verified} onChange={(value) => set('last_verified', value)} />
@@ -295,7 +295,7 @@ function PresetEditor() {
           <Field label="Source (who says so)" value={draft.source} onChange={(value) => set('source', value)} wide />
           <Field label="Source URL" value={draft.source_url} onChange={(value) => set('source_url', value)} wide />
         </div>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           {problems.length ? (
             <ul className="hx-notice block space-y-1" data-tone="bad">
               {problems.map((problem) => (
@@ -307,7 +307,7 @@ function PresetEditor() {
               This preset is valid.
             </p>
           )}
-          <pre className="max-h-[32rem] overflow-auto rounded-md border border-border bg-background p-3 text-xs leading-relaxed">{json}</pre>
+          <pre tabIndex={0} role="region" aria-label="Preset file" className="max-h-[32rem] max-w-full overflow-auto rounded-md border border-border bg-background p-3 text-xs leading-relaxed">{json}</pre>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="forge-button" disabled={problems.length > 0} onClick={download}>
               Download {draft.id}.json
