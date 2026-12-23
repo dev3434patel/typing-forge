@@ -5,7 +5,7 @@ import {
   LEARNING_VERSION, mergeLearningSessions, reconcileLearningSessions, recordLearningSession, removeLearningSession, resetKeybrProgress,
   saveCharacterData, type Keystroke, type LearningSessionEvidence,
 } from '../keybr-engine';
-import { CONTENT_PACKS, graphemes } from '../content-packs';
+import { CONTENT_PACKS, getContentPack, graphemes, learningUnits } from '../content-packs';
 import { sessionRepository } from '@/services/session-repository';
 
 const dimensions = { language: 'en', layout: 'qwerty', inputMethod: 'keyboard', domain: 'prose' } as const;
@@ -261,7 +261,7 @@ describe('Seeded adaptive lesson generation', () => {
     const locale = pack.id === 'gu-Latn' ? 'gu' : pack.id;
     expect(lesson.text.length).toBeGreaterThan(0);
     for (const word of lesson.text.split(' ')) {
-      const units = graphemes(word, locale);
+      const units = graphemes(word, locale).flatMap(letter => learningUnits(getContentPack(locale), letter));
       expect(units.length).toBeLessThanOrEqual(12);
       expect(units.every(char => lesson.availableLetters.includes(char))).toBe(true);
       expect(units).toContain(lesson.focusLetters[0]);

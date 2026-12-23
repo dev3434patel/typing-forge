@@ -1,4 +1,4 @@
-import { getContentPack, graphemes, seededRandom, type ContentPack } from './content-packs';
+import { getContentPack, graphemes, learningUnits, seededRandom, type ContentPack } from './content-packs';
 import { sessionRepository, stableJson } from '@/services/session-repository';
 import { generateTrainingDrill, type KeyConfidence } from '@/domain/training/generator';
 
@@ -144,6 +144,22 @@ export function attemptsFromKeystrokes(keystrokes: readonly Keystroke[], languag
     return { expected: stroke.expected.normalize('NFC'), typed: stroke.char.normalize('NFC'), correct, offsetMs: Math.max(0, stroke.timestamp), latencyMs: attributable && correct ? interval : null, attributable, classification };
   });
 }
+/**
+ * One attempt per taught unit. Hindi results store whole letters, so दि counts for द and for ि.
+ * The letter's time is shared equally because the time of each key inside it is not recorded.
+ */
+function unitAttempts(pack: ContentPack, attempts: readonly LearningAttempt[]): { unit: string; attempt: LearningAttempt }[] {
+  return attempts.flatMap(attempt => {
+    const units = learningUnits(pack, attempt.expected.toLocaleLowerCase(pack.id === 'gu-Latn' ? 'gu' : pack.id));
+    if (units.length === 1) return [{ unit: units[0], attempt }];
+    const typed = learningUnits(pack, attempt.typed);
+    return units.map((unit, index) => {
+      const correct = attempt.correct || typed[index] === unit;
+      const latencyMs = attempt.correct && attempt.latencyMs !== null ? attempt.latencyMs / units.length : null;
+      return { unit, attempt: { ...attempt, expected: unit, typed: typed[index] ?? '', correct, latencyMs } };
+    });
+  });
+}
 function summarize(char: string, observations: LearningAttempt[], targetWpm: number, introduced: boolean): CharacterConfidence {
   const recent = observations.slice(-RECENT_WINDOW);
   const timings = recent.flatMap(attempt => attempt.latencyMs === null ? [] : [attempt.latencyMs]);
@@ -166,10 +182,9 @@ export function calculatePerCharMetrics(keystrokes: Keystroke[], targetWPM = 35,
 }
 export function summarizeLearningAttempts(attempts: LearningAttempt[], targetWPM = 35, dimensions?: LearningDimensions): Map<string, CharacterConfidence> {
   const pack = getContentPack(dimensions?.language ?? 'en');
-  const alphabet = new Set(pack.alphabet);
+  const alphabet = new Set(pack.learningOrder);
   const groups = new Map<string, LearningAttempt[]>();
-  for (const attempt of attempts) {
-    const char = attempt.expected.toLocaleLowerCase(pack.id === 'gu-Latn' ? 'gu' : pack.id);
+  for (const { unit: char, attempt } of unitAttempts(pack, attempts)) {
     if (!alphabet.has(char)) continue;
     groups.set(char, [...(groups.get(char) ?? []), attempt]);
   }
@@ -177,10 +192,10 @@ export function summarizeLearningAttempts(attempts: LearningAttempt[], targetWPM
 }
 function initialLetters(pack: ContentPack, envelope: LearningEnvelope, model: string): string[] {
   const stored = envelope.introduced[model];
-  const valid = Array.isArray(stored) ? stored.filter(char => typeof char === 'string' && pack.alphabet.includes(char)) : [];
+  const valid = Array.isArray(stored) ? stored.filter(char => typeof char === 'string').flatMap(char => learningUnits(pack, char)).filter(char => pack.learningOrder.includes(char)) : [];
   // An invalid local list must not leave a learner with zero available keys.
   // Valid introductions and all neighboring session evidence remain intact.
-  return [...new Set(valid.length ? valid : pack.introductionOrder.slice(0, 6))];
+  return [...new Set(valid.length ? valid : pack.learningOrder.slice(0, 6))];
 }
 /** Matched sessions rebuild deterministically even when received out of order. */
 function derive(envelope: LearningEnvelope, dimensions: LearningDimensions, targetWpm: number): { stats: Record<string, CharacterConfidence>; introduced: string[] } {
@@ -196,9 +211,8 @@ function derive(envelope: LearningEnvelope, dimensions: LearningDimensions, targ
   const relevant = envelope.sessions.filter(session => learningModelKey(session.dimensions) === model).sort((a, b) => a.completedAt.localeCompare(b.completedAt) || a.sessionId.localeCompare(b.sessionId));
   for (const session of relevant) {
     const observed = new Set<string>();
-    for (const attempt of session.attempts) {
-      const char = attempt.expected.toLocaleLowerCase(pack.id === 'gu-Latn' ? 'gu' : pack.id);
-      if (!pack.alphabet.includes(char)) continue;
+    for (const { unit: char, attempt } of unitAttempts(pack, session.attempts)) {
+      if (!pack.learningOrder.includes(char)) continue;
       groups.set(char, [...(groups.get(char) ?? []), attempt]);
       observed.add(char);
       lastPracticed.set(char, session.completedAt);
@@ -220,13 +234,13 @@ function derive(envelope: LearningEnvelope, dimensions: LearningDimensions, targ
         if (qualified && history.length > 1 && history[history.length - 2].qualified) mastered.add(char);
       }
       if ([...introduced].every(char => mastered.has(char))) {
-        const next = pack.introductionOrder.find(char => !introduced.has(char));
+        const next = pack.learningOrder.find(char => !introduced.has(char));
         if (next) introduced.add(next);
       }
     }
   }
   const stats: Record<string, CharacterConfidence> = {};
-  for (const char of pack.alphabet) {
+  for (const char of pack.learningOrder) {
     const observations = groups.get(char) ?? [];
     const stat = summarize(char, observations, targetWpm, introduced.has(char));
     const history = checkpoints.get(char) ?? [];
@@ -267,10 +281,10 @@ export function saveCharacterData(data: Record<string, CharacterConfidence>, opt
 export function getAllCharacterStats(options: LearningOptions & { targetWpm?: number } = {}): CharacterConfidence[] {
   const dimensions = dimensionsOf(options.dimensions);
   const data = derive(loadEnvelope(options.owner), dimensions, options.targetWpm ?? 35).stats;
-  return getContentPack(dimensions.language).introductionOrder.map(char => data[char]);
+  return getContentPack(dimensions.language).learningOrder.map(char => data[char]);
 }
 export function getUnlockedLetters(options: LearningOptions = {}): string[] { return derive(loadEnvelope(options.owner), dimensionsOf(options.dimensions), 35).introduced; }
-export function getLockedLetters(options: LearningOptions = {}): string[] { const available = new Set(getUnlockedLetters(options)); return getContentPack(options.dimensions?.language ?? 'en').introductionOrder.filter(char => !available.has(char)); }
+export function getLockedLetters(options: LearningOptions = {}): string[] { const available = new Set(getUnlockedLetters(options)); return getContentPack(options.dimensions?.language ?? 'en').learningOrder.filter(char => !available.has(char)); }
 export function getWeakLetters(count = 5, options: LearningOptions & { targetWpm?: number } = {}): string[] {
   return getAllCharacterStats(options).filter(stat => stat.isUnlocked).sort((a, b) => Number(a.mastered) - Number(b.mastered) || (a.attributableAttempts ?? 0) - (b.attributableAttempts ?? 0) || a.confidence - b.confidence).slice(0, Math.max(0, count)).map(stat => stat.char);
 }
@@ -282,7 +296,7 @@ export function recordLearningSession(evidence: LearningSessionEvidence, owner =
   const before = derive(envelope, dimensions, evidence.targetWpm).introduced;
   if (envelope.removedSessionIds?.includes(evidence.sessionId)) {
     const current = derive(envelope, dimensions, evidence.targetWpm);
-    return { updatedChars: Object.values(current.stats).filter(stat => stat.isUnlocked), newlyUnlocked: [], nextToUnlock: getContentPack(dimensions.language).introductionOrder.find(char => !current.introduced.includes(char)) ?? null, persisted: true };
+    return { updatedChars: Object.values(current.stats).filter(stat => stat.isUnlocked), newlyUnlocked: [], nextToUnlock: getContentPack(dimensions.language).learningOrder.find(char => !current.introduced.includes(char)) ?? null, persisted: true };
   }
   const duplicate = envelope.sessions.find(session => session.sessionId === evidence.sessionId);
   if (duplicate && stableJson(duplicate) !== stableJson(normalized)) throw new Error('Learning session identity conflict');
@@ -291,7 +305,7 @@ export function recordLearningSession(evidence: LearningSessionEvidence, owner =
   envelope.introduced[learningModelKey(dimensions)] = introduced;
   const persisted = persistEnvelope(envelope);
   const available = new Set(introduced);
-  return { updatedChars: Object.values(stats).filter(stat => stat.isUnlocked), newlyUnlocked: introduced.filter(char => !before.includes(char)), nextToUnlock: getContentPack(dimensions.language).introductionOrder.find(char => !available.has(char)) ?? null, persisted };
+  return { updatedChars: Object.values(stats).filter(stat => stat.isUnlocked), newlyUnlocked: introduced.filter(char => !before.includes(char)), nextToUnlock: getContentPack(dimensions.language).learningOrder.find(char => !available.has(char)) ?? null, persisted };
 }
 export function updateCharacterProgress(newMetrics: Map<string, CharacterConfidence>, targetWPM = 35, options: ProgressOptions = {}) {
   return recordLearningSession({ learningVersion: LEARNING_VERSION, sessionId: options.sessionId ?? crypto.randomUUID(), completedAt: options.completedAt ?? new Date().toISOString(), elapsedMs: options.elapsedMs ?? 0, dimensions: dimensionsOf(options.dimensions), attempts: [...newMetrics.values()].flatMap(metric => metric.observations ?? []).sort((a, b) => a.offsetMs - b.offsetMs), assessment: options.assessment ?? true, targetWpm: saneTarget(targetWPM), ...(options.sourceResultId ? { sourceResultId: options.sourceResultId } : {}) }, options.owner);
@@ -301,8 +315,10 @@ export function getLearningSessions(options: LearningOptions = {}): LearningSess
   return options.dimensions ? sessions.filter(session => learningModelKey(session.dimensions) === learningModelKey(options.dimensions)) : sessions;
 }
 export function getCharacterHistory(char: string, options: LearningOptions = {}): { sessionId: string; completedAt: string; wpm: number | null; accuracy: number; attempts: number; attributable: number }[] {
-  return getLearningSessions({ ...options, dimensions: dimensionsOf(options.dimensions) }).filter(session => session.attempts.some(attempt => attempt.expected.toLocaleLowerCase() === char)).sort((a, b) => a.completedAt.localeCompare(b.completedAt) || a.sessionId.localeCompare(b.sessionId)).map(session => {
-    const observations = session.attempts.filter(attempt => attempt.expected.toLocaleLowerCase() === char);
+  const dimensions = dimensionsOf(options.dimensions);
+  const pack = getContentPack(dimensions.language);
+  const practiced = getLearningSessions({ ...options, dimensions }).map(session => ({ session, observations: unitAttempts(pack, session.attempts).filter(item => item.unit === char).map(item => item.attempt) }));
+  return practiced.filter(item => item.observations.length > 0).sort((a, b) => a.session.completedAt.localeCompare(b.session.completedAt) || a.session.sessionId.localeCompare(b.session.sessionId)).map(({ session, observations }) => {
     const stat = summarize(char, observations, session.targetWpm, true);
     return { sessionId: session.sessionId, completedAt: session.completedAt, wpm: stat.avgTimeMs > 0 ? stat.wpm : null, accuracy: stat.accuracy, attempts: observations.length, attributable: stat.attributableAttempts ?? 0 };
   });
@@ -405,17 +421,20 @@ export interface LessonGenerationOptions extends LearningOptions { seed?: string
 export function generateKeybrLesson(wordCount = 40, options: LessonGenerationOptions = {}): KeybrLesson {
   const dimensions = dimensionsOf(options.dimensions);
   const pack = getContentPack(dimensions.language);
-  const availableLetters = [...new Set([...getUnlockedLetters(options), ...(options.targeted ? options.focusLetters?.filter(char => pack.alphabet.includes(char)) ?? [] : [])])];
+  const availableLetters = [...new Set([...getUnlockedLetters(options), ...(options.targeted ? options.focusLetters?.filter(char => pack.learningOrder.includes(char)) ?? [] : [])])];
   const seed = options.seed ?? crypto.randomUUID();
   const random = seededRandom(seed);
   const available = new Set(availableLetters);
   const requestedFocus = options.focusLetters?.filter(char => available.has(char));
   const focus = requestedFocus?.[0] ?? getWeakLetters(1, options)[0] ?? availableLetters[0];
   const review = options.review ?? false;
-  const natural = pack.words.filter(word => {
-    const chars = graphemes(word, pack.id === 'gu-Latn' ? 'gu' : pack.id);
-    return chars.length <= 12 && chars.every(char => available.has(char)) && (review || chars.includes(focus));
+  const signs = pack.learningOrder !== pack.introductionOrder;
+  const unitsOf = (word: string) => graphemes(word, pack.id === 'gu-Latn' ? 'gu' : pack.id).flatMap(letter => learningUnits(pack, letter));
+  const knownWords = [...new Set([...pack.words, ...pack.lessonWords])].filter(word => {
+    const units = unitsOf(word);
+    return units.length <= 12 && units.every(unit => available.has(unit));
   });
+  const natural = review ? knownWords : knownWords.filter(word => unitsOf(word).includes(focus));
   const vowels = availableLetters.filter(char => /[aeiouyàáâäãåèéêëìíîïòóôöõùúûüаеёиоуыэюяअआइईउऊएऐओऔاوي]/u.test(char));
   const consonants = availableLetters.filter(char => !vowels.includes(char));
   const choose = (items: readonly string[]) => items[Math.floor(random() * items.length)];
@@ -435,7 +454,17 @@ export function generateKeybrLesson(wordCount = 40, options: LessonGenerationOpt
     if (slots.length) chars[slots[Math.floor(random() * slots.length)]] = focus;
     return chars.join('');
   };
+  // Hindi fills up with other words the learner can type, because random syllables can spell rude words.
+  // Only a focus with no word yet gets a drill, and that is a single syllable.
+  const signWord = (index: number) => {
+    if (knownWords.length && (natural.length || index % 3 === 2)) { naturalWordCount++; return choose(knownWords); }
+    const letters = availableLetters.filter(char => /^[\u0915-\u0939]/u.test(char));
+    const letter = () => choose(letters.length ? letters : ['क']);
+    if (focus === '\u094D') return `${letter()}${focus}${letter()}`;
+    return /^\p{M}/u.test(focus) ? letter() + focus : focus;
+  };
   const fallback = (index: number) => {
+    if (signs) return signWord(index);
     if (markov) {
       for (let attempt = 0; attempt < 12; attempt++) {
         const chars = [...generateTrainingDrill({ seed: `${seed}:${index}:${attempt}`, keys: availableLetters, kind: 'keys', count: 1, weak: measured })];
@@ -463,5 +492,5 @@ export function generateKeybrLesson(wordCount = 40, options: LessonGenerationOpt
     if (natural.length > 0 && (markov ? index % 5 !== 4 : natural.length >= 6 || index % 3 !== 2)) { naturalWordCount++; return choose(natural); }
     return fallback(index);
   });
-  return { text: words.join(' '), availableLetters, focusLetters: review ? [] : [focus], lockedLetters: getLockedLetters(options), seed, generatorVersion: markov ? 'forge-markov-v4' : 'forge-pattern-v3', contentRevision: pack.revision, naturalWordCount, phoneticWordCount: words.length - naturalWordCount, review };
+  return { text: words.join(' '), availableLetters, focusLetters: review ? [] : [focus], lockedLetters: getLockedLetters(options), seed, generatorVersion: markov ? 'forge-markov-v4' : signs ? 'forge-signs-v1' : 'forge-pattern-v3', contentRevision: pack.revision, naturalWordCount, phoneticWordCount: words.length - naturalWordCount, review };
 }

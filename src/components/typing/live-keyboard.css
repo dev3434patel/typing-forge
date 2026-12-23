@@ -543,7 +543,8 @@
 @media (min-width: 1024px) {
   .live-keyboard {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* Room for the next key even when the caption on the right is long. */
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, auto);
     column-gap: 16px;
     margin-top: 8px;
   }

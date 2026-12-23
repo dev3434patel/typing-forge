@@ -10,7 +10,7 @@ import {
 } from "react";
 import { ChevronDown, ChevronUp, Hand, Keyboard } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getContentPack } from "@/lib/content-packs";
+import { getContentPack, learningUnits } from "@/lib/content-packs";
 import { inputUnitLabel } from "@/lib/typing-feedback";
 import type { PressedKeyStore } from "@/lib/pressed-key-store";
 import { bindPressedKeyAttribute, syncPressedKeyAttribute } from "@/lib/pressed-key-attribute";
@@ -529,7 +529,7 @@ export const LiveKeyboard = memo(function LiveKeyboard({
                         expected={isExpected}
                         pressed={!pressedCode && pressedKey === character}
                         incorrect={lastAttempt?.typed === character && !lastAttempt.correct}
-                        locked={!!known && character !== " " && !known.has(character.toLocaleLowerCase(pack.id))}
+                        locked={!!known && character !== " " && !learningUnits(pack, character.toLocaleLowerCase(pack.id)).every(unit => known.has(unit))}
                         onVirtualKey={onVirtualKey}
                         enlargeHitbox={enlargeExpectedHitbox && isExpected}
                       />

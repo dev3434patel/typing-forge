@@ -3,7 +3,6 @@
 What comes next, in order. There are no dates, because one person maintains this project. Suggest something with a [feature request](https://github.com/dev3434patel/typing-forge/issues/new/choose).
 
 ## Next
-- Teach vowel signs earlier in the Hindi lessons on the Learn page. They come after all the plain letters now.
 - Shorten the browser test run, which takes about 45 minutes.
 
 ## Later

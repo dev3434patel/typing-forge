@@ -5,7 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 
 ## Unreleased
 
-## 3.1.0
+### Added
+- The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. Letters a learner has already reached stay available.
+
+### Fixed
+- The next key no longer overlaps the note under the keyboard for Hindi and Arabic.
+
+## 3.1.0 - 2026-12-24
 
 ### Added
 - Hindi typing tests with InScript, Remington and Kruti Dev keyboards, practice settings modeled on exams, a tutor, a keyboard chart and a practice certificate. On the public site the certificate is an unverified copy, because checking it online needs the account server. Remington CBI and DevLys 010 are beta. These are not official exam tests.
