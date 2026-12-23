@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - `@sparowtype/core`, the typing engine as a package, with a React hook and two tested examples.
 - Practice packs: open and save passages as files in custom practice.
 - Guides for contributors, issue forms and a check for broken documentation links.
+- A link to the source code on the About page.
 
 ### Fixed
 - The typing test and the lessons no longer count a half-typed Hindi or Gujarati letter as a mistake. English scoring and saved results are unchanged.

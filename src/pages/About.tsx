@@ -96,6 +96,19 @@ export default function About() {
             and test controls are accessible with a keyboard.
           </p>
         </section>
+        <section>
+          <h2 className="text-xl font-medium mb-3">Open source</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            SparowType is open source under the MIT license. You can{" "}
+            <a
+              className="underline hover:text-foreground"
+              href="https://github.com/dev3434patel/typing-forge"
+            >
+              read the code, report a problem or contribute on GitHub
+            </a>
+            .
+          </p>
+        </section>
       </main>
       <Footer />
     </div>
