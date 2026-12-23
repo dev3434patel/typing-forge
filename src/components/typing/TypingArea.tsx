@@ -22,6 +22,7 @@ import {
   SessionController,
   graphemes,
   graphemeChange,
+  splitPendingCluster,
   utf16ToGraphemeOffset,
   type SessionConfig,
   type SessionResult,
@@ -130,7 +131,9 @@ function TypingAreaContent({
     provenance = useRef<InputProvenance>("keyboard"),
     finished = useRef(false),
     compositionEcho = useRef(new CompositionEchoGuard()),
-    pendingStamp = useRef(new PendingKeyStamp());
+    pendingStamp = useRef(new PendingKeyStamp()),
+    // A letter still waiting for its vowel sign: shown in the input, not scored yet.
+    pendingCluster = useRef("");
   const callbacks = useRef({
     onTestComplete,
     onStatusChange,
@@ -403,11 +406,23 @@ function TypingAreaContent({
         .then(() => engine.play(p.soundPack, p.volume))
         .catch(() => undefined);
   };
+  const showText = (text: string) => {
+    if (textarea.current && textarea.current.value !== text)
+      textarea.current.value = text;
+    setValue(text);
+  };
   const wordCorrection = useWordCorrection({
     controller,
     inputRef: textarea,
     composing,
+    discardPending: () => {
+      if (!pendingCluster.current) return false;
+      pendingCluster.current = "";
+      showText(controller.currentText);
+      return true;
+    },
     onSnapshot: (next) => {
+      pendingCluster.current = "";
       compositionEcho.current.reset();
       setValue(next.finalText);
       update(next);
@@ -440,16 +455,23 @@ function TypingAreaContent({
     stamp?: number | null,
   ) => {
     const at = compositionId ? undefined : eventInstant(controller, stamp);
+    const { committed, pending } = splitPendingCluster(
+      newValue,
+      snapshot.targetText,
+      configuration.scoringPolicy,
+    );
+    const pendingChanged = pending !== pendingCluster.current;
+    pendingCluster.current = pending;
     const oldUnits = graphemes(controller.currentText),
       newUnits = graphemes(
         configuration.scoringPolicy === "code"
-          ? newValue
-          : newValue.normalize("NFC"),
+          ? committed
+          : committed.normalize("NFC"),
       );
     const change = graphemeChange(oldUnits, newUnits);
     if (!change) {
-      if (textarea.current) textarea.current.value = controller.currentText;
-      setValue(controller.currentText);
+      showText(controller.currentText + pending);
+      if (pendingChanged) sound();
       if (source === "autocorrect") {
         // A replacement can preserve the visible text while still proving
         // assistance. Keep that evidence without inventing a typed character
@@ -473,8 +495,7 @@ function TypingAreaContent({
       start === end &&
       wordCorrection.ignoreEmptySpace(text, true)
     ) {
-      if (textarea.current) textarea.current.value = controller.currentText;
-      setValue(controller.currentText);
+      showText(controller.currentText);
       return;
     }
     const touchesPreviousWord = start < controller.editableStart;
@@ -492,9 +513,8 @@ function TypingAreaContent({
       provenance: source,
       compositionId,
     }, at);
-    if (textarea.current && textarea.current.value !== next.finalText)
-      textarea.current.value = next.finalText;
-    setValue(next.finalText);
+    if (next.status === "finished") pendingCluster.current = "";
+    showText(next.finalText + pendingCluster.current);
     update(next);
     setInputHint(
       touchesPreviousWord && next.finalText === oldUnits.join("")
@@ -505,6 +525,18 @@ function TypingAreaContent({
     if (!touchesPreviousWord && (text || oldUnits.length > newUnits.length))
       sound();
   };
+  /** End now. A letter still waiting for its vowel sign is scored as it stands. */
+  const finishNow = useCallback(() => {
+    if (pendingCluster.current && !composing.current && controller.status !== "ready") {
+      if (controller.status === "paused") controller.resume();
+      const position = graphemes(controller.currentText).length;
+      const text = pendingCluster.current;
+      pendingCluster.current = "";
+      controller.input({ type: "insert", start: position, end: position, text, provenance: "keyboard" });
+      setValue(controller.currentText);
+    }
+    update(controller.finish("manual"));
+  }, [controller, update]);
   const pack = getContentPack(configuration.language || "en");
   const free = configuration.scoringPolicy === "free";
   const rival =
@@ -583,7 +615,7 @@ function TypingAreaContent({
             aria-label="Finish"
             title="Finish practice"
             disabled={snapshot.status === "ready"}
-            onClick={() => update(controller.finish("manual"))}
+            onClick={finishNow}
           >
             <Flag size={15} aria-hidden="true" />
             <span className="typing-finish-label">Finish</span>
@@ -622,6 +654,7 @@ function TypingAreaContent({
       fixedClockHint,
       controller,
       update,
+      finishNow,
       configuration.correctionPolicy,
       configuration.rejectIncorrect,
     ],
@@ -840,8 +873,7 @@ function TypingAreaContent({
               setValue(event.currentTarget.value);
               if (!composing.current && !native.isComposing) {
                 if (compositionEcho.current.consume(native.data ?? "", native.inputType || "")) {
-                  event.currentTarget.value = controller.currentText;
-                  setValue(controller.currentText);
+                  showText(controller.currentText + pendingCluster.current);
                   provenance.current = "keyboard";
                   return;
                 }
@@ -937,7 +969,7 @@ function TypingAreaContent({
                 (event.ctrlKey || event.metaKey)
               ) {
                 event.preventDefault();
-                update(controller.finish("manual"));
+                finishNow();
               }
               if (
                 event.key === "Tab" &&

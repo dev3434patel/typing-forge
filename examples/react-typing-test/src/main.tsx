@@ -32,6 +32,7 @@ function App() {
       <TypingInput session={session} id="typing" lang={passage.language} />
       <p className="live">{wpm === null ? 'Start typing to begin.' : `${Math.round(wpm)} WPM, ${Math.floor(inputAccuracy ?? 0)}% accurate`}</p>
       <TypingResults session={session} />
+      <button type="button" onClick={session.finish} disabled={session.snapshot.status === 'finished'}>Finish</button>{' '}
       <button type="button" onClick={session.restart}>Start again</button>
     </main>
   );

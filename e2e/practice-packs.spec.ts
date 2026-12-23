@@ -51,3 +51,33 @@ test("a broken file explains the problem and keeps the current passage", async (
   await expect(page.getByRole("alert")).toContainText("This is not a practice pack");
   await expect(passage).toHaveValue("keep me");
 });
+
+test("correct Hindi and Gujarati typing scores 100% when letters are built key by key", async ({ page }) => {
+  for (const text of ["दिन रात पानी", "ક્ષમા વિદ્યાર્થી"]) {
+    await page.goto("/");
+    await page.getByRole("group", { name: "Test mode", exact: true }).getByRole("button", { name: "Custom", exact: true }).click();
+    await page.getByRole("textbox", { name: "Custom practice passage" }).fill(text);
+    await page.getByRole("button", { name: "Start private practice", exact: true }).click();
+    await page.getByRole("textbox", { name: "Typing input" }).focus();
+    for (const point of text) await page.keyboard.insertText(point);
+    await expect(page.getByText(/^(\d+) \/ \1 insertion attempts$/)).toBeVisible();
+  }
+});
+
+test("Backspace takes back a half-built letter, and an unfinished one still counts as wrong", async ({ page }) => {
+  await page.getByRole("textbox", { name: "Custom practice passage" }).fill("दिन रात पानी");
+  await page.getByRole("button", { name: "Start private practice", exact: true }).click();
+  const input = page.getByRole("textbox", { name: "Typing input" });
+  const wrong = page.locator('[data-testid="typing-target"] [data-status="incorrect"]');
+  await input.focus();
+  for (const point of "दिनर") await page.keyboard.insertText(point === "र" ? " र" : point);
+  await expect(input).toHaveValue("दिन र");
+  await expect(wrong).toHaveCount(0);
+  await input.press("Backspace");
+  await expect(input).toHaveValue("दिन ");
+  await expect(wrong).toHaveCount(0);
+  await page.keyboard.insertText("र");
+  await page.keyboard.insertText("त");
+  await expect(input).toHaveValue("दिन रत");
+  await expect(wrong).not.toHaveCount(0);
+});

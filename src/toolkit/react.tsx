@@ -86,6 +86,15 @@ export function useTypingSession({ onFinish, refreshMs = 200, clock, ...config }
     const next = edit ? controller.input(edit) : controller.snapshot();
     show(next, pending && next.status !== 'finished' ? next.finalText + pending : null);
   };
+  /** Score a letter that is still waiting for its vowel sign, then end. Unfinished composition text never counts. */
+  const finish = () => {
+    if (draft !== null && !composing.current) {
+      if (snapshot.status === 'paused') controller.resume();
+      const edit = editFromText(controller.currentText, draft, { policy: controller.configuration.scoringPolicy });
+      if (edit) controller.input(edit);
+    }
+    show(controller.finish('manual'));
+  };
   return {
     snapshot,
     statistics,
@@ -110,9 +119,9 @@ export function useTypingSession({ onFinish, refreshMs = 200, clock, ...config }
       autoCorrect: 'off',
       spellCheck: false,
     },
-    pause: () => show(controller.pause()),
-    resume: () => show(controller.resume()),
-    finish: () => show(controller.finish('manual')),
+    pause: () => show(controller.pause(), draft),
+    resume: () => show(controller.resume(), draft),
+    finish,
     restart: () => setRun(value => value + 1),
   };
 }
@@ -153,7 +162,7 @@ export function TypingResults({ session, ...props }: SessionProps & ComponentPro
           <div><dt>Speed</dt><dd>{shown(statistics.wpm, ' WPM')}</dd></div>
           <div><dt>Accuracy</dt><dd>{shown(statistics.accuracy, '%')}</dd></div>
           <div><dt>Mistakes corrected</dt><dd>{statistics.mistakes.corrected}</dd></div>
-          <div><dt>Mistakes left</dt><dd>{statistics.mistakes.uncorrected}</dd></div>
+          <div><dt>Wrong or missing</dt><dd>{statistics.mistakes.uncorrected}</dd></div>
         </dl>
       )}
     </div>

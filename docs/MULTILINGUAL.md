@@ -21,7 +21,7 @@ SparowType does not claim to match any official government exam.
 
 **Input method editors.** Nothing is scored while text is being composed. The finished text counts as one step, so there is no speed for each key inside it.
 
-**Letters built from several keys.** Without an input method editor, typing कि sends क first. `@sparowtype/core` waits for the finished letter, so correct typing scores 100%. The main typing test in the app does not wait yet: it counts क as a mistake, and correct Hindi typing shows a lower accuracy. Fixing it changes scoring, so it needs the maintainer's decision.
+**Letters built from several keys.** Without an input method editor, typing कि sends क first. The typing test and `@sparowtype/core` wait for the finished letter, so correct typing scores 100%. A wrong key, or moving on without finishing the letter, still counts as a mistake. Taking back an unfinished letter does not. Hindi results saved before this change in December 2026 show a lower accuracy than was earned, so do not compare them with newer ones. The lessons on the Learn page do not wait yet.
 
 **Backspace** in Hindi or Gujarati often removes only the vowel sign. कि becomes क, and typing ि again completes it.
 
@@ -31,7 +31,7 @@ SparowType does not claim to match any official government exam.
 
 - Browsers with older Unicode data can count some conjuncts, such as क्ष, as two characters. Results from a browser without `Intl.Segmenter` are marked as not comparable.
 - PHP has its own Unicode tables. Shared rankings are therefore limited to English.
-- A Hindi or Gujarati letter counts once it is complete. If time runs out in the middle of one, it is not counted.
+- A Hindi or Gujarati letter counts once it is complete. If time runs out in the middle of one, it is not counted. If you press Finish, it is scored as it stands. The clock starts with the first complete letter.
 
 ## Add a language
 

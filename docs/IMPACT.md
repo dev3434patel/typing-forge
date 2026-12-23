@@ -4,7 +4,7 @@ What SparowType is for, and what is known about its use. Only add a number here 
 
 ## The problem
 
-- Practice in Indian languages needs scoring that treats a letter and its vowel sign as one. Testing in December 2026 showed that even SparowType's own main test got this wrong for Hindi.
+- Practice in Indian languages needs scoring that treats a letter and its vowel sign as one. Testing in December 2026 showed that even SparowType's own main test got this wrong for Hindi. It was fixed that month.
 - Teachers need to hand out their own passages without making accounts for children.
 - Developers who add a typing test have to define speed and accuracy themselves. SparowType publishes its definitions, the code and the tests together.
 

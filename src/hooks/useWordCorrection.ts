@@ -15,6 +15,8 @@ interface Options {
   /** Lessons collect one native insertion at a time in an otherwise empty input. */
   draft?: boolean;
   deletionDisabledNotice?: string;
+  /** Drop a half-built last letter that is shown but not scored yet. Returns whether there was one. */
+  discardPending?: () => boolean;
   onSnapshot: (snapshot: SessionSnapshot) => void;
   onNotice: (notice: string) => void;
 }
@@ -57,6 +59,8 @@ export function useWordCorrection(options: Options) {
       return;
     }
     const text = controller.currentText;
+    const atEnd = input.selectionStart === input.selectionEnd && input.selectionEnd === input.value.length;
+    if (atEnd && !inputType.endsWith("Forward") && current.discardPending?.() && !wholeWord) return;
     const units = graphemes(text);
     const floor = controller.editableStart;
     const start = current.draft ? units.length : Math.max(floor, utf16ToGraphemeOffset(text, input.selectionStart));

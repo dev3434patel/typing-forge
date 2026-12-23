@@ -65,7 +65,7 @@ export interface SessionStatistics {
     typed: number;
     /** Wrong characters that were deleted again. */
     corrected: number;
-    /** Differences left between the text and what was typed. */
+    /** Differences left between the text and what was typed, including text not reached. */
     uncorrected: number;
   };
   /** Total, corrected and uncorrected error rates (Soukoreff and MacKenzie, 2003), 0 to 100. */

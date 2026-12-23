@@ -79,7 +79,7 @@ export { speed };
   await field.press("Backspace");
   await field.pressSequentially(english.slice(2));
   await results.getByText("Speed").waitFor();
-  assert.match(await results.innerText(), /Mistakes corrected\s+1\s+Mistakes left\s+0/);
+  assert.match(await results.innerText(), /Mistakes corrected\s+1\s+Wrong or missing\s+0/);
   assert(await field.isDisabled());
   await page.getByRole("button", { name: "Start again" }).click();
   await assertValue(field, "");
@@ -93,6 +93,16 @@ export { speed };
     await results.getByText("Accuracy").waitFor();
     assert.match(await results.innerText(), /Accuracy\s+100%/, key);
   }
+  // Finishing early scores a letter that still waits for its vowel sign.
+  const unfinished = await passage("hi/conjuncts");
+  await field.focus();
+  await page.keyboard.insertText(unfinished[0]);
+  assert.equal(await page.locator('.passage [data-status="incorrect"]').count(), 0);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await results.getByText("Accuracy").waitFor();
+  assert.match(await results.innerText(), /Accuracy\s+0%\s+Mistakes corrected\s+0\s+Wrong or missing\s+[1-9]/);
+  await assertValue(field, unfinished[0]);
+
   // A real composition through Chromium's input method interface.
   const simple = await passage("hi/simple");
   await field.focus();

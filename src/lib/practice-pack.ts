@@ -76,13 +76,15 @@ export function validatePracticePack(value: unknown): PracticePack {
     passages,
   };
 }
+const tooLarge = (json: string) => new TextEncoder().encode(json).length > PRACTICE_PACK_LIMITS.fileBytes;
 export function parsePracticePack(json: string): PracticePack {
-  if (json.length > PRACTICE_PACK_LIMITS.fileBytes) return fail('The file is larger than 1 MB.');
+  if (tooLarge(json)) return fail('The file is larger than 1 MB.');
   let value: unknown;
   try { value = JSON.parse(json.replace(/^\uFEFF/, '')); } catch { return fail('The file is not valid JSON.'); }
   return validatePracticePack(value);
 }
 /** Readable, stable JSON that parsePracticePack accepts. */
 export function serializePracticePack(pack: PracticePack): string {
-  return `${JSON.stringify(validatePracticePack(pack), null, 2)}\n`;
+  const json = `${JSON.stringify(validatePracticePack(pack), null, 2)}\n`;
+  return tooLarge(json) ? fail('The pack is larger than 1 MB. Split it into smaller packs.') : json;
 }

@@ -36,6 +36,12 @@ describe('practice packs', () => {
     expect(() => parsePracticePack(json)).toThrow(PracticePackError);
     expect(() => parsePracticePack(json)).toThrow(message);
   });
+  it.each([['x', 100], ['क', 34]])('refuses to save a pack of "%s" that could not be opened again', (character, count) => {
+    const passages = Array.from({ length: count }, (_, index) => ({ id: `p${index}`, title: 'A', text: character.repeat(PRACTICE_PACK_LIMITS.passageCharacters) }));
+    const large = validatePracticePack(pack({ passages }));
+    expect(() => serializePracticePack(large)).toThrow('larger than 1 MB');
+    expect(() => parsePracticePack(JSON.stringify(large))).toThrow('larger than 1 MB');
+  });
   const folder = new URL('../../../examples/practice-packs/', import.meta.url);
   it.each(readdirSync(folder).filter(name => name.endsWith('.json')))('the example %s is valid', name => {
     const parsed = parsePracticePack(readFileSync(new URL(name, folder), 'utf8'));
