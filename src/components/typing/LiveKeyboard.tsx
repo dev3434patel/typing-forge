@@ -10,7 +10,7 @@ import {
 } from "react";
 import { ChevronDown, ChevronUp, Hand, Keyboard } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getContentPack, learningUnits } from "@/lib/content-packs";
+import { displayUnit, getContentPack, learningUnits } from "@/lib/content-packs";
 import { inputUnitLabel } from "@/lib/typing-feedback";
 import type { PressedKeyStore } from "@/lib/pressed-key-store";
 import { bindPressedKeyAttribute, syncPressedKeyAttribute } from "@/lib/pressed-key-attribute";
@@ -313,7 +313,7 @@ const NativeKeycap = memo(function NativeKeycap({
           aria-hidden="true"
         />
       )}
-      {character === " " ? "space" : character}
+      {character === " " ? "space" : displayUnit(character)}
     </span>
   );
 });
@@ -399,6 +399,14 @@ export const LiveKeyboard = memo(function LiveKeyboard({
     () => new Set(masteredKeys?.map((key) => key.toLocaleLowerCase(pack.id))),
     [masteredKeys, pack.id],
   );
+  // Adaptive lessons show the units they teach, so मा lights up म and ा.
+  const nativeCharacters = adaptive ? [...pack.learningOrder, " "] : mapping.characters;
+  const nativeUnits = (letter: string | null | undefined) =>
+    letter == null ? [] : adaptive ? learningUnits(pack, letter) : [letter];
+  const expectedUnits = nativeUnits(expectedCharacter);
+  const incorrectUnits = lastAttempt && !lastAttempt.correct
+    ? nativeUnits(lastAttempt.typed).filter((unit) => !adaptive || !nativeUnits(lastAttempt.expected).includes(unit))
+    : [];
   const expectedLabel =
     expectedCharacter == null
       ? "Free practice"
@@ -520,15 +528,15 @@ export const LiveKeyboard = memo(function LiveKeyboard({
                   dir={pack.direction}
                   lang={pack.id}
                 >
-                  {mapping.characters.map((character) => {
-                    const isExpected = character === expectedCharacter;
+                  {nativeCharacters.map((character) => {
+                    const isExpected = expectedUnits.includes(character);
                     return (
                       <NativeKeycap
                         key={character}
                         character={character}
                         expected={isExpected}
                         pressed={!pressedCode && pressedKey === character}
-                        incorrect={lastAttempt?.typed === character && !lastAttempt.correct}
+                        incorrect={incorrectUnits.includes(character)}
                         locked={!!known && character !== " " && !learningUnits(pack, character.toLocaleLowerCase(pack.id)).every(unit => known.has(unit))}
                         onVirtualKey={onVirtualKey}
                         enlargeHitbox={enlargeExpectedHitbox && isExpected}

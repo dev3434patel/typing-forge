@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ## Unreleased
 
 ### Added
-- The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. Letters a learner has already reached stay available.
+- The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. The keyboard under the lesson shows the signs as keys and marks both parts of a letter such as मा. Letters a learner has already reached stay available.
 
 ### Fixed
 - The next key no longer overlaps the note under the keyboard for Hindi and Arabic.
