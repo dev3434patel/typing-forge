@@ -24,6 +24,8 @@ SparowType does not claim to match any official government exam.
 
 **Letters built from several keys.** Without an input method editor, typing कि sends क first. The typing test, the lessons on the Learn page and `@sparowtype/core` wait for the finished letter, so correct typing scores 100%. A wrong key, or moving on without finishing the letter, still counts as a mistake. Taking back an unfinished letter does not. Hindi results saved before this change in December 2026 show a lower accuracy than was earned, so do not compare them with newer ones.
 
+**Vowel signs in the Hindi lessons.** The Learn page teaches ा, ि and the other signs as keys of their own, starting in the first lesson. A finished letter such as दि counts as practice for द and for ि. The time for the letter is shared equally between them, because the time of each key inside it is not recorded. Results and speeds are not changed by this.
+
 **Backspace** in Hindi or Gujarati often removes only the vowel sign. कि becomes क, and typing ि again completes it.
 
 **Mixed text**, such as "मेरा computer नया है", needs no setting. Each character is compared by itself.

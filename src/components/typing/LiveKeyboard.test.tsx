@@ -19,6 +19,7 @@ import {
   virtualKeyOutput,
   type KeyboardHeatmap,
 } from "@/lib/live-keyboard";
+import { getContentPack, graphemes, learningUnits } from "@/lib/content-packs";
 import { PressedKeyStore } from "@/lib/pressed-key-store";
 import { THEMES } from "@/lib/themes";
 import keyboardMarkup from "./__fixtures__/live-keyboard-render-v1.json";
@@ -156,6 +157,22 @@ describe("shared live keyboard rendering", () => {
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).not.toContain('tabindex="0"');
     expect(html).toContain('aria-hidden="true" dir="ltr"');
+  });
+
+  it("shows the units a Hindi lesson teaches and lights every part of the next letter", () => {
+    const pack = getContentPack("hi");
+    const marked = (html: string, state: string) =>
+      [...html.matchAll(new RegExp(`data-key="([^"]+)"[^>]*data-${state}-key="true"`, "g"))].map((match) => match[1]);
+    const base = { adaptive: true, language: "hi", layout: "native", lessonKeys: ["क", "म", "ा"] };
+    const html = render({ ...base, expectedCharacter: "मा" });
+    expect(marked(html, "expected").sort()).toEqual(["म", "ा"].sort());
+    expect(html).toContain("◌ा");
+    const keys = new Set([...html.matchAll(/data-key="([^"]+)"/g)].map((match) => match[1]));
+    for (const letter of new Set([...pack.words, ...pack.lessonWords].flatMap((word) => graphemes(word, "hi"))))
+      expect(learningUnits(pack, letter).every((unit) => keys.has(unit)), letter).toBe(true);
+    // Only the wrong part is marked: म was right, ि was not.
+    const mistake = render({ ...base, expectedCharacter: "न", lastAttempt: { expected: "मा", typed: "मि", correct: false, provenance: "composition", eventSequence: 1 } });
+    expect(marked(mistake, "incorrect")).toEqual(["ि"]);
   });
 
   it("does not colour a physical key from an IME commit and describes native references honestly", () => {

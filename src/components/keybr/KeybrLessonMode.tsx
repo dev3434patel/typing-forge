@@ -24,7 +24,7 @@ import type { KeyboardAudio } from "@/lib/keyboard-audio";
 import { useWordCorrection } from "@/hooks/useWordCorrection";
 import { CompositionEchoGuard } from "@/lib/composition-echo";
 import { SessionController, splitPendingCluster, type SessionResult, type InputProvenance } from "@/lib/typing-core";
-import { getContentPack } from "@/lib/content-packs";
+import { displayUnit, getContentPack } from "@/lib/content-packs";
 import {
   summarizeLearningAttempts,
   generateKeybrLesson,
@@ -699,7 +699,7 @@ export function KeybrLessonMode({
                 <>
                   Focus on{" "}
                   <span className="font-mono text-primary">
-                    {session.lesson.focusLetters[0]}
+                    {displayUnit(session.lesson.focusLetters[0] ?? "")}
                   </span>
                 </>
               )}
@@ -708,7 +708,7 @@ export function KeybrLessonMode({
           <div>
             <span className="learn-indicator-label">Available keys</span>
             <p className="font-mono">
-              {session.lesson.availableLetters.join(" ")}
+              {session.lesson.availableLetters.map(displayUnit).join(" ")}
             </p>
           </div>
           {preferences.liveStats && (
@@ -1048,7 +1048,7 @@ export function KeybrLessonMode({
                 <dl className="space-y-2 text-xs">
                   <div className="flex justify-between gap-5">
                     <dt className="text-muted-foreground">
-                      {focus.char} · Recent key speed
+                      {displayUnit(focus.char)} · Recent key speed
                     </dt>
                     <dd>
                       {focus.qualifiedLatencySamples

@@ -4,7 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { KeybrLessonMode } from "@/components/keybr/KeybrLessonMode";
 import { usePreferences } from "@/contexts/PreferencesContext";
-import { getContentPack, graphemes } from "@/lib/content-packs";
+import { getContentPack, graphemes, learningUnits } from "@/lib/content-packs";
 import "@/components/keybr/learn-workspace.css";
 
 export default function Learn() {
@@ -13,16 +13,14 @@ export default function Learn() {
   const keys = params.get("keys");
   const language = params.get("language") ?? undefined;
   const layout = params.get("layout") ?? undefined;
-  const focusKeys = useMemo(
-    () =>
-      keys
-        ? graphemes(
-            keys.replace(/[,\s]/gu, ""),
-            getContentPack(language ?? preferences.language).id,
-          ).slice(0, 5)
-        : undefined,
-    [keys, language, preferences.language],
-  );
+  const focusKeys = useMemo(() => {
+    if (!keys) return undefined;
+    const pack = getContentPack(language ?? preferences.language);
+    const units = graphemes(keys.replace(/[,\s]/gu, ""), pack.id).flatMap((letter) => learningUnits(pack, letter));
+    // The lesson focuses on the first unit. In दि the vowel sign is the harder part, so signs go first.
+    const signs = units.filter((unit) => /^\p{M}/u.test(unit));
+    return [...new Set([...signs, ...units])].slice(0, 5);
+  }, [keys, language, preferences.language]);
   const retest = params.get("retest");
   const safeRetest =
     retest?.startsWith("/") && !retest.startsWith("//") ? retest : undefined;

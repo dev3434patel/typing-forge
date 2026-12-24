@@ -12,6 +12,13 @@ export interface ContentPack {
   words: readonly string[];
   alphabet: readonly string[];
   introductionOrder: readonly string[];
+  /**
+   * What the adaptive lessons teach, in order. For most languages this is `introductionOrder`.
+   * Hindi teaches vowel signs as separate units, so दि is practice for द and for ि.
+   */
+  learningOrder: readonly string[];
+  /** Words used only by the adaptive lessons, in addition to `words`. */
+  lessonWords: readonly string[];
   defaultLayout: LayoutId;
   capabilities: { adaptive: boolean; composition: boolean; ranked: boolean };
   provenance: { author: string; license: string; note: string };
@@ -45,17 +52,39 @@ export function graphemes(text: string, language = 'en'): string[] {
   return normalized.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
 }
 
-function pack(id: string, label: string, script: string, direction: 'ltr' | 'rtl', order: string, source: string, defaultLayout: LayoutId = 'qwerty'): ContentPack {
+/** Letters and signs in the order they are typed in Unicode: दि is द, ि and मित्र ends with त, ्, र. A nukta stays with its letter. */
+export function splitSigns(text: string): string[] {
+  return text.normalize('NFC').match(/\P{M}\u093C?|\p{M}/gu) ?? [];
+}
+/** A sign alone has no base letter to sit on, so show it on a dotted circle. */
+export function displayUnit(unit: string): string {
+  return /^\p{M}/u.test(unit) ? `\u25CC${unit}` : unit;
+}
+/** The parts of one letter that a lesson teaches separately. */
+export function learningUnits(pack: ContentPack, letter: string): string[] {
+  return pack.learningOrder === pack.introductionOrder ? [letter] : splitSigns(letter);
+}
+
+interface SignLessons { order: string; words: string }
+function pack(id: string, label: string, script: string, direction: 'ltr' | 'rtl', order: string, source: string, defaultLayout: LayoutId = 'qwerty', signLessons?: SignLessons): ContentPack {
   const words = [...new Set(source.normalize('NFC').split(/\s+/u).filter(Boolean))];
   let alphabet: string[] | undefined;
   let introductionOrder: string[] | undefined;
+  let learningOrder: string[] | undefined;
+  const lessonWords = signLessons?.words.normalize('NFC').split(/\s+/u).filter(Boolean) ?? [];
   const getAlphabet = () => alphabet ??= [...new Set(words.flatMap(word => graphemes(word, id === 'gu-Latn' ? 'gu' : id)))];
   return {
-    id, label, script, direction, words, defaultLayout,
+    id, label, script, direction, words, lessonWords, defaultLayout,
     get alphabet() { return getAlphabet(); },
     get introductionOrder() {
       const letters = getAlphabet();
       return introductionOrder ??= [...new Set([...graphemes(order, id === 'gu-Latn' ? 'gu' : id).filter(char => letters.includes(char)), ...letters])];
+    },
+    get learningOrder() {
+      if (!signLessons) return this.introductionOrder;
+      if (learningOrder) return learningOrder;
+      const used = new Set(splitSigns([...words, ...lessonWords].join('')));
+      return learningOrder = [...new Set([...splitSigns(signLessons.order).filter(unit => used.has(unit)), ...used])];
     },
     revision: 'forge-curated-2026.10.15', normalization: 'NFC', segmentation: 'grapheme',
     font: script === 'Devanagari' ? '"Nirmala UI", "Noto Sans Devanagari", sans-serif' : script === 'Arabic' ? '"Noto Sans Arabic", Tahoma, sans-serif' : 'var(--font-mono, ui-monospace, monospace)',
@@ -80,7 +109,16 @@ export const CONTENT_PACKS: readonly ContentPack[] = [
   pack('ru', 'Русский', 'Cyrillic', 'ltr', 'оаеинтсрвлкмдпуяыьгзбчйхжшюцщэфъё',
     'а и в во на не но он она оно они мы вы я ты да нет это то так там тут как когда где кто что день дом мир мама папа брат друг вода река море гора лес поле небо солнце луна звезда свет тень ночь утро вечер весна лето осень зима время год час минута слово буква книга школа урок дело труд работа путь дорога город улица окно дверь стол стул рука нога лицо глаз голос сердце ум душа жизнь сила мысль имя люди человек ребёнок хлеб молоко чай сок сад цветок трава дерево лист ветер дождь снег огонь земля воздух птица рыба кот собака идти идти читать писать жить знать видеть слышать говорить думать делать учить любить ждать играть найти взять дать есть быть хорошо тихо быстро медленно новый старый малый большой белый синий красный зелёный добрый тёплый холодный мой твой наш ваш его её их один два три четыре пять шесть семь восемь девять десять ещё уже лишь без для под над при от до за из если или чтобы потому очень вместе рядом снова теперь здесь счастье учёба язык', 'native'),
   pack('hi', 'हिन्दी', 'Devanagari', 'ltr', 'कमनरहसतपवलदबगयअआइईउऊएऐओऔ',
-    'मन तन वन धन जन जल घर नाम काम राम रात बात साथ हाथ दिन दिल मिल फिर सिर तुम हम सब अब कब तब यह वह और पर बस कल फल बल चल पल नमक कमल नगर मगर समय सहज सरल सफल पहला नया हवा दवा कला काला काली खाना पानी कहानी किताब भाषा भारत अपना सपन सपना सपना पढ़ना लिखना सीखना सूरज चाँद नदी धरती फूल मित्र ज्ञान जीवन सुबह शाम देश लोग छोटा बड़ा अच्छा धीरे तेज़ खुशी रास्ता विद्यालय संगीत प्रकाश विश्वास अभ्यास', 'native'),
+    'मन तन वन धन जन जल घर नाम काम राम रात बात साथ हाथ दिन दिल मिल फिर सिर तुम हम सब अब कब तब यह वह और पर बस कल फल बल चल पल नमक कमल नगर मगर समय सहज सरल सफल पहला नया हवा दवा कला काला काली खाना पानी कहानी किताब भाषा भारत अपना सपन सपना सपना पढ़ना लिखना सीखना सूरज चाँद नदी धरती फूल मित्र ज्ञान जीवन सुबह शाम देश लोग छोटा बड़ा अच्छा धीरे तेज़ खुशी रास्ता विद्यालय संगीत प्रकाश विश्वास अभ्यास', 'native', {
+      order: 'कमनरालतसीपिहदबेवजुगंोटचयखूथैआशउड़अभधई्एणछलझठफघौइडँऊढज़ओऔढ़',
+      words: 'राम काम नाम कम नमक मकान कमरा नाना मामा काका लाल माल काल कला काला माला नाला कमल कमाल कान नाक नाल मना रमन '
+        + 'माता ताला ताकत तार रात रास्ता सात साल साफ सामान मकसद सीता मीरा रानी नानी मामी काली साली ताली पानी पीला पता पालक पति गति कवि '
+        + 'दिन दिल मिल मिला तिल किला पिता सितार किसान हाल हिलना कहना कहानी हिरन दाल दादा दादी नदी बादल बाल बाहर बिना बकरी '
+        + 'मेला मेरा तेरा देर देना लेना केला सेब मेज सवेरा वादा हवा वन जाल जीत राजा जेब सुनना सुबह पुल गुलाब गाना गीत गेंद पंख रंग मंदिर बंदर '
+        + 'लोग रोना सोना मोर बोल टोपी मोटा टमाटर रोटी चाय चाचा चोर यार किया दया आम आग आज खाना खेल खेत दूध दूर सूरज फूल पूजा हाथ साथ हाथी '
+        + 'पैसा पैर बैल कैसा मैदान शहर शाम शेर उम्र उस उधर सड़क लड़का लड़की पेड़ अब अनार भालू भारत धन धूप भाई नई सही मिट्टी बच्चा पत्ता रस्सी चम्मच पक्का '
+        + 'झील झरना छत छाता छलनी घोड़ा घास आठ ठंडा मीठा फल सफाई गणित बाण डाल डर इमली ईख एक ऊन ऊपर ओस ढोल टहलना थाली थैला कौन मौसम पौधा दौड़',
+    }),
   pack('ar', 'العربية', 'Arabic', 'rtl', 'اليمونرتبكعسفدهحجقشصطزذثخضظغءأإآؤئىة',
     'من في ما لا لو لم لن لن من هل هو هي هم هن أنا أنت نحن أن إن إلى على عن مع كل كان كما كتاب كتب كلمة قلم علم عمل عالم نور نار نوم يوم بيت باب ماء هواء أرض بحر نهر جبل شمس قمر ليل صباح مساء وقت ساعة سنة شهر عمر حياة قلب حب حلم سلام صبر صدق حق خير اسم صوت عين يد رأس وجه طفل أم أب أخ أخت أسرة صديق مدينة طريق مدرسة جامعة درس لغة تعلم قراءة كتابة فرح أمل جديد قديم صغير كبير جميل هادئ سريع بطيء قريب بعيد أبيض أسود أزرق أخضر أحمر فوق تحت بين عند أمام خلف هنا هناك نعم مرحبا شكرا اليوم غدا أمس واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة', 'native'),
   pack('gu-Latn', 'Gujarati transliteration (Latin)', 'Latin', 'ltr', 'aenirutkmsvhopdlgcbjyfzqwx',
