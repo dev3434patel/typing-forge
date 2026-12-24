@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { PageGuide } from "@/components/layout/PageGuide";
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 
 const LEVELS = [
@@ -64,6 +65,7 @@ export default function AverageTypingSpeed() {
             <li>Keep sessions short and daily. A <Link className="underline" to="/games">game</Link> a day keeps a streak going.</li>
           </ol>
         </section>
+        <PageGuide heading="Questions about typing speed" />
         <p className="text-xs text-muted-foreground">
           Sources: Dhakal, Feit, Kristensson and Oulasvirta, "Observations on Typing from 136 Million Keystrokes", CHI 2018; Keith and Ericsson, "A deliberate practice account of typing proficiency", 2007.
         </p>

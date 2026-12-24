@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { drawCertificate, downloadCertificatePdf, downloadCertificatePng, verifyUrl, type CertificateDrawing } from '@/components/hindi/certificate-draw';
+import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { listResults, type HindiResultRecord } from '@/components/hindi/history-store';
 import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLocale } from '@/components/hindi/i18n';
@@ -187,6 +188,7 @@ export default function HindiCertificatePage() {
           </section>
         )}
 
+        <LazyAdSlot placement="inContent" />
         <HindiLanding copy={copy} locale={locale} path="/hindi-typing-certificate" />
       </main>
       <Footer />

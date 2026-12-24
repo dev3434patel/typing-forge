@@ -89,6 +89,12 @@ const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
     false,
   ),
 };
+const DYNAMIC_ROUTES = [/^\/verify\/[^/]+$/, /^\/race\/[^/]+$/, /^\/arena\/[^/]+$/, /^\/arcade(?:\/[^/]+)?$/];
+/** False for an address the app answers with "Page not found". */
+export function isKnownRoute(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+  return Object.hasOwn(PUBLIC_SEO_ROUTES, path) || Object.hasOwn(PRIVATE_PAGES, path) || DYNAMIC_ROUTES.some((route) => route.test(path));
+}
 export function getRouteSeo(pathname: string): PageSeo {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
   if (Object.hasOwn(PUBLIC_SEO_ROUTES, path)) return PUBLIC_SEO_ROUTES[path];
@@ -184,7 +190,10 @@ export function applyRouteSeo(
       documentValue.head.append(schema);
     }
     const data = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"];
-    schema.textContent = JSON.stringify(routeSchema(data, metadata, canonical, image));
+    // The static page already carries fuller data for this address (breadcrumbs, the
+    // Hindi questions, the site name). Replace it only after moving to another page.
+    if (!schemaDescribes(schema.textContent, canonical))
+      schema.textContent = JSON.stringify(routeSchema(data, metadata, canonical, image));
   } else schema?.remove();
   let link = documentValue.head.querySelector<HTMLLinkElement>(
     'link[rel="canonical"]',
@@ -224,6 +233,15 @@ function applyAlternates(documentValue: Document, alternates: SeoRouteData["alte
     link.hreflang = hreflang;
     link.href = new URL(appPath(DEPLOYMENT_TARGET === "github-pages" ? `${path}/` : path), base.origin).href;
     documentValue.head.append(link);
+  }
+}
+
+/** True when a page already holds the JSON-LD for this address. */
+export function schemaDescribes(schema: string | null, canonical: string): boolean {
+  try {
+    return JSON.parse(schema || "{}")["@graph"]?.[0]?.url === canonical;
+  } catch {
+    return false;
   }
 }
 

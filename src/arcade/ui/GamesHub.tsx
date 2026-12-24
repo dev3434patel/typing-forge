@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Flame, CalendarDays } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { PageGuide } from '@/components/layout/PageGuide';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { GAMES, DAILY_VARIANT } from '../catalog';
@@ -102,6 +103,7 @@ export default function GamesHub() {
             <p><strong>Your data stays here.</strong> Scores and bests are saved on this device. Clear them any time in Preferences &amp; data.</p>
           </div>
         </section>
+        <div className="mt-10"><PageGuide heading="Questions about typing games" /></div>
       </main>
       <Footer />
     </div>

@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { DrillPad, type DrillOutcome } from '@/components/hindi/DrillPad';
 import { keyLabel } from '@/components/hindi/keyboard-model';
+import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLocale } from '@/components/hindi/i18n';
 import { landingCopy } from '@/components/hindi/landing';
@@ -355,6 +356,7 @@ export default function HindiTutorPage() {
           </Link>
         </div>
 
+        <LazyAdSlot placement="inContent" />
         <HindiLanding copy={copy} locale={locale} path="/hindi-typing" />
       </main>
       <Footer />

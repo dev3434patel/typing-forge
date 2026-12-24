@@ -1,4 +1,5 @@
 import { matchPath } from "react-router-dom";
+import { isKnownRoute } from "@/lib/seo";
 import type { AdPlacement } from "./config";
 
 /**
@@ -7,7 +8,7 @@ import type { AdPlacement } from "./config";
  * sign-in, and any area next to the typing surface or on-screen keyboard.
  */
 
-/** Routes with no ads at all: live games, rooms and forms. */
+/** Routes with no ads at all: live games, rooms, forms, and pages without content of our own. */
 const AD_FREE_ROUTES = [
   "/games/:gameId",
   "/arcade/:gameId",
@@ -18,6 +19,10 @@ const AD_FREE_ROUTES = [
   "/offline",
   "/classroom",
   "/keyboard-lab",
+  "/settings",
+  "/profile",
+  "/hindi-admin",
+  "/verify/:id",
 ];
 
 /**
@@ -44,7 +49,8 @@ function matches(routes: readonly string[], pathname: string): boolean {
 }
 
 export function isAdFreeRoute(pathname: string): boolean {
-  return matches(AD_FREE_ROUTES, pathname);
+  // AdSense also bars ads from error pages, so an unknown address has none.
+  return matches(AD_FREE_ROUTES, pathname) || !isKnownRoute(pathname);
 }
 
 export function isTypingRoute(pathname: string): boolean {

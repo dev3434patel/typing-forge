@@ -58,7 +58,7 @@ describe("AdSense configuration", () => {
 
 describe("ad placement policy", () => {
   it("never places ads in games, rooms, ranked play or sign-in", () => {
-    for (const route of ["/games/word-invaders", "/race/ABC123", "/arena/ABCD1234", "/ranked", "/auth", "/keyboard-lab"]) {
+    for (const route of ["/games/word-invaders", "/race/ABC123", "/arena/ABCD1234", "/ranked", "/auth", "/keyboard-lab", "/settings", "/hindi-admin", "/no-such-page"]) {
       expect(isAdFreeRoute(route)).toBe(true);
       for (const placement of ["railLeft", "railRight", "inContent", "results", "footer"] as const)
         expect(placementAllowed(placement, route)).toBe(false);

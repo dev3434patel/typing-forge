@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { keyLabel } from '@/components/hindi/keyboard-model';
+import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { alternatePath, localeFromPath, localPath } from '@/components/hindi/i18n';
 import { KeyboardView } from '@/components/hindi/KeyboardView';
@@ -140,6 +141,7 @@ export default function HindiChartPage() {
           </Link>
         </div>
         <div className="hx-noprint space-y-8">
+          <LazyAdSlot placement="inContent" />
           <HindiLanding copy={copy} locale={locale} path="/hindi-keyboard-chart" />
         </div>
       </main>
