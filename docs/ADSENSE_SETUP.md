@@ -22,7 +22,8 @@ Rules the code enforces for you:
   from the passage and keyboard, so they keep earning during a test. Ads are never hidden
   with CSS: AdSense forbids hiding ad units (`display:none`).
 - **No ads where accidental clicks are likely:** none inside games (`/games/<id>`), race and
-  Arena rooms, Ranked, Classroom, Keyboard Lab, sign-in or the offline page. On typing pages
+  Arena rooms, Ranked, Classroom, Keyboard Lab, sign-in, the offline page, or pages
+  without content of their own (Settings, Profile, admin, certificate check, "Page not found"). On typing pages
   (Test, Learn, Lessons, Race lobby, Studio) only the side rails, the post-test results
   unit and the footer unit are allowed. Nothing is ever placed beside the passage or on-screen keyboard.
 - **Rails never touch content.** They render only if they fit 24 px clear of the page's main

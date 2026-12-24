@@ -100,6 +100,13 @@ describe("offline build artifacts", () => {
     const sitemap = await readFile(path.join(directory, "sitemap.xml"), "utf8");
     expect(sitemap).toContain("https://owner.github.io/project/lessons");
     expect(sitemap).not.toContain("https://owner.github.io/lessons");
+    // Aliases name another page as canonical, so they are not listed.
+    expect(sitemap).not.toContain("/project/typing-test/<");
+    const home = await readFile(path.join(directory, "index.html"), "utf8");
+    expect(home).toContain('"@type":"WebSite"');
+    expect(home).toContain('href="/project/games/"');
+    const game = await readFile(path.join(directory, "games/high-wire/index.html"), "utf8");
+    expect(game).toContain('"@type":"BreadcrumbList"');
     expect(
       await readFile(path.join(directory, "_offline-recovery.html"), "utf8"),
     ).toContain('href="/project/learn"');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalUrl, getRouteSeo, PUBLIC_SEO_ROUTES } from "../seo";
+import { canonicalUrl, getRouteSeo, isKnownRoute, PUBLIC_SEO_ROUTES, schemaDescribes } from "../seo";
 describe("public and private route metadata", () => {
   it("gives public intent pages distinct titles and descriptions", () => {
     const values = Object.values(PUBLIC_SEO_ROUTES);
@@ -56,5 +56,17 @@ describe("public and private route metadata", () => {
     const metadata = getRouteSeo("/unknown/private-token?secret=yes");
     expect(JSON.stringify(metadata)).not.toContain("private-token");
     expect(getRouteSeo("constructor").indexable).toBe(false);
+  });
+  it("tells real addresses from unknown ones", () => {
+    for (const path of ["/", "/games", "/settings", "/race/ABC123", "/verify/x", "/arcade"])
+      expect(isKnownRoute(path)).toBe(true);
+    expect(isKnownRoute("/no-such-page")).toBe(false);
+  });
+  it("recognises the static page's own schema and nothing else", () => {
+    const own = JSON.stringify({ "@graph": [{ url: "https://example.test/about" }] });
+    expect(schemaDescribes(own, "https://example.test/about")).toBe(true);
+    expect(schemaDescribes(own, "https://example.test/games")).toBe(false);
+    expect(schemaDescribes("", "https://example.test/about")).toBe(false);
+    expect(schemaDescribes("not json", "https://example.test/about")).toBe(false);
   });
 });

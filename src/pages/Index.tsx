@@ -11,6 +11,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { PageGuide } from "@/components/layout/PageGuide";
 import { TestSettings } from "@/components/typing/TestSettings";
 import { TypingArea } from "@/components/typing/TypingArea";
 import { sessionRepository } from "@/services/session-repository";
@@ -373,6 +374,10 @@ export default function Index() {
           )}
         </Suspense>
       </main>
+      {/* Below the test, so the typing screen itself stays as it was. */}
+      <div className="mx-auto w-full max-w-[1232px] px-5 sm:px-8">
+        <PageGuide heading="About this typing test" links />
+      </div>
       <Footer />
     </div>
   );

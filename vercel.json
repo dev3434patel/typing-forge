@@ -3,7 +3,14 @@
   "framework": "vite",
   "buildCommand": "npm run build:vercel -- --site-url https://www.darvikstore.in/",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }],
+  "redirects": [
+    { "source": "/arcade/:path*", "destination": "/games", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/race/:room", "destination": "/race/index.html" },
+    { "source": "/arena/:room", "destination": "/arena/index.html" },
+    { "source": "/verify/:id", "destination": "/verify/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
