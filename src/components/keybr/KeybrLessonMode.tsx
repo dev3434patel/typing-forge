@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import type { KeyboardAudio } from "@/lib/keyboard-audio";
 import { useWordCorrection } from "@/hooks/useWordCorrection";
 import { CompositionEchoGuard } from "@/lib/composition-echo";
-import { SessionController, type SessionResult, type InputProvenance } from "@/lib/typing-core";
+import { SessionController, splitPendingCluster, type SessionResult, type InputProvenance } from "@/lib/typing-core";
 import { getContentPack } from "@/lib/content-packs";
 import {
   summarizeLearningAttempts,
@@ -103,6 +103,8 @@ export function KeybrLessonMode({
   const audio = useRef<KeyboardAudio | null>(null);
   const settled = useRef<string | null>(null);
   const [draft, setDraft] = useState("");
+  // A letter still waiting for its vowel sign: kept in the draft, not scored yet.
+  const pendingCluster = useRef("");
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const caretRef = useRef<HTMLSpanElement>(null);
@@ -218,6 +220,7 @@ export function KeybrLessonMode({
       settled.current = null;
       composed.current = false;
       compositionEcho.current.reset();
+      pendingCluster.current = "";
       setDraft("");
       setError(null);
       setFinished(null);
@@ -236,6 +239,7 @@ export function KeybrLessonMode({
     settled.current = null;
     composed.current = false;
     compositionEcho.current.reset();
+    pendingCluster.current = "";
     setDraft("");
     setError(null);
     setFinished(null);
@@ -478,8 +482,42 @@ export function KeybrLessonMode({
     },
     [session, settle, playSound],
   );
+  /** Score `text`, but keep a last letter that is still being built as the draft. */
+  const commitComplete = useCallback(
+    (text: string, provenance?: InputProvenance, stamp?: number | null) => {
+      const { controller } = session;
+      const { pending } = splitPendingCluster(
+        controller.currentText + text,
+        session.lesson.text,
+        controller.configuration.scoringPolicy,
+      );
+      const complete = text.normalize("NFC");
+      const held = pending && complete.endsWith(pending) ? pending : "";
+      const scored = held ? complete.slice(0, -held.length) : text;
+      if (held && !scored) playSound();
+      pendingCluster.current = held;
+      commit(scored, provenance, stamp);
+      if (controller.result) pendingCluster.current = "";
+      setDraft(pendingCluster.current);
+    },
+    [session, commit, playSound],
+  );
+  /** End now. A letter still waiting for its vowel sign is scored as it stands. */
+  const finishNow = () => {
+    const { controller } = session;
+    if (pendingCluster.current && !composed.current) {
+      const text = pendingCluster.current;
+      pendingCluster.current = "";
+      setDraft("");
+      if (controller.status === "paused") controller.resume();
+      commit(text);
+    }
+    settle(controller.finish("manual"));
+  };
   const wordCorrection = useWordCorrection({
     controller: session.controller,
+    pending: pendingCluster,
+    onPendingDiscarded: () => setDraft(""),
     inputRef,
     composing: composed,
     draft: true,
@@ -488,6 +526,7 @@ export function KeybrLessonMode({
       : undefined,
     onSnapshot: (next) => {
       compositionEcho.current.reset();
+      pendingCluster.current = "";
       setView(next);
       setDraft("");
     },
@@ -497,13 +536,12 @@ export function KeybrLessonMode({
   const commitDraft = useCallback((text: string, inputType: string, inputStamp?: number) => {
     const stamp = pendingStamp.current.take(inputStamp);
     if (compositionEcho.current.consume(text, inputType)) {
-      setDraft("");
+      setDraft(pendingCluster.current);
       return;
     }
-    if (!ignoreEmptySpace(text))
-      commit(text, inputType === "insertReplacementText" ? "autocorrect" : "keyboard", stamp);
-    setDraft("");
-  }, [commit, ignoreEmptySpace]);
+    if (ignoreEmptySpace(text)) setDraft("");
+    else commitComplete(text, inputType === "insertReplacementText" ? "autocorrect" : "keyboard", stamp);
+  }, [commitComplete, ignoreEmptySpace]);
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
@@ -561,9 +599,9 @@ export function KeybrLessonMode({
   ) => {
     composed.current = false;
     const text = event.data || event.currentTarget.value;
-    compositionEcho.current.remember(text);
-    commit(text, "composition");
-    setDraft("");
+    // The echo carries the whole field: a letter waiting for its vowel sign plus the sign.
+    compositionEcho.current.remember(event.currentTarget.value || text);
+    commitComplete(event.data ? pendingCluster.current + text : text, "composition");
   };
   const stats = useMemo(() => {
     void revision;
@@ -954,7 +992,7 @@ export function KeybrLessonMode({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => settle(session.controller.finish("manual"))}
+              onClick={finishNow}
             >
               Finish practice
               <ArrowRight className="ml-2 size-4" />

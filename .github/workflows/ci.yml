@@ -1,5 +1,14 @@
 name: SparowType checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+# A newer push to the same pull request replaces the run in progress. Runs on main all finish.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -13,6 +22,7 @@ jobs:
       - name: Typecheck application, strict domains, and portable core
         run: npm run typecheck
       - run: npm run lint
+      - run: npm run check:docs
       - run: npm run test:coverage
       - run: npm run test:database
       - uses: actions/setup-python@v5
@@ -32,6 +42,18 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+  toolkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install the packed library in separate projects and use it
+        run: npm run test:toolkit
   php:
     runs-on: ubuntu-latest
     services:
@@ -80,6 +102,8 @@ jobs:
           npm run test:classroom-php
           npm run test:arena-php
           npm run test:race-clock-php
+          npm run test:daily-php
+          npm run test:hindi-php
       - run: php backend/tests/password-policy.php
       - run: php backend/bin/install-schema.php --config=backend/config.example.php --database=sparowtype_audit --install
       - name: Start local PHP API and run native lifecycle acceptance

@@ -1,5 +1,7 @@
 # Preserve original audit receipts and file hashes across operating systems.
 audit/** -text whitespace=cr-at-eol
+# Saved reports are records, not source, so GitHub leaves them out of the language bar.
+audit/** linguist-documentation
 
 # Keep generated terminal/HTML output and historical patch bytes hash-identical.
 audit/**/*.log -whitespace

@@ -9,6 +9,7 @@ Frontend-only builds (Vercel, GitHub Pages) must keep working without PHP.
 - Quality gate: `npm run typecheck`, `npm run lint`, `npm run test:run`
 - Full check: `npm run check` (adds the build). Bundle budget: `npm run check:bundle`.
 - PHP parity and contract suites: `npm run test:php` and the other `test:*-php` scripts.
+- Reusable package (`src/toolkit`, `packages/core`): `npm run test:toolkit`. Documentation links: `npm run check:docs`.
 - Release gate (`npm run release`) is run by a human, not by agents.
 
 ## Rules

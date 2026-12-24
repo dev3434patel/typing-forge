@@ -152,6 +152,58 @@ for (const language of ['en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'hi', 'ar', 'g
   });
 }
 
+for (const policy of ['correct', 'stop']) {
+  test(`Hindi letters built key by key are all correct with the ${policy} policy`, async ({ page }) => {
+    // A focus link from a saved result adds these letters to the lesson.
+    await page.goto(`/learn?${new URLSearchParams({ language: 'hi', source: 'earlier-result', keys: 'दिका' })}`);
+    await page.getByLabel('Correction policy').selectOption(policy);
+    const input = page.getByRole('textbox', { name: 'Type the practice text' });
+    const text = (await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent())!;
+    const at = [...text].findIndex(point => /\p{M}/u.test(point));
+    expect(at).toBeGreaterThan(0);
+    await input.focus();
+    for (const [index, point] of [...text].entries()) {
+      await page.keyboard.insertText(point);
+      if (index === at - 1) {
+        // Take the half-built letter back, then type it again.
+        await expect(input).toHaveValue(point);
+        await input.press('Backspace');
+        await expect(input).toHaveValue('');
+        await page.keyboard.insertText(point);
+        await expect(input).toHaveValue(point);
+      }
+    }
+    await expect(page.getByRole('region', { name: 'Session results' })).toBeVisible();
+    const evidence = await page.evaluate(() => JSON.parse(localStorage.getItem('typingforge:v3:guest:learning') || '{}'));
+    expect(evidence.sessions[0].attempts.every((attempt: { correct: boolean }) => attempt.correct)).toBe(true);
+  });
+}
+
+test('a vowel sign committed by an input method counts its letter once', async ({ page }) => {
+  await page.goto(`/learn?${new URLSearchParams({ language: 'hi', source: 'earlier-result', keys: 'दिका' })}`);
+  const input = page.getByRole('textbox', { name: 'Type the practice text' });
+  const text = (await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent())!;
+  await input.focus();
+  for (const point of [...text]) {
+    // Firefox can report the text only after compositionend, and that input carries the whole field.
+    await input.evaluate((element, data) => {
+      const field = element as HTMLTextAreaElement;
+      field.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, field.value + data);
+      const composed = field.value;
+      field.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data }));
+      if (!field.isConnected) return;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, composed);
+      field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertCompositionText', data }));
+    }, point);
+  }
+  await expect(page.getByRole('region', { name: 'Session results' })).toBeVisible();
+  const evidence = await page.evaluate(() => JSON.parse(localStorage.getItem('typingforge:v3:guest:learning') || '{}'));
+  const attempts: { correct: boolean; typed: string }[] = evidence.sessions[0].attempts;
+  expect(attempts.filter(attempt => !attempt.correct)).toEqual([]);
+  expect(attempts.map(attempt => attempt.typed).join('')).toBe(text);
+});
+
 for (const viewport of [
   { name: 'portrait', width: 390, height: 844, scrollBeforeFinish: false },
   { name: 'landscape', width: 844, height: 390, scrollBeforeFinish: false },

@@ -1,0 +1,35 @@
+{
+  "id": "ssc-2022",
+  "name": "SSC typing test / DEST evaluation",
+  "name_hi": "एसएससी टाइपिंग टेस्ट / डेस्ट मूल्यांकन",
+  "source": "Staff Selection Commission, Revised guidelines for evaluation of typing test/DEST scripts (English/Hindi)",
+  "source_url": "https://ssc.nic.in/Downloads/portal/english/evaluation-dest-tt.pdf",
+  "checked": "2026-12-22",
+  "checked_via": "SSC PDF could not be opened from SparowType's build machine; wording checked against toolninja.in/guides/ssc-typing-test-rules, which quotes it. Verify against the PDF before relying on it.",
+  "full_mistakes": ["omission", "substitution", "addition", "repetition", "incomplete"],
+  "half_mistakes": ["spacing", "punctuation", "transposition"],
+  "not_applicable": {
+    "capitalisation": "Devanagari has no capital letters.",
+    "paragraph_indentation": "SparowType passages are one paragraph; the typing box has no Tab key."
+  },
+  "max_one_full_mistake_per_word": true,
+  "score_trailing_partial_word": true,
+  "untyped_tail_counts": false,
+  "error_percent_base": "attempted-passage-words",
+  "examples": [
+    { "name": "Repeated word", "passage": "I shall be grateful", "typed": "I shall shall be grateful", "expect": [["repetition", 1]] },
+    { "name": "Spelling error is a wrong word", "passage": "the spelling test", "typed": "the speling test", "expect": [["substitution", 1]] },
+    { "name": "Letters swapped inside a word", "passage": "the spelling test", "typed": "the seplling test", "expect": [["substitution", 1]] },
+    { "name": "Missing space between two words", "passage": "I hope you are well", "typed": "Ihope you are well", "expect": [["spacing", 0.5]] },
+    { "name": "Extra space inside a word", "passage": "I have a book", "typed": "I h ave a book", "expect": [["spacing", 0.5]] },
+    { "name": "Words swapped", "passage": "I hope you are well", "typed": "hope I you are well", "expect": [["transposition", 0.5]] },
+    { "name": "Word left out", "passage": "I hope you are well", "typed": "I hope are well", "expect": [["omission", 1]] },
+    { "name": "Extra word", "passage": "I hope you are well", "typed": "I hope that you are well", "expect": [["addition", 1]] },
+    { "name": "Punctuation left out", "passage": "Yes, I hope so.", "typed": "Yes I hope so.", "expect": [["punctuation", 0.5]] },
+    { "name": "Half-typed last word", "passage": "I hope you are well", "typed": "I hope you are we", "expect": [["incomplete", 1]] },
+    { "name": "Hindi: wrong matra", "passage": "सरकार ने नई योजना शुरू की है।", "typed": "सरकार ने नयी योजना शुरू की है।", "expect": [["substitution", 1]] },
+    { "name": "Hindi: danda left out", "passage": "सरकार ने नई योजना शुरू की है।", "typed": "सरकार ने नई योजना शुरू की है", "expect": [["punctuation", 0.5]] },
+    { "name": "Hindi: words merged", "passage": "सरकार ने नई योजना शुरू की है।", "typed": "सरकार ने नईयोजना शुरू की है।", "expect": [["spacing", 0.5]] },
+    { "name": "Hindi: words swapped", "passage": "सरकार ने नई योजना शुरू की है।", "typed": "सरकार नई ने योजना शुरू की है।", "expect": [["transposition", 0.5]] }
+  ]
+}

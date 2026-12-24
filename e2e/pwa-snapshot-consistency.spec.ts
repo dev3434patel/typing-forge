@@ -41,7 +41,7 @@ export function subscribePwa(listener) {
   return () => { if (listeners.delete(listener)) { unsubscribeCount++; note("unsubscribe"); } };
 }
 export function publish() {
-  snapshot = Object.freeze({ ...snapshot, phase: "ready", installAvailable: true,
+  snapshot = Object.freeze({ ...snapshot, phase: "ready", installAvailable: true, updateAvailable: true,
     message: ${JSON.stringify(READY_MESSAGE)} });
   note("publish");
   for (const listener of [...listeners]) { notificationCount++; listener(); }
@@ -187,12 +187,14 @@ async function openScenario(page: Page, scenario: Scenario) {
 async function expectLatestBoth(page: Page) {
   const banner = page.getByRole("region", { name: "Actual PWA banner", exact: true });
   const offline = page.getByRole("region", { name: "Actual offline page", exact: true });
+  // The banner shows only offline and update notices; installing is offered on the offline page alone.
   await expect.poll(async () => ({
+    bannerUpdate: await banner.getByRole("button", { name: "Reload to update", exact: true }).isVisible(),
     bannerInstall: await banner.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineInstall: await offline.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineReady: (await offline.getByRole("status").textContent()) === READY_MESSAGE,
     offlineAvailable: await offline.getByText("Connection: online · Public download: available", { exact: true }).isVisible(),
-  })).toEqual({ bannerInstall: true, offlineInstall: true, offlineReady: true, offlineAvailable: true });
+  })).toEqual({ bannerUpdate: true, bannerInstall: false, offlineInstall: true, offlineReady: true, offlineAvailable: true });
 }
 function expectOwnedNetwork(observed: { errors: string[]; urls: string[] }) {
   expect(observed.errors).toEqual([]);

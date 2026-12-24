@@ -17,6 +17,10 @@ const seoRoutes = JSON.parse(
   await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
 ).routes;
 const publicRoutes = Object.keys(seoRoutes);
+// Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
+const landingContent = JSON.parse(
+  await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
+);
 async function filesWithin(directory, prefix = "") {
   const entries = await readdir(path.join(directory, prefix), {
     withFileTypes: true,
@@ -41,7 +45,7 @@ function setHeadValue(html, pattern, value) {
   return html.replace(pattern, (_match, start, end) => `${start}${text(value)}${end}`);
 }
 /** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
-function routeDocument(html, route, url, image) {
+function routeDocument(html, route, url, image, breadcrumbs = null) {
   const data = seoRoutes[route];
   if (!data) return html;
   const title = `${data.title} · SparowType`;
@@ -59,14 +63,35 @@ function routeDocument(html, route, url, image) {
         ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
         : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowType", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
   const graph = [main];
-  if (data.faq?.length)
-    graph.push({ "@type": "FAQPage", mainEntity: data.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
+  const landing = data.landing ? landingContent[data.landing]?.[data.lang ?? "en"] : null;
+  const faqItems = landing?.faq ?? data.faq ?? [];
+  if (data.lang) main.inLanguage = data.lang;
+  if (faqItems.length)
+    graph.push({ "@type": "FAQPage", mainEntity: faqItems.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
+  if (landing && breadcrumbs)
+    graph.push({ "@type": "BreadcrumbList", itemListElement: breadcrumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })) });
   const schema = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c");
   out = out.replace(/<script type="application\/ld\+json" data-sparowtype-schema="true">[\s\S]*?<\/script>/, "");
   out = out.replace("</head>", `<script type="application/ld+json" data-sparowtype-schema="true">${schema}</script></head>`);
-  const faq = (data.faq || []).map((item) => `<h3>${text(item.q)}</h3><p>${text(item.a)}</p>`).join("");
-  const noscript = `<noscript><section class="seo-fallback"><h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${faq}<p>SparowType needs JavaScript to run the typing test and games.</p></section></noscript>`;
+  const faq = faqItems.map((item) => `<h3>${text(item.q)}</h3><p>${text(item.a)}</p>`).join("");
+  const sections = (landing?.sections ?? [])
+    .map((section) => `<h2>${text(section.h2)}</h2>${(section.paragraphs ?? []).map((paragraph) => `<p>${text(paragraph)}</p>`).join("")}${section.bullets?.length ? `<ul>${section.bullets.map((bullet) => `<li>${text(bullet)}</li>`).join("")}</ul>` : ""}`)
+    .join("");
+  const crumbs = landing && breadcrumbs ? `<nav aria-label="Breadcrumb">${breadcrumbs.map((crumb) => `<a href="${text(crumb.url)}">${text(crumb.name)}</a>`).join(" / ")}</nav>` : "";
+  const related = landing
+    ? `<nav>${Object.keys(landingContent)
+        .filter((key) => key !== data.landing)
+        .map((key) => {
+          const target = data.lang === "hi" ? `/hi${key}` : key;
+          return `<a href="${text(target)}" hreflang="${data.lang ?? "en"}">${text(landingContent[key][data.lang ?? "en"].breadcrumb)}</a>`;
+        })
+        .join(" ")}</nav>`
+    : "";
+  const note = data.lang === "hi" ? "टाइपिंग टेस्ट चलाने के लिए SparowType को JavaScript चाहिए।" : "SparowType needs JavaScript to run the typing test and games.";
+  const faqTitle = faqItems.length && landing ? `<h2>${data.lang === "hi" ? "प्रश्न" : "Questions"}</h2>` : "";
+  const noscript = `<noscript><section class="seo-fallback">${crumbs}<h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${sections}${faqTitle}${faq}${related}<p>${note}</p></section></noscript>`;
   out = out.replace(/<noscript><section class="seo-fallback">[\s\S]*?<\/noscript>/, "");
+  if (data.lang) out = out.replace(/<html\b([^>]*?)\slang="[^"]*"/, `<html$1 lang="${data.lang}"`);
   return out.replace("</body>", `${noscript}</body>`);
 }
 // Recovery must remain readable before JavaScript or the lazy app stylesheet
@@ -245,26 +270,32 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
       throw new Error(
         "SPAROWTYPE_SITE_URL must be a public HTTP(S) origin without credentials.",
       );
-    const entries = publicRoutes
-      .map(
-        (route) =>
-          `<url><loc>${text(new URL(publicPath(route), origin.origin).href)}</loc></url>`,
-      )
-      .join("");
-    await writeFile(
-      path.join(output, "sitemap.xml"),
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`,
-    );
+    const absolute = (route) => text(new URL(publicPath(route), origin.origin).href);
+    const entry = (route) => {
+      const alternates = seoRoutes[route].alternates;
+      const links = alternates
+        ? [["en", alternates.en], ["hi", alternates.hi], ["x-default", alternates.en]]
+            .map(([lang, target]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${absolute(target)}"/>`)
+            .join("")
+        : "";
+      return `<url><loc>${absolute(route)}</loc>${links}</url>`;
+    };
+    const urlset = (routes) =>
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${routes.map(entry).join("")}</urlset>`;
+    await writeFile(path.join(output, "sitemap.xml"), urlset(publicRoutes));
+    // Per-language sitemap for the Hindi-language pages.
+    await writeFile(path.join(output, "sitemap-hi.xml"), urlset(publicRoutes.filter((route) => seoRoutes[route].lang === "hi")));
     await writeFile(
       path.join(output, "robots.txt"),
       cleanRobots +
-        `\nSitemap: ${new URL(appPath("/sitemap.xml"), origin.origin).href}\n`,
+        `\nSitemap: ${new URL(appPath("/sitemap.xml"), origin.origin).href}\nSitemap: ${new URL(appPath("/sitemap-hi.xml"), origin.origin).href}\n`,
     );
     sitemap = true;
   } else {
-    await unlink(path.join(output, "sitemap.xml")).catch((error) => {
-      if (error.code !== "ENOENT") throw error;
-    });
+    for (const file of ["sitemap.xml", "sitemap-hi.xml"])
+      await unlink(path.join(output, file)).catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+      });
     await writeFile(path.join(output, "robots.txt"), cleanRobots + "\n");
   }
   {
@@ -291,7 +322,22 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
         const canonical = siteUrl
           ? new URL(publicPath(seoRoutes[route].canonicalPath || route), siteUrl.origin).href
           : null;
-        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image);
+        const data = seoRoutes[route];
+        const absolute = (target) => (siteUrl ? new URL(publicPath(target), siteUrl.origin).href : publicPath(target));
+        const breadcrumbs = data.landing
+          ? [
+              { name: data.lang === "hi" ? "SparowType" : "Home", url: absolute(data.lang === "hi" ? "/hi/hindi-typing-test" : "/") },
+              { name: data.breadcrumb || data.h1, url: absolute(route) },
+            ]
+          : null;
+        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image, breadcrumbs);
+        if (data.alternates && siteUrl)
+          routeHtml = routeHtml.replace(
+            "</head>",
+            `${[["en", data.alternates.en], ["hi", data.alternates.hi], ["x-default", data.alternates.en]]
+              .map(([lang, target]) => `<link rel="alternate" hreflang="${lang}" href="${text(absolute(target))}">`)
+              .join("")}</head>`,
+          );
         if (canonical)
           routeHtml = routeHtml.replace(
             "</head>",

@@ -1,0 +1,18 @@
+{
+  "id": "strict-full",
+  "name": "Strict: every error is a full mistake",
+  "name_hi": "कठोर: हर त्रुटि पूर्ण गलती",
+  "source": "For notices that do not recognise half mistakes (check your exam's notification).",
+  "source_url": "",
+  "checked": "2026-12-22",
+  "full_mistakes": ["omission", "substitution", "addition", "repetition", "incomplete", "spacing", "punctuation", "transposition"],
+  "half_mistakes": [],
+  "not_applicable": { "capitalisation": "Devanagari has no capital letters." },
+  "max_one_full_mistake_per_word": true,
+  "score_trailing_partial_word": true,
+  "untyped_tail_counts": false,
+  "error_percent_base": "attempted-passage-words",
+  "examples": [
+    { "name": "Missing space counts in full", "passage": "सरकार ने नई योजना", "typed": "सरकार ने नईयोजना", "expect": [["spacing", 1]] }
+  ]
+}

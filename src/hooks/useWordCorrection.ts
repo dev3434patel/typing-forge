@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type KeyboardEvent, type MutableRefObject, type RefObject } from "react";
 import { graphemes, utf16ToGraphemeOffset, type SessionController, type SessionSnapshot } from "@/lib/typing-core";
 
 export const WORD_CORRECTION_NOTICE = "Previous words are locked. You can correct only the current word.";
@@ -15,6 +15,10 @@ interface Options {
   /** Lessons collect one native insertion at a time in an otherwise empty input. */
   draft?: boolean;
   deletionDisabledNotice?: string;
+  /** A half-built last letter that is shown but not scored yet, such as क on the way to कि. */
+  pending?: MutableRefObject<string>;
+  /** Shows the input again after the pending letter was taken back. */
+  onPendingDiscarded?: () => void;
   onSnapshot: (snapshot: SessionSnapshot) => void;
   onNotice: (notice: string) => void;
 }
@@ -52,6 +56,12 @@ export function useWordCorrection(options: Options) {
     const current = callbacks.current;
     const input = inputRef.current;
     if (!input) return;
+    const atEnd = input.selectionStart === input.selectionEnd && input.selectionEnd === input.value.length;
+    if (current.pending?.current && atEnd && !inputType.endsWith("Forward")) {
+      current.pending.current = "";
+      current.onPendingDiscarded?.();
+      if (!wholeWord) return;
+    }
     if (current.deletionDisabledNotice) {
       current.onNotice(current.deletionDisabledNotice);
       return;
@@ -88,7 +98,7 @@ export function useWordCorrection(options: Options) {
     const current = callbacks.current;
     const input = inputRef.current;
     if (text !== " " || controller.configuration.correctionPolicy !== "correct-words-locked" ||
-      current.composing.current || !input || controller.editableStart !== graphemes(controller.currentText).length ||
+      current.composing.current || !input || current.pending?.current && !canonicalEndInsertion || controller.editableStart !== graphemes(controller.currentText).length ||
       !canonicalEndInsertion && !current.draft && (input.selectionStart !== input.selectionEnd || input.selectionEnd !== controller.currentText.length)) return false;
     const snapshot = controller.snapshot();
     // Custom passages may intentionally contain consecutive spaces.
