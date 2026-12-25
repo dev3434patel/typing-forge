@@ -83,7 +83,7 @@ export function measure(rows: readonly Row[], m: Metric): number | null {
   return m.how === 'max' ? best : weight > 0 ? sum / weight : null
 }
 
-export function series(rows: readonly Row[], bars: readonly Bar[], m: Metric): (number | null)[] {
+function sort(rows: readonly Row[], bars: readonly Bar[]): Row[][] {
   const hours = bars.some((b) => b.hour !== undefined)
   const place = new Map<string, number>()
   bars.forEach((b, i) => { if (hours) place.set(b.key, i); else for (let d = b.from; d <= b.to; d = addDays(d, 1)) place.set(d, i) })
@@ -92,16 +92,28 @@ export function series(rows: readonly Row[], bars: readonly Bar[], m: Metric): (
     const i = place.get(hours ? `${r.day}T${String(r.hour ?? -1).padStart(2, '0')}` : r.day)
     if (i !== undefined) own[i]?.push(r)
   }
-  return own.map((list) => measure(list, m))
+  return own
+}
+export const series = (rows: readonly Row[], bars: readonly Bar[], m: Metric): (number | null)[] => sort(rows, bars).map((list) => measure(list, m))
+/** Which bars have something recorded for these metrics. A recorded zero counts. */
+export const filled = (rows: readonly Row[], bars: readonly Bar[], metrics: readonly Metric[]): boolean[] => sort(rows, bars).map((list) => list.some((r) => metrics.some((m) => m.how === 'days' || typeof r.v[m.of ?? m.id] === 'number')))
+
+/** Where the bars of a chart stand, in percent from the bottom. Values under zero hang below the zero line. */
+export function heights(values: readonly (number | null)[]): { zero: number; bars: { from: number; size: number }[] } {
+  const top = Math.max(0, ...values.map((v) => v ?? 0))
+  const low = Math.min(0, ...values.map((v) => v ?? 0))
+  const part = (n: number) => (top > low ? (n / (top - low)) * 100 : 0)
+  return { zero: part(-low), bars: values.map((v) => ({ from: part(Math.min(0, v ?? 0) - low), size: part(Math.abs(v ?? 0)) })) }
 }
 
 /**
  * The stretch to compare with. A period that is still running is set against as many days of the one before,
- * so the 5th of a month is not measured against a whole month.
+ * so the 5th of a month is not measured against a whole month. With `ahead`, entries dated after today are in the numbers
+ * already, so the whole period before stands against them.
  */
-export function rival(period: Period, span: Span, today: string, yearStart = 1): Span & { part: boolean } {
+export function rival(period: Period, span: Span, today: string, yearStart = 1, ahead = false): Span & { part: boolean } {
   const old = before(period, span, yearStart)
-  const running = today >= span.from && today < span.to
+  const running = !ahead && today >= span.from && today < span.to
   if (!running) return { ...old, part: false }
   const to = addDays(old.from, length({ from: span.from, to: today }) - 1)
   return { from: old.from, to: to < old.to ? to : old.to, part: true }

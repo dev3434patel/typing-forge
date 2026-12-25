@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barsOf, cleanBoard, csv, isDay, measure, move, rival, series, spanOf, before, after, within, type Board, type Metric, type Row } from './periods'
+import { barsOf, cleanBoard, csv, filled, heights, isDay, measure, move, rival, series, spanOf, before, after, within, type Board, type Metric, type Row } from './periods'
 
 const show = String
 const time: Metric = { id: 'time', label: 'Time', how: 'sum', show }
@@ -70,5 +70,22 @@ describe('dashboard', () => {
   })
   it('writes numbers as numbers and never a formula', () => {
     expect(csv([['=1+1', 1.005, null], ['a "b"', 2, 0]])).toBe('\uFEFF"\'=1+1",1,\r\n"a ""b""",2,0')
+  })
+})
+
+describe('zero, less than zero and days to come', () => {
+  it('keeps a recorded zero apart from nothing', () => {
+    const bars = barsOf('week', { from: '2026-12-21', to: '2026-12-27' })
+    expect(filled([{ day: '2026-12-22', v: { time: 0 } }, { day: '2026-12-23', v: { other: 5 } }], bars, [time])).toEqual([false, true, false, false, false, false, false])
+  })
+  it('hangs values under zero below the line', () => {
+    expect(heights([30, -10, null])).toEqual({ zero: 25, bars: [{ from: 25, size: 75 }, { from: 0, size: 25 }, { from: 25, size: 0 }] })
+    expect(heights([-5, 0]).bars[0]).toEqual({ from: 0, size: 100 })
+    expect(heights([0, null])).toEqual({ zero: 0, bars: [{ from: 0, size: 0 }, { from: 0, size: 0 }] })
+  })
+  it('compares whole periods once later days are filled in', () => {
+    const month = spanOf('month', '2026-12-05')
+    expect(rival('month', month, '2026-12-05')).toEqual({ from: '2026-11-01', to: '2026-11-05', part: true })
+    expect(rival('month', month, '2026-12-05', 1, true)).toEqual({ from: '2026-11-01', to: '2026-11-30', part: false })
   })
 })

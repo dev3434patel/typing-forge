@@ -20,8 +20,8 @@
 .rp-numbers dt { color: var(--s); } .rp-numbers b { display: block; font-size: 26px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .rp-numbers span { font-size: 13px; color: var(--s); }
 .rp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 32px; } .rp-charts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .rp-chart { min-width: 0; } .rp-chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; min-height: 24px; } .rp-chart figcaption span { color: var(--s); font-variant-numeric: tabular-nums; }
-.rp-plot { display: flex; height: 148px; margin-top: 10px; border-bottom: 1px solid var(--l); touch-action: pan-y; }
-.rp-plot span { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; } .rp-plot i { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--a); } .rp-plot[data-many] i { border-radius: 2px 2px 0 0; }
+.rp-plot { position: relative; display: flex; height: 148px; margin-top: 10px; border-bottom: 1px solid var(--l); touch-action: pan-y; }
+.rp-plot span { position: relative; flex: 1 1 0; min-width: 0; } .rp-plot > b { position: absolute; inset-inline: 0; border-top: 1px solid var(--l); } .rp-plot i { position: absolute; left: 50%; width: calc(100% - 2px); max-width: 28px; transform: translateX(-50%); border-radius: 4px 4px 0 0; background: var(--a); } .rp-plot[data-many] i { border-radius: 2px 2px 0 0; } .rp-plot i[data-below] { border-radius: 0 0 2px 2px; }
 .rp-plot:has([data-on]) span:not([data-on]) i { opacity: .45; } .rp-plot span[data-on] { background: color-mix(in srgb, var(--l) 45%, transparent); }
 .rp-ticks { display: flex; height: 22px; } .rp-ticks span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } .rp-ticks small { padding-top: 4px; font-size: 12px; line-height: 1.4; color: var(--s); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rp-ticks[data-many] span:first-child { justify-content: flex-start; }
@@ -34,6 +34,6 @@
   .rp-tabs, .rp-step { width: 100%; } .rp-tabs button { flex: 1; padding: 0 4px; } .rp-step { justify-content: space-between; } .rp-step button:not(.rp-link), .rp-edit td button, .rp-edit label { width: 44px; height: 44px; } .rp-edit td button { width: 38px; } .rp-edit { padding: 12px; } .rp-edit td { width: 62px; padding-right: 4px; } .rp-edit td:last-child { width: 80px; }
   .rp-numbers { grid-template-columns: 1fr 1fr; gap: 16px; } .rp-numbers b { font-size: 22px; }
 }
-@media print { [data-rp-away] { display: none !important; } .rp { border: 0; padding: 0; } .rp :is(.rp-acts, .rp-tabs, .rp-edit, .rp-step button, .rp-table summary) { display: none; } .rp-table > div { max-height: none; overflow: visible; } .rp-plot i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .rp-chart, .rp tr { break-inside: avoid; } }
+@media print { [data-rp-way][data-rp-way] { display: block !important; margin: 0; padding: 0; } [data-rp-away] { display: none !important; } .rp { border: 0; padding: 0; } .rp :is(.rp-acts, .rp-tabs, .rp-edit, .rp-step button, .rp-table summary) { display: none; } .rp-table > div { max-height: none; overflow: visible; } .rp-plot i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .rp-chart, .rp tr { break-inside: avoid; } }
 /* SparowTyping's own colour names. */
 .rp { --rp-accent: hsl(var(--primary)); --rp-ink: hsl(var(--foreground)); --rp-soft: hsl(var(--muted-foreground)); --rp-line: hsl(var(--ui-border)); --rp-surface: hsl(var(--card)); margin-bottom: 1.5rem; }

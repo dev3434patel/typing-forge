@@ -1,6 +1,6 @@
 import './report.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { after, barsOf, before, cleanBoard, csv, length, measure, move, PERIODS, rival, series, spanOf, within, type Bar, type Board, type Metric, type Period, type Row, type Span } from './periods'
+import { after, barsOf, before, cleanBoard, csv, filled, heights, length, measure, move, PERIODS, rival, series, spanOf, within, type Bar, type Board, type Metric, type Period, type Row, type Span } from './periods'
 import { REPORT_WORDS, type ReportLang } from './words'
 
 interface Props {
@@ -61,8 +61,9 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
   const say = useMemo(() => speaker(lang), [lang])
   const view = useMemo(() => {
     if (!span) return null
-    const old = rival(period, span, today, yearStart)
-    return { rows: within(rows, span), bars: barsOf(period, span), old, oldRows: within(rows, old) }
+    const own = within(rows, span)
+    const old = rival(period, span, today, yearStart, own.some((r) => r.day > today))
+    return { rows: own, bars: barsOf(period, span), old, oldRows: within(rows, old) }
   }, [span, rows, period, today, yearStart])
 
   const H = `h${heading}` as 'h2' | 'h3'
@@ -82,8 +83,8 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
   const name = say.span(period, span)
   const go = (s: Span) => setDay(today >= s.from && today <= s.to ? '' : s.from)
 
+  const all = byOrder.filter((m) => (board.numbers.includes(m.id) || board.charts.includes(m.id)) && fits(m))
   const save = () => {
-    const all = byOrder.filter((m) => (board.numbers.includes(m.id) || board.charts.includes(m.id)) && fits(m))
     const plain = (m: Metric, n: number | null) => (n === null ? null : m.plain ? m.plain(n) : n)
     const bars = period === 'day' && !hours ? [] : view.bars
     const cols = all.map((m) => (m.monthly && period !== 'year' ? bars.map(() => null) : series(view.rows, bars, m)))
@@ -103,7 +104,7 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
         <H>{title ?? w.title}</H>
         <div className="rp-acts">
           <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? w.done : w.edit}</button>
-          <button type="button" disabled={!view.rows.length || !shown.length} onClick={save}>{w.csv}</button>
+          <button type="button" disabled={!view.rows.length || !all.length} onClick={save}>{w.csv}</button>
           <button type="button" onClick={() => { if (box.current) printOnly(box.current) }}>{w.print}</button>
         </div>
       </div>
@@ -162,10 +163,11 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
   )
 }
 
-/** Only stretches with something in them, so a year of one busy month is not twelve empty lines. */
+/** Only stretches with something recorded in them, so a year of one busy month is not twelve empty lines. */
 function Lines({ bars, rows, metrics, say }: { bars: Bar[]; rows: Row[]; metrics: Metric[]; say: (b: Bar) => string }) {
   const cols = metrics.map((m) => series(rows, bars, m))
-  return bars.map((b, i) => (cols.some((c) => c[i]) ? <tr key={b.key}><th scope="row">{say(b)}</th>{metrics.map((m, c) => { const n = cols[c]?.[i] ?? null; return <td key={m.id}>{n === null ? '–' : m.show(n)}</td> })}</tr> : null))
+  const full = filled(rows, bars, metrics)
+  return bars.map((b, i) => (full[i] ? <tr key={b.key}><th scope="row">{say(b)}</th>{metrics.map((m, c) => { const n = cols[c]?.[i] ?? null; return <td key={m.id}>{n === null ? '–' : m.show(n)}</td> })}</tr> : null))
 }
 
 type Say = ReturnType<typeof speaker>
@@ -183,8 +185,9 @@ function speaker(lang: ReportLang) {
 /** One measure, one colour, from zero. The value under the finger, the mouse or the arrow keys stands beside the title. */
 function Chart({ metric: m, bars, values, period, say, title: Title, today }: { metric: Metric; bars: Bar[]; values: (number | null)[]; period: Period; say: Say; title: 'h3' | 'h4'; today: string }) {
   const [on, setOn] = useState<number | null>(null)
-  const top = Math.max(0, ...values.map((v) => v ?? 0))
-  const best = values.findIndex((v) => v !== null && v === top && top > 0)
+  const { zero, bars: places } = heights(values)
+  const top = Math.max(...values.map((v) => v ?? 0))
+  const best = values.findIndex((v) => v !== null && v !== 0 && v === (top > 0 ? top : Math.min(...values.map((x) => x ?? 0))))
   const i = on ?? best
   const bar = bars[i]
   const text = bar ? `${say.bar(bar, period)}: ${values[i] === null || values[i] === undefined ? '–' : m.show(values[i])}` : ''
@@ -195,7 +198,8 @@ function Chart({ metric: m, bars, values, period, say, title: Title, today }: { 
       <div className="rp-plot" data-many={bars.length > 12 || undefined} tabIndex={0} role="slider" aria-label={m.label} aria-valuemin={0} aria-valuemax={last} aria-valuenow={Math.max(0, i)} aria-valuetext={text}
         onPointerLeave={() => setOn(null)} onBlur={() => setOn(null)}
         onKeyDown={(e) => { const to = ({ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: last } as Record<string, number>)[e.key]; if (to === undefined) return; e.preventDefault(); setOn(Math.max(0, Math.min(last, to))) }}>
-        {bars.map((b, n) => { const v = values[n] ?? 0; return <span key={b.key} data-on={n === on || undefined} data-ahead={b.from > today || undefined} onPointerEnter={() => setOn(n)} onPointerDown={() => setOn(n)}><i style={{ height: v > 0 && top > 0 ? `max(3px, ${(v / top) * 100}%)` : 0 }} /></span> })}
+        {zero > 0 && <b style={{ bottom: `${zero}%` }} />}
+        {bars.map((b, n) => { const v = values[n] ?? 0; const p = places[n]; return <span key={b.key} data-on={n === on || undefined} data-ahead={b.from > today || undefined} onPointerEnter={() => setOn(n)} onPointerDown={() => setOn(n)}>{v !== 0 && p && <i data-below={v < 0 || undefined} style={v < 0 ? { top: `${100 - zero}%`, height: `max(3px, ${p.size}%)` } : { bottom: `${zero}%`, height: `max(3px, ${p.size}%)` }} />}</span> })}
       </div>
       <div className="rp-ticks" data-many={bars.length > 12 || undefined} aria-hidden="true">{bars.map((b, n) => <span key={b.key}><small>{say.tick(b, n, period)}</small></span>)}</div>
     </figure>
@@ -208,10 +212,15 @@ const Arrow = ({ turn }: { turn: number }) => <svg viewBox="0 0 16 16" width="16
 function printOnly(el: HTMLElement) {
   const hidden: Element[] = []
   for (let at: Element | null = el; at?.parentElement && at !== document.body; at = at.parentElement) for (const x of at.parentElement.children) if (x !== at && !x.hasAttribute('data-rp-away')) { x.setAttribute('data-rp-away', ''); hidden.push(x) }
+  // A product may keep the part around the report off paper, and may print its own sheets without a margin.
+  const way: Element[] = []
+  for (let at = el.parentElement; at && at !== document.body; at = at.parentElement) { at.setAttribute('data-rp-way', ''); way.push(at) }
+  const page = document.body.appendChild(document.createElement('style'))
+  page.textContent = '@media print { @page { size: A4; margin: 12mm } }'
   const table = el.querySelector('details')
   const was = table?.open
   if (table) table.open = true
-  const back = () => { hidden.forEach((x) => x.removeAttribute('data-rp-away')); if (table) table.open = Boolean(was); window.removeEventListener('afterprint', back) }
+  const back = () => { hidden.forEach((x) => x.removeAttribute('data-rp-away')); way.forEach((x) => x.removeAttribute('data-rp-way')); page.remove(); if (table) table.open = Boolean(was); window.removeEventListener('afterprint', back) }
   window.addEventListener('afterprint', back)
   window.print()
 }
