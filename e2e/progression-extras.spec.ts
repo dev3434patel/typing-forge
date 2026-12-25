@@ -32,7 +32,7 @@ test('earned theme and frame apply, persist on the real profile and return to de
   await expect(page.getByRole('region', { name: 'Your practice identity', exact: true })).toContainText('Orbit profile frame');
   await page.goto('/progression');
   await page.getByRole('button', { name: 'Use default appearance', exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sparow-dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sparow-light');
   await page.goto('/profile');
   await expect(page.getByRole('region', { name: 'Your practice identity', exact: true })).toContainText('A clear space for your next practice.');
 });

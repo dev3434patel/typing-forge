@@ -211,7 +211,8 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
   const allOutputFiles = await filesWithin(output);
   const rootPublicFiles = allOutputFiles.filter(
     (file) =>
-      !file.includes("/") && /\.(?:svg|png|ico|webmanifest)$/.test(file),
+      !file.includes("/") &&
+      (file === "theme.js" || /\.(?:svg|png|ico|webmanifest)$/.test(file)),
   );
   const publicFontFiles = allOutputFiles.filter((file) =>
     /^fonts\/[^/]+\.(?:css|woff2?)$/.test(file),
