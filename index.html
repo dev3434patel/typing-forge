@@ -10,17 +10,26 @@
       type="font/woff2"
       crossorigin
     />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <style>
       html,
       body {
         margin: 0;
-        background: #0b0c0e;
+        background: #f6f7fa;
       }
       .first-paint {
         position: fixed;
         inset: 0;
         min-height: 100svh;
+        background: #f6f7fa;
+      }
+      /* theme.js sets these: a saved dark theme, or a page that opens with the dark film. */
+      html[data-start="dark"],
+      html[data-start="dark"] body,
+      html[data-start="dark"] .first-paint,
+      html[data-start="dark"] .workspace-loading,
+      html[data-film] .first-paint {
         background: #0b0c0e;
       }
       .first-paint-caret {
@@ -30,7 +39,7 @@
         display: block;
         width: 2px;
         height: 56px;
-        background: #38bdf8;
+        background: #2baae2;
         transform: translate(-50%, -50%);
         animation: first-paint-blink 1s steps(1) infinite;
       }
@@ -39,24 +48,29 @@
         top: 64%;
         left: 50%;
         display: inline-flex;
+        align-items: center;
         transform: translateX(-50%);
         color: #77778f;
         font:
-          700 clamp(48px, 9vw, 128px)/1.1 "Chakra Petch",
+          700 clamp(min(48px, 10.6vw), 9vw, 128px)/1.1 "Chakra Petch",
           "Chakra Petch Fallback",
           "Inter Variable",
           sans-serif;
-        letter-spacing: -0.04em;
+        letter-spacing: -0.01em;
         white-space: nowrap;
-        text-shadow:
-          0 1px 0 #ffffff08,
-          0 -1px 0 #000;
         -webkit-font-smoothing: antialiased;
+      }
+      .first-paint-title svg {
+        flex: none;
+        width: 1.106em;
+        height: 1.3em;
+        margin-right: 0.3em;
+        fill: currentColor;
       }
       .first-paint-label {
         position: absolute;
         inset: auto 24px 32px;
-        color: #a39b8e;
+        color: #595c66;
         font:
           400 12px "Chakra Petch",
           sans-serif;
@@ -69,11 +83,24 @@
         padding: 24px;
         display: grid;
         place-items: center;
-        background: #0b0c0e;
-        color: #f2ede4;
+        background: #f6f7fa;
+        color: #17181c;
         font:
           400 14px "Chakra Petch",
           sans-serif;
+      }
+      html[data-start="dark"] .workspace-loading {
+        color: #f2ede4;
+      }
+      html[data-start="dark"] .first-paint-label,
+      html[data-film] .first-paint-label {
+        color: #a39b8e;
+      }
+      html[data-start="dark"] .first-paint-title,
+      html[data-film] .first-paint-title {
+        text-shadow:
+          0 1px 0 #ffffff08,
+          0 -1px 0 #000;
       }
       @keyframes first-paint-blink {
         0%,
@@ -93,7 +120,7 @@
       @media (max-height: 500px) {
         .first-paint-title {
           top: 56%;
-          font-size: 48px;
+          font-size: min(48px, 10.6vw);
         }
       }
     </style>
@@ -135,7 +162,7 @@
       content="Free typing speed test with honest WPM and accuracy, adaptive lessons for your weakest keys, and typing games that make you want to beat your score."
     />
 
-    <meta name="theme-color" content="#0B0C0E" />
+    <meta name="theme-color" content="#F6F7FA" />
     <link rel="icon" type="image/svg+xml" href="/sparowtyping.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -146,7 +173,8 @@
       <main class="first-paint" aria-label="SparowTyping introduction">
         <span class="first-paint-caret" aria-hidden="true"></span
         ><span class="first-paint-title" aria-hidden="true"
-          ><span>Sparow</span><span>Typing</span></span
+          ><svg viewBox="8 1 80 94"><path d="M8.3 5.24 66.25 44.55 12.09 44.58 19.57 32.8ZM44.22 25.14 51.53 21.49 35.63 1.56 32.24 16.21ZM48.32 27.19 71.3 17.2 87.7 38.16 77.28 36.24 70.81 43.24ZM9.8 94.44 31.73 57.37 32.19 49.23 65.39 49.23 49.7 67.46 32.31 67.28Z" /></svg
+          ><span>Sparow</span><span>Type</span></span
         ><span class="first-paint-label" role="status" aria-live="polite">Loading SparowTyping</span>
       </main>
     </div>

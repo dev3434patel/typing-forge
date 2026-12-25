@@ -18,7 +18,7 @@ const seoRoutes = JSON.parse(
 ).routes;
 const publicRoutes = Object.keys(seoRoutes);
 // Main pages linked from every static page, so crawlers reach them without scripts.
-const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms"];
+const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
 // Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
 const landingContent = JSON.parse(
   await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
@@ -108,7 +108,10 @@ const recoveryStyles = `
 body { margin: 0; min-width: 0; background: #0b0c0e; color: #f2ede4; }
 .recovery-shell { width: 100%; max-width: 52rem; margin: 0 auto; padding: clamp(48px, 10vh, 112px) clamp(20px, 5vw, 56px); }
 .recovery-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 48px; font: 700 18px/1.4 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.04em; }
-.recovery-accent { color: #38bdf8; }
+.recovery-logo { display: inline-flex; align-items: center; color: #ffffff; letter-spacing: -0.01em; }
+.recovery-logo svg { flex: none; width: 1.106em; height: 1.3em; margin-right: 0.3em; fill: currentColor; }
+.recovery-logo .recovery-wings { fill: #2baae2; }
+.recovery-accent { color: #2baae2; }
 .recovery-badge { padding: 4px 8px; border: 1px solid #44445c; border-radius: 6px; color: #b2b2c7; font: 500 11px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: 0.04em; }
 .recovery-title { margin: 0; font: 650 clamp(32px, 6vw, 48px)/1.2 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; text-wrap: balance; }
 .recovery-copy { max-width: 60ch; margin: 24px 0 0; color: #b2b2c7; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
@@ -200,7 +203,7 @@ export async function buildOffline(
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0c0e"><title>Connection unavailable · SparowTyping</title>
 ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style></head>
 <body><main id="main-content" class="recovery-shell">
-<p class="recovery-brand"><span>Sparow<span class="recovery-accent">Typing</span></span><span class="recovery-badge">Offline</span></p>
+<p class="recovery-brand"><span class="recovery-logo"><svg viewBox="8 1 80 94" aria-hidden="true"><path class="recovery-wings" d="M8.3 5.24 66.25 44.55 12.09 44.58 19.57 32.8ZM44.22 25.14 51.53 21.49 35.63 1.56 32.24 16.21Z"/><path d="M48.32 27.19 71.3 17.2 87.7 38.16 77.28 36.24 70.81 43.24ZM9.8 94.44 31.73 57.37 32.19 49.23 65.39 49.23 49.7 67.46 32.31 67.28Z"/></svg>Sparow<span class="recovery-accent">Typing</span></span><span class="recovery-badge">Offline</span></p>
 <h1 class="recovery-title">This page needs a connection.</h1>
 <p class="recovery-copy">Your browser can reopen the public practice workspace from its completed app download. Account requests, live rankings and human races need a connection. Your local typing history is not removed.</p>
 <nav aria-label="Offline recovery" class="recovery-actions"><a class="recovery-link recovery-link-primary" href="${base}">Open guest practice</a><a class="recovery-link" href="${appPath("/learn")}">Open adaptive lessons</a><a class="recovery-link" href="${appPath("/offline")}">Offline information</a></nav>
@@ -211,7 +214,8 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
   const allOutputFiles = await filesWithin(output);
   const rootPublicFiles = allOutputFiles.filter(
     (file) =>
-      !file.includes("/") && /\.(?:svg|png|ico|webmanifest)$/.test(file),
+      !file.includes("/") &&
+      (file === "theme.js" || /\.(?:svg|png|ico|webmanifest)$/.test(file)),
   );
   const publicFontFiles = allOutputFiles.filter((file) =>
     /^fonts\/[^/]+\.(?:css|woff2?)$/.test(file),
@@ -313,7 +317,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     const routes = [
       ...publicRoutes,
       ...(deployment.frontendOnly
-        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify"]
+        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify", "/feedback"]
         : []),
     ];
     for (const route of routes.filter((route) => route !== "/")) {

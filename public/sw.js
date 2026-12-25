@@ -18,6 +18,8 @@ const PUBLIC_ROUTES = new Set([
   "/about",
   "/privacy",
   "/terms",
+  "/contact",
+  "/feedback",
   "/offline",
   "/race",
   "/leaderboard",

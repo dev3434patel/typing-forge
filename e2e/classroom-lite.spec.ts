@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { readFile } from 'node:fs/promises';
 import { phpApiBase } from './php-api-fixture';
+import { axeSource } from './axe';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -29,7 +30,7 @@ test('device-only aliases and reports stay explicitly manual and omit invitation
 test('classroom ready view has a full accessible label/role surface', async ({ page }) => {
   await page.goto('/classroom');
   await expect(page.getByRole('heading', { name: 'Classroom lite', exact: true })).toBeVisible();
-  await page.evaluate(axe.source);
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => (window as typeof window & { axe: typeof axe }).axe.run(document).then(result => result.violations));
   expect(violations).toEqual([]);
 });

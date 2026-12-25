@@ -33,6 +33,8 @@ export const Footer = forwardRef<
         <Link to="/games" className="inline-flex min-h-11 items-center hover:text-foreground">Typing games</Link>
         <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
         <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
+        <Link to="/contact" className="inline-flex min-h-11 items-center hover:text-foreground">Contact</Link>
+        <Link to="/feedback" className="inline-flex min-h-11 items-center hover:text-foreground">Problems and ideas</Link>
         {PrivacyChoicesLink && (
           <Suspense fallback={null}>
             <PrivacyChoicesLink className="inline-flex min-h-11 items-center hover:text-foreground" />

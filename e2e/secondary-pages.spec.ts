@@ -14,6 +14,8 @@ test("public information pages have real recovery navigation and distinct metada
   for (const [path, heading] of [
     ["/privacy", "Privacy & your data"],
     ["/terms", "Use & service information"],
+    ["/contact", "Contact"],
+    ["/feedback", "Problems and ideas"],
     ["/touch-typing", "Learn touch typing, one calm step at a time."],
     ["/offline", "Your offline workspace"],
   ]) {
@@ -31,7 +33,7 @@ test("public information pages have real recovery navigation and distinct metada
     expect(description?.length).toBeGreaterThan(30);
     descriptions.add(description!);
   }
-  expect(descriptions.size).toBe(4);
+  expect(descriptions.size).toBe(6);
 });
 test("intent aliases retain real workspaces and canonicalize without exposing private routes", async ({
   page,

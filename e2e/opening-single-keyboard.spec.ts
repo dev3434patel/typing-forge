@@ -143,14 +143,14 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
       "visible",
     );
     await expect(opening.locator(".awakening-caption")).toContainText(
-      "Twelve keystrokes. One new beginning.",
+      "Ten keystrokes. One new beginning.",
     );
     await page.screenshot({
       path: info.outputPath("real-keyboard-types-S.png"),
     });
     await page.clock.runFor(900);
     await expect(opening.locator(".awakening-title-typed")).toHaveText(
-      "SparowTyping",
+      "SparowType",
     );
     await expect(opening).toHaveAttribute("data-closing", "false");
     await expect(fallback).toHaveCSS("visibility", "hidden");
@@ -311,7 +311,7 @@ test("the normal-clock production worker shows the creative 3D keyboard through 
       const text = opening.querySelector(".awakening-title-typed")?.textContent;
       if (text && text !== receipt.words.at(-1)?.text) {
         receipt.words.push({ text, atMs: performance.now() });
-        if (text === "SparowTyping") {
+        if (text === "SparowType") {
           receipt.completedAt = performance.now();
           receipt.completedWhileOpen = opening.getAttribute('data-closing') === 'false';
         }
@@ -390,7 +390,7 @@ test("the normal-clock production worker shows the creative 3D keyboard through 
     expect(observed.completedAt).not.toBeNull();
     expect(observed.closedAt).not.toBeNull();
     expect(observed.words[0].text).toBe("S");
-    expect(observed.words.at(-1)?.text).toBe("SparowTyping");
+    expect(observed.words.at(-1)?.text).toBe("SparowType");
     expect(observed.completedAt! - observed.startedAt!).toBeGreaterThan(2700);
     expect(observed.closedAt! - observed.startedAt!).toBeGreaterThan(4000);
     const input = page.getByRole("textbox", {

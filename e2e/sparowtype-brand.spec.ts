@@ -33,10 +33,15 @@ async function expectMainTheme(page: Page, theme: "dark" | "light") {
 test("SparowTyping identity and the header theme choice persist across reload", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const home = page.getByRole("link", { name: "SparowTyping home", exact: true });
   await expect(home).toBeVisible();
-  await expect(home.locator("svg")).toHaveCount(0);
+  // The SparowTech sparrow stands in front of the name, in the company's two blues on a light page.
+  const logo = home.locator(".brand-wordmark");
+  await expect(logo.locator("svg")).toHaveCount(1);
+  await expect(logo).toHaveCSS("color", "rgb(40, 56, 149)");
+  await expect(logo.locator(".brand-wordmark-accent")).toHaveCSS("color", "rgb(43, 170, 226)");
   await expect(home.locator(".brand-wordmark")).toHaveText("SparowTyping");
   await expect(page).toHaveTitle(
     "Free typing test online: check your WPM and accuracy · SparowTyping",
@@ -66,10 +71,7 @@ test("SparowTyping identity and the header theme choice persist across reload", 
   });
   await expect(page.getByTestId("opening-experience")).toHaveCount(0);
 
-  await expectMainTheme(page, "dark");
-  await page
-    .getByRole("button", { name: "Switch to light theme", exact: true })
-    .click();
+  // Light by default; the device setting does not decide.
   await expectMainTheme(page, "light");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expectMainTheme(page, "light");
@@ -85,6 +87,8 @@ test("SparowTyping identity and the header theme choice persist across reload", 
     .getByRole("button", { name: "Switch to dark theme", exact: true })
     .click();
   await page.reload({ waitUntil: "domcontentloaded" });
+  // Known before the app has loaded, so nobody sees a light flash.
+  await expect(page.locator("html")).toHaveAttribute("data-start", "dark");
   await expectMainTheme(page, "dark");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
@@ -265,4 +269,26 @@ test("light and dark headers keep every control separate at mobile, tablet and d
       });
     }
   }
+});
+
+test("a page changed by Google Translate keeps working", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/settings", { waitUntil: "domcontentloaded" });
+  await expectMainTheme(page, "light");
+  // What Translate does: every text node makes room for a <font> element.
+  await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const texts: Text[] = [];
+    while (walker.nextNode()) texts.push(walker.currentNode as Text);
+    for (const text of texts) {
+      if (!text.data.trim() || text.parentElement?.closest("script,style,textarea")) continue;
+      const font = document.createElement("font");
+      font.textContent = text.data;
+      text.replaceWith(font);
+    }
+  });
+  await page.getByRole("link", { name: "SparowTyping home", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Typing input", exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
 });

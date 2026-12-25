@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
 import { completeCorrectedCat, settlePageVisuals } from "./helpers";
+import { axeSource } from "./axe";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -13,13 +14,13 @@ for (const width of [390, 1440]) {
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 900 });
     const receipts = [];
-    for (const route of ["/", "/learn", "/lessons", "/games", "/race", "/ranked", "/stats", "/profile", "/leaderboard", "/settings", "/auth", "/keyboard-lab", "/about", "/privacy", "/terms", "/touch-typing", "/offline", "/missing-page", "completed-results"]) {
+    for (const route of ["/", "/learn", "/lessons", "/games", "/race", "/ranked", "/stats", "/profile", "/leaderboard", "/settings", "/auth", "/keyboard-lab", "/about", "/privacy", "/terms", "/contact", "/feedback", "/touch-typing", "/offline", "/missing-page", "completed-results"]) {
       if (route === "completed-results") await completeCorrectedCat(page);
       else await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page.locator("main#main-content")).toBeVisible();
       await settlePageVisuals(page);
       // Evaluate through the test driver; keep the application’s strict script CSP intact.
-      await page.evaluate(axe.source);
+      await page.evaluate(axeSource);
       const result = await page.evaluate(async () => {
         const engine = (window as Window & { axe: typeof axe }).axe;
         const report = await engine.run(document, {

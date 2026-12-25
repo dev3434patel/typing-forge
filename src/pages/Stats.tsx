@@ -10,6 +10,7 @@ import { LetterProgressPanel } from '@/components/keybr/LetterProgressPanel';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { getContentPack, CONTENT_PACKS, LAYOUTS, type LayoutId } from '@/lib/content-packs';
 import type { LearningDimensions } from '@/lib/keybr-engine';
+import { TypingReport } from '@/components/report/TypingReport';
 import { LearningDashboard } from '@/components/analytics/LearningDashboard';
 
 const StatsSpeedChart = lazy(() => import('@/components/analytics/StatsSpeedChart'));
@@ -37,6 +38,7 @@ export default function Stats(){
     <div className="flex flex-wrap items-end justify-between gap-5 mb-9"><div><h1 className="text-4xl font-semibold tracking-tight">Your stats</h1><p className="text-muted-foreground text-sm mt-3">Actual sessions and active typing duration. Compare the same settings to see meaningful change.</p></div><button className="forge-button-secondary" disabled={!records.length||exporting} onClick={()=>void downloadHistory()}>{exporting?'Exporting…':'Export history'}<ArrowUpRight size={15}/></button></div>
     {exportError&&<p role="alert" className="panel p-4 text-sm text-destructive mb-5">{exportError}</p>}
     {error&&<p role="alert" className="panel p-4 text-sm text-destructive mb-5">{error} Local results are still shown.</p>}
+    {!loading && <TypingReport key={ownerId} records={records} owner={ownerId} />}
     {!loading && <LearningDashboard records={records} owner={ownerId} />}
     <section className="panel p-4 flex flex-wrap gap-5 mb-6" aria-label="History filters"><label className="text-xs text-muted-foreground grow">Comparison<select className="forge-input mt-2" value={cohort} onChange={event=>{setCohort(event.target.value);setLimit(20);}}><option value="all">All sessions · no combined speed comparison</option>{cohorts.map(key=><option key={key} value={key}>{cohortLabel(key)}</option>)}</select></label><label className="text-xs text-muted-foreground">Period<select className="forge-input mt-2" value={period} onChange={event=>setPeriod(event.target.value)}><option value="all">All history</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option><option value="365">Past year</option></select></label></section>
     {loading?<p role="status" className="text-muted-foreground py-14">Loading your practice history…</p>:!selected.length?<section className="panel p-12 text-center"><h2 className="text-xl font-medium">Your next session starts your story.</h2><p className="text-muted-foreground mt-3 text-sm">Complete a test to see your measured progress here.</p><Link to="/" className="forge-button mt-6">Start typing<ArrowUpRight size={16}/></Link></section>:<>

@@ -83,12 +83,19 @@ const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
     "Browse results accepted by the configured server within matching typing rules and settings.",
     false,
   ),
+  "/feedback": page(
+    "Problems and ideas",
+    "Tell us what does not work in SparowTyping, or what we could do better. You can add up to three pictures.",
+    false,
+  ),
   "/offline": page(
     "Offline practice",
     "See what works without a connection and manage this device’s public app download.",
     false,
   ),
 };
+/** Pages of the app that stay out of search engines. */
+export const PRIVATE_ROUTES: readonly string[] = Object.keys(PRIVATE_PAGES);
 const DYNAMIC_ROUTES = [/^\/verify\/[^/]+$/, /^\/race\/[^/]+$/, /^\/arena\/[^/]+$/, /^\/arcade(?:\/[^/]+)?$/];
 /** False for an address the app answers with "Page not found". */
 export function isKnownRoute(pathname: string): boolean {

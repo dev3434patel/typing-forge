@@ -16,7 +16,8 @@ interface TestSettings {
   tabIndents: boolean;
   precisionMode: boolean;
   zenStyle: 'prompted' | 'free';
-  wordPool: 'curated' | 'classic200';
+  /** 'hard' uses the longer, more awkward words of the chosen language. */
+  wordPool: 'curated' | 'classic200' | 'hard';
 }
 
 interface TestState {

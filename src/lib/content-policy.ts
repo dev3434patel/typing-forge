@@ -1,13 +1,23 @@
 import { getContentPack, generatePackText, graphemes, seededRandom } from './content-packs';
 
 export const CLASSIC_CONTENT_VERSION = 'sparow-classic-curated200-v1';
+export const HARD_CONTENT_VERSION = 'sparow-hard-words-v1';
+let hardWords: Readonly<Record<string, readonly string[]>> | null = null;
+/** Fetches the hard lists. Await it before generating hard text. */
+export async function loadHardWords(): Promise<void> { hardWords ??= (await import('./hard-words')).hardWords; }
 /** An original editorial pool, not a measured frequency ranking. */
 export const classicWords = Object.freeze(getContentPack('en').words.slice(0, 200));
 const blocked = new Set(['fuck', 'shit', 'bitch', 'cunt', 'nigger', 'faggot']);
 export function isSafeGeneratedWord(word: string): boolean { return !blocked.has(word.normalize('NFKC').toLocaleLowerCase('en')); }
-export function generateClassicText(count: number, seed: string): string {
+export function generateClassicText(count: number, seed: string): string { return pickWords(classicWords, count, seed); }
+/** Longer and more awkward words of the same language, for people who are already fast. */
+export function generateHardText(language: string, count: number, seed: string): string {
+  if (!hardWords) throw new Error('Load the hard words before generating a hard passage.');
+  return pickWords(hardWords[getContentPack(language).id], count, seed);
+}
+function pickWords(pool: readonly string[], count: number, seed: string): string {
   const random = seededRandom(seed), words: string[] = [];
-  const safe = classicWords.filter(isSafeGeneratedWord);
+  const safe = pool.filter(isSafeGeneratedWord);
   for (let index = 0; index < Math.max(1, Math.min(1000, Math.floor(count))); index++) {
     let next = safe[Math.floor(random() * safe.length)];
     if (next === words.at(-1)) next = safe[(safe.indexOf(next) + 1) % safe.length];
@@ -15,9 +25,10 @@ export function generateClassicText(count: number, seed: string): string {
   }
   return words.join(' ');
 }
-export function generateConfiguredWords(language: string, count: number, seed: string, options: { classic?: boolean; numbers?: boolean; punctuation?: boolean } = {}): string {
+export function generateConfiguredWords(language: string, count: number, seed: string, options: { classic?: boolean; hard?: boolean; numbers?: boolean; punctuation?: boolean } = {}): string {
   const random = seededRandom(seed);
-  const text = options.classic && language === 'en' ? generateClassicText(count, seed) : generatePackText(language, count, seed);
+  const text = options.hard ? generateHardText(language, count, seed)
+    : options.classic && language === 'en' ? generateClassicText(count, seed) : generatePackText(language, count, seed);
   return text.split(' ').map(word => options.numbers && random() < .1 ? String(Math.floor(random() * 1000)) : word + (options.punctuation && random() < .15 ? ['.', ',', '!', '?'][Math.floor(random() * 4)] : '')).join(' ');
 }
 export function sanitizeCustomPassage(source: string): { text: string; removedControls: number } {

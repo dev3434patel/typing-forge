@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ADS_CONFIG } from "@/lib/ads/config";
 import { PrivacyChoicesLink } from "@/components/ads/PrivacyChoicesLink";
+import { MAIL } from "@/message/head";
 
 const external = "text-primary underline underline-offset-4";
 
@@ -97,6 +98,10 @@ export default function Privacy() {
       "The optional service worker downloads public application files and a generic page shell so guest practice can reopen offline after installation completes. It does not cache authentication requests or personalized API data. Removing the offline download leaves your typing history and preferences in place.",
     ],
     [
+      "When you write to us",
+      `A message from the contact page or from Problems and ideas reaches us as an email. It holds what you typed into that form, the pictures you added, your email address if you gave one, the name of your browser and the size of your screen. It never holds your practice history. We use it to answer you and to improve SparowTyping. To stop floods of messages, a code made from your IP address is used to count the messages of the last hour. If you want a message deleted, write to ${MAIL}.`,
+    ],
+    [
       "Your controls",
       "Preferences and Account provide export, local reset, guest import and account data controls where available. Destructive actions require confirmation. Changing accounts resets transient routed practice state. Deleting cloud data requires a working authenticated backend and does not delete files you previously exported.",
     ],
@@ -119,7 +124,7 @@ export default function Privacy() {
           <p className="mt-4 text-muted-foreground leading-relaxed">
             A clear account of what this app stores, what can leave this device,
             and the controls available to you. Updated{" "}
-            {ADS_CONFIG.enabled ? "10 December 2026" : "21 October 2026"}.
+            25 December 2026.
           </p>
         </div>
         {sections.map(([title, text]) => (
