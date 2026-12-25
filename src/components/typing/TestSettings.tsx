@@ -33,8 +33,10 @@ export function TestSettings() {
     setHardUnavailable(false);
     loadHardWords().then(
       () => {
-        // The lists can arrive late on a slow connection. Never replace a test that has started.
-        if (useTestStore.getState().status !== "running") setSettings({ wordPool: "hard" });
+        // The lists can arrive late on a slow connection. A newer choice, a started test and a
+        // result on screen all win. Every settings change creates a new settings object.
+        const now = useTestStore.getState();
+        if (now.status === "idle" && now.settings === settings) setSettings({ wordPool: "hard" });
       },
       () => setHardUnavailable(true),
     );
