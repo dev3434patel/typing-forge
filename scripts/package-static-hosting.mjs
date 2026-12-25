@@ -62,6 +62,10 @@ ${byPath
   ${rooms.join("\n  ")}
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
   RewriteRule ^(.+)$ /$1/index.html [END]
+  # Folders without a page, such as /hi, and build files answer 404, not 403.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^.+$ - [R=404,L]
+  RewriteRule ^(?:\\.vite/|_headers$) - [R=404,L]
 </IfModule>
 `;
 }

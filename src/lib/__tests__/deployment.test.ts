@@ -148,6 +148,7 @@ describe("the move to sparowtyping.com", () => {
     for (const { destination } of config.rewrites) expect(rules).toContain(` ${destination} [END]`);
     expect(rules).not.toContain("noindex");
     expect(apacheRules(config, { noindex: true })).toContain('X-Robots-Tag "noindex"');
+    expect(rules).toContain("RewriteCond %{REQUEST_FILENAME} -d\n  RewriteRule ^.+$ - [R=404,L]");
   });
 
   it("adds the hand-over pages only to builds for sparowtyping.com", async () => {
