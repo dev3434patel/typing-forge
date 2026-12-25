@@ -9,12 +9,18 @@ export const Sparrow = ({ lit }: { lit?: boolean }) => (
   </svg>
 );
 
-export function BrandWordmark({ className }: { className?: string }) {
+export function BrandWordmark({
+  className,
+  second = "Typing",
+}: {
+  className?: string;
+  second?: string;
+}) {
   return (
     <span className={["brand-wordmark", className].filter(Boolean).join(" ")}>
       <Sparrow />
       <span>Sparow</span>
-      <span className="brand-wordmark-accent">Typing</span>
+      <span className="brand-wordmark-accent">{second}</span>
     </span>
   );
 }
