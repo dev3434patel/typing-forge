@@ -53,7 +53,7 @@ export default function AverageTypingSpeed() {
         <section className="panel p-5 sm:p-7">
           <h2 className="text-xl font-medium">How WPM is measured</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            A word is five characters, spaces included. SparowType counts only correct characters and times from your first keystroke: (correct characters &minus; 1) &divide; seconds &times; 12. Accuracy is shown next to speed, because fast typing with many errors is not fast in practice.
+            A word is five characters, spaces included. SparowTyping counts only correct characters and times from your first keystroke: (correct characters &minus; 1) &divide; seconds &times; 12. Accuracy is shown next to speed, because fast typing with many errors is not fast in practice.
           </p>
         </section>
         <section className="panel p-5 sm:p-7">

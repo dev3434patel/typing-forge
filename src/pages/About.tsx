@@ -7,12 +7,12 @@ export default function About() {
       <Header />
       <main id="main-content" className="forge-main max-w-3xl space-y-8">
         <div>
-          <p className="eyebrow">About SparowType</p>
+          <p className="eyebrow">About SparowTyping</p>
           <h1 className="text-4xl font-semibold mt-3">
             A clearer way to improve.
           </h1>
           <p className="text-muted-foreground leading-relaxed mt-4">
-            SparowType brings focused tests, adaptive lessons, coding practice
+            SparowTyping brings focused tests, adaptive lessons, coding practice
             and races into one workspace. Your progress comes from the
             characters you actually type.
           </p>
@@ -69,10 +69,10 @@ export default function About() {
         <section>
           <h2 className="text-xl font-medium mb-3">Comparing typing tools</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Monkeytype, Keybr and SparowType use different scoring rules. Keybr’s
-            lesson accuracy marks errors at accepted target positions; SparowType’s
+            Monkeytype, Keybr and SparowTyping use different scoring rules. Keybr’s
+            lesson accuracy marks errors at accepted target positions; SparowTyping’s
             input accuracy counts insertion attempts, including repeated and
-            corrected errors. SparowType’s consistency formula also differs from
+            corrected errors. SparowTyping’s consistency formula also differs from
             Monkeytype’s. Compare the same duration, language, passage and
             correction policy, and keep repeated practice separate from
             unseen-text benchmarks.
@@ -99,7 +99,7 @@ export default function About() {
         <section>
           <h2 className="text-xl font-medium mb-3">Open source</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            SparowType is open source under the MIT license. You can{" "}
+            SparowTyping is open source under the MIT license. You can{" "}
             <a
               className="underline hover:text-foreground"
               href="https://github.com/dev3434patel/typing-forge"

@@ -9,7 +9,7 @@ RESEARCH BRIEF — what the best typing sites do, what we adopt, how we beat the
 Strengths to match: time/words/quote/zen/custom modes; live WPM/accuracy/burst display; result chart with raw vs WPM vs errors; consistency; personal bests per mode; word lists/languages; punctuation/numbers toggles; many themes + custom themes; caret styles; sound packs; stop-on-error / confidence modes; challenges; leaderboards (daily/all-time); account stats, tags; minimalist UI that never blocks typing.
 Weaknesses to beat: no teaching (no curriculum, no finger guide); no structured progression; engagement loop is light.
 Adopt: all result-screen depth (Part D §8). Beat: tie every analytic to an ACTION ("your weakest bigram is 'th' → start a 3-minute drill").
-Rule from our own audit: Monkeytype lets you edit a correct active word but locks a correct submitted word; reopens one previous wrong word at an empty boundary. SparowType already implements `correct-words-locked`. Keep it.
+Rule from our own audit: Monkeytype lets you edit a correct active word but locks a correct submitted word; reopens one previous wrong word at an empty boundary. SparowTyping already implements `correct-words-locked`. Keep it.
 
 2) KEYBR (keybr.com) — the adaptive-training benchmark
 Behavior (from public descriptions): starts with a small letter set; unlocks letters progressively as every active letter reaches a confidence threshold (speed AND accuracy); generates pronounceable pseudo-words (phonetic Markov model) biased toward the focus/weak key; per-key speed heatmap; multiplayer; free. No lessons, no finger guide, no progression system, no meta-game.
@@ -47,7 +47,7 @@ Adopt: daily quests, streaks with freezes, XP, leagues of ~30 with proximity boa
 Do NOT claim retention numbers (e.g., "21% churn reduction") without a primary source [VERIFY or omit]. Zero-shame copy.
 
 10) POSITIONING STATEMENT
-"SparowType = Keybr's brain + TypingClub's teaching + Monkeytype's analytics + Nitro Type's competition + ZType's arcade — with receipts." The differentiator is VERIFIABLE accuracy and an honest, action-oriented analytics layer, not feature count.
+"SparowTyping = Keybr's brain + TypingClub's teaching + Monkeytype's analytics + Nitro Type's competition + ZType's arcade — with receipts." The differentiator is VERIFIABLE accuracy and an honest, action-oriented analytics layer, not feature count.
 
 11) OPEN RESEARCH TASKS FOR THE AI (do these first, document in docs/research/2026-10-xx.md with URL + access date)
 - Open each competitor's live site and record: modes, game list, progression mechanics, cosmetics, privacy/ads posture. Mark anything you could not load as UNVERIFIED.

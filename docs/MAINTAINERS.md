@@ -1,4 +1,4 @@
-# Maintaining SparowType
+# Maintaining SparowTyping
 
 Maintainer: [Dev Patel](https://github.com/dev3434patel).
 

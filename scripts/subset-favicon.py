@@ -30,7 +30,7 @@ def main() -> None:
         encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
         svg = (
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 448">\n'
-            '  <title>SparowType</title>\n'
+            '  <title>SparowTyping</title>\n'
             '  <!-- Sora 700 typographic S; /fonts/sora-LICENSE.txt -->\n'
             '  <style>@font-face{font-family:Sora;src:url(data:font/woff2;base64,'
             + encoded
@@ -41,7 +41,7 @@ def main() -> None:
             '  <text x="224" y="330" text-anchor="middle" font-size="320" fill="#F2EDE4">S</text>\n'
             '</svg>\n'
         )
-    (root / "public/sparowtype.svg").write_text(svg, encoding="utf-8")
+    (root / "public/sparowtyping.svg").write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":

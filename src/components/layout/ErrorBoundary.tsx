@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<
             application.
           </p>
           <button type="button" onClick={() => location.reload()}>
-            Reload SparowType
+            Reload SparowTyping
           </button>
         </main>
       );

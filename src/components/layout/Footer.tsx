@@ -41,7 +41,7 @@ export const Footer = forwardRef<
         <Link to="/offline" className="inline-flex min-h-11 items-center hover:text-foreground">Offline</Link>
         <Link to="/progression" className="inline-flex min-h-11 items-center hover:text-foreground">Your journey</Link>
         <Link to="/classroom" className="inline-flex min-h-11 items-center hover:text-foreground">Classroom</Link>
-        <span className="py-3">SparowType © {new Date().getFullYear()}</span>
+        <span className="py-3">SparowTyping © {new Date().getFullYear()}</span>
       </div>
     </div>
   </footer>

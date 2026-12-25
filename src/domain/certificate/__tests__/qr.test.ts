@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { encodeQr, reedSolomon } from '../qr';
 
-const SAMPLES = ['y'.repeat(80), 'y'.repeat(100), 'y'.repeat(120), 'HELLO', 'https://www.darvikstore.in/verify/0123456789ABCDEFGHJK', 'प्रमाणपत्र सत्यापन', 'x'.repeat(150), `https://example.com/${'a'.repeat(190)}`];
+const SAMPLES = ['y'.repeat(80), 'y'.repeat(100), 'y'.repeat(120), 'HELLO', 'https://sparowtyping.com/verify/0123456789ABCDEFGHJK', 'प्रमाणपत्र सत्यापन', 'x'.repeat(150), `https://example.com/${'a'.repeat(190)}`];
 
 describe('QR encoder', () => {
   it('computes Reed-Solomon codewords (ISO 18004 annex I example, version 1-M)', () => {

@@ -30,11 +30,11 @@ export default function Studio() {
   const exportTheme = () => {
     const theme = choice.theme || THEMES.find(item => item.id === preferences.theme) || THEMES[0];
     const url = URL.createObjectURL(new Blob([JSON.stringify(theme, null, 2)], { type: 'application/json' }));
-    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'sparowtype-theme.json'; anchor.click();
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'sparowtyping-theme.json'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <div className="forge-shell"><Header /><main id="main-content" className="forge-main studio-main">
-    <p className="eyebrow">SparowType</p><h1 className="mt-3 text-3xl font-semibold">{t('studio')}</h1>
+    <p className="eyebrow">SparowTyping</p><h1 className="mt-3 text-3xl font-semibold">{t('studio')}</h1>
     <p className="mt-3 max-w-2xl text-muted-foreground">{t('studioIntro')}</p>
     <div role="status" aria-live="polite" className="mt-4 min-h-6 text-sm">{notice}</div>
     <section className="studio-card" aria-labelledby="studio-language"><h2 id="studio-language">{t('language')}</h2>

@@ -1,5 +1,5 @@
 /**
- * Original Hindi practice paragraphs written for SparowType (CC0-1.0).
+ * Original Hindi practice paragraphs written for SparowTyping (CC0-1.0).
  * Styles: administrative, legal, general knowledge, banking, everyday. Not copied from any
  * newspaper, typing site or coaching material.
  * Only characters that can be typed on InScript and Remington GAIL are used (no ? or ! and no

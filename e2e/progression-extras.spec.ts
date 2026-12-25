@@ -46,7 +46,7 @@ test('progress image is a real1200×630 PNG and reminders require an explicit pe
   await page.reload(); await expect(reminder).not.toBeChecked();
   const pending = page.waitForEvent('download'); await page.getByRole('button', { name: 'Share progress image', exact: true }).click();
   const download = await pending, bytes = await readFile((await download.path())!);
-  expect(download.suggestedFilename()).toBe('sparowtype-progress.png');
+  expect(download.suggestedFilename()).toBe('sparowtyping-progress.png');
   expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
 });

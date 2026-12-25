@@ -26,7 +26,7 @@ export function normalizeBasePath(value = "/") {
 export function resolveDeploymentConfig(environment = {}) {
   const target = environment.SPAROWTYPE_DEPLOY_TARGET || "php";
   if (!DEPLOYMENT_TARGETS.includes(target))
-    throw new Error("Unknown SparowType deployment target.");
+    throw new Error("Unknown SparowTyping deployment target.");
   const base = normalizeBasePath(environment.SPAROWTYPE_BASE_PATH || "/");
   const frontendOnly = target !== "php";
   const siteUrl = environment.SPAROWTYPE_SITE_URL || "";

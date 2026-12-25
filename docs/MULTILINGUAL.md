@@ -12,7 +12,7 @@
 
 The Indian language tests are separate from the main typing test. They use rules modeled on exams and [score with their own documented rules](INDIC_TYPING.md#scoring), so their results are not comparable with the main test.
 
-SparowType does not claim to match any official government exam.
+SparowTyping does not claim to match any official government exam.
 
 ## How text is compared
 

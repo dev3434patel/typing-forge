@@ -1,6 +1,6 @@
 /**
  * Public entry of the @sparowtype/core package (see packages/core).
- * It re-exports the engine the SparowType site runs, so both always score alike.
+ * It re-exports the engine the SparowTyping site runs, so both always score alike.
  * Everything exported here is covered by semantic versioning.
  */
 import { SessionController } from '../lib/typing-core/session.ts';

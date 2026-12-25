@@ -102,7 +102,9 @@ export interface KeyboardSceneHandle {
 type BloomChain = ReturnType<
   (typeof import("./keyboard-bloom"))["createKeyboardBloom"]
 >;
-const WORDMARK = "SparowType";
+const WORDMARK = "SparowTyping";
+// Matches LETTER_INTERVAL_MS in OpeningExperience: the last key falls 0.81 s after the first.
+const LETTER_INTERVAL = 0.81 / (WORDMARK.length - 1);
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
 
@@ -774,7 +776,7 @@ export async function createKeyboardScene(
       const keyIndex = KEYBOARD_KEYS.findIndex(
         (key) => key.id === `Key${letter.toUpperCase()}`,
       );
-      const at = 2.7 + index * 0.09;
+      const at = 2.7 + index * LETTER_INTERVAL;
       timeline!.to(
         keyStates[keyIndex],
         { press: 1, glow: 0.65, duration: 0.055, ease: "power2.out" },

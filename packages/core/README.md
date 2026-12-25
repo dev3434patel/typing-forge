@@ -1,6 +1,6 @@
 # @sparowtype/core
 
-The typing engine behind [SparowType](https://www.darvikstore.in/): sessions, speed, accuracy, error tracking and replay.
+The typing engine behind [SparowTyping](https://sparowtyping.com/): sessions, speed, accuracy, error tracking and replay.
 
 - No runtime dependencies. Works in browsers and in Node 18 or newer.
 - Counts whole characters, so é, 👩‍🏫, कि and ક્ષ are one each.
@@ -121,4 +121,4 @@ Replay proves that a score matches its recorded edits. It does not prove that a 
 - A timed session does not add text by itself. Call `appendTarget` before the typist reaches the end.
 - There are no keyboard layout maps for Indian languages yet.
 
-MIT licensed. The SparowType name and logo are not covered by the license.
+MIT licensed. The SparowTyping name and logo are not covered by the license.

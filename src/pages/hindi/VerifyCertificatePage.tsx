@@ -71,7 +71,7 @@ export default function VerifyCertificatePage() {
                 </div>
               </dl>
               <p className="mt-6 hx-note">
-                A practice certificate from SparowType. The speed was measured in the test-taker&apos;s browser and the server checked it against the certificate rules. It is not issued by
+                A practice certificate from SparowTyping. The speed was measured in the test-taker&apos;s browser and the server checked it against the certificate rules. It is not issued by
                 any examining body.
               </p>
             </div>

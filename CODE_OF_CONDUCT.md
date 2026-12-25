@@ -1,6 +1,6 @@
 # Code of conduct
 
-SparowType welcomes everyone who wants to use it or improve it, whatever their experience, language, age, gender, disability, religion, nationality or background.
+SparowTyping welcomes everyone who wants to use it or improve it, whatever their experience, language, age, gender, disability, religion, nationality or background.
 
 **Please** be patient with beginners, criticize the work and not the person, accept corrections, and write so that people reading in a second language can follow.
 

@@ -17,11 +17,11 @@ export function ProNote({ feature, locale, signedIn }: { feature: HindiFeature; 
       <ProBadge locale={locale} /> {info[locale]}.{' '}
       {locale === 'hi'
         ? signedIn
-          ? 'प्रो सुविधाएँ अभी SparowType टीम द्वारा खाते पर दी जाती हैं।'
-          : 'प्रो सुविधाओं के लिए साइन इन करें। ये अभी SparowType टीम द्वारा खाते पर दी जाती हैं।'
+          ? 'प्रो सुविधाएँ अभी SparowTyping टीम द्वारा खाते पर दी जाती हैं।'
+          : 'प्रो सुविधाओं के लिए साइन इन करें। ये अभी SparowTyping टीम द्वारा खाते पर दी जाती हैं।'
         : signedIn
-          ? 'Pro features are currently given to accounts by the SparowType team.'
-          : 'Sign in to use Pro features. They are currently given to accounts by the SparowType team.'}
+          ? 'Pro features are currently given to accounts by the SparowTyping team.'
+          : 'Sign in to use Pro features. They are currently given to accounts by the SparowTyping team.'}
     </p>
   );
 }

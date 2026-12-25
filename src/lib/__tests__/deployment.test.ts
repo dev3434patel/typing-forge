@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   normalizeBasePath,
   resolveDeploymentConfig,
   resolvePagesLocation,
 } from "../../../build/deployment-config.mjs";
+import { addSiteMove } from "../../../build/site-move.mjs";
+import { apacheRules } from "../../../scripts/package-static-hosting.mjs";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -118,5 +123,41 @@ describe("explicit deployment contracts", () => {
     expect(
       pwa.isPublicAppCache("sparowtype-public-subpath-%2Fproject%2F-build"),
     ).toBe(true);
+  });
+});
+
+describe("the move to sparowtyping.com", () => {
+  const config = JSON.parse(readFileSync("vercel.json", "utf8"));
+
+  it("redirects the old address page by page, but never its service worker", () => {
+    const rule = config.redirects.find((item: { destination: string }) => item.destination === "https://sparowtyping.com/$1");
+    const source = new RegExp(`^${rule.source}$`);
+    expect(rule.permanent).toBe(true);
+    expect(source.exec("/hi/hindi-typing-test")?.[1]).toBe("hi/hindi-typing-test");
+    expect(source.exec("/")?.[1]).toBe("");
+    // A browser rejects a redirected worker, and the old one would then keep serving the old site.
+    for (const path of ["/sw.js", "/moved.html", "/moved.js"]) expect(source.test(path)).toBe(false);
+    const host = new RegExp(`^${rule.has[0].value}$`);
+    expect(["www.darvikstore.in", "darvikstore.in"].every((name) => host.test(name))).toBe(true);
+    expect(["sparowtyping.com", "preview.vercel.app"].some((name) => host.test(name))).toBe(false);
+  });
+
+  it("gives the Apache server the headers and room pages of vercel.json", () => {
+    const rules = apacheRules(config);
+    for (const { key, value } of config.headers[0].headers) expect(rules).toContain(`Header always set ${key} "${value}"`);
+    for (const { destination } of config.rewrites) expect(rules).toContain(` ${destination} [END]`);
+    expect(rules).not.toContain("noindex");
+    expect(apacheRules(config, { noindex: true })).toContain('X-Robots-Tag "noindex"');
+  });
+
+  it("adds the hand-over pages only to builds for sparowtyping.com", async () => {
+    const output = mkdtempSync(join(tmpdir(), "sparowtyping-move-"));
+    expect(await addSiteMove(output, { siteUrl: "https://typing.example.com/" })).toBe(false);
+    expect(readdirSync(output)).toEqual([]);
+    await addSiteMove(output, { siteUrl: "https://sparowtyping.com/" });
+    expect(readdirSync(output).sort()).toEqual(["welcome-back.html", "welcome-back.js"]);
+    await addSiteMove(output, { siteUrl: "https://sparowtyping.com/", oldAddress: true });
+    expect(readFileSync(join(output, "sw.js"), "utf8")).toContain("/moved.html?to=");
+    rmSync(output, { recursive: true });
   });
 });

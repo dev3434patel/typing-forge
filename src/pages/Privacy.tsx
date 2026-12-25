@@ -33,7 +33,7 @@ function AdvertisingSection() {
           privacy laws apply, Google’s message offers the opt-out those laws require.
         </p>
         <p>
-          SparowType does not send your typed text, passages or keystroke evidence to Google. Google’s ad
+          SparowTyping does not send your typed text, passages or keystroke evidence to Google. Google’s ad
           code runs in the page, and Google may read public page content to choose relevant ads. Ads stay
           clear of the typing area and never appear inside games, races or sign-in.
         </p>

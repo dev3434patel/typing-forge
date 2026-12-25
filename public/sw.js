@@ -94,7 +94,7 @@ async function documentFallback(pathname) {
   return (
     fallback ||
     new Response(
-      "This page needs a connection. Reopen SparowType while online to prepare offline practice.",
+      "This page needs a connection. Reopen SparowTyping while online to prepare offline practice.",
       {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8" },

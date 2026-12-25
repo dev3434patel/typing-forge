@@ -23,7 +23,7 @@ const SERIF = '"Noto Serif Devanagari Variable", "Noto Serif Devanagari", Georgi
 const UI = '"Inter Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif';
 
 export function verifyUrl(id: string): string {
-  const origin = PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://www.darvikstore.in');
+  const origin = PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://sparowtyping.com');
   return new URL(appPath(`/verify/${id}`), origin).href;
 }
 
@@ -131,7 +131,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   }
   ctx.font = `400 20px ${UI}`;
   ctx.fillStyle = '#64748B';
-  ctx.fillText('A practice certificate from SparowType. It is not issued by SSC, CPCT, RRB or any examining body.', 130, 1130, 1150);
+  ctx.fillText('A practice certificate from SparowTyping. It is not issued by SSC, CPCT, RRB or any examining body.', 130, 1130, 1150);
 
   if (data.id) {
     const matrix = encodeQr(verifyUrl(data.id));
@@ -166,9 +166,9 @@ function download(blob: Blob, name: string) {
 export function downloadCertificatePdf(canvas: HTMLCanvasElement, data: CertificateDrawing): void {
   const jpeg = dataUrlBytes(canvas.toDataURL('image/jpeg', 0.92));
   const pdf = imagePdf({ jpeg, width: canvas.width, height: canvas.height, title: `Hindi typing certificate: ${data.holderName}`, link: data.id ? verifyUrl(data.id) : undefined });
-  download(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `sparowtype-hindi-certificate${data.id ? `-${data.id}` : ''}.pdf`);
+  download(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `sparowtyping-hindi-certificate${data.id ? `-${data.id}` : ''}.pdf`);
 }
 
 export function downloadCertificatePng(canvas: HTMLCanvasElement, data: CertificateDrawing): void {
-  canvas.toBlob((blob) => blob && download(blob, `sparowtype-hindi-certificate${data.id ? `-${data.id}` : ''}.png`), 'image/png');
+  canvas.toBlob((blob) => blob && download(blob, `sparowtyping-hindi-certificate${data.id ? `-${data.id}` : ''}.png`), 'image/png');
 }

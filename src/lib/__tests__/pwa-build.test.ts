@@ -52,7 +52,7 @@ async function fixture() {
   );
   await writeFile(
     path.join(directory, "site.webmanifest"),
-    '{"name":"SparowType"}',
+    '{"name":"SparowTyping"}',
   );
   await writeFile(
     path.join(directory, "robots.txt"),

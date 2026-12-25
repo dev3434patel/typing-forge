@@ -1,6 +1,6 @@
 # Canonical Accuracy & Metrics Specification (`CANONICAL_METRICS.md`)
 
-**Status:** Authoritative single source of truth across SparowType (`src/domain/metrics/canonical.ts` and `backend/src/Metrics/Canonical.php`)
+**Status:** Authoritative single source of truth across SparowTyping (`src/domain/metrics/canonical.ts` and `backend/src/Metrics/Canonical.php`)
 **Supersedes:** Legacy Feb-2026 `ACCURACY_*.md` documents (archived under `docs/archive/accuracy-legacy-v2/`)
 
 ---

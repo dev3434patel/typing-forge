@@ -5,7 +5,7 @@ import { krutiToUnicode, unicodeToKruti } from './kruti';
  *
  * In a real Kruti Dev exam the candidate types plain US-keyboard characters into a text box set in the
  * Kruti Dev font: the stored text is ASCII and Windows-1252 bytes, and the font draws them as Devanagari
- * glyphs in typewriter (visual) order. SparowType reproduces exactly that: each key press appends one
+ * glyphs in typewriter (visual) order. SparowTyping reproduces exactly that: each key press appends one
  * legacy character to a buffer, Alt + numpad codes append the Windows-1252 (Alt+0nnn) or OEM 437
  * (Alt+nnn) character, Backspace removes one legacy character (one glyph, as in the exam), and the
  * buffer is converted to Unicode for display and scoring. Kruti Dev and DevLys font files are never

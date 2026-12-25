@@ -44,7 +44,7 @@ Every setting has a default, so you do not need a `.env` file. [.env.example](..
 | `VITE_ADSENSE_DISABLED` | `true` removes all advertising code. |
 | `SPAROWTYPE_SITE_URL` | The public address, used for the sitemap and links. |
 
-**Hosting your own copy?** Set `VITE_ADSENSE_DISABLED=true`, or use your own AdSense ID. The defaults belong to SparowType. Values starting with `VITE_` are visible to every visitor.
+**Hosting your own copy?** Set `VITE_ADSENSE_DISABLED=true`, or use your own AdSense ID. The defaults belong to SparowTyping. Values starting with `VITE_` are visible to every visitor.
 
 ## Build
 

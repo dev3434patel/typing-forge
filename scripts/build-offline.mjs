@@ -50,20 +50,21 @@ function setHeadValue(html, pattern, value) {
 function routeDocument(html, route, url, image, breadcrumbs = null, link = (target) => target) {
   const data = seoRoutes[route];
   if (!data) return html;
-  const title = `${data.title} · SparowType`;
+  const title = `${data.title} · SparowTyping`;
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${text(title)}</title>`);
   out = setHeadValue(out, /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/, data.description);
   out = setHeadValue(out, /(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/, title);
   out = setHeadValue(out, /(<meta\s+property="og:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
   out = setHeadValue(out, /(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, title);
   out = setHeadValue(out, /(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  out = setHeadValue(out, /(<meta\s+property="og:locale"\s+content=")[^"]*("\s*\/?>)/, data.lang === "hi" ? "hi_IN" : "en_US");
   const name = data.title;
   const main =
     data.schema === "game"
-      ? { "@type": "VideoGame", name, url, description: data.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowType" } }
+      ? { "@type": "VideoGame", name, url, description: data.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowTyping" } }
       : data.schema === "article"
-        ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
-        : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowType", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+        ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
+        : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowTyping", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
   const graph = [main];
   const landing = data.landing ? landingContent[data.landing]?.[data.lang ?? "en"] : null;
   const faqItems = landing?.faq ?? data.faq ?? [];
@@ -72,7 +73,7 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
     graph.push({ "@type": "FAQPage", mainEntity: faqItems.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
   // The home page names the site for search results.
   if (route === "/")
-    graph.push({ "@type": "WebSite", name: "SparowType", url }, { "@type": "Organization", name: "SparowType", url, logo: image.replace("og-sparowtype.png", "icon-512.png") });
+    graph.push({ "@type": "WebSite", name: "SparowTyping", alternateName: ["Sparow Typing", "SparowType"], url }, { "@type": "Organization", name: "SparowTyping", url, sameAs: ["https://github.com/dev3434patel/typing-forge"], logo: image.replace("og-sparowtyping.png", "icon-512.png") });
   if (breadcrumbs)
     graph.push({ "@type": "BreadcrumbList", itemListElement: breadcrumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })) });
   const schema = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c");
@@ -92,7 +93,7 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
         })
         .join(" ")}</nav>`
     : `<nav>${STATIC_LINKS.map((target) => `<a href="${text(link(target))}">${text(seoRoutes[target].h1)}</a>`).join(" ")}</nav>`;
-  const note = data.lang === "hi" ? "टाइपिंग टेस्ट चलाने के लिए SparowType को JavaScript चाहिए।" : "SparowType needs JavaScript to run the typing test and games.";
+  const note = data.lang === "hi" ? "टाइपिंग टेस्ट चलाने के लिए SparowTyping को JavaScript चाहिए।" : "SparowTyping needs JavaScript to run the typing test and games.";
   const faqTitle = faqItems.length && landing ? `<h2>${data.lang === "hi" ? "प्रश्न" : "Questions"}</h2>` : "";
   const noscript = `<noscript><section class="seo-fallback">${crumbs}<h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${sections}${faqTitle}${faq}${related}<p>${note}</p></section></noscript>`;
   out = out.replace(/<noscript><section class="seo-fallback">[\s\S]*?<\/noscript>/, "");
@@ -107,16 +108,16 @@ const recoveryStyles = `
 body { margin: 0; min-width: 0; background: #0b0c0e; color: #f2ede4; }
 .recovery-shell { width: 100%; max-width: 52rem; margin: 0 auto; padding: clamp(48px, 10vh, 112px) clamp(20px, 5vw, 56px); }
 .recovery-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 48px; font: 700 18px/1.4 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.04em; }
-.recovery-accent { color: #ff8a2a; }
+.recovery-accent { color: #38bdf8; }
 .recovery-badge { padding: 4px 8px; border: 1px solid #44445c; border-radius: 6px; color: #b2b2c7; font: 500 11px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: 0.04em; }
 .recovery-title { margin: 0; font: 650 clamp(32px, 6vw, 48px)/1.2 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; text-wrap: balance; }
 .recovery-copy { max-width: 60ch; margin: 24px 0 0; color: #b2b2c7; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
 .recovery-actions { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin-top: 32px; }
 .recovery-link { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px 18px; border: 1px solid #44445c; border-radius: 10px; background: #1B1E23; color: #f2ede4; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
-.recovery-link-primary { border-color: #ff8a2a; background: #ff8a2a; color: #0b0c0e; }
-.recovery-link:hover { border-color: #ff8a2a; background: #222230; }
-.recovery-link-primary:hover { background: #d4ff70; }
-.recovery-link:focus-visible { outline: 2px solid #ff8a2a; outline-offset: 4px; }
+.recovery-link-primary { border-color: #38bdf8; background: #38bdf8; color: #0b0c0e; }
+.recovery-link:hover { border-color: #38bdf8; background: #222230; }
+.recovery-link-primary:hover { background: #7dd3fc; }
+.recovery-link:focus-visible { outline: 2px solid #38bdf8; outline-offset: 4px; }
 .recovery-link-primary:focus-visible { outline-color: #f2ede4; }
 @media (max-width: 420px) { .recovery-actions { flex-direction: column; } .recovery-link { width: 100%; } }
 `;
@@ -136,7 +137,7 @@ export async function buildOffline(
   const output = path.resolve(outputDirectory);
   let html = await readFile(path.join(output, "index.html"), "utf8");
   // Public metadata images are not transformed by Vite's asset pipeline.
-  const imagePath = appPath("/og-sparowtype.png");
+  const imagePath = appPath("/og-sparowtyping.png");
   const siteUrl = deployment.siteUrl ? new URL(deployment.siteUrl) : null;
   if (
     siteUrl &&
@@ -196,10 +197,10 @@ export async function buildOffline(
       /<style\b[^>]*\bdata-inline-fonts\b[^>]*>[\s\S]*?<\/style>/i,
     )?.[0] || "";
   const offlineHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0c0e"><title>Connection unavailable · SparowType</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0c0e"><title>Connection unavailable · SparowTyping</title>
 ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style></head>
 <body><main id="main-content" class="recovery-shell">
-<p class="recovery-brand"><span>Sparow<span class="recovery-accent">Type</span></span><span class="recovery-badge">Offline</span></p>
+<p class="recovery-brand"><span>Sparow<span class="recovery-accent">Typing</span></span><span class="recovery-badge">Offline</span></p>
 <h1 class="recovery-title">This page needs a connection.</h1>
 <p class="recovery-copy">Your browser can reopen the public practice workspace from its completed app download. Account requests, live rankings and human races need a connection. Your local typing history is not removed.</p>
 <nav aria-label="Offline recovery" class="recovery-actions"><a class="recovery-link recovery-link-primary" href="${base}">Open guest practice</a><a class="recovery-link" href="${appPath("/learn")}">Open adaptive lessons</a><a class="recovery-link" href="${appPath("/offline")}">Offline information</a></nav>
@@ -332,7 +333,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
         const absolute = (target) => (siteUrl ? new URL(publicPath(target), siteUrl.origin).href : publicPath(target));
         const breadcrumbs = data.landing
           ? [
-              { name: data.lang === "hi" ? "SparowType" : "Home", url: absolute(data.lang === "hi" ? "/hi/hindi-typing-test" : "/") },
+              { name: data.lang === "hi" ? "SparowTyping" : "Home", url: absolute(data.lang === "hi" ? "/hi/hindi-typing-test" : "/") },
               { name: data.breadcrumb || data.h1, url: absolute(route) },
             ]
           : [

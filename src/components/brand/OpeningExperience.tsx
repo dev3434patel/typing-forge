@@ -23,7 +23,9 @@ import {
 import "./opening-experience.css";
 
 type Receipt = { name: string; status: "ready" | "pending" | "fallback" };
-const WORDMARK = "SparowType";
+const WORDMARK = "SparowTyping";
+// The last letter lands 0.81 s after the first, whatever the length of the name.
+const LETTER_INTERVAL_MS = 810 / (WORDMARK.length - 1);
 const FADE_MS = 160;
 
 /** Intro input is consumed before practice mounts; visual clocks never enter score evidence. */
@@ -252,12 +254,12 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         clearTimeout(preparationDeadline);
         setPlaying(true);
         later(() => setPhase("Keys online."), 1600);
-        later(() => setPhase("Ten keystrokes. One new beginning."), 2700);
+        later(() => setPhase("Twelve keystrokes. One new beginning."), 2700);
         for (let index = 0; index < WORDMARK.length; index++)
           later(() => {
             setLetters(index + 1);
             if (!mutedRef.current) sound.current?.play("mechanical", 0.25);
-          }, 2700 + index * 90);
+          }, 2700 + index * LETTER_INTERVAL_MS);
         later(() => setPhase("Make every keystroke yours."), 3600);
         later(() => finish(false, true), openingDuration("full") - FADE_MS);
         return 0;
@@ -446,7 +448,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         <main
           key={replay}
           className="awakening"
-          aria-label="SparowType introduction"
+          aria-label="SparowTyping introduction"
           data-mode={mode}
           data-renderer={renderer}
           data-presentation={mode !== "full" || playing ? "playing" : "preparing"}
@@ -457,11 +459,11 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
           }}
         >
           <p className="awakening-status" role="status" aria-live="polite">
-            Loading SparowType
+            Loading SparowTyping
           </p>
           <div className="awakening-grid" aria-hidden="true" />
           <div className="awakening-coordinates" aria-hidden="true">
-            <span>SPAROWTYPE / INPUT SYSTEM 01</span>
+            <span>SPAROWTYPING / INPUT SYSTEM 01</span>
             <span>EST. 2026 · READY FOR YOUR RHYTHM</span>
           </div>
           <div className="awakening-signal" aria-hidden="true" />

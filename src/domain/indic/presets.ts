@@ -129,7 +129,7 @@ export const EXAM_PRESETS: readonly ExamPreset[] = [
     backspaceAllowed: true,
     highlightCurrentWord: true,
     rules: PRACTICE_RULES,
-    source: 'SparowType practice settings.',
+    source: 'SparowTyping practice settings.',
   })),
 ];
 

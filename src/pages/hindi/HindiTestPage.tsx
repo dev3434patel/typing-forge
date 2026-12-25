@@ -360,7 +360,7 @@ function exportHistory(records: readonly HindiResultRecord[]) {
   const url = URL.createObjectURL(new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'sparowtype-hindi-history.csv';
+  link.download = 'sparowtyping-hindi-history.csv';
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

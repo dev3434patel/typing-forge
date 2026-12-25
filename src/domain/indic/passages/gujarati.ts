@@ -1,5 +1,5 @@
 /**
- * Original Gujarati practice paragraphs written for SparowType (CC0-1.0).
+ * Original Gujarati practice paragraphs written for SparowTyping (CC0-1.0).
  * Only characters available on the InScript Gujarati layout are used.
  */
 export const GUJARATI_PARAGRAPHS: readonly string[] = [

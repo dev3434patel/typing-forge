@@ -53,7 +53,7 @@ export const Header = forwardRef<
       <div className="max-w-7xl mx-auto px-3 min-[360px]:px-5 sm:px-8 flex items-center justify-between h-20 gap-1 sm:gap-4">
         <Link
           to="/"
-          aria-label="SparowType home"
+          aria-label="SparowTyping home"
           className="flex items-center gap-1.5 min-[360px]:gap-2 shrink-0"
         >
           <BrandWordmark className="text-lg sm:text-xl" />

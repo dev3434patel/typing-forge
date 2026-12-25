@@ -211,7 +211,7 @@ export async function createOpeningKeyboardScene(
   try {
     worker = new Worker(keyboardWorkerUrl, {
       type: "module",
-      name: "SparowType keyboard renderer",
+      name: "SparowTyping keyboard renderer",
     });
     worker.addEventListener("message", received);
     worker.addEventListener("error", (event) => {

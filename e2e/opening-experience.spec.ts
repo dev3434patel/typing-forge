@@ -24,13 +24,13 @@ async function firstOpening(page: Page) {
   await expect(opening).toHaveAttribute("data-mode", "full");
   await expect(page.getByRole("main")).toHaveCount(1);
   await expect(
-    page.getByRole("main", { name: "SparowType introduction", exact: true }),
+    page.getByRole("main", { name: "SparowTyping introduction", exact: true }),
   ).toBeVisible();
   await expect(opening.locator(".awakening-mute")).toHaveAccessibleName(
     /^(Sound off: enable intro sound|Sound unavailable: intro audio is not supported in this browser)$/,
   );
   await expect(
-    page.getByRole("status").filter({ hasText: "Loading SparowType" }),
+    page.getByRole("status").filter({ hasText: "Loading SparowTyping" }),
   ).toBeVisible();
   return opening;
 }

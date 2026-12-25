@@ -8,8 +8,8 @@ describe('privacy-preserving1200x630 share paint', () => {
     renderShareCard(context, { version: 'private-share-v1', label: 'Personal practice · local evidence', mode: 'time', metrics: { wpm: 45.3, inputAccuracy: 98.25, durationSeconds: 30 } }, (_, fallback) => fallback);
     expect(SHARE_CARD_SIZE).toEqual({ width: 1200, height: 630 });
     expect(rectangles).toEqual([[0, 0, 1200, 630], [70, 475, 1060, 1]]);
-    expect(texts.slice(0, 10).map(item => item[0]).join('')).toBe('SparowType');
-    expect(texts.slice(10)).toEqual([
+    expect(texts.slice(0, 12).map(item => item[0]).join('')).toBe('SparowTyping');
+    expect(texts.slice(12)).toEqual([
       ['time · 30.0s · personal practice', 70, 150], ['45', 65, 340], ['words per minute', 75, 390],
       ['98.3%', 700, 300], ['input accuracy', 705, 355], ['Personal practice · no private text included', 70, 530],
     ]);

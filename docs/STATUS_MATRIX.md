@@ -1,4 +1,4 @@
-# SparowType implementation status — 11 November 2026
+# SparowTyping implementation status — 11 November 2026
 
 **Current checkpoint: source37 / frontend `d89f84d74519bf2bbae0`; status PARTIAL.** The [11 November audit](RELEASE_AUDIT_2026-11-11.md) is the current ledger. All 12 fresh source checks and32 fresh native Arena cases pass. Unchanged frontend evidence is explicitly reused. Load/performance testing is authorized but remains below the declared resource minimum; no current performance pass is claimed.
 

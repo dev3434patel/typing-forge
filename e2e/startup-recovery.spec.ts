@@ -34,7 +34,7 @@ async function inspectRecovery(page: Page, info: TestInfo, phase: string) {
     "Your saved history is retained on this device.",
   );
   const reload = main.getByRole("button", {
-    name: "Reload SparowType",
+    name: "Reload SparowTyping",
     exact: true,
   });
   await expect(reload).toBeVisible();
@@ -192,7 +192,7 @@ test("an unavailable home-page chunk does not block account access or local hist
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const recovery = page.locator("main.app-recovery");
   await expect(recovery.getByRole("heading", { name: "Let’s get you back to practice.", exact: true })).toBeVisible();
-  await expect(recovery.getByRole("button", { name: "Reload SparowType", exact: true })).toBeEnabled();
+  await expect(recovery.getByRole("button", { name: "Reload SparowTyping", exact: true })).toBeEnabled();
   expect(blocked.length).toBeGreaterThan(0);
   expect(blocked.every((url) => homeChunk.test(url))).toBe(true);
   await info.attach("unavailable-home-chunk-route-isolation", {

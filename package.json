@@ -1,11 +1,11 @@
 {
-  "name": "sparowtype",
+  "name": "sparowtyping",
   "private": true,
   "version": "3.1.0",
   "description": "Typing practice app and the typing engine behind it",
   "license": "MIT",
   "author": "Dev Patel",
-  "homepage": "https://www.darvikstore.in/",
+  "homepage": "https://sparowtyping.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dev3434patel/typing-forge.git"
@@ -18,6 +18,7 @@
     "postbuild": "node scripts/build-offline.mjs",
     "build:dev": "vite build --mode development",
     "build:vercel": "node scripts/build-frontend.mjs vercel",
+    "build:server": "node scripts/package-static-hosting.mjs",
     "build:pages": "node scripts/build-frontend.mjs github-pages",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit && npm run typecheck:domain",

@@ -5,7 +5,7 @@ export default function Terms() {
   const sections = [
     [
       "Personal practice",
-      "SparowType is a tool for typing practice and performance feedback. Results depend on the selected duration, content, language, input method, correction policy and metric version. A result is not a professional qualification, employment certificate or medical assessment.",
+      "SparowTyping is a tool for typing practice and performance feedback. Results depend on the selected duration, content, language, input method, correction policy and metric version. A result is not a professional qualification, employment certificate or medical assessment.",
     ],
     [
       "Accounts and fair use",

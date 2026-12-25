@@ -4,7 +4,7 @@
 | --- | --- |
 | [react-typing-test](react-typing-test) | A complete practice page in English, Hindi and Gujarati |
 | [node-replay](node-replay) | Scoring a stored result again, as a server would |
-| [practice-packs](practice-packs) | Passages to open in SparowType or copy as a template |
+| [practice-packs](practice-packs) | Passages to open in SparowTyping or copy as a template |
 
 Run the React example:
 

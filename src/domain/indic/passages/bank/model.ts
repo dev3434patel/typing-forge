@@ -1,5 +1,5 @@
 /**
- * SparowType's original Hindi passage bank: 300 passages written for SparowType (CC0), 60 in each style,
+ * SparowTyping's original Hindi passage bank: 300 passages written for SparowTyping (CC0), 60 in each style,
  * short (130–170 words), medium (220–280) and long (330–400), difficulty 1 (simple) to 3 (dense conjuncts).
  * See docs/content.md for how to add passages.
  */

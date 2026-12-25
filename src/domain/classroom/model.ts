@@ -27,7 +27,7 @@ export function classroomReport(item: Classroom) {
 export function importClassroomReport(text: string): ClassAggregate[] {
   if (text.length > 64000) throw new Error('Class reports are limited to64KB.');
   const data = JSON.parse(text) as { format?: string; members?: unknown[] };
-  if (data.format !== 'sparowtype-classroom-report-v1' || !Array.isArray(data.members) || data.members.length > 100) throw new Error('Use a bounded SparowType classroom report with at most100 aliases.');
+  if (data.format !== 'sparowtype-classroom-report-v1' || !Array.isArray(data.members) || data.members.length > 100) throw new Error('Use a bounded SparowTyping classroom report with at most100 aliases.');
   const aliases = new Set<string>();
   return data.members.map(member => {
     if (!validAggregate(member)) throw new Error('A class aggregate has invalid counts, identity or bounds.');

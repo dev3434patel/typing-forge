@@ -36,7 +36,7 @@ export const KRUTI_DEV: IndicLayout = {
   usedFor: 'Remington typewriter keys in the Kruti Dev font (UPSSSC, Rajasthan, Bihar and court exams). Alt codes work.',
   keymap: glyphKeymap('krutidev-010'),
   legacy: { encoding: 'krutidev-010' },
-  source: 'Kruti Dev 010 character chart as encoded in SparowType’s converter, cross-checked with @kovapdf/krutidev-unicode and legacy-fonts-to-unicode (both MIT).',
+  source: 'Kruti Dev 010 character chart as encoded in SparowTyping’s converter, cross-checked with @kovapdf/krutidev-unicode and legacy-fonts-to-unicode (both MIT).',
   exams: ['upsssc-hindi', 'rrb-ntpc-hindi', 'high-court-hindi'],
 };
 

@@ -23,7 +23,7 @@ const passages: { text: string; category: Quote['category'] }[] = [
   { text: 'Along the narrow lane, the baker arranged fresh loaves beside the door. The town was only beginning to wake.', category: 'literature' },
   { text: 'Set a small goal that you can observe. Finish the work, read the evidence, and decide which step deserves your attention next.', category: 'motivational' },
 ];
-export const quotes: Quote[] = passages.map((passage, index) => ({ ...passage, id: `forge-passage-${index + 1}`, author: 'SparowType', source: 'Original SparowType practice passage', license: 'CC0-1.0', revision: 'forge-passages-2026.10.15' }));
+export const quotes: Quote[] = passages.map((passage, index) => ({ ...passage, id: `forge-passage-${index + 1}`, author: 'SparowTyping', source: 'Original SparowTyping practice passage', license: 'CC0-1.0', revision: 'forge-passages-2026.10.15' }));
 export const commonWords = curatedCommonWords;
 export type QuoteLength = 'short' | 'medium' | 'long';
 export function getRandomQuote(seed?: string, length: QuoteLength = 'short'): Quote {
@@ -38,7 +38,7 @@ export function getRandomQuote(seed?: string, length: QuoteLength = 'short'): Qu
     id: `forge-passage-${length}-${start + 1}`,
     text: Array.from({length: count}, (_, offset) => quotes[(start + offset) % quotes.length].text).join(' '),
     category: 'mixed',
-    source: 'Original SparowType practice passages',
+    source: 'Original SparowTyping practice passages',
     revision: `${quotes[start].revision}:joined-v1`,
   };
 }

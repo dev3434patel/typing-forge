@@ -57,7 +57,7 @@ test("the keyboard command palette changes theme and navigates using concrete co
     page.getByRole("button", { name: "Open command palette", exact: true }),
   ).toBeVisible();
   const dialog = page.getByRole("dialog", {
-    name: "SparowType commands",
+    name: "SparowTyping commands",
     exact: true,
   });
   await page.keyboard.press("ControlOrMeta+k");

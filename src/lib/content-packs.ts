@@ -89,7 +89,7 @@ function pack(id: string, label: string, script: string, direction: 'ltr' | 'rtl
     revision: 'forge-curated-2026.10.15', normalization: 'NFC', segmentation: 'grapheme',
     font: script === 'Devanagari' ? '"Nirmala UI", "Noto Sans Devanagari", sans-serif' : script === 'Arabic' ? '"Noto Sans Arabic", Tahoma, sans-serif' : 'var(--font-mono, ui-monospace, monospace)',
     capabilities: { adaptive: true, composition: true, ranked: false },
-    provenance: { author: 'SparowType', license: 'CC0-1.0', note: 'Original curated vocabulary compilation. Introduction order is editorial, not a measured frequency ranking. Ranked language cohorts await backend validation.' },
+    provenance: { author: 'SparowTyping', license: 'CC0-1.0', note: 'Original curated vocabulary compilation. Introduction order is editorial, not a measured frequency ranking. Ranked language cohorts await backend validation.' },
   };
 }
 

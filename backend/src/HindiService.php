@@ -262,7 +262,7 @@ final class HindiService
         $admins = array_map(static fn (mixed $email): string => strtolower(trim((string) $email)), $admins);
         $email = strtolower(trim((string) ($user['email'] ?? '')));
         if ($email === '' || !in_array($email, $admins, true)) {
-            throw new ApiException(403, 'admin-required', 'Only SparowType administrators can manage Pro access.');
+            throw new ApiException(403, 'admin-required', 'Only SparowTyping administrators can manage Pro access.');
         }
     }
 
