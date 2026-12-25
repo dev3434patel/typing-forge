@@ -18,7 +18,7 @@ const seoRoutes = JSON.parse(
 ).routes;
 const publicRoutes = Object.keys(seoRoutes);
 // Main pages linked from every static page, so crawlers reach them without scripts.
-const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms"];
+const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
 // Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
 const landingContent = JSON.parse(
   await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
