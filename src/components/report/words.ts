@@ -10,7 +10,7 @@ const en = {
   more: (n: string, what: string) => `${n} more than ${what}`, less: (n: string, what: string) => `${n} less than ${what}`, same: (what: string) => `Same as ${what}`, none: (what: string) => `Nothing in ${what}`,
   empty: 'Nothing recorded in this period.', table: 'Show the numbers as a table', when: 'When', whole: 'Whole period',
   choose: 'Choose what your dashboard shows and in which order.', what: 'What', number: 'Number', chart: 'Chart', order: 'Order', up: (x: string) => `Move ${x} up`, down: (x: string) => `Move ${x} down`,
-  reset: 'Back to the usual dashboard', bare: 'Your dashboard is empty. Press “Change dashboard” and choose at least one number or chart.', monthly: 'Month and year only', saved: 'Your choice stays on this device.',
+  reset: 'Back to the usual dashboard', bare: 'Your dashboard is empty. Press “Change dashboard” and choose at least one number or chart.', monthly: 'Month and year only', saved: 'Your choice is remembered.',
 }
 export type ReportWords = typeof en
 const hi: ReportWords = {
@@ -22,7 +22,7 @@ const hi: ReportWords = {
   more: (n, what) => `${what} से ${n} ज़्यादा`, less: (n, what) => `${what} से ${n} कम`, same: (what) => `${what} के बराबर`, none: (what) => `${what} में कुछ दर्ज नहीं`,
   empty: 'इस अवधि में कुछ दर्ज नहीं है।', table: 'आँकड़े तालिका में देखें', when: 'कब', whole: 'पूरी अवधि',
   choose: 'चुनें कि आपके डैशबोर्ड पर क्या दिखे और किस क्रम में।', what: 'क्या', number: 'संख्या', chart: 'चार्ट', order: 'क्रम', up: (x) => `${x} ऊपर करें`, down: (x) => `${x} नीचे करें`,
-  reset: 'पहले जैसा डैशबोर्ड', bare: 'आपका डैशबोर्ड ख़ाली है। “डैशबोर्ड बदलें” दबाकर कम से कम एक संख्या या चार्ट चुनें।', monthly: 'सिर्फ़ महीने और साल में', saved: 'आपकी पसंद इसी डिवाइस पर रहती है।',
+  reset: 'पहले जैसा डैशबोर्ड', bare: 'आपका डैशबोर्ड ख़ाली है। “डैशबोर्ड बदलें” दबाकर कम से कम एक संख्या या चार्ट चुनें।', monthly: 'सिर्फ़ महीने और साल में', saved: 'आपकी पसंद याद रहती है।',
 }
 const gu: ReportWords = {
   title: 'મારો રિપોર્ટ', period: 'સમયગાળો', periods: { day: 'દિવસ', week: 'અઠવાડિયું', month: 'મહિનો', year: 'વર્ષ' },

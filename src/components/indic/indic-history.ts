@@ -1,6 +1,6 @@
 /**
  * Local history for Indic tests. Kept under its own key: it never mixes with the English session
- * history contract, and nothing leaves the device.
+ * history contract. It leaves the device only with the optional Sparow account.
  */
 export interface IndicHistoryEntry {
   at: number;

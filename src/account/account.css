@@ -1,0 +1,32 @@
+/* The account window and bar. They load late; button.css has the colours. */
+.spa :is(button, a, input, h2):focus-visible { outline: 2px solid var(--a); outline-offset: 2px; } .spa h2:focus { outline: none; }
+.spa-x svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.spa { position: static; color: var(--i); font-size: 16px; line-height: 1.5; text-align: left; }
+.spa-window { box-sizing: border-box; width: min(440px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0 24px 24px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--l); border-radius: 14px; background: var(--b); color: var(--i); box-shadow: 0 24px 60px -12px rgb(0 0 0 / .35); }
+.spa-window::backdrop { background: rgb(10 14 24 / .5); }
+.spa-window[open] { animation: spa-in 160ms ease-out; } @keyframes spa-in { from { opacity: 0; transform: translateY(8px); } } @media (prefers-reduced-motion: reduce) { .spa-window[open] { animation: none; } }
+.spa-window > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -12px 8px -4px; padding: 0 0 0 4px; border: 0; background: var(--b); }
+.spa-window h2 { flex: 1; margin: 0; padding: 0; color: var(--i); font: inherit; font-size: 20px; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-align: left; }
+.spa-window :is(form, .spa-body) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; }
+.spa :is(p, ul, li, label, small) { max-width: none; margin: 0; padding: 0; } .spa p { overflow-wrap: anywhere; color: var(--s); font-size: 15px; } .spa p:empty { display: none; }
+.spa-field { display: block; } .spa-field > span { display: block; color: var(--i); font-size: 15px; font-weight: 600; } .spa-field small { display: block; margin-top: 6px; color: var(--s); font-size: 14px; }
+.spa-field input { display: block; box-sizing: border-box; width: 100%; min-height: 46px; margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--spa-edge); border-radius: 8px; background: var(--b); color: var(--i); font: inherit; font-size: 16px; box-shadow: none; }
+.spa-field .spa-code { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: .16em; }
+.spa .spa-tick { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; box-sizing: border-box; color: var(--i); font-size: 15px; font-weight: 400; cursor: pointer; } .spa-tick input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; accent-color: var(--a); }
+.spa button { box-sizing: border-box; margin: 0; font: inherit; cursor: pointer; } .spa [aria-disabled] { opacity: .65; cursor: progress; }
+.spa .spa-main { min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 8px; background: var(--f); color: var(--o); font-weight: 600; } .spa .spa-main:hover { filter: brightness(1.08); }
+.spa .spa-danger { background: #b3261e; color: #fff; }
+.spa .spa-plain { min-height: 48px; padding: 0 20px; border: 1px solid var(--spa-edge); border-radius: 8px; background: none; color: var(--i); font-weight: 500; }
+.spa .spa-link { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--a); font-size: 15px; text-align: left; text-decoration: underline; text-underline-offset: 3px; } .spa p a { color: var(--a); text-decoration: underline; text-underline-offset: 3px; }
+.spa .spa-x { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--s); } .spa .spa-x:hover { color: var(--i); }
+.spa .spa-big { display: block; padding: 14px 16px; border: 1px solid var(--spa-edge); border-radius: 10px; background: none; color: var(--i); text-align: left; } .spa .spa-big:hover { border-color: var(--a); box-shadow: inset 0 0 0 1px var(--a); } .spa-big b { display: block; font-weight: 600; } .spa-big span { display: block; color: var(--s); font-size: 14px; }
+.spa .spa-small { font-size: 14px; } .spa .spa-bad { color: var(--e); } .spa .spa-good { color: var(--g); font-weight: 500; }
+.spa .spa-note { padding: 12px 14px; border: 1px solid var(--l); border-radius: 8px; font-size: 14px; }
+.spa .spa-who { color: var(--i); font-weight: 600; } .spa .spa-state:is([data-state='offline'], [data-state='full'], [data-state='big']) { color: var(--e); }
+.spa .spa-list { margin: 4px 0; border-top: 1px solid var(--l); list-style: none; } .spa .spa-list li { border-bottom: 1px solid var(--l); } .spa .spa-list li::before { content: none; }
+.spa .spa-list :is(button, a) { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; background: none; color: var(--i); font-size: 15px; font-weight: 400; text-align: left; text-decoration: none; } .spa .spa-list :is(button, a):hover { color: var(--a); }
+.spa-off { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.spa-bar { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; z-index: 90; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: fit-content; max-width: 560px; margin-inline: auto; padding: 8px 6px 8px 16px; border: 1px solid var(--l); border-radius: 12px; background: var(--b); box-shadow: 0 12px 36px -8px rgb(0 0 0 / .35); } .spa-bar[hidden] { display: none; }
+.spa .spa-bar p { flex: 1; color: var(--i); } .spa .spa-bar .spa-main { min-height: 44px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+@media (max-width: 420px) { .spa-window { padding-inline: 18px; } }
+@media print { .spa { display: none !important; } }

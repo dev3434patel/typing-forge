@@ -2,7 +2,7 @@
 
 ## 21 October feature-pack database update
 
-New installations need the initial `backend/schema.sql` **and**, in order, `backend/migrations/002-progression.sql`, `003_classroom.sql`, `004_social.sql`, `005_arena.sql`, and `006_daily_gauntlet.sql`. In phpMyAdmin, select the explicitly intended application database and import each file in that order. The fresh-database CLI installer now imports all six sources and refuses a nonempty target. The current complete schema version is 6.
+New installations need the initial `backend/schema.sql` **and**, in order, `backend/migrations/002-progression.sql`, `003_classroom.sql`, `004_social.sql`, `005_arena.sql`, `006_daily_gauntlet.sql`, `007_hindi_typing.sql`, and `008_shared_account.sql`. In phpMyAdmin, select the explicitly intended application database and import each file in that order. The fresh-database CLI installer now imports all of them and refuses a nonempty target. The current complete schema version is 8.
 
 For an existing SparowTyping database, back it up, review the four additive migrations, then import only its missing migrations in order. **Do not reimport the initial schema.** A CLI alternative is `php backend/bin/migrate-schema.php --config=/absolute/private/admin-config.php --database=sparowtype --check`, followed by the same command with `--apply` to apply the reported pending sources. It checks the explicitly named database, uses a migration lock, creates no users or scores, and reports partial DDL failures. Use administrator credentials for this operation; keep the runtime user limited to DML. No migration has been run against this checkout's existing user database by the audit.
 

@@ -15,6 +15,7 @@ import { applyRouteSeo } from "@/lib/seo";
 import { APP_ROUTER_BASENAME } from "@/lib/deployment";
 import { getUiLocale, setUiLocale } from '@/i18n';
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { SHARED_ACCOUNT } from "@/lib/shared-account";
 import { watchTour } from "@/tour";
 const PwaStatus = lazy(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
@@ -32,7 +33,7 @@ const Index = lazy(() => import("./pages/Index"));
 const Stats = lazy(() => import("./pages/Stats"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Profile = lazy(() => import("./pages/Profile"));
-const Auth = lazy(() => import("./pages/Auth"));
+const Auth = SHARED_ACCOUNT ? lazy(() => import("./pages/SharedAuth")) : lazy(() => import("./pages/Auth"));
 const Race = lazy(() => import("./pages/Race"));
 const GamesHub = lazy(() => import("./arcade/ui/GamesHub"));
 const GamePage = lazy(() => import("./arcade/ui/GamePage"));
@@ -62,6 +63,7 @@ const HindiCertificatePage = lazy(() => import("./pages/hindi/HindiCertificatePa
 const VerifyCertificatePage = lazy(() => import("./pages/hindi/VerifyCertificatePage"));
 const HindiAdminPage = lazy(() => import("./pages/hindi/HindiAdminPage"));
 const AdLayer = ADS_BUILD_ENABLED ? lazy(() => import("./components/ads/AdLayer")) : null;
+const SparowAccount = SHARED_ACCOUNT ? lazy(() => import('./components/layout/SparowAccount')) : null;
 const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
   const owner = useAuth().user?.id ?? 'guest';
@@ -172,6 +174,7 @@ export default function App() {
             <DeferredCommands />
             <DeferredEngagement />
             <DeferredAds />
+            {SparowAccount && <Suspense fallback={null}><SparowAccount /></Suspense>}
             <Suspense fallback={null}>
               <PwaStatus />
             </Suspense>

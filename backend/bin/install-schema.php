@@ -41,6 +41,7 @@ try {
         'migrations/005_arena.sql',
         'migrations/006_daily_gauntlet.sql',
         'migrations/007_hindi_typing.sql',
+        'migrations/008_shared_account.sql',
     ];
     $sql = [];
     foreach ($sources as $source) {

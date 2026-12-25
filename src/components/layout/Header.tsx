@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { BrandWordmark } from "@/components/brand/BrandMark";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { THEMES } from "@/lib/themes";
+import { SHARED_ACCOUNT, openAccount } from '@/lib/shared-account';
 import { useTranslation } from '@/i18n';
 import type { MessageId } from '@/i18n/messages';
 const items = [
@@ -95,16 +96,23 @@ export const Header = forwardRef<
           >
             <Settings2 size={19} />
           </Link>
-          <Link
-            to={user ? "/profile" : "/auth"}
-            aria-label={user ? "Account" : "Sign in"}
-            className="forge-button-secondary !px-3"
-          >
-            <User size={16} />
-            <span className="hidden sm:inline">
-              {user ? "Account" : "Sign in"}
-            </span>
-          </Link>
+          {SHARED_ACCOUNT && !user ? (
+            <button aria-label="Sign in" aria-haspopup="dialog" className="forge-button-secondary !px-3" onClick={openAccount}>
+              <User size={16} />
+              <span className="hidden sm:inline">Sign in</span>
+            </button>
+          ) : (
+            <Link
+              to={user ? "/profile" : "/auth"}
+              aria-label={user ? "Account" : "Sign in"}
+              className="forge-button-secondary !px-3"
+            >
+              <User size={16} />
+              <span className="hidden sm:inline">
+                {user ? "Account" : "Sign in"}
+              </span>
+            </Link>
+          )}
         </div>
       </div>
       <nav
