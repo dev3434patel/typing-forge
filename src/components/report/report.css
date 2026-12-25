@@ -1,0 +1,39 @@
+/* My report. Set --rp-accent and the other --rp colours on .rp where the names of the product differ. */
+.rp { --a: var(--rp-accent, var(--accent)); --i: var(--rp-ink, var(--ink)); --s: var(--rp-soft, var(--ink-2)); --l: var(--rp-line, var(--line)); --b: var(--rp-surface, var(--surface)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; padding: 20px; border: 1px solid var(--l); border-radius: 8px; background: var(--b); color: var(--i); font-size: 14px; line-height: 1.5; text-align: left; }
+.rp[aria-busy] { min-height: 420px; align-content: start; }
+.rp :is(h2, h3, h4, p, dl, dd, figure, table) { margin: 0; }
+.rp h2 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.rp :is(h3, h4) { font-size: 14px; font-weight: 600; }
+.rp button { font: inherit; color: inherit; cursor: pointer; } .rp button:disabled { opacity: .4; cursor: not-allowed; }
+.rp :is(button, summary, [tabindex], input):focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.rp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.rp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rp-acts button { min-height: 40px; padding: 0 14px; border: 1px solid var(--l); border-radius: 8px; background: var(--b); font-weight: 500; }
+.rp .rp-link { justify-self: start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--a); text-decoration: underline; text-underline-offset: 3px; }
+.rp-when { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; border-bottom: 1px solid var(--l); }
+.rp-tabs { display: flex; } .rp-tabs button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--s); } .rp-tabs button[aria-pressed='true'] { color: var(--i); font-weight: 600; box-shadow: inset 0 -2px var(--a); }
+.rp-step { display: flex; align-items: center; gap: 4px; min-height: 44px; } .rp-step b { min-width: 12ch; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+.rp-step button:not(.rp-link), .rp-edit td button { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; } .rp-step .rp-link { margin-left: 8px; }
+.rp-none { padding: 12px 0; color: var(--s); }
+.rp-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; } .rp-numbers:empty { display: none; }
+.rp-numbers dt { color: var(--s); } .rp-numbers b { display: block; font-size: 26px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; } .rp-numbers span { font-size: 13px; color: var(--s); }
+.rp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 32px; } .rp-charts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.rp-chart { min-width: 0; } .rp-chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; min-height: 24px; } .rp-chart figcaption span { color: var(--s); font-variant-numeric: tabular-nums; }
+.rp-plot { position: relative; display: flex; height: 148px; margin-top: 10px; border-bottom: 1px solid var(--l); touch-action: pan-y; }
+.rp-plot span { position: relative; flex: 1 1 0; min-width: 0; } .rp-plot > b { position: absolute; inset-inline: 0; border-top: 1px solid var(--l); } .rp-plot i { position: absolute; left: 50%; width: calc(100% - 2px); max-width: 28px; transform: translateX(-50%); border-radius: 4px 4px 0 0; background: var(--a); } .rp-plot[data-many] i { border-radius: 2px 2px 0 0; } .rp-plot i[data-below] { border-radius: 0 0 2px 2px; }
+.rp-plot:has([data-on]) span:not([data-on]) i { opacity: .45; } .rp-plot span[data-on] { background: color-mix(in srgb, var(--l) 45%, transparent); }
+.rp-ticks { display: flex; height: 22px; } .rp-ticks span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; } .rp-ticks small { padding-top: 4px; font-size: 12px; line-height: 1.4; color: var(--s); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-ticks[data-many] span:first-child { justify-content: flex-start; }
+.rp-table summary { display: flex; align-items: center; min-height: 44px; color: var(--a); cursor: pointer; } .rp-table > div { overflow-x: auto; max-height: 420px; }
+.rp table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .rp :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--l); font-weight: 400; text-align: left; } .rp thead th { color: var(--s); font-size: 13px; } .rp-table :is(th, td):not(:first-child) { text-align: right; } .rp tfoot :is(th, td) { font-weight: 600; }
+.rp-edit { padding: 16px; border: 1px solid var(--l); border-radius: 8px; } .rp-edit p { margin-bottom: 8px; color: var(--s); } .rp-edit table { max-width: 620px; } .rp-edit :is(th, td) { padding-block: 2px; } .rp-edit td { width: 92px; white-space: nowrap; } .rp-edit th small { display: block; font-size: 12px; color: var(--s); } .rp-edit label { display: inline-grid; place-items: center; align-content: center; gap: 0; margin: 0; width: 40px; height: 40px; cursor: pointer; } .rp-edit input { width: 18px; height: 18px; margin: 0; accent-color: var(--a); }
+.rp-note { font-size: 13px; color: var(--s); }
+@media (max-width: 600px) {
+  .rp { padding: 16px 14px; } .rp-acts { width: 100%; } .rp-acts button { flex: 1 1 auto; min-height: 44px; padding: 0 10px; }
+  .rp-tabs, .rp-step { width: 100%; } .rp-tabs button { flex: 1; padding: 0 4px; } .rp-step { justify-content: space-between; } .rp-step button:not(.rp-link), .rp-edit td button, .rp-edit label { width: 44px; height: 44px; } .rp-edit td button { width: 38px; } .rp-edit { padding: 12px; } .rp-edit td { width: 62px; padding-right: 4px; } .rp-edit td:last-child { width: 80px; }
+  .rp-numbers { grid-template-columns: 1fr 1fr; gap: 16px; } .rp-numbers b { font-size: 22px; }
+}
+@media print { [data-rp-way][data-rp-way] { display: block !important; margin: 0; padding: 0; } [data-rp-away] { display: none !important; } .rp { border: 0; padding: 0; } .rp :is(.rp-acts, .rp-tabs, .rp-edit, .rp-step button, .rp-table summary) { display: none; } .rp-table > div { max-height: none; overflow: visible; } .rp-plot i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .rp-chart, .rp tr { break-inside: avoid; } }
+/* SparowTyping's own colour names. */
+.rp { --rp-accent: hsl(var(--primary)); --rp-ink: hsl(var(--foreground)); --rp-soft: hsl(var(--muted-foreground)); --rp-line: hsl(var(--ui-border)); --rp-surface: hsl(var(--card)); margin-bottom: 1.5rem; }
