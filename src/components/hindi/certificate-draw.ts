@@ -1,3 +1,4 @@
+import { drawLogo } from '@/domain/brand/logo';
 import { encodeQr } from '@/domain/certificate/qr';
 import { imagePdf } from '@/domain/certificate/pdf';
 import { appPath, PUBLIC_SITE_URL } from '@/lib/deployment';
@@ -62,12 +63,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
 
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  ctx.font = '600 44px "Chakra Petch", system-ui, sans-serif';
-  ctx.fillStyle = '#0B0C0E';
-  ctx.fillText('Sparow', 130, 160);
-  const sw = ctx.measureText('Sparow').width;
-  ctx.fillStyle = '#0369A1';
-  ctx.fillText('Type', 130 + sw, 160);
+  drawLogo(ctx, 130, 160, 44, 'light');
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0B0C0E';

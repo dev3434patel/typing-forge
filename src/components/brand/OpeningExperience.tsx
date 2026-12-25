@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useOpeningPreferences as usePreferences } from "@/lib/opening-preferences";
 import { scheduleAfterFirstPaint } from "@/lib/after-first-paint";
-import { BrandWordmark } from "./BrandMark";
+import { BrandWordmark, Sparrow } from "./BrandMark";
 import { KeyboardFallback } from "./KeyboardFallback";
 import type { KeyboardSceneHandle } from "./keyboard-scene";
 import {
@@ -490,6 +490,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
               <BrandWordmark />
             </span>
             <span className="awakening-title-typed">
+              <Sparrow lit={letters > 0} />
               <span>{WORDMARK.slice(0, Math.min(letters, 6))}</span>
               <span className="awakening-accent">
                 {WORDMARK.slice(6, letters)}

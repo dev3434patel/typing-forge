@@ -37,7 +37,11 @@ test("SparowTyping identity and the header theme choice persist across reload", 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const home = page.getByRole("link", { name: "SparowTyping home", exact: true });
   await expect(home).toBeVisible();
-  await expect(home.locator("svg")).toHaveCount(0);
+  // The SparowTech sparrow stands in front of the name, in the company's two blues on a light page.
+  const logo = home.locator(".brand-wordmark");
+  await expect(logo.locator("svg")).toHaveCount(1);
+  await expect(logo).toHaveCSS("color", "rgb(40, 56, 149)");
+  await expect(logo.locator(".brand-wordmark-accent")).toHaveCSS("color", "rgb(43, 170, 226)");
   await expect(home.locator(".brand-wordmark")).toHaveText("SparowTyping");
   await expect(page).toHaveTitle(
     "Free typing test online: check your WPM and accuracy · SparowTyping",

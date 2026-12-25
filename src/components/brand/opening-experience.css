@@ -1,4 +1,6 @@
 .awakening {
+  /* The bird and the name fit a 320px phone; index.html draws the first frame at the same size. */
+  --title-size: clamp(min(48px, 10.6vw), 9vw, 128px);
   position: fixed;
   inset: 0;
   z-index: 110;
@@ -78,7 +80,7 @@
   position: absolute;
   width: 5px;
   height: 5px;
-  border: 1px solid #ff8a2a;
+  border: 1px solid #2baae2;
   left: -12px;
   top: 3px;
 }
@@ -88,8 +90,8 @@
   left: calc(50% - 1px);
   width: 2px;
   height: 56px;
-  background: #ff8a2a;
-  box-shadow: 0 0 24px #ff8a2a30;
+  background: #2baae2;
+  box-shadow: 0 0 24px #2baae230;
   transform: translateY(-50%);
   animation: awakening-signal 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
   z-index: 4;
@@ -135,7 +137,7 @@
   box-shadow:
     0 12px 0 #08080d,
     0 13px 0 #ffffff16,
-    0 20px 80px #3fe0d025;
+    0 20px 80px #28389560;
   transform: rotateX(55deg) rotateY(-8deg) rotateZ(-3deg);
   animation: awakening-board 4.2s both;
 }
@@ -157,7 +159,7 @@
     monospace;
   box-shadow:
     0 2px 2px #000,
-    0 0 8px #ff8a2a14;
+    0 0 8px #2baae214;
   transform: translate(-50%, -50%);
   animation:
     awakening-key-arrive 1.1s cubic-bezier(0.16, 1, 0.3, 1)
@@ -165,14 +167,14 @@
     awakening-key-dissolve 0.6s ease 3.6s forwards;
 }
 .awakening-key[data-press="true"] {
-  border-color: #ff8a2a;
-  color: #ff8a2a;
-  box-shadow: 0 0 20px #ff8a2a80;
+  border-color: #2baae2;
+  color: #2baae2;
+  box-shadow: 0 0 20px #2baae280;
 }
 .awakening-orbit {
   position: absolute;
   inset: 16% 12% 25%;
-  border: 1px solid #ff8a2a0a;
+  border: 1px solid #2baae20a;
   border-radius: 50%;
   transform: perspective(600px) rotateX(60deg) rotateZ(-20deg);
   animation: awakening-orbit-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -189,7 +191,7 @@
   z-index: 3;
   white-space: nowrap;
   font:
-    700 clamp(48px, 9vw, 128px)/1.1 "Chakra Petch",
+    700 var(--title-size)/1.1 "Chakra Petch",
     "Chakra Petch Fallback",
     "Inter Variable",
     sans-serif;
@@ -198,29 +200,34 @@
 .awakening-title .brand-wordmark {
   font: inherit;
   letter-spacing: inherit;
-  background: none !important;
-  padding: 0 !important;
 }
 .awakening-title-underlay {
-  display: block;
+  display: flex;
   color: #77778f;
   text-shadow:
     0 1px 0 #ffffff08,
     0 -1px 0 #000;
 }
-.awakening-title-underlay .brand-wordmark,
-.awakening-title-underlay .brand-wordmark-accent {
-  color: inherit;
+/* The unlit name under the letters: one grey for the bird and both words. */
+.awakening-title-underlay .brand-wordmark {
+  --logo-first: #77778f !important;
+  --logo-second: #77778f;
 }
 .awakening-title-typed {
   position: absolute;
   inset: 0;
   display: inline-flex;
   align-items: center;
-  color: #f2ede4;
+  color: var(--logo-first);
+}
+.awakening-title-typed .brand-sparrow {
+  transition: opacity 160ms ease;
+}
+.awakening-title-typed .brand-sparrow[data-lit="false"] {
+  opacity: 0;
 }
 .awakening-accent {
-  color: #ff8a2a;
+  color: var(--logo-second);
 }
 .awakening-type-caret {
   display: inline-block;
@@ -228,7 +235,7 @@
   width: 3px;
   height: 0.82em;
   margin-left: 0.08em;
-  background: #ff8a2a;
+  background: #2baae2;
   animation: awakening-blink 1s steps(1) infinite;
 }
 .awakening[data-mode="full"][data-presentation="preparing"] .awakening-type-caret {
@@ -242,7 +249,7 @@
 }
 .awakening-caption {
   position: absolute;
-  top: calc(64% + clamp(48px, 9vw, 128px) * 1.5);
+  top: calc(64% + var(--title-size) * 1.5);
   left: 20px;
   right: 20px;
   display: flex;
@@ -281,7 +288,7 @@
     monospace;
 }
 .awakening-readiness > span:first-child {
-  color: #ff8a2a;
+  color: #2baae2;
   font-size: 11px;
 }
 .awakening-readiness-track {
@@ -294,7 +301,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: #ff8a2a;
+  background: #2baae2;
   transform-origin: left;
   transition: transform 160ms ease;
 }
@@ -330,15 +337,15 @@
   color: #f2ede4;
 }
 .awakening-actions button:hover {
-  border-color: #ff8a2a;
-  background: #ff8a2a0a;
+  border-color: #2baae2;
+  background: #2baae20a;
 }
 .awakening-actions button:focus-visible {
-  outline: 2px solid #ff8a2a;
+  outline: 2px solid #2baae2;
   outline-offset: 2px;
 }
 .awakening-skip > span {
-  color: #ff8a2a;
+  color: #2baae2;
   font-size: 16px;
 }
 .awakening-skip-hint {
@@ -363,7 +370,7 @@
 }
 .awakening[data-mode="returning"] .awakening-caption,
 .awakening[data-mode="reduced"] .awakening-caption {
-  top: calc(43% + clamp(48px, 9vw, 128px) * 1.5);
+  top: calc(43% + var(--title-size) * 1.5);
 }
 .awakening[data-mode="returning"] .awakening-signal,
 .awakening[data-mode="reduced"] .awakening-signal {
@@ -507,9 +514,11 @@
   }
 }
 @media (max-height: 500px) {
+  .awakening {
+    --title-size: min(48px, 10.6vw);
+  }
   .awakening-title {
     top: 56%;
-    font-size: 48px;
   }
   .awakening-caption {
     top: calc(56% + 68px);
@@ -548,8 +557,8 @@
   position: fixed;
   display: block;
   z-index: 120;
-  background: #ff8a2a;
+  background: #2baae2;
   pointer-events: none;
   transform-origin: top left;
-  box-shadow: 0 0 18px #ff8a2a55;
+  box-shadow: 0 0 18px #2baae255;
 }

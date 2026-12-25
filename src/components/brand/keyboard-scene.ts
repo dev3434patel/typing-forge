@@ -316,7 +316,7 @@ export async function createKeyboardScene(
     keyLight.shadow.camera.bottom = -4;
     keyLight.shadow.normalBias = 0.025;
     scene.add(keyLight);
-    const rim = new DirectionalLight(0x3fe0d0, 3.0);
+    const rim = new DirectionalLight(0x283895, 12);
     rim.position.set(3, 2, -4);
     scene.add(rim);
     const fill = new DirectionalLight(0xe6edff, 0.5);
@@ -351,7 +351,7 @@ export async function createKeyboardScene(
     chassis.receiveShadow = !lowPower;
     keyboard.add(chassis);
     const trimMaterial = trackMaterial(
-      new MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0 }),
+      new MeshBasicMaterial({ color: 0x2baae2, transparent: true, opacity: 0 }),
     );
     const trim = new Mesh(
       trackGeometry(createUnderglowRingGeometry()),
@@ -406,7 +406,7 @@ export async function createKeyboardScene(
     );
     const shaderUniforms = {
       uDissolve: { value: 0 },
-      uGlowColor: { value: new Color(0xff8a2a) },
+      uGlowColor: { value: new Color(0x2baae2) },
     };
     capMaterial.onBeforeCompile = (shader) => {
       applyKeycapWidth(shader);
@@ -659,7 +659,8 @@ export async function createKeyboardScene(
           assetFraction > 0 && assetFraction < 1
             ? Math.max(0, 1 - waveDistance / 1.5) * 0.25
             : 0;
-        glowData[index] = keyState.glow + loadingWave;
+        // The easing swings below zero at the end, which would tint the key in the opposite colour.
+        glowData[index] = Math.max(0, keyState.glow) + loadingWave;
       });
       keycaps!.instanceMatrix.needsUpdate = true;
       legends!.instanceMatrix.needsUpdate = true;
