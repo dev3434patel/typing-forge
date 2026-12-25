@@ -72,6 +72,10 @@ export function SessionResults({
   useEffect(() => {
     if (quickRestart) root.current?.focus({ preventScroll: true });
   }, [quickRestart, result.clientSessionId]);
+  // The ads that left during the test may come back (lib/ads/work-time.ts).
+  useEffect(() => {
+    window.dispatchEvent(new Event("sparow:work-done"));
+  }, [result.clientSessionId]);
   const { records } = useSessionHistory();
   const [showRaw, setShowRaw] = useState(true),
     [showErrors, setShowErrors] = useState(true),

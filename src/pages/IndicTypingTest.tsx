@@ -62,6 +62,10 @@ export default function IndicTypingTest() {
   useEffect(() => {
     setHistory(readIndicHistory().filter((entry) => entry.language === languageId).slice(0, 5));
   }, [languageId, test.result]);
+  // The ads that left during the test may come back (lib/ads/work-time.ts).
+  useEffect(() => {
+    if (test.phase === 'finished') window.dispatchEvent(new Event('sparow:work-done'));
+  }, [test.phase]);
 
   const running = test.phase === 'running';
 

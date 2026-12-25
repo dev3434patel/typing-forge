@@ -18,9 +18,12 @@ ad-free site with no ad code at all.
 
 Rules the code enforces for you:
 
-- **Rails stay on screen while you type.** They sit in the far side gutters, well away
-  from the passage and keyboard, so they keep earning during a test. Ads are never hidden
-  with CSS: AdSense forbids hiding ad units (`display:none`).
+- **Ads leave while somebody works.** They show on the normal screen. About 3.5 seconds after
+  typing starts, every unit is taken off the page and its place stays empty, so nothing moves.
+  The ads come back after a result, on another page, or with a click or scroll after 20 seconds
+  without typing (`src/lib/ads/work-time.ts`). They never come back by time alone, because
+  AdSense forbids refreshing by itself, and a loaded ad is never hidden with CSS, because
+  AdSense forbids hiding ad units (`display:none`).
 - **No ads where accidental clicks are likely:** none inside games (`/games/<id>`), race and
   Arena rooms, Ranked, Classroom, Keyboard Lab, sign-in, the offline page, or pages
   without content of their own (Settings, Profile, admin, certificate check, "Page not found"). On typing pages
@@ -194,8 +197,8 @@ If you still decide to enable the anchor, do it knowing it sits beside the keybo
 ## Step 9. Check it is working
 
 1. Visit the live site on a laptop or desktop window about 1530 px or wider. Rails appear in the
-   side gutters after a moment and stay there while you type. Finish the test: a unit
-   appears under the result.
+   side gutters after a moment. Start typing: they leave after 3 to 4 seconds. Finish the
+   test: a unit appears under the result, and the rails come back 30 seconds after they left.
 2. Visit `/about` on a phone: one unit between sections, one above the footer. The test
    page has the footer unit too.
 3. Open a game: no ads at all.
@@ -210,7 +213,7 @@ If you still decide to enable the anchor, do it knowing it sits beside the keybo
 - Never click your own ads, and don't ask anyone to click them ("support us by clicking").
 - Don't move an ad slot next to the typing area, the keyboard, game controls or the
   Next test / Restart buttons. Keep the placement rules in `src/lib/ads/placement-policy.ts`.
-- Don't hide, cover or overlap ads, and don't add more than one sticky manual unit.
+- Don't hide ads with CSS, cover or overlap them, and don't add more than one sticky manual unit.
 - Don't put ads in emails, the PWA's offline page or pop-ups.
 - Keep total ad space smaller than content on every page.
 - Use `VITE_ADSENSE_TEST_MODE=true` for any staging or preview deployment.

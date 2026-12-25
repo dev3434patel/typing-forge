@@ -45,6 +45,8 @@
 .ad-rail--sticky {
   position: fixed;
 }
+/* While the visitor works the ad is taken away (work-time.ts). Its place stays, so nothing moves. */
+[data-working] .ad-slot:not(:has(ins)) { visibility: hidden; }
 /* AdSense documents collapsing unfilled units this way; filled ads are never hidden. */
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none;
