@@ -1,3 +1,4 @@
+import { drawLogo } from '@/domain/brand/logo';
 import type { HindiUiLocale } from './i18n';
 
 export interface ResultImageInput {
@@ -46,14 +47,8 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   ctx.fillStyle = accent;
   ctx.fillRect(0, 0, 10, height);
 
-  // Wordmark: the name in two colours, no logo mark.
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '600 34px "Chakra Petch", system-ui, sans-serif';
-  ctx.fillStyle = '#F2EDE4';
-  ctx.fillText('Sparow', 70, 90);
-  const sparowWidth = ctx.measureText('Sparow').width;
-  ctx.fillStyle = '#38BDF8';
-  ctx.fillText('Type', 70 + sparowWidth, 90);
+  drawLogo(ctx, 70, 90, 34, 'dark');
 
   ctx.font = `500 28px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
   ctx.fillStyle = '#A39B8E';

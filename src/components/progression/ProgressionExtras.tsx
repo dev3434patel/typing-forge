@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { drawLogo } from '@/domain/brand/logo';
 import { seasonTrack } from '@/domain/progression/season';
 import { suggestedReminderHour } from '@/domain/engagement/reminders';
 import type { Profile, League } from '@/domain/progression/types';
@@ -18,7 +19,7 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
     const context = canvas.getContext('2d'); if (!context) { setNotice('Image export is unavailable in this browser. Reward JSON remains available.'); return; }
     await document.fonts.ready;
     context.fillStyle = '#0B0C0E'; context.fillRect(0, 0, 1200, 630);
-    context.fillStyle = '#F2EDE4'; context.font = '700 42px "Chakra Petch", sans-serif'; context.fillText('Sparow', 64, 92); const width = context.measureText('Sparow').width; context.fillStyle = '#38BDF8'; context.fillText('Type', 64 + width, 92);
+    drawLogo(context, 64, 92, 42, 'dark');
     context.font = '500 24px Inter, sans-serif'; context.fillStyle = '#B6B6C6'; context.fillText(profile.verification === 'server-verified' ? 'Server-replayed practice' : 'Local practice · unverified', 64, 150);
     context.font = '700 94px "Chakra Petch", sans-serif'; context.fillStyle = '#F2EDE4';
     const headline = kind === 'streak' ? `${profile.streak.count} days` : kind === 'league' ? league?.rank ? `Rank ${league.rank}` : 'Unplaced' : `${profile.xp.toLocaleString()} XP`;
