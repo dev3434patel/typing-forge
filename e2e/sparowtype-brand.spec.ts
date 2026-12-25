@@ -51,18 +51,19 @@ test("SparowTyping identity and the header theme choice persist across reload", 
     (source) => {
       const document = new DOMParser().parseFromString(source, "image/svg+xml");
       return {
-        text: Array.from(document.querySelectorAll("text")).map((node) =>
-          node.textContent?.trim(),
+        texts: document.querySelectorAll("text").length,
+        fills: Array.from(document.querySelectorAll("path")).map((node) =>
+          node.getAttribute("fill"),
         ),
-        background: document.querySelector("rect")?.getAttribute("fill"),
-        emblems: document.querySelectorAll(
-          "path, polygon, circle, ellipse, line, polyline, image, use",
-        ).length,
       };
     },
     await iconResponse.text(),
   );
-  expect(icon).toEqual({ text: ["S"], background: "#0B0C0E", emblems: 0 });
+  // The SparowTech sparrow: four shapes in the two company blues, no letter.
+  expect(icon).toEqual({
+    texts: 0,
+    fills: ["#2BAAE2", "#2BAAE2", "#283895", "#283895"],
+  });
   await expect(page.getByTestId("opening-experience")).toHaveCount(0);
 
   await expectMainTheme(page, "dark");
