@@ -7,14 +7,16 @@
  * a finished result, a download or print (WORK_DONE), another page, or a click or scroll after QUIET ms without typing.
  */
 const START = 3500;
-/** A break as long as this starts the count again. */
-const PAUSE = 10_000;
+/** The visitor is still at it when the last change is no older than this at the end of START. */
+const RECENT = 2000;
 const QUIET = 20_000;
 /** A place that lost its ad asks for the next one no sooner than this. */
 const REST = 30_000;
 
 /** Tools send this on window when the work is finished: dispatchEvent(new Event("sparow:work-done")). */
 export const WORK_DONE = "sparow:work-done";
+/** Controls whose changes the browser does not report, such as a keyboard on the screen, send this for each change. */
+export const WORK = "sparow:work";
 
 interface Place {
   show: () => void;
@@ -28,15 +30,18 @@ const places = new Set<Place>();
 let listening = false;
 let working = false;
 let page = "";
-let first = 0;
 let last = -Infinity;
 let check: ReturnType<typeof setTimeout> | undefined;
+let turn: ReturnType<typeof setInterval> | undefined;
 
 export const atWork = () => working;
 
 function begin() {
   working = true;
-  page = location.pathname;
+  // A page can change without a new ad place, so nothing else would tell.
+  turn = setInterval(() => {
+    if (location.pathname !== page) end();
+  }, 1000);
   document.documentElement.dataset.working = "";
   for (const place of places) {
     clearTimeout(place.wait);
@@ -49,6 +54,8 @@ function begin() {
 
 function end() {
   clearTimeout(check);
+  clearInterval(turn);
+  check = undefined;
   last = -Infinity;
   if (!working) return;
   working = false;
@@ -63,26 +70,39 @@ function end() {
 }
 
 const within = (event: Event, selector: string) => Boolean((event.target as Partial<Element> | null)?.closest?.(selector));
-const FIELD = "input, textarea, select, [contenteditable]";
+const FIELD =
+  'input, textarea, select, [contenteditable], [role="textbox"], [role="slider"], [role="spinbutton"], [role="combobox"]';
 
 function onWork(event: Event) {
   if (within(event, '[type="search"], [role="search"], [role="searchbox"]')) return;
-  if (event.type === "keydown") {
-    const { key, ctrlKey, metaKey, altKey } = event as KeyboardEvent;
-    // Shortcuts are not typing, and outside a field the space bar scrolls the page.
-    if (key?.length !== 1 || ctrlKey || metaKey || altKey || (key === " " && !within(event, FIELD))) return;
-  }
   if (working && location.pathname !== page) end();
-  const now = Date.now();
-  if (!working && now - last > PAUSE) {
-    first = now;
-    clearTimeout(check);
-    check = setTimeout(() => {
-      if (Date.now() - last < 1500) begin();
-    }, START);
+  last = Date.now();
+  if (working || (check !== undefined && location.pathname === page)) return;
+  clearTimeout(check);
+  page = location.pathname;
+  check = setTimeout(() => {
+    check = undefined;
+    if (location.pathname === page && Date.now() - last <= RECENT) begin();
+  }, START);
+}
+
+function onKey(event: KeyboardEvent) {
+  const { key = "", ctrlKey, metaKey, altKey } = event;
+  // Shortcuts are not typing, and neither are single letters outside a field.
+  if (ctrlKey || metaKey || altKey) return;
+  const moves = /^( |Arrow|Page|Home|End)/.test(key);
+  if (within(event, FIELD)) {
+    if (key.length === 1 || moves || key === "Backspace" || key === "Delete") onWork(event);
+  } else if (moves) {
+    // These keys scroll the page, unless the tool took them for itself.
+    setTimeout(() => {
+      if (!event.defaultPrevented) onMove(event);
+    });
   }
-  last = now;
-  if (!working && now - first >= START) begin();
+}
+
+function onClick(event: Event) {
+  if (within(event, '[role="option"], [role="gridcell"]')) onWork(event);
 }
 
 function onMove(event: Event) {
@@ -93,7 +113,9 @@ function onMove(event: Event) {
 function listen() {
   listening = true;
   const quietly = { capture: true, passive: true };
-  for (const type of ["input", "keydown"]) window.addEventListener(type, onWork, quietly);
+  for (const type of ["input", WORK]) window.addEventListener(type, onWork, quietly);
+  window.addEventListener("keydown", onKey, quietly);
+  window.addEventListener("click", onClick, quietly);
   for (const type of ["pointerdown", "wheel", "touchmove"]) window.addEventListener(type, onMove, quietly);
   for (const type of [WORK_DONE, "afterprint"]) window.addEventListener(type, end);
 }
