@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -271,7 +272,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       reducedMotion: preferences.reducedMotion,
     });
   }, [preferences.language, preferences.reducedMotion]);
-  useEffect(() => {
+  // Before the first paint of the workspace, so no other theme shows for a moment.
+  useLayoutEffect(() => {
     applyTheme(preferences.theme);
     document.documentElement.style.setProperty(
       "--typing-size",
