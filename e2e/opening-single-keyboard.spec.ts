@@ -7,6 +7,9 @@ import {
   skipWithoutWorkerWebGL2,
 } from "./opening-renderer";
 
+// The service worker would answer from its own copy, and then the held route below never sees the file.
+test.use({ serviceWorkers: "block" });
+
 const sceneBridge = /\/keyboard-scene-bridge[^/]*\.(?:js|ts)(?:\?.*)?$/;
 
 interface NativePresentationReceipt {
