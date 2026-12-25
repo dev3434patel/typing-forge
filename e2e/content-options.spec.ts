@@ -48,3 +48,26 @@ test("the Workman preference persists and feeds both reference keyboard views", 
   await expect(page.locator('[data-key-code="KeyW"] > [aria-hidden="true"]')).toHaveText("d");
   await expect(page.locator('[data-key-code="KeyC"] > [aria-hidden="true"]')).toHaveText("m");
 });
+
+test("the Hard word level changes the words in each language and is recorded with the result", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const level = page.getByRole("group", { name: "Word difficulty", exact: true });
+  const target = page.getByTestId("typing-target");
+  const averageLength = async () => {
+    const words = (await target.textContent())!.trim().split(/\s+/);
+    return words.join("").length / words.length;
+  };
+  await expect(level.getByRole("button", { name: "Normal", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const normal = await averageLength();
+  await level.getByRole("button", { name: "Hard", exact: true }).click();
+  await expect.poll(averageLength).toBeGreaterThan(normal * 1.5);
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("hi");
+  await expect(target).toHaveText(/\p{Script=Devanagari}/u);
+  await expect(level.getByRole("button", { name: "Hard", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("en");
+  const input = await focusTyping(page);
+  await input.pressSequentially((await target.textContent())!.slice(0, 5));
+  await input.press("ControlOrMeta+Enter");
+  await expect(page.getByText("hard words", { exact: false })).toBeVisible();
+  expect((await exportedResult(page)).configuration.contentRevision).toBe("sparow-hard-words-v1");
+});

@@ -25,6 +25,7 @@ import type { SessionResult } from "@/lib/typing-core";
 import type { SaveStatus } from "@/hooks/useTestResults";
 import { useSessionHistory } from "@/hooks/useTestResults";
 import { LAYOUTS, getContentPack, type LayoutId } from "@/lib/content-packs";
+import { HARD_CONTENT_VERSION } from "@/lib/content-policy";
 import { cn } from "@/lib/utils";
 import { learningEvidenceFromResult } from "@/lib/learning-evidence";
 import { sessionView } from "@/services/history-model";
@@ -236,6 +237,7 @@ export function SessionResults({
           <p className="eyebrow">Session complete</p>
           <p className="text-sm text-muted-foreground mt-2">
             {config.mode} · {getContentPack(config.language || "en").label} ·{" "}
+            {config.contentRevision === HARD_CONTENT_VERSION && "hard words · "}
             {config.keyboardLayout || "qwerty"} · forge-v3
           </p>
         </div>
@@ -244,6 +246,23 @@ export function SessionResults({
             <Trophy size={15} />
             Personal best · +{(m.wpm! - previousBest!).toFixed(1)} wpm
           </span>
+        )}
+      </div>
+      {/* At the top, so Tab → Enter never has to scroll through the whole report. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button ref={nextButton} className="forge-button" onClick={onRestart}>
+          <RotateCcw size={16} />
+          Next test
+        </button>
+        {onRepeat && (
+          <button className="forge-button-secondary" onClick={onRepeat}>
+            Repeat passage
+          </button>
+        )}
+        {quickRestart && (
+          <p id="results-restart-hint" className="text-xs text-muted-foreground">
+            Tab → Enter starts the next test.
+          </p>
         )}
       </div>
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-6 py-5 sm:py-7">
@@ -641,17 +660,10 @@ export function SessionResults({
         </div>
       )}
       <div className="flex flex-wrap justify-between gap-3 pt-3">
-        <div className="flex flex-wrap gap-3">
-          <button ref={nextButton} className="forge-button" onClick={onRestart}>
-            <RotateCcw size={16} />
-            Next test
-          </button>
-          {onRepeat && (
-            <button className="forge-button-secondary" onClick={onRepeat}>
-              Repeat passage
-            </button>
-          )}
-        </div>
+        <button className="forge-button" onClick={onRestart}>
+          <RotateCcw size={16} />
+          Start another test
+        </button>
         <div className="flex flex-wrap gap-2">
           <button
             className="forge-button-secondary"
@@ -668,11 +680,6 @@ export function SessionResults({
           </button>
         </div>
       </div>
-      {quickRestart && (
-        <p id="results-restart-hint" className="text-xs text-muted-foreground">
-          Tab → Enter starts the next test.
-        </p>
-      )}
       <p role="status" className="text-xs text-muted-foreground">
         {notice}
       </p>

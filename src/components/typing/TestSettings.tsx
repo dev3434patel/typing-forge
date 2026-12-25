@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   useTestStore,
   type TestMode,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { CODE_LANGUAGES } from "@/lib/content-library";
 import { CONTENT_PACKS } from "@/lib/content-packs";
+import { loadHardWords } from "@/lib/content-policy";
 import { usePreferences } from "@/contexts/PreferencesContext";
 const modes = [
   { value: "time", label: "Time", icon: Clock3 },
@@ -25,7 +27,18 @@ const modes = [
 ] as const;
 export function TestSettings() {
   const { settings, setSettings, status } = useTestStore(),
-    { preferences, updatePreferences } = usePreferences();
+    { preferences, updatePreferences } = usePreferences(),
+    [hardUnavailable, setHardUnavailable] = useState(false);
+  const chooseHard = () => {
+    setHardUnavailable(false);
+    loadHardWords().then(
+      () => {
+        // The lists can arrive late on a slow connection. Never replace a test that has started.
+        if (useTestStore.getState().status !== "running") setSettings({ wordPool: "hard" });
+      },
+      () => setHardUnavailable(true),
+    );
+  };
   return (
     <section
       aria-label="Test configuration"
@@ -154,6 +167,27 @@ export function TestSettings() {
                 ))}
               </select>
             </label>
+            <div role="group" aria-label="Word difficulty" className="flex items-center gap-1">
+              <button
+                className="forge-chip !text-xs"
+                aria-pressed={settings.wordPool !== "hard"}
+                onClick={() => {
+                  if (settings.wordPool === "hard") setSettings({ wordPool: "curated" });
+                }}
+              >
+                Normal
+              </button>
+              <button
+                className="forge-chip !text-xs"
+                title="Longer words with double letters, accents and awkward finger movements. Personal bests are kept separate from Normal."
+                aria-pressed={settings.wordPool === "hard"}
+                onClick={() => {
+                  if (settings.wordPool !== "hard") chooseHard();
+                }}
+              >
+                Hard
+              </button>
+            </div>
             <span className="hidden sm:block h-4 border-l mx-1" aria-hidden="true" />
             <button
               className="forge-chip !text-xs"
@@ -172,6 +206,11 @@ export function TestSettings() {
             >
               # numbers
             </button>
+            {hardUnavailable && (
+              <p role="alert" className="basis-full text-center text-xs text-destructive">
+                Hard words could not be loaded. Check your connection and try again.
+              </p>
+            )}
           </>
         )}
         {settings.mode === "code" && (

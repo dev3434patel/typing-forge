@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT_PACKS, graphemes } from '../content-packs';
 import { quotes } from '../quotes';
-import { classicWords, generateClassicText, isSafeGeneratedWord, passageDifficulty, sanitizeCustomPassage } from '../content-policy';
+import { hardWords } from '../hard-words';
+import { SessionController } from '../typing-core';
+import { classicWords, generateClassicText, generateConfiguredWords, HARD_CONTENT_VERSION, isSafeGeneratedWord, loadHardWords, passageDifficulty, sanitizeCustomPassage } from '../content-policy';
 describe('original content inventory QA', () => {
   it.each(CONTENT_PACKS)('$id has unique normalized bounded safe words and original attribution', pack => {
     expect(new Set(pack.words).size).toBe(pack.words.length);
@@ -16,6 +18,20 @@ describe('original content inventory QA', () => {
     expect(generateClassicText(120, 'seed')).toBe(generateClassicText(120, 'seed'));
     expect(generateClassicText(120, 'seed').split(' ').every(word => classicWords.includes(word))).toBe(true);
     expect(generateClassicText(120, 'seed')).not.toBe(generateClassicText(120, 'different'));
+  });
+  it.each(CONTENT_PACKS)('$id has a hard level with longer, normalized, safe words', async pack => {
+    await loadHardWords();
+    const hard = hardWords[pack.id], average = (words: readonly string[]) => words.reduce((sum, word) => sum + graphemes(word, pack.id).length, 0) / words.length;
+    expect(hard.length).toBeGreaterThanOrEqual(90);
+    expect(average(hard)).toBeGreaterThan(average(pack.words) * 1.4);
+    for (const word of hard) { expect(word).toBe(word.normalize('NFC')); expect(isSafeGeneratedWord(word)).toBe(true); }
+    const text = generateConfiguredWords(pack.id, 120, 'seed', { hard: true }).split(' ');
+    expect(text).toHaveLength(120); expect(text.every(word => hard.includes(word))).toBe(true);
+    expect(text.some((word, index) => word === text[index - 1])).toBe(false);
+  });
+  it('compares hard results only with other hard results', () => {
+    const key = (contentRevision: string) => new SessionController({ clientSessionId: 'a', mode: 'words', wordCount: 10, initialTarget: 'word', scoringPolicy: 'prose', contentRevision }, { now: () => 0, wallNow: () => 0 }).finish('abandoned').comparisonKey;
+    expect(key(HARD_CONTENT_VERSION)).not.toBe(key(CONTENT_PACKS[0].revision));
   });
   it('keeps passages original and attributed', () => {
     expect(new Set(quotes.map(quote => quote.text)).size).toBe(quotes.length);

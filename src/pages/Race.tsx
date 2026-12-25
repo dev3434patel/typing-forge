@@ -33,6 +33,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useTestResults } from "@/hooks/useTestResults";
 import { usePreferences } from "@/contexts/PreferencesContext";
+import { useStartAtTop } from "@/hooks/useStartAtTop";
 import { useCountdownClock } from "@/hooks/useCountdownClock";
 import { isBackendConfigured } from "@/services/php-api";
 import {
@@ -115,6 +116,8 @@ function RaceSession({
       cursor: 0,
     }),
     [own, setOwn] = useState({ progress: 0, wpm: null as number | null });
+  // Every bot retry mounts a new session, so a retry also has to move the page on mount.
+  useStartAtTop(result ? "result" : "typing", autoFocus === true);
   const [feedback, dispatchFeedback] = useReducer(raceFeedback, undefined, createRaceFeedback);
   const requestSequence = useRef(0);
   const beginRequest = useCallback((operation: RaceFeedbackOperation) => {
