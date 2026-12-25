@@ -15,7 +15,7 @@ export function LateSendForm(props: Props) {
   }, [])
   return (
     <>
-      {Form ? <Form {...props} /> : !bad && <div style={{ minHeight: props.kind === 'ideas' ? 760 : 460 }} />}
+      {Form ? <Form key={props.kind} {...props} /> : !bad && <div style={{ minHeight: props.kind === 'ideas' ? 760 : 460 }} />}
       <p>{heads[props.lang ?? 'en'].mail} <a href={`mailto:${MAIL}`} style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{MAIL}</a></p>
     </>
   )
