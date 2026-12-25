@@ -7,6 +7,10 @@ import {
 } from "../src/lib/opening-experience";
 import { skipWithoutWorkerWebGL2 } from "./opening-renderer";
 
+// Recording a trace takes processor time from the software-drawn scene, and on a slow
+// runner that alone pushes it past the product's own time limit for the opening film.
+test.use({ trace: "off" });
+
 interface WorkerReceipt {
   type: string;
   atMs?: number;

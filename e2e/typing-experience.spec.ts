@@ -130,11 +130,12 @@ test("whole-word flow rolls by full lines, resizes and returns to the beginning 
   await expectVisibleCaret(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await expectVisibleCaret(page);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  // The page needs a moment to settle after the resize.
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
   await page.screenshot({
     path: test.info().outputPath(`flow-mobile-${info.project.name}.png`),
     fullPage: true,
