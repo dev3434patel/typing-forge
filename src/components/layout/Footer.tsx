@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandWordmark } from "@/components/brand/BrandMark";
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { tourLink } from "@/tour";
 const PrivacyChoicesLink = ADS_BUILD_ENABLED
   ? lazy(() => import("@/components/ads/PrivacyChoicesLink").then((module) => ({ default: module.PrivacyChoicesLink })))
   : null;
@@ -35,6 +36,7 @@ export const Footer = forwardRef<
         <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
         <Link to="/contact" className="inline-flex min-h-11 items-center hover:text-foreground">Contact</Link>
         <Link to="/feedback" className="inline-flex min-h-11 items-center hover:text-foreground">Problems and ideas</Link>
+        <Link to={tourLink.en.href} className="inline-flex min-h-11 items-center hover:text-foreground">{tourLink.en.label}</Link>
         {PrivacyChoicesLink && (
           <Suspense fallback={null}>
             <PrivacyChoicesLink className="inline-flex min-h-11 items-center hover:text-foreground" />
