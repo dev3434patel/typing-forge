@@ -22,6 +22,8 @@ const AD_FREE_ROUTES = [
   "/settings",
   "/profile",
   "/hindi-admin",
+  "/contact",
+  "/feedback",
   "/verify/:id",
 ];
 
