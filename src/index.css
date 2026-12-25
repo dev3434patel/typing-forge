@@ -735,3 +735,10 @@ progress.accent-primary::-webkit-progress-value {
 progress.accent-primary::-moz-progress-bar {
   background: hsl(var(--primary));
 }
+/* iPhones zoom the whole page into a field with letters smaller than 16px. */
+@media (pointer: coarse) and (max-width: 640px) {
+  select,
+  .forge-input {
+    font-size: 16px !important;
+  }
+}
