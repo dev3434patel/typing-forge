@@ -13,7 +13,11 @@ function startWith(stored: Record<string, string>) {
     currentScript: { src: "https://sparowtyping.com/theme.js" },
   };
   const location = { origin: "https://sparowtyping.com", pathname: "/settings" };
-  const localStorage = { getItem: (key: string) => stored[key] ?? null };
+  const localStorage = {
+    length: Object.keys(stored).length,
+    key: (index: number) => Object.keys(stored)[index] ?? null,
+    getItem: (key: string) => stored[key] ?? null,
+  };
   new Function("document", "location", "localStorage", script)(document, location, localStorage);
   return dataset.start ?? "light";
 }
