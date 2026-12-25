@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - New share picture and a blue offline page, matching the site's colours.
 
 ### Added
+- A first-visit guide: a small card offers a walk over the typing test, in English and Hindi. It can be opened again with "Show me around" at the foot of every page.
 - `npm run build:server` packs the web-only site for an Apache server.
 - The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. The keyboard under the lesson shows the signs as keys and marks both parts of a letter such as मा. Letters a learner has already reached stay available.
 - A Hard word level next to the language on the typing test, in all ten languages: longer words with double letters, accents and awkward finger movements. Its personal bests are separate from Normal.

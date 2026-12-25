@@ -15,6 +15,7 @@ import { applyRouteSeo } from "@/lib/seo";
 import { APP_ROUTER_BASENAME } from "@/lib/deployment";
 import { getUiLocale, setUiLocale } from '@/i18n';
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { watchTour } from "@/tour";
 const PwaStatus = lazy(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
     default: module.PwaStatus,
@@ -148,6 +149,8 @@ function Notifications() {
 }
 function RouteEffects() {
   const { pathname } = useLocation();
+  // From here on the opening film is over, so a key that skipped it does not count as typing.
+  useEffect(() => watchTour(), []);
   useEffect(() => {
     setUiLocale(getUiLocale());
   }, []);
