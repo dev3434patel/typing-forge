@@ -501,8 +501,13 @@ for (const style of ['Classic', 'Flat', 'Outline'] as const) {
         const transform = getComputedStyle(element).transform;
         return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
       })).toBeCloseTo(2, 2);
-      const held = await containmentShape(board);
       const pressedIndex = baseline.keys.findIndex(item => item.code === 'KeyC');
+      // WebKit's computed transform can reach its end one frame before the
+      // measured box does, so wait for the box itself.
+      const pressedTravel = async () =>
+        (await containmentShape(board)).keys[pressedIndex].y - baseline.keys[pressedIndex].y;
+      await expect.poll(async () => Math.abs(await pressedTravel() - 2)).toBeLessThanOrEqual(0.02);
+      const held = await containmentShape(board);
       expect(Math.abs(held.keys[pressedIndex].y - baseline.keys[pressedIndex].y - 2)).toBeLessThanOrEqual(0.02);
       for (const dimension of ['width', 'height'] as const)
         expect(Math.abs(held.keys[pressedIndex][dimension] - baseline.keys[pressedIndex][dimension])).toBeLessThanOrEqual(0.02);
@@ -515,6 +520,7 @@ for (const style of ['Classic', 'Flat', 'Outline'] as const) {
         const transform = getComputedStyle(element).transform;
         return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
       })).toBeCloseTo(0, 2);
+      await expect.poll(async () => Math.abs(await pressedTravel())).toBeLessThanOrEqual(0.02);
       expectSameKeyboardLayout(baseline, await containmentShape(board));
       const ripple = await page.evaluate(() => (window as Window & {
         keyboardContainmentRipple: { receipt: { activations: Array<{ content: string; animation: string; duration: string; borderStyle: string; motion: Array<{ property: string; duration: number | string | null }> }> } };
