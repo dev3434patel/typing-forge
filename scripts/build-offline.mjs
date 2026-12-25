@@ -317,7 +317,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     const routes = [
       ...publicRoutes,
       ...(deployment.frontendOnly
-        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify"]
+        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify", "/feedback"]
         : []),
     ];
     for (const route of routes.filter((route) => route !== "/")) {

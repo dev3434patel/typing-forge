@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildOffline } from "../../../scripts/build-offline.mjs";
+import { PRIVATE_ROUTES } from "../seo";
 
 const directories: string[] = [];
 const originalOrigin = process.env.SPAROWTYPE_SITE_URL;
@@ -110,6 +111,19 @@ describe("offline build artifacts", () => {
     expect(
       await readFile(path.join(directory, "_offline-recovery.html"), "utf8"),
     ).toContain('href="/project/learn"');
+  });
+  it("gives every private page its own noindex document on a static host", async () => {
+    const directory = await fixture();
+    await buildOffline(directory, {
+      SPAROWTYPE_DEPLOY_TARGET: "vercel",
+      VITE_BASE_PATH: "/",
+      VITE_SITE_URL: "https://sparowtyping.com",
+    });
+    expect(PRIVATE_ROUTES).toContain("/feedback");
+    for (const route of PRIVATE_ROUTES)
+      expect(await readFile(path.join(directory, route, "index.html"), "utf8"), route).toContain(
+        '<meta name="robots" content="noindex,nofollow">',
+      );
   });
   it("injects a deterministic public file list without private files or invented sitemap origin", async () => {
     delete process.env.SPAROWTYPE_SITE_URL;
