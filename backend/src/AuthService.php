@@ -9,10 +9,15 @@ final class AuthService
 {
     private const PASSWORD_COST = 12;
     private const DUMMY_HASH = '$2y$12$NCJRr9lOzYv8XCiYbMLsM.0g46PqnWeb62NW11cTeWUQHcYUc3/0S';
-    public function __construct(private PDO $db, private array $config) {}
+    private ?SharedAccount $shared;
+    public function __construct(private PDO $db, private array $config)
+    {
+        $this->shared = SharedAccount::from($db, $config);
+    }
 
     public function user(): ?array
     {
+        if ($this->shared !== null) $this->follow($this->shared);
         if (empty($_SESSION['user_id'])) return null;
         $statement = $this->db->prepare('SELECT id,email,handle,auth_version,created_at FROM users WHERE id=?');
         $statement->execute([$_SESSION['user_id']]);
@@ -24,6 +29,22 @@ final class AuthService
         unset($user['auth_version']);
         $user['created_at'] = Database::iso($user['created_at']);
         return $user;
+    }
+
+    /** The shared account decides who is here. This session only carries it, and changes with it. */
+    private function follow(SharedAccount $shared): void
+    {
+        $owner = $shared->owner();
+        if ($owner === null) {
+            if (!empty($_SESSION['user_id'])) $this->clear();
+        } elseif (($_SESSION['user_id'] ?? null) !== $owner['id'] || (int) ($_SESSION['auth_version'] ?? 0) !== $owner['auth_version']) {
+            $this->authenticate($owner['id'], $owner['auth_version']);
+        }
+    }
+
+    private function ownPasswords(): void
+    {
+        if ($this->shared !== null) throw new ApiException(409, 'shared-account', 'This site signs in with the Sparow account. Use its sign-in window.');
     }
 
     public function requireUser(): array
@@ -38,6 +59,7 @@ final class AuthService
 
     public function signup(array $body): array
     {
+        $this->ownPasswords();
         Security::rate($this->db, $this->config, 'signup', 8, 3600);
         [$email, $password] = $this->credentials($body);
         if (strlen($password) < 10) throw new ApiException(422, 'password', 'Use a password of at least 10 characters.');
@@ -57,6 +79,7 @@ final class AuthService
 
     public function signin(array $body): array
     {
+        $this->ownPasswords();
         Security::rate($this->db, $this->config, 'signin-ip', 30, 900);
         [$email, $password] = $this->credentials($body);
         Security::rate($this->db, $this->config, 'signin-account', 12, 900, $email, false);
@@ -85,6 +108,12 @@ final class AuthService
     }
 
     public function reset(): void
+    {
+        $this->shared?->signOut();
+        $this->clear();
+    }
+
+    private function clear(): void
     {
         $_SESSION = [];
         session_regenerate_id(true);

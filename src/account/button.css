@@ -1,0 +1,9 @@
+/* The account button. All colours come from the product's own names; set the --spa ones where they differ. */
+.spa-button, .spa { --a: var(--spa-accent, var(--accent)); --f: var(--spa-fill, var(--accent-fill, var(--accent))); --o: var(--spa-on, var(--on-accent, #fff)); --i: var(--spa-ink, var(--ink)); --s: var(--spa-soft, var(--ink-2, var(--muted, var(--ink)))); --b: var(--spa-surface, var(--surface)); --l: var(--spa-line, var(--line)); --e: var(--spa-bad, #b3261e); --g: #1b6e3c; --spa-edge: #7e8696; }
+[data-theme='dark'] :is(.spa, .spa-button), .dark :is(.spa, .spa-button) { --e: var(--spa-bad, #ff9a90); --g: #7ed6a0; }
+.spa-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--i); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.spa-button:hover { color: var(--a); } .spa-button svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.spa-button i { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--f); color: var(--o); font-size: 13px; font-style: normal; font-weight: 600; line-height: 1; }
+@media (max-width: 639px) { .spa-button { padding: 0; } .spa-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.spa-button:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+@media print { .spa-button { display: none !important; } }

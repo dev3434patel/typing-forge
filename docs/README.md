@@ -21,6 +21,7 @@
 ## Run it for others
 - [Web-only hosting on Vercel or GitHub Pages](FRONTEND_DEPLOYMENT.md)
 - [Full hosting with PHP and MySQL](PHP_XAMPP_SETUP.md)
+- [One account for several sites](SHARED_ACCOUNT.md)
 - [Advertising setup](ADSENSE_SETUP.md)
 
 ## Run the project

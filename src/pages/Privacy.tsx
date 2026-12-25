@@ -4,6 +4,8 @@ import { Footer } from "@/components/layout/Footer";
 import { ADS_CONFIG } from "@/lib/ads/config";
 import { PrivacyChoicesLink } from "@/components/ads/PrivacyChoicesLink";
 import { MAIL } from "@/message/head";
+import { SHARED_ACCOUNT } from "@/lib/shared-account";
+import { accountParts } from "@/account/privacy-words";
 
 const external = "text-primary underline underline-offset-4";
 
@@ -43,15 +45,25 @@ function AdvertisingSection() {
     </section>
   );
 }
+/** The shared Sparow account. The words before the last part are the same on every Sparow site. */
+const accountSections = (): [string, string][] => [
+  ...accountParts({ name: "SparowTyping", items: [], keeps: { en: "your Hindi and Indian language results, your progress in the Hindi lessons and the setup you chose last", hi: "" } })
+    .map(({ h, p }): [string, string] => [h, p.join(" ")]),
+  [
+    "What SparowTyping adds to your account",
+    "Your typing sessions, preferences, handle, rankings, rooms and classes are kept in SparowTyping’s own database on the same server, as the next parts describe. They belong to your account, but they are not encrypted like the parts above, because rankings and races need to read them. Deleting your Sparow account deletes them too, and “Download everything” includes your profile, preferences and sessions. In your profile you can delete the typing data alone and keep the account.",
+  ],
+];
 export default function Privacy() {
   const sections = [
     [
       "Practice on this device",
       "Guest sessions and preferences are stored in this browser. Where available, history uses IndexedDB. If browser storage fails, the app reports a memory fallback that lasts only for the current visit. Clearing site data or using another browser can remove or separate these records.",
     ],
+    ...(SHARED_ACCOUNT ? accountSections() : []),
     [
-      "Optional account sync",
-      "Accounts use this installation’s server and database. Authentication uses a protected session cookie; sign-in tokens are not stored in browser local storage. Public-corpus results can enter an account-bound upload queue. Browser storage and account storage are separate; a failed upload does not mean the result is already stored on the server.",
+      SHARED_ACCOUNT ? "Saving your results" : "Optional account sync",
+      SHARED_ACCOUNT ? "While you are signed in, public-corpus results enter an upload queue that belongs to your account. Browser storage and account storage are separate; a failed upload does not mean the result is already stored on the server. The sign-in itself is kept in a protected cookie that no script can read." : "Accounts use this installation’s server and database. Authentication uses a protected session cookie; sign-in tokens are not stored in browser local storage. Public-corpus results can enter an account-bound upload queue. Browser storage and account storage are separate; a failed upload does not mean the result is already stored on the server.",
     ],
     [
       "Your private passages",

@@ -35,5 +35,8 @@ return [
         static fn (string $email): string => strtolower(trim($email)),
         explode(',', getenv('SPAROWTYPE_ADMIN_EMAILS') ?: '')
     ))),
+    // Folder of a shared Sparow account service, such as /www/apps/sparow-account. Empty: this installation keeps its
+    // own email and password accounts. Needs migration 008. See docs/SHARED_ACCOUNT.md.
+    'sparow_account' => getenv('SPAROWTYPE_SPAROW_ACCOUNT') ?: '',
     'debug' => false,
 ];

@@ -1,6 +1,6 @@
 import type { ReviewCard } from '@/domain/indic/tutor';
 
-/** Tutor progress for this browser: best lesson accuracy, missed keys and the review deck. */
+/** Tutor progress for this browser, and for the optional Sparow account: best lesson accuracy, missed keys and the review deck. */
 export interface TutorProgress {
   lessons: Record<string, Record<string, number>>;
   keyErrors: Record<string, Record<string, number>>;

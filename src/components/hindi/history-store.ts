@@ -1,5 +1,5 @@
 /**
- * Hindi test history for guests, kept in this browser's IndexedDB until the person signs in.
+ * Hindi test history, kept in this browser's IndexedDB. With the optional Sparow account it goes there as well.
  * Only result summaries are stored: never keystrokes or typed text.
  */
 export interface HindiResultRecord {
@@ -66,6 +66,22 @@ export async function listResults(): Promise<HindiResultRecord[]> {
   });
   db.close();
   return all.sort((a, b) => b.at - a.at);
+}
+
+/** These and no others, in one step: when it fails, the old ones are still there. */
+export async function replaceResults(records: readonly HindiResultRecord[]): Promise<void> {
+  memory = records.slice(0, MAX_RECORDS);
+  const db = await open();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    store.clear();
+    for (const record of records) store.put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+  db.close();
 }
 
 /** Best net speed per preset and layout. */
