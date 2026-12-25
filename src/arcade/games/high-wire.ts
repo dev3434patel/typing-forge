@@ -309,8 +309,8 @@ export class HighWire implements SkillGame {
     ctx.save();
     ctx.translate(x, footY);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = '#F2EDE4';
-    ctx.fillStyle = '#F2EDE4';
+    ctx.strokeStyle = '#ECEFF4';
+    ctx.fillStyle = '#ECEFF4';
     ctx.lineCap = 'round';
     ctx.lineWidth = 3.2 * s;
     const stride = Math.sin(this.walkPhase) * 7 * s;

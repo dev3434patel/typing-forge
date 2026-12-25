@@ -105,23 +105,23 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
 const recoveryStyles = `
 :root { color-scheme: dark; font-family: "Inter Variable", "Inter Fallback", system-ui, sans-serif; }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 0; background: #0b0c0e; color: #f2ede4; }
+body { margin: 0; min-width: 0; background: #0f1218; color: #eceff4; }
 .recovery-shell { width: 100%; max-width: 52rem; margin: 0 auto; padding: clamp(48px, 10vh, 112px) clamp(20px, 5vw, 56px); }
 .recovery-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 48px; font: 700 18px/1.4 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.04em; }
 .recovery-logo { display: inline-flex; align-items: center; color: #ffffff; letter-spacing: -0.01em; }
 .recovery-logo svg { flex: none; width: 1.106em; height: 1.3em; margin-right: 0.3em; fill: currentColor; }
 .recovery-logo .recovery-wings { fill: #2baae2; }
 .recovery-accent { color: #2baae2; }
-.recovery-badge { padding: 4px 8px; border: 1px solid #44445c; border-radius: 6px; color: #b2b2c7; font: 500 11px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: 0.04em; }
+.recovery-badge { padding: 4px 8px; border: 1px solid #717a8a; border-radius: 6px; color: #a3abb9; font: 500 11px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: 0.04em; }
 .recovery-title { margin: 0; font: 650 clamp(32px, 6vw, 48px)/1.2 "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; text-wrap: balance; }
-.recovery-copy { max-width: 60ch; margin: 24px 0 0; color: #b2b2c7; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+.recovery-copy { max-width: 60ch; margin: 24px 0 0; color: #a3abb9; font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
 .recovery-actions { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; margin-top: 32px; }
-.recovery-link { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px 18px; border: 1px solid #44445c; border-radius: 10px; background: #1B1E23; color: #f2ede4; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
-.recovery-link-primary { border-color: #38bdf8; background: #38bdf8; color: #0b0c0e; }
-.recovery-link:hover { border-color: #38bdf8; background: #222230; }
-.recovery-link-primary:hover { background: #7dd3fc; }
-.recovery-link:focus-visible { outline: 2px solid #38bdf8; outline-offset: 4px; }
-.recovery-link-primary:focus-visible { outline-color: #f2ede4; }
+.recovery-link { display: inline-flex; align-items: center; justify-content: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px 18px; border: 1px solid #717a8a; border-radius: 10px; background: #171b23; color: #eceff4; font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.recovery-link-primary { border-color: #2baae2; background: #2baae2; color: #06202e; }
+.recovery-link:hover { border-color: #2baae2; background: #1f242e; }
+.recovery-link-primary:hover { background: #62c2ec; }
+.recovery-link:focus-visible { outline: 2px solid #2baae2; outline-offset: 4px; }
+.recovery-link-primary:focus-visible { outline-color: #eceff4; }
 @media (max-width: 420px) { .recovery-actions { flex-direction: column; } .recovery-link { width: 100%; } }
 `;
 export async function buildOffline(
@@ -200,7 +200,7 @@ export async function buildOffline(
       /<style\b[^>]*\bdata-inline-fonts\b[^>]*>[\s\S]*?<\/style>/i,
     )?.[0] || "";
   const offlineHtml = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0c0e"><title>Connection unavailable · SparowTyping</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f1218"><title>Connection unavailable · SparowTyping</title>
 ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style></head>
 <body><main id="main-content" class="recovery-shell">
 <p class="recovery-brand"><span class="recovery-logo"><svg viewBox="8 1 80 94" aria-hidden="true"><path class="recovery-wings" d="M8.3 5.24 66.25 44.55 12.09 44.58 19.57 32.8ZM44.22 25.14 51.53 21.49 35.63 1.56 32.24 16.21Z"/><path d="M48.32 27.19 71.3 17.2 87.7 38.16 77.28 36.24 70.81 43.24ZM9.8 94.44 31.73 57.37 32.19 49.23 65.39 49.23 49.7 67.46 32.31 67.28Z"/></svg>Sparow<span class="recovery-accent">Typing</span></span><span class="recovery-badge">Offline</span></p>

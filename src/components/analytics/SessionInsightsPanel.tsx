@@ -16,7 +16,7 @@ function BurstTimeline({ result }: { result: SessionResult }) {
     if (!context) return;
     context.clearRect(0, 0, 1000, 72);
     const maximum = Math.max(1, ...samples.map(item => item.localWpm));
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--forge-accent').trim() || '#27aae1';
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--forge-accent').trim() || '#283895';
     samples.forEach((sample, index) => {
       context.fillStyle = color;
       context.globalAlpha = .2 + .8 * sample.localWpm / maximum;

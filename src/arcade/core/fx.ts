@@ -124,13 +124,13 @@ export class Effects {
 }
 
 export const PALETTE = {
-  bg: '#0B0C0E',
+  bg: '#0F1218',
   deep: '#07080A',
-  panel: '#131519',
-  text: '#F2EDE4',
-  dim: '#A39B8E',
+  panel: '#171B23',
+  text: '#ECEFF4',
+  dim: '#A3ABB9',
   faint: 'rgba(242,237,228,0.35)',
-  accent: '#38BDF8',
+  accent: '#2BAAE2',
   amber: '#FFC15E',
   teal: '#3FE0D0',
   red: '#FF5C5C',

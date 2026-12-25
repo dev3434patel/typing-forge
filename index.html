@@ -16,19 +16,21 @@
       html,
       body {
         margin: 0;
-        background: #f6f7fa;
+        background: #f4f6fa;
       }
       .first-paint {
         position: fixed;
         inset: 0;
         min-height: 100svh;
-        background: #f6f7fa;
+        background: #f4f6fa;
       }
       /* theme.js sets these: a saved dark theme, or a page that opens with the dark film. */
       html[data-start="dark"],
       html[data-start="dark"] body,
       html[data-start="dark"] .first-paint,
-      html[data-start="dark"] .workspace-loading,
+      html[data-start="dark"] .workspace-loading {
+        background: #0f1218;
+      }
       html[data-film] .first-paint {
         background: #0b0c0e;
       }
@@ -70,7 +72,7 @@
       .first-paint-label {
         position: absolute;
         inset: auto 24px 32px;
-        color: #595c66;
+        color: #565e6e;
         font:
           400 12px "Chakra Petch",
           sans-serif;
@@ -83,18 +85,18 @@
         padding: 24px;
         display: grid;
         place-items: center;
-        background: #f6f7fa;
-        color: #17181c;
+        background: #f4f6fa;
+        color: #141824;
         font:
           400 14px "Chakra Petch",
           sans-serif;
       }
       html[data-start="dark"] .workspace-loading {
-        color: #f2ede4;
+        color: #eceff4;
       }
       html[data-start="dark"] .first-paint-label,
       html[data-film] .first-paint-label {
-        color: #a39b8e;
+        color: #a3abb9;
       }
       html[data-start="dark"] .first-paint-title,
       html[data-film] .first-paint-title {
@@ -162,7 +164,7 @@
       content="Free typing speed test with honest WPM and accuracy, adaptive lessons for your weakest keys, and typing games that make you want to beat your score."
     />
 
-    <meta name="theme-color" content="#F6F7FA" />
+    <meta name="theme-color" content="#F4F6FA" />
     <link rel="icon" type="image/svg+xml" href="/sparowtyping.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
