@@ -86,7 +86,7 @@ test("a stationary measured bot point skips correct-input layout reads and recap
   await aligned();
   await page.setViewportSize({ width: 844, height: 390 });
   await aligned();
-  expect(await marker.evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(197, 199, 205)");
+  expect(await marker.evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(98, 101, 109)");
   await info.attach("opponent-native-point-reuse", {
     contentType: "application/json", body: JSON.stringify({ ...observation, typedPrefixCharacters: prefix.length,
       scope: "Real bot movement remains enabled. Native reads are allowed on each changed bot position; repeated reads of a stationary point during correct-prefix input are rejected. Edit/font/rotation geometry is checked separately." }),
@@ -117,7 +117,7 @@ test("gray bot pace starts with the first native letter and then moves without c
     await marker.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     ),
-  ).toBe("rgb(197, 199, 205)");
+  ).toBe("rgb(98, 101, 109)");
   expect(
     await page
       .getByTestId("typing-viewport")
