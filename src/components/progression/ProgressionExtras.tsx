@@ -18,15 +18,15 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
     const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 630;
     const context = canvas.getContext('2d'); if (!context) { setNotice('Image export is unavailable in this browser. Reward JSON remains available.'); return; }
     await document.fonts.ready;
-    context.fillStyle = '#0B0C0E'; context.fillRect(0, 0, 1200, 630);
+    context.fillStyle = '#0F1218'; context.fillRect(0, 0, 1200, 630);
     drawLogo(context, 64, 92, 42, 'dark');
-    context.font = '500 24px Inter, sans-serif'; context.fillStyle = '#B6B6C6'; context.fillText(profile.verification === 'server-verified' ? 'Server-replayed practice' : 'Local practice · unverified', 64, 150);
-    context.font = '700 94px "Chakra Petch", sans-serif'; context.fillStyle = '#F2EDE4';
+    context.font = '500 24px Inter, sans-serif'; context.fillStyle = '#A3ABB9'; context.fillText(profile.verification === 'server-verified' ? 'Server-replayed practice' : 'Local practice · unverified', 64, 150);
+    context.font = '700 94px "Chakra Petch", sans-serif'; context.fillStyle = '#ECEFF4';
     const headline = kind === 'streak' ? `${profile.streak.count} days` : kind === 'league' ? league?.rank ? `Rank ${league.rank}` : 'Unplaced' : `${profile.xp.toLocaleString()} XP`;
     let headlineSize = 94;
     while (context.measureText(headline).width > 1072 && headlineSize > 40) { headlineSize -= 2; context.font = `700 ${headlineSize}px "Chakra Petch", sans-serif`; }
     context.fillText(headline, 64, 318);
-    context.font = '500 30px Inter, sans-serif'; context.fillStyle = '#B6B6C6'; context.fillText(kind === 'league' && league ? `${league.tier} · ${league.week}` : `Level ${profile.level} · ${profile.title}`, 64, 390);
+    context.font = '500 30px Inter, sans-serif'; context.fillStyle = '#A3ABB9'; context.fillText(kind === 'league' && league ? `${league.tier} · ${league.week}` : `Level ${profile.level} · ${profile.title}`, 64, 390);
     context.font = '400 22px Inter, sans-serif'; context.fillText('A little practice. Lasting progress.', 64, 536);
     canvas.toBlob(blob => { if (!blob) { setNotice('Image export could not be prepared.'); return; } const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `sparowtyping-${kind}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
   };

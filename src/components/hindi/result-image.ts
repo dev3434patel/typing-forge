@@ -26,7 +26,7 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.fillStyle = '#0B0C0E';
+  ctx.fillStyle = '#0F1218';
   ctx.fillRect(0, 0, width, height);
   // Quiet grid, like the app's surfaces.
   ctx.strokeStyle = 'rgba(255,237,214,0.05)';
@@ -43,7 +43,7 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
     ctx.lineTo(width, y + 0.5);
     ctx.stroke();
   }
-  const accent = input.passed === false ? '#FF6B6B' : input.passed ? '#3FE0D0' : '#38BDF8';
+  const accent = input.passed === false ? '#FF6B6B' : input.passed ? '#5BD19A' : '#2BAAE2';
   ctx.fillStyle = accent;
   ctx.fillRect(0, 0, 10, height);
 
@@ -51,7 +51,7 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   drawLogo(ctx, 70, 90, 34, 'dark');
 
   ctx.font = `500 28px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
-  ctx.fillStyle = '#A39B8E';
+  ctx.fillStyle = '#A3ABB9';
   ctx.fillText(`${input.exam} · ${input.layout}`, 70, 160);
 
   ctx.font = `700 64px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
@@ -69,15 +69,15 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
     ctx.fillStyle = 'rgba(255,237,214,0.09)';
     ctx.fillRect(x, 330, 250, 170);
     ctx.font = `500 24px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
-    ctx.fillStyle = '#A39B8E';
+    ctx.fillStyle = '#A3ABB9';
     ctx.fillText(label, x + 24, 378);
     ctx.font = '600 48px "JetBrains Mono Variable", monospace';
-    ctx.fillStyle = '#F2EDE4';
+    ctx.fillStyle = '#ECEFF4';
     ctx.fillText(value, x + 24, 460, 210);
   });
 
   ctx.font = '400 22px "Inter Variable", system-ui, sans-serif';
-  ctx.fillStyle = '#A39B8E';
+  ctx.fillStyle = '#A3ABB9';
   ctx.fillText(new Date().toLocaleDateString('en-IN', { dateStyle: 'long' }), 70, 575);
   ctx.textAlign = 'right';
   ctx.fillText(input.locale === 'hi' ? 'हिंदी टाइपिंग टेस्ट' : 'Hindi typing test', width - 60, 575);

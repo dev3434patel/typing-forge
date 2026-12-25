@@ -212,9 +212,9 @@ export class GhostSprint implements SkillGame {
     const startX = youX - this.camera;
     if (startX > -20) {
       for (let row = 0; row < (trackBottom - trackTop + 24) / 8; row++) {
-        ctx.fillStyle = row % 2 ? '#F2EDE4' : '#2a2d33';
+        ctx.fillStyle = row % 2 ? '#ECEFF4' : '#2a2d33';
         ctx.fillRect(startX - 4, trackTop - 12 + row * 8, 4, 8);
-        ctx.fillStyle = row % 2 ? '#2a2d33' : '#F2EDE4';
+        ctx.fillStyle = row % 2 ? '#2a2d33' : '#ECEFF4';
         ctx.fillRect(startX, trackTop - 12 + row * 8, 4, 8);
       }
     }

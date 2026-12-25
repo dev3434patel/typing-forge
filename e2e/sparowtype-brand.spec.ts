@@ -80,7 +80,7 @@ test("SparowTyping identity and the header theme choice persist across reload", 
   );
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
-    "#F6F7FA",
+    "#F4F6FA",
   );
 
   await page
@@ -92,7 +92,7 @@ test("SparowTyping identity and the header theme choice persist across reload", 
   await expectMainTheme(page, "dark");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
-    "#0B0C0E",
+    "#0F1218",
   );
   const input = page.getByRole("textbox", {
     name: "Typing input",

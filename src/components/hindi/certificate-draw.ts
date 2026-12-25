@@ -39,13 +39,13 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   }
   const W = CERT_WIDTH;
   const H = CERT_HEIGHT;
-  ctx.fillStyle = '#FBFAF7';
+  ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
   // Double rule border.
-  ctx.strokeStyle = '#0B0C0E';
+  ctx.strokeStyle = '#141824';
   ctx.lineWidth = 6;
   ctx.strokeRect(60, 60, W - 120, H - 120);
-  ctx.strokeStyle = '#0369A1';
+  ctx.strokeStyle = '#283895';
   ctx.lineWidth = 2;
   ctx.strokeRect(80, 80, W - 160, H - 160);
   // Guilloche-like band: fine sine lines, drawn once.
@@ -66,7 +66,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   drawLogo(ctx, 130, 160, 44, 'light');
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0B0C0E';
+  ctx.fillStyle = '#141824';
   ctx.font = `600 64px ${SERIF}`;
   ctx.fillText('Hindi Typing Certificate', W / 2, 340);
   ctx.font = `600 46px ${DEV}`;
@@ -77,7 +77,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   ctx.fillStyle = '#475569';
   ctx.fillText('This certifies that', W / 2, 500);
   ctx.font = `600 76px ${SERIF}`;
-  ctx.fillStyle = '#0B0C0E';
+  ctx.fillStyle = '#141824';
   ctx.fillText(data.holderName, W / 2, 600, W - 400);
   ctx.strokeStyle = '#94A3B8';
   ctx.lineWidth = 1.5;
@@ -100,16 +100,16 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   const startX = W / 2 - (stats.length * boxW + (stats.length - 1) * gap) / 2;
   stats.forEach(([label, value], index) => {
     const x = startX + index * (boxW + gap);
-    ctx.fillStyle = '#F1F5F9';
+    ctx.fillStyle = '#EEF1F7';
     ctx.fillRect(x, 740, boxW, 150);
-    ctx.fillStyle = '#0369A1';
+    ctx.fillStyle = '#283895';
     ctx.fillRect(x, 740, boxW, 5);
     ctx.textAlign = 'center';
     ctx.font = `500 24px ${UI}`;
     ctx.fillStyle = '#475569';
     ctx.fillText(label, x + boxW / 2, 800);
     ctx.font = '600 46px "JetBrains Mono Variable", monospace';
-    ctx.fillStyle = '#0B0C0E';
+    ctx.fillStyle = '#141824';
     ctx.fillText(value, x + boxW / 2, 860, boxW - 30);
   });
 
@@ -138,7 +138,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
     const qy = 940;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(qx, qy, qrSize, qrSize);
-    ctx.fillStyle = '#0B0C0E';
+    ctx.fillStyle = '#141824';
     matrix.forEach((row, r) => row.forEach((dark, c) => dark && ctx.fillRect(qx + (c + 4) * cell, qy + (r + 4) * cell, cell, cell)));
   }
 }
