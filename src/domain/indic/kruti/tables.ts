@@ -12,7 +12,7 @@
  * - @bharattype/hindi-transliteration 1.0.1, krutidevToUnicode (c) 2026 BharatType,
  *   https://github.com/bharattype/bharattype-hindi-transliteration
  * - @kovapdf/krutidev-unicode 1.0.1 (c) 2026 KovaPDF, https://github.com/KovaPDF/krutidev-unicode
- * Where the sources disagree, SparowType keeps the glyph that two sources agree on and marks
+ * Where the sources disagree, SparowTyping keeps the glyph that two sources agree on and marks
  * single-source glyphs with "one source". Notices: LICENSES/ATTRIBUTION.md.
  *
  * Non-ASCII Kruti Dev characters are written as \u escapes; the comment shows the character.

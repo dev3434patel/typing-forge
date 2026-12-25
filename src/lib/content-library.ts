@@ -48,7 +48,7 @@ const sources: Record<CodeLanguage, readonly string[]> = {
     'WITH scores(wpm, accuracy) AS (VALUES (42, 98), (55, 96), (38, 99))\nSELECT wpm, accuracy\nFROM scores\nWHERE accuracy >= 97\nORDER BY wpm DESC;',
   ],
 };
-export const CODE_SNIPPETS: readonly CodeSnippet[] = Object.entries(sources).flatMap(([language, contents]) => contents.map((content, index) => ({ id: `forge-${language}-${index + 1}`, content, language: language as CodeLanguage, revision: 'sparow-code-2026.10.16', kind: language === 'sql' ? 'standalone-query' as const : 'complete-program' as const, ...(language === 'sql' ? { dialect: 'PostgreSQL 15+ (portable SELECT/CTE subset)' } : {}), author: 'SparowType', license: 'CC0-1.0' })));
+export const CODE_SNIPPETS: readonly CodeSnippet[] = Object.entries(sources).flatMap(([language, contents]) => contents.map((content, index) => ({ id: `forge-${language}-${index + 1}`, content, language: language as CodeLanguage, revision: 'sparow-code-2026.10.16', kind: language === 'sql' ? 'standalone-query' as const : 'complete-program' as const, ...(language === 'sql' ? { dialect: 'PostgreSQL 15+ (portable SELECT/CTE subset)' } : {}), author: 'SparowTyping', license: 'CC0-1.0' })));
 export async function getQuotes(): Promise<{ content: string; author: string; source: string; license: string }[]> {
   const { quotes } = await import('./quotes');
   return quotes.map(quote => ({ content: quote.text, author: quote.author, source: quote.source, license: quote.license }));

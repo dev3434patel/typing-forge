@@ -1,6 +1,6 @@
 # Privacy, for developers
 
-The notice for visitors is the [Privacy page](https://www.darvikstore.in/privacy) (`src/pages/Privacy.tsx`). This page tells contributors what is stored, so that a change does not break that promise.
+The notice for visitors is the [Privacy page](https://sparowtyping.com/privacy) (`src/pages/Privacy.tsx`). This page tells contributors what is stored, so that a change does not break that promise.
 
 | Data | Where | How long |
 | --- | --- | --- |

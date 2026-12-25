@@ -12,7 +12,7 @@ export function renderShareCard(context: ShareCardContext, projection: ReturnTyp
   context.beginPath(); context.roundRect(54, 45, 245, 60, 12); context.fill();
   context.font = '700 26px "Chakra Petch", sans-serif';
   let x = 70;
-  for (const [index, letter] of [...'SparowType'].entries()) {
+  for (const [index, letter] of [...'SparowTyping'].entries()) {
     context.fillStyle = index < 6 ? '#F2EDE4' : '#38BDF8';
     context.fillText(letter, x, 85); x += context.measureText(letter).width - 1.04;
   }

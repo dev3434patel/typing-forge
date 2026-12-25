@@ -60,6 +60,14 @@ test("key feedback borders match their state immediately while press motion and 
       const transform = getComputedStyle(node).transform;
       return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
     })).toBeCloseTo(0, 2);
+    // WebKit's computed transform can reach its end one frame before the
+    // measured box does, so wait for the box itself.
+    await expect.poll(() => page.evaluate(() => {
+      const { baseline, bounds, wrong } = (window as Window & { immediateKeyReceipt: {
+        baseline: { offsetTop: number }; bounds: (node: HTMLElement) => { offsetTop: number }; wrong: HTMLElement;
+      } }).immediateKeyReceipt;
+      return Math.abs(bounds(wrong).offsetTop - baseline.offsetTop);
+    })).toBeLessThanOrEqual(0.02);
     await page.keyboard.down("a");
     await expect(input).toHaveValue("a");
     await page.keyboard.up("a");

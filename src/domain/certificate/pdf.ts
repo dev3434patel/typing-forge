@@ -46,7 +46,7 @@ export function imagePdf({ jpeg, width, height, pageWidth, pageHeight, title, li
     ascii('\nendstream'),
   ];
   objects[5] = [ascii(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)];
-  objects[6] = `<< /Title ${pdfText(title ?? 'Certificate')} /Producer (SparowType) >>`;
+  objects[6] = `<< /Title ${pdfText(title ?? 'Certificate')} /Producer (SparowTyping) >>`;
   if (link) objects[7] = `<< /Type /Annot /Subtype /Link /Rect [0 0 ${pw} ${ph}] /Border [0 0 0] /A << /S /URI /URI (${encodeURI(decodeURI(link)).replace(/[()\\]/gu, (c) => `\\${c}`)}) >> >>`;
 
   // Header plus a comment of bytes above 127, which marks the file as binary.

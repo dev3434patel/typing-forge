@@ -98,7 +98,7 @@ for (const directory of outputs)
       const origin = new URL(server.deployment.siteUrl || server.baseURL).origin;
       const slash = server.deployment.target === "github-pages" ? "/" : "";
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${origin}${server.deployment.base}privacy${slash}`);
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${origin}${server.deployment.base}og-sparowtype.png`);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${origin}${server.deployment.base}og-sparowtyping.png`);
       const unknown = await request.get(
         new URL("does-not-exist", server.baseURL).href,
       );

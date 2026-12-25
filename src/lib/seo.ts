@@ -15,7 +15,7 @@ const page = (
   indexable = true,
   canonicalPath?: string,
 ): PageSeo => ({
-  title: `${title} · SparowType`,
+  title: `${title} · SparowTyping`,
   description,
   indexable,
   canonicalPath,
@@ -100,7 +100,7 @@ export function getRouteSeo(pathname: string): PageSeo {
   if (Object.hasOwn(PUBLIC_SEO_ROUTES, path)) return PUBLIC_SEO_ROUTES[path];
   if (Object.hasOwn(PRIVATE_PAGES, path)) return PRIVATE_PAGES[path];
   if (/^\/verify\/[^/]+$/.test(path))
-    return page("Certificate check", "Check a SparowType Hindi typing certificate by its ID.", false);
+    return page("Certificate check", "Check a SparowTyping Hindi typing certificate by its ID.", false);
   if (/^\/race\/[^/]+$/.test(path))
     return page(
       "Private race room",
@@ -172,7 +172,7 @@ export function applyRouteSeo(
   setMeta(documentValue, "name", "twitter:title", metadata.title);
   setMeta(documentValue, "name", "twitter:description", metadata.description);
   const image = new URL(
-    appPath("/og-sparowtype.png"),
+    appPath("/og-sparowtyping.png"),
     PUBLIC_SITE_URL || origin,
   ).href;
   setMeta(documentValue, "property", "og:image", image);
@@ -252,13 +252,13 @@ export function routeSchema(
   canonical: string,
   image: string,
 ): Record<string, unknown> {
-  const name = metadata.title.replace(/ · SparowType$/, "");
+  const name = metadata.title.replace(/ · SparowTyping$/, "");
   const main: Record<string, unknown> =
     data?.schema === "game"
-      ? { "@type": "VideoGame", name, url: canonical, description: metadata.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowType" } }
+      ? { "@type": "VideoGame", name, url: canonical, description: metadata.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowTyping" } }
       : data?.schema === "article"
-        ? { "@type": "Article", headline: data.h1, url: canonical, description: metadata.description, image, publisher: { "@type": "Organization", name: "SparowType" } }
-        : { "@type": "WebApplication", name: data?.schema === "games" ? name : "SparowType", url: canonical, applicationCategory: data?.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: metadata.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
+        ? { "@type": "Article", headline: data.h1, url: canonical, description: metadata.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
+        : { "@type": "WebApplication", name: data?.schema === "games" ? name : "SparowTyping", url: canonical, applicationCategory: data?.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: metadata.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
   const graph: Record<string, unknown>[] = [main];
   if (data?.faq?.length)
     graph.push({ "@type": "FAQPage", mainEntity: data.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });

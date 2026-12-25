@@ -1,11 +1,17 @@
 # Changelog
 
-Changes to the SparowType app. The library has [its own changelog](packages/core/CHANGELOG.md).
+Changes to the SparowTyping app, called SparowType until version 3.1.0. The library has [its own changelog](packages/core/CHANGELOG.md).
 The format follows [Keep a Changelog](https://keepachangelog.com/). A version is out only when it is on the [releases page](https://github.com/dev3434patel/typing-forge/releases), which also has its date. 3.1.0 is the first one prepared this way. Before it, `package.json` said 3.0.0 from the third design of the app on, without a release. Work before December 2026 is described in the [archived README](docs/archive/root-reports/README_2026-11-11.md) and the Git history.
 
 ## Unreleased
 
+### Changed
+- SparowType is now SparowTyping, at [sparowtyping.com](https://sparowtyping.com/). Saved history, settings, practice packs and exports keep working, and `@sparowtype/core` keeps its name.
+- Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
+- New share picture and a blue offline page, matching the site's colours.
+
 ### Added
+- `npm run build:server` packs the web-only site for an Apache server.
 - The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. The keyboard under the lesson shows the signs as keys and marks both parts of a letter such as मा. Letters a learner has already reached stay available.
 
 ### Fixed

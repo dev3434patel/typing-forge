@@ -1,6 +1,6 @@
 # Hindi content
 
-All Hindi text is original SparowType writing, released as CC0-1.0. No passage is copied from an exam paper,
+All Hindi text is original SparowTyping writing, released as CC0-1.0. No passage is copied from an exam paper,
 a newspaper or another typing site.
 
 ## Passages

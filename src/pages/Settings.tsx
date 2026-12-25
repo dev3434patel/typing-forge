@@ -341,7 +341,7 @@ export default function Settings() {
                     preferences: p,
                     ...data,
                   },
-                  "sparowtype-export.json",
+                  "sparowtyping-export.json",
                 );
                 setNotice(
                   "Export prepared. It includes your private session text when available.",

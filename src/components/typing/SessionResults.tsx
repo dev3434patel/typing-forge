@@ -44,7 +44,7 @@ function exportResult(result: SessionResult) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = `sparowtype-session-${result.clientSessionId}.json`;
+  a.download = `sparowtyping-session-${result.clientSessionId}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -164,7 +164,7 @@ export function SessionResults({
         const url = URL.createObjectURL(blob),
           a = document.createElement("a");
         a.href = url;
-        a.download = "sparowtype-result.png";
+        a.download = "sparowtyping-result.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setNotice("Share image downloaded. It contains statistics only.");

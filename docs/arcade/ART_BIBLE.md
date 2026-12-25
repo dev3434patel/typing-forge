@@ -1,4 +1,4 @@
-# SparowType Arcade — "Vector Instrument" Art Bible
+# SparowTyping Arcade — "Vector Instrument" Art Bible
 
 **Canonical Source Modules:** `src/games/theme/tokens.ts`, `src/games/theme/glyph-atlas.ts`, `src/games/feedback/bus.ts`, `src/games/feedback/flash-limiter.ts`, `src/games/engine/audio.ts`  
 **Scope:** All 8 Arcade modes (`word-invaders`, `ghost-gp`, `daily-gauntlet`, `rhythm-typing`, `key-tower`, `snake-words`, `lava-rise`, `boss-duel`) plus `signal-run` (`/games`).
@@ -7,7 +7,7 @@
 
 ## 1. Visual Philosophy: "Vector Instrument" (§6.1)
 
-The SparowType Typing Arcade pairs crisp vector-arcade world geometry (in the lineage of *Tempest*, *Asteroids*, and *Geometry Wars*) with a calm, matte avionics/oscilloscope HUD:
+The SparowTyping Typing Arcade pairs crisp vector-arcade world geometry (in the lineage of *Tempest*, *Asteroids*, and *Geometry Wars*) with a calm, matte avionics/oscilloscope HUD:
 
 1. **World Layer (Canvas2D):**
    - Thin vector strokes (`1.5–2.5 px` at DPR `1.0`; canvas rasterization capped at `DPR <= 2.0`).
@@ -343,5 +343,5 @@ Mirrored in `.github/PULL_REQUEST_TEMPLATE.md`; every arcade screen and PR must 
 - [x] Strict `4 px` spacing grid and aligned baselines
 - [x] Clear hierarchy (word layer dominates play; one primary focal metric on results)
 - [x] Purposeful asymmetry in HUD and hub layouts
-- [x] Mode-specific vector geometry authored for SparowType
+- [x] Mode-specific vector geometry authored for SparowTyping
 - [x] Event-driven motion only, with deterministic `prefers-reduced-motion` parity

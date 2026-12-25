@@ -1,6 +1,6 @@
 /**
  * Practice packs: small JSON files that teachers and developers can write by hand,
- * share, and open in SparowType or in their own app. The format is described in
+ * share, and open in SparowTyping or in their own app. The format is described in
  * docs/CONTENT_PACKS.md. A pack is data only: nothing in it is run or rendered as HTML.
  */
 export const PRACTICE_PACK_FORMAT = 'sparowtype-practice-pack' as const;

@@ -19,7 +19,7 @@ describe('original content inventory QA', () => {
   });
   it('keeps passages original and attributed', () => {
     expect(new Set(quotes.map(quote => quote.text)).size).toBe(quotes.length);
-    for (const quote of quotes) expect(quote).toMatchObject({ author: 'SparowType', license: 'CC0-1.0' });
+    for (const quote of quotes) expect(quote).toMatchObject({ author: 'SparowTyping', license: 'CC0-1.0' });
   });
   it('normalizes custom text without interpreting HTML or destroying code', () => {
     expect(sanitizeCustomPassage(' e\u0301\r\n<T>\u0000 ').text).toBe('é\n<T>');

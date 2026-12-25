@@ -3,7 +3,7 @@
  * session contract (src/lib/typing-core). Nothing here changes English WPM or accuracy.
  */
 
-/** BCP 47 language tags for the languages SparowType can test. */
+/** BCP 47 language tags for the languages SparowTyping can test. */
 export type IndicLanguageId =
   | 'hi'
   | 'mr'

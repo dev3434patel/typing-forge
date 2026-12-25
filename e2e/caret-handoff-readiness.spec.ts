@@ -49,7 +49,7 @@ for (const readiness of [
       const opening = page.getByTestId("opening-experience");
       await expect(opening).toHaveAttribute("data-mode", "full");
       await expect(
-        page.getByRole("status").filter({ hasText: "Loading SparowType" }),
+        page.getByRole("status").filter({ hasText: "Loading SparowTyping" }),
       ).toBeVisible();
       await completeClockedOpening(page);
       await expect(opening).toHaveCount(0);
@@ -186,7 +186,7 @@ test("an actual caret module arriving after its import deadline cannot revive de
     const opening = page.getByTestId("opening-experience");
     await expect(opening).toHaveAttribute("data-mode", "full");
     await expect(
-      page.getByRole("status").filter({ hasText: "Loading SparowType" }),
+      page.getByRole("status").filter({ hasText: "Loading SparowTyping" }),
     ).toBeVisible();
     await completeClockedOpening(page);
     await expect(opening).toHaveCount(0);

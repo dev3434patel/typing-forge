@@ -1,4 +1,4 @@
-# SparowType v3 — implementation and verification
+# SparowTyping v3 — implementation and verification
 
 The [21 October mega-pack audit](MEGA_PACK_AUDIT_2026-10-21.md) and [status matrix](STATUS_MATRIX.md) supersede the historical checkpoints below. Their build identities, retained failures and remaining requirements govern current acceptance. Earlier passing scores are not final-build results.
 
@@ -41,7 +41,7 @@ The earlier Keyboard Awakens numbers below are historical evidence, including it
 <!-- keyboard-awakens-current:start -->
 ## Keyboard Awakens — retained earlier checkpoint, 16 October 2026
 
-Current identity is **wordmark-only SparowType**, Sora 700 with lime/violet dark tokens and retained light/alternate themes. Earlier sky-blue/sparrow entries below describe historical revisions. Workman and short/medium/long quote controls, measured feedback, secondary information pages, offline controls and real day/week server aggregate views are now implemented; they must not be mistaken for the older remaining-work list. Metric/storage compatibility stays `forge-v3`.
+Current identity is **wordmark-only SparowTyping**, Sora 700 with lime/violet dark tokens and retained light/alternate themes. Earlier sky-blue/sparrow entries below describe historical revisions. Workman and short/medium/long quote controls, measured feedback, secondary information pages, offline controls and real day/week server aggregate views are now implemented; they must not be mistaken for the older remaining-work list. Metric/storage compatibility stays `forge-v3`.
 
 - Local evidence: **586 unit tests / 37 files**, scoped business-logic coverage, full typecheck/lint, 17-migration SQL compatibility and content/dependency gates. See the [current product audit](KEYBOARD_AWAKENS_PRODUCT_AUDIT_2026-10-16.md) for exact warnings, scopes and saved paths.
 - Final targeted selection: chromium: 5 passed / 0 skipped / 0 failed; firefox: 5 passed / 0 skipped / 0 failed; webkit: 5 passed / 0 skipped / 0 failed. This is not a new full-source browser sweep. The earlier 208-case attempt was interrupted: chromium: 52 passed / 0 skipped / 0 failed, 52/52 reported; firefox: 52 passed / 0 skipped / 0 failed, 52/52 reported; webkit: 48 passed / 1 skipped / 3 failed, 52/52 reported; edge: 2 passed / 0 skipped / 4 failed, 6/52 reported; native Edge's unreported cases remain UNVERIFIED. Original failed matrices and interruption records remain retained. Unsupported Windows WebKit audio is a sound-only capability skip, with visible device guidance; it does not establish native Safari behavior.
@@ -53,7 +53,7 @@ Current identity is **wordmark-only SparowType**, Sora 700 with lime/violet dark
 The current audit supersedes older “latest” summaries while preserving their original evidence and remaining failures below.
 <!-- keyboard-awakens-current:end -->
 
-**Earlier identity follow-up, 16 October (historical):** the product is now SparowType, with a sparrow identity, sky-blue dark/light themes and a keyboard opening experience. The typing workspace follows the reference interaction patterns studied in [Monkeytype and Keybr](COMPETITOR_ACCURACY_RESEARCH_2026-10-15.md#12-typing-experience-follow-up--16-october-2026). The earlier [visible wrong-key feedback](WRONG_KEY_FEEDBACK_2026-10-16.md) remains in place: actual incorrect input, advancing Learn by default, and corrected/rejected mistakes retained in accuracy. Earlier checkpoints keep their original scope and failures.
+**Earlier identity follow-up, 16 October (historical):** the product is now SparowTyping, with a sparrow identity, sky-blue dark/light themes and a keyboard opening experience. The typing workspace follows the reference interaction patterns studied in [Monkeytype and Keybr](COMPETITOR_ACCURACY_RESEARCH_2026-10-15.md#12-typing-experience-follow-up--16-october-2026). The earlier [visible wrong-key feedback](WRONG_KEY_FEEDBACK_2026-10-16.md) remains in place: actual incorrect input, advancing Learn by default, and corrected/rejected mistakes retained in accuracy. Earlier checkpoints keep their original scope and failures.
 
 Date: **15–16 October 2026, Asia/Calcutta**. This ledger includes the later accuracy/competitor/Keyboard Lab follow-up. The [accuracy upgrade report](ACCURACY_UPGRADE_2026-10-15.md) explains the supplied score and repaired defects; [primary-source research](COMPETITOR_ACCURACY_RESEARCH_2026-10-15.md) compares Monkeytype and Keybr. The [original audit](archive/root-reports/CURRENT_PROJECT_AUDIT_2026-10-15.md) describes the pre-v3 code; the [35-finding resolution matrix](AUDIT_RESOLUTION_MATRIX.md) maps each finding to its current implementation, evidence and remaining acceptance checks.
 
@@ -65,9 +65,9 @@ Existing user changes were preserved in [the baseline patch](../audit/implementa
 
 ## Implemented behavior
 
-### SparowType identity checkpoint — 16 October, historical revision
+### SparowTyping identity checkpoint — 16 October, historical revision
 
-The application is now **SparowType**, using the supplied SparowTech sparrow as the reference for a scalable two-tone SVG mark, a compact wordmark, favicon and web manifest. The header, sign-in screen, footer, page titles, command palette, share card and download filenames use the new identity. The signature blue is **#27AAE1**. Sparow dark uses it directly; Sparow light uses a darker related blue for small text and interactive controls to keep readable contrast on light surfaces. The header switches between the two main themes, and Settings retains six additional palettes. Existing `forge-dark` / `forge-light` preference values migrate to their corresponding new themes without resetting language, keyboard layout, text size or pending account edits.
+The application is now **SparowTyping**, using the supplied SparowTech sparrow as the reference for a scalable two-tone SVG mark, a compact wordmark, favicon and web manifest. The header, sign-in screen, footer, page titles, command palette, share card and download filenames use the new identity. The signature blue is **#27AAE1**. Sparow dark uses it directly; Sparow light uses a darker related blue for small text and interactive controls to keep readable contrast on light surfaces. The header switches between the two main themes, and Settings retains six additional palettes. Existing `forge-dark` / `forge-light` preference values migrate to their corresponding new themes without resetting language, keyboard layout, text size or pending account edits.
 
 The home-page opening runs for 2.35 seconds: keyboard keys assemble and illuminate, release into blue trails, then reveal the sparrow and wordmark. Enter, Escape, Space and the Skip control open practice immediately. The animation runs once per tab session, bypasses direct links to other pages and respects reduced motion. Settings provides a device-only opt-out and manual replay with focus returned to its trigger. Practice is mounted only after the animation ends, so intro keystrokes cannot start its timer or enter scoring evidence. Storage failures retain a working automatic exit and in-memory preferences for that visit.
 

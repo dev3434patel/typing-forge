@@ -1,5 +1,5 @@
 /**
- * Original Marathi practice paragraphs written for SparowType (CC0-1.0).
+ * Original Marathi practice paragraphs written for SparowTyping (CC0-1.0).
  * Only characters available on the InScript Marathi layout are used.
  */
 export const MARATHI_PARAGRAPHS: readonly string[] = [

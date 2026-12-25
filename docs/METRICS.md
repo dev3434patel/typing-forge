@@ -1,6 +1,6 @@
 # Forge session and metric contract
 
-The canonical implementation is `src/lib/typing-core`, version **forge-v3**. This is SparowType's explicit policy. It does not promise numerical parity with another typing site. `metrics-engine.ts`, `typing-engine.ts` and `professional-accuracy.ts` retain clearly labelled legacy-v2 adapters for old consumers; historical data is not silently promoted to v3.
+The canonical implementation is `src/lib/typing-core`, version **forge-v3**. This is SparowTyping's explicit policy. It does not promise numerical parity with another typing site. `metrics-engine.ts`, `typing-engine.ts` and `professional-accuracy.ts` retain clearly labelled legacy-v2 adapters for old consumers; historical data is not silently promoted to v3.
 
 ## Lifecycle and evidence
 

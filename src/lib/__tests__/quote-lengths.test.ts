@@ -9,8 +9,8 @@ describe('original quote lengths and reproducible passage identity', () => {
       const first=getRandomQuote('fixed');
       const start=quotes.indexOf(first);
       expect(selected.text).toBe(Array.from({length:count},(_,offset)=>quotes[(start+offset)%quotes.length].text).join(' '));
-      expect(selected).toMatchObject({author:'SparowType',license:'CC0-1.0'});
-      expect(selected.source).toContain('Original SparowType');
+      expect(selected).toMatchObject({author:'SparowTyping',license:'CC0-1.0'});
+      expect(selected.source).toContain('Original SparowTyping');
       expect(selected.revision).toBeTruthy();
       if(length==='short')expect(selected).toBe(first);
       else expect(selected.category).toBe('mixed');

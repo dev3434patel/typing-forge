@@ -67,7 +67,7 @@ test("a corrected mistake yields 75% input accuracy and perfect final text once"
     .getByRole("button", { name: "Share image", exact: true })
     .click();
   const shareDownload = await shareDownloadEvent;
-  expect(shareDownload.suggestedFilename()).toBe("sparowtype-result.png");
+  expect(shareDownload.suggestedFilename()).toBe("sparowtyping-result.png");
   const sharePath = resolve(evidenceDirectory, "result-share.png");
   await shareDownload.saveAs(sharePath);
   const png = await readFile(sharePath);

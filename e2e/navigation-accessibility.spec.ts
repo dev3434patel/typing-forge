@@ -206,7 +206,7 @@ test("the command palette stays inside a landscape phone viewport and supports t
   await origin.focus();
   await page.keyboard.press("ControlOrMeta+k");
   const dialog = page.getByRole("dialog", {
-    name: "SparowType commands",
+    name: "SparowTyping commands",
     exact: true,
   });
   await expect(dialog).toBeVisible();

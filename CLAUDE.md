@@ -1,4 +1,4 @@
-# SparowType (typing-forge): rules for Claude and the agent team
+# SparowTyping (typing-forge): rules for Claude and the agent team
 
 ## What this is
 Typing-practice web app: React + TypeScript + Vite + Tailwind (with an optional Three.js intro), and a PHP backend on

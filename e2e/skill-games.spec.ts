@@ -87,7 +87,7 @@ test.describe("phone", () => {
 
 test("public game pages ship their own title and description", async ({ page }) => {
   await page.goto("/games/word-stack");
-  await expect(page).toHaveTitle("Word Stack: falling words typing game · SparowType");
+  await expect(page).toHaveTitle("Word Stack: falling words typing game · SparowTyping");
   const schema = await page.locator("script[data-sparowtype-schema]").textContent();
   expect(schema).toContain("VideoGame");
 });

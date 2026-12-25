@@ -37,6 +37,6 @@ test('a corrupt fallback envelope stays intact and has a recovery download', asy
   await page.goto('/progression');
   await expect(page.getByRole('alert')).toContainText('preserved');
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Export reward receipts' }).click();
-  expect((await download).suggestedFilename()).toBe('sparowtype-progression-recovery.json');
+  expect((await download).suggestedFilename()).toBe('sparowtyping-progression-recovery.json');
   expect(await page.evaluate(() => localStorage.getItem('sparowtype:progression:v1:guest'))).toBe('{original damaged bytes');
 });

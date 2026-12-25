@@ -1,6 +1,6 @@
 # Hindi layouts
 
-SparowType types Hindi on five layouts from physical key positions (`KeyboardEvent.code`), so the candidate's
+SparowTyping types Hindi on five layouts from physical key positions (`KeyboardEvent.code`), so the candidate's
 computer stays on English (US) and no Hindi keyboard or font needs installing. Sources, disagreements between
 sources and the decisions taken are recorded in [`layouts/NOTES.md`](../layouts/NOTES.md); this page explains
 how the layouts behave and where the code is.

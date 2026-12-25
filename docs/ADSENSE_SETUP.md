@@ -1,7 +1,7 @@
-# Google AdSense setup for SparowType
+# Google AdSense setup for SparowTyping
 
 This guide takes you from "no AdSense account" to "ads earning on sparowtype", in order.
-The code side is already done. SparowType's publisher ID (`ca-pub-3257664301441929`) is
+The code side is already done. SparowTyping's publisher ID (`ca-pub-3257664301441929`) is
 built in, so every deployment already carries the verification tag and `ads.txt`. Ads
 themselves only appear once you add slot IDs (Step 7). `VITE_ADSENSE_DISABLED=true` builds an
 ad-free site with no ad code at all.
@@ -35,29 +35,19 @@ Rules the code enforces for you:
 - **No refresh spam.** The same placement is never requested again within 30 seconds.
 - **Labelled.** Each unit has a small "Advertisement" label (an allowed label).
 
-**Your domain:** `darvikstore.in`. Vercel serves it at `https://www.darvikstore.in/` and
-redirects the bare domain there; AdSense accepts that redirect. Every URL below uses it.
+**Your domain:** `sparowtyping.com`, without `www`. Every URL below uses it.
 
-## Step 0. Point darvikstore.in at the site (Vercel)
+## Step 0. Put sparowtyping.com online
 
-1. Vercel > the `typing-forge` project > **Settings > Domains** > add `darvikstore.in`.
-   Also add `www.darvikstore.in`. One redirects to the other (currently the bare domain
-   redirects to `www`); one canonical address matters to AdSense and search.
-2. At the registrar where you bought the domain, open its DNS settings and create the records
-   Vercel shows on that page. Usually that is an `A` record for `@` pointing to Vercel's IP
-   and a `CNAME` for `www` pointing to Vercel's DNS name. Copy the exact values from Vercel,
-   because they can differ per project.
-3. Wait until Vercel shows **Valid Configuration** for both names. HTTPS is issued automatically.
-4. The canonical site URL `https://www.darvikstore.in/` is already set in `vercel.json`
-   (`--site-url`), so canonical links, `sitemap.xml` and the `Sitemap:` line in `robots.txt`
-   use it. If you ever change the domain, change it there.
-5. Open <https://darvikstore.in/> and check the site loads over HTTPS.
+Follow [the move from darvikstore.in](FRONTEND_DEPLOYMENT.md#sparowtypingcom-and-the-move-from-darvikstorein).
+Start with AdSense only once the full site opens at <https://sparowtyping.com/> and the old address
+redirects to it. The approval of one domain does not carry over to another.
 
 ## Step 1. Before you apply
 
 AdSense reviews the site before approving it. Make sure, on the live domain:
 
-1. The site is on its **own domain**, `darvikstore.in` (Step 0). AdSense needs a
+1. The site is on its **own domain**, `sparowtyping.com` (Step 0). AdSense needs a
    top-level domain you control, and `ads.txt` must sit at the domain root. Don't apply with a
    `*.vercel.app` or `user.github.io/typing-forge/` address.
 2. The **Privacy** page (`/privacy`) and **Terms** page are reachable from the footer
@@ -70,7 +60,7 @@ AdSense reviews the site before approving it. Make sure, on the live domain:
 
 1. Go to <https://adsense.google.com/start/> and sign in with the Google account that
    should own the earnings.
-2. Enter your site URL: `darvikstore.in`, choose your country and accept the terms.
+2. Enter your site URL: `sparowtyping.com`, choose your country and accept the terms.
 3. Fill in **Payments > Payments info**: your name and address exactly as on your bank
    account. Tax information is requested in the same section; fill it in when asked.
 4. Copy your **publisher ID**. It appears in **Account > Settings > Account information** as
@@ -103,12 +93,12 @@ With the publisher ID in place, the build already:
   If you later join another ad network, create `public/ads.txt` by hand with *all* lines;
   the build then uses your file instead of generating one.
 
-Check both after deploying: open <https://www.darvikstore.in/ads.txt> and view the page
-source of <https://www.darvikstore.in/> (look for `google-adsense-account`).
+Check both after deploying: open <https://sparowtyping.com/ads.txt> and view the page
+source of <https://sparowtyping.com/> (look for `google-adsense-account`).
 
 ## Step 4. Verify the site and request review
 
-1. In AdSense open **Sites**, click `darvikstore.in`, choose **Meta tag** as the verification
+1. In AdSense open **Sites**, click `sparowtyping.com`, choose **Meta tag** as the verification
    method (the tag is already on every page), tick **I've placed the HTML meta tag** and click
    **Verify**. The **Ads.txt snippet** method also works, because `/ads.txt` is live too.
 2. Tick **I've placed the code** / **Request review**.
@@ -127,7 +117,7 @@ so no code is needed:
 
 1. AdSense > **Privacy & messaging** > **European regulations** > **Create message**.
 2. Select your site, set the language, and paste your privacy policy URL:
-   `https://www.darvikstore.in/privacy`.
+   `https://sparowtyping.com/privacy`.
 3. Choose **Consent** and **Manage options** buttons (keep "Do not consent" available if you
    want the cleanest compliance). Style it to match the dark theme if you like.
 4. Leave Google's **"Privacy and cookie settings" link** on. The app also adds a
@@ -150,7 +140,7 @@ another ad or analytics vendor later, add it to that section.
 
 In AdSense > **Ads** > **By ad unit** > **Display ads**, create one unit per placement:
 
-| Name it | Ad size | Then set | SparowType's unit (built in) |
+| Name it | Ad size | Then set | SparowTyping's unit (built in) |
 |---|---|---|---|
 | `sparow-rail-left` | **Responsive** | `VITE_ADSENSE_SLOT_RAIL_LEFT` | `9746899907` |
 | `sparow-rail-right` | **Responsive** | `VITE_ADSENSE_SLOT_RAIL_RIGHT` | `8761121298` |
@@ -158,8 +148,8 @@ In AdSense > **Ads** > **By ad unit** > **Display ads**, create one unit per pla
 | `sparow-results` | **Responsive** | `VITE_ADSENSE_SLOT_RESULTS` | `7120736568` |
 | `sparow-footer` | **Responsive** | `VITE_ADSENSE_SLOT_FOOTER` | `2515277144` |
 
-SparowType's own units were created on 23 Dec 2026 and are built in as defaults
-(`build/ads-config.mjs`), so no environment variables are needed for darvikstore.in.
+SparowTyping's own units were created on 23 Dec 2026 and are built in as defaults
+(`build/ads-config.mjs`), so no environment variables are needed for sparowtyping.com.
 A set variable overrides its default, and setting one to an empty value turns that
 placement off. A build with a different `VITE_ADSENSE_CLIENT` gets none of these IDs and
 needs its own.
@@ -188,7 +178,7 @@ but on a typing app they have two problems:
 2. **They float over content**, including the on-screen keyboard on smaller screens.
    That is exactly the accidental-click risk that gets accounts limited.
 
-SparowType's manual rails give you the same left/right look while staying clear of the
+SparowTyping's manual rails give you the same left/right look while staying clear of the
 typing area. Recommended settings in AdSense > **Ads** > **By site** > your site > ✏️:
 
 - **Auto ads: off** (recommended), or

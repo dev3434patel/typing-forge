@@ -1,12 +1,12 @@
-<p align="center"><a href="https://www.darvikstore.in/"><img src="public/sparowtype.svg" alt="SparowType" width="96" /></a></p>
-<h1 align="center">SparowType</h1>
+<p align="center"><a href="https://sparowtyping.com/"><img src="public/sparowtyping.svg" alt="SparowTyping" width="96" /></a></p>
+<h1 align="center">SparowTyping</h1>
 <p align="center">A typing practice app for the web, and the typing engine behind it as a TypeScript library.</p>
 <p align="center">
   <a href="https://github.com/dev3434patel/typing-forge/actions/workflows/ci.yml"><img src="https://github.com/dev3434patel/typing-forge/actions/workflows/ci.yml/badge.svg?branch=main" alt="Checks on the main branch" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" /></a>
 </p>
 <p align="center">
-  <a href="https://www.darvikstore.in/"><strong>Try it</strong></a> ·
+  <a href="https://sparowtyping.com/"><strong>Try it</strong></a> ·
   <a href="docs/GETTING_STARTED.md">Run it locally</a> ·
   <a href="packages/core/README.md">Use the engine</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -101,6 +101,6 @@ Maintained by [Dev Patel](https://github.com/dev3434patel).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The SparowType name and logo are not part of that license. Fonts, practice text and dependencies have their own terms, listed in [LICENSES/ATTRIBUTION.md](LICENSES/ATTRIBUTION.md).
+The code is under the [MIT license](LICENSE). The SparowTyping name and logo are not part of that license. Fonts, practice text and dependencies have their own terms, listed in [LICENSES/ATTRIBUTION.md](LICENSES/ATTRIBUTION.md).
 
-SparowType uses fonts by the Inter, JetBrains Mono, Sora and Chakra Petch projects, the Workman layout by OJ Bucao, and error rates defined by Soukoreff and MacKenzie.
+SparowTyping uses fonts by the Inter, JetBrains Mono, Sora and Chakra Petch projects, the Workman layout by OJ Bucao, and error rates defined by Soukoreff and MacKenzie.

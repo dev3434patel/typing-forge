@@ -48,7 +48,7 @@ export const STRICT_META_CSP = STRICT_CSP.replace("; frame-ancestors 'none'", ""
 export const GOOGLE_ADS_TXT_CERTIFICATION = "f08c47fec0942fa0";
 
 /**
- * SparowType's own AdSense publisher ID (public: it is printed in ads.txt and
+ * SparowTyping's own AdSense publisher ID (public: it is printed in ads.txt and
  * the page source). Used when VITE_ADSENSE_CLIENT is not set, so every
  * deployment carries the verification tag and ads.txt without extra setup.
  * Set VITE_ADSENSE_DISABLED=true for an ad-free build.
@@ -63,7 +63,7 @@ export function adsenseClient(environment = {}) {
 }
 
 /**
- * SparowType's AdSense display units (created 23 Dec 2026 in the publisher
+ * SparowTyping's AdSense display units (created 23 Dec 2026 in the publisher
  * account above). Slot IDs are public: they appear in every page's markup.
  * A VITE_ADSENSE_SLOT_* variable overrides the matching default.
  */
@@ -77,7 +77,7 @@ export const DEFAULT_ADSENSE_SLOTS = Object.freeze({
 
 /**
  * Slot IDs for the build. A set variable wins, and an explicitly empty one
- * turns that placement off. The built-in IDs are used only for SparowType's
+ * turns that placement off. The built-in IDs are used only for SparowTyping's
  * own publisher ID, never paired with another account. Empty when ads are off.
  */
 export function adsenseSlots(environment = {}) {

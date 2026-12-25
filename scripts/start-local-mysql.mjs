@@ -64,11 +64,11 @@ try {
   const listeners = powershell(`$rows=@(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique); $output=@(foreach($idValue in $rows){Get-CimInstance Win32_Process -Filter "ProcessId = $idValue" | Select-Object ProcessId,ExecutablePath,CommandLine}); ConvertTo-Json -InputObject $output -Compress`);
   if (listeners?.length) {
     if (listeners.length !== 1 || !ownsProcess(listeners[0])) throw new Error(`Port ${port} belongs to another or unverifiable process. It was left untouched; no database process was started.`);
-    console.log(`SparowType local MariaDB is already running on 127.0.0.1:${port} (PID ${listeners[0].ProcessId}).`);
+    console.log(`SparowTyping local MariaDB is already running on 127.0.0.1:${port} (PID ${listeners[0].ProcessId}).`);
   } else if (process.argv.includes('--check')) {
-    console.log(`SparowType's prepared local database is stopped. Run npm run backend:db to start port ${port}.`);
+    console.log(`SparowTyping's prepared local database is stopped. Run npm run backend:db to start port ${port}.`);
   } else {
-    console.log(`Starting only SparowType's prepared MariaDB on 127.0.0.1:${port}. Leave this terminal open.`);
+    console.log(`Starting only SparowTyping's prepared MariaDB on 127.0.0.1:${port}. Leave this terminal open.`);
     const child = spawn(binary, [`--defaults-file=${defaults}`, `--datadir=${directory}`, '--bind-address=127.0.0.1', `--port=${port}`, '--console'], {
       cwd: directory, stdio: 'inherit', windowsHide: true,
     });

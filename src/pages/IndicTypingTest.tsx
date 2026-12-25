@@ -227,12 +227,12 @@ export default function IndicTypingTest() {
             <LazyAdSlot placement="inContent" />
 
             <section className="panel p-5 sm:p-7 space-y-3">
-              <h2 className="text-xl font-medium">How SparowType checks your test</h2>
+              <h2 className="text-xl font-medium">How SparowTyping checks your test</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Exam presets follow the Staff Selection Commission&apos;s typing evaluation rules. A word left out, a wrong word, an extra or repeated word, and a half-typed word are full mistakes. A missing or extra space inside a word and a punctuation slip are half mistakes. One passage word never costs more than one full mistake, and the part of the passage you did not reach is not counted.
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Net speed is words typed minus mistakes, per minute. Key depressions per hour count every key you press, backspace included, which is how SSC states data-entry speed. Your computer can stay on English: SparowType turns your key presses into {language.name} itself.
+                Net speed is words typed minus mistakes, per minute. Key depressions per hour count every key you press, backspace included, which is how SSC states data-entry speed. Your computer can stay on English: SparowTyping turns your key presses into {language.name} itself.
               </p>
             </section>
 

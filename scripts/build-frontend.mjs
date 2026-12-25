@@ -5,6 +5,7 @@ import {
   resolveDeploymentConfig,
   resolvePagesLocation,
 } from "../build/deployment-config.mjs";
+import { addSiteMove } from "../build/site-move.mjs";
 import { buildOffline } from "./build-offline.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,6 +67,11 @@ const code = await new Promise((resolve, reject) => {
 });
 if (code !== 0) process.exit(Number(code) || 1);
 const offline = await buildOffline(path.join(root, outputName), environment);
+// Vercel's production site is the old address: it only redirects and hands over saved history.
+await addSiteMove(path.join(root, outputName), {
+  siteUrl,
+  oldAddress: process.env.VERCEL_ENV === "production",
+});
 console.log(
   `Frontend-only ${target} build prepared at ${outputName}; base ${base}; account services disabled; offline version ${offline.version}.`,
 );

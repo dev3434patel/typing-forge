@@ -8,7 +8,7 @@ export function HindiHero({ copy, locale, alternate, facts }: { copy: LandingCop
     <header className="hx-hero">
       <div>
         <nav className="hx-crumbs" aria-label={locale === 'hi' ? 'ब्रेडक्रम्ब' : 'Breadcrumb'}>
-          <Link to={locale === 'hi' ? '/hi/hindi-typing-test' : '/'}>{locale === 'hi' ? 'SparowType' : t('home', locale)}</Link>
+          <Link to={locale === 'hi' ? '/hi/hindi-typing-test' : '/'}>{locale === 'hi' ? 'SparowTyping' : t('home', locale)}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{copy.breadcrumb}</span>
         </nav>

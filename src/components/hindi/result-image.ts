@@ -97,7 +97,7 @@ export function downloadResultImage(input: ResultImageInput): void {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `sparowtype-hindi-result-${new Date().toISOString().slice(0, 10)}.png`;
+    link.download = `sparowtyping-hindi-result-${new Date().toISOString().slice(0, 10)}.png`;
     document.body.appendChild(link);
     link.click();
     link.remove();

@@ -4,7 +4,7 @@ const layoutFonts = [
   {
     family: "Inter Variable",
     font: '400 16px "Inter Variable"',
-    text: "SparowType",
+    text: "SparowTyping",
   },
   { family: "Chakra Petch", font: '600 24px "Chakra Petch"', text: "Guest workspace" },
   {

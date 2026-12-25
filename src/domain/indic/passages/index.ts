@@ -4,7 +4,7 @@ import { HINDI_PARAGRAPHS } from './hindi';
 import { MARATHI_PARAGRAPHS } from './marathi';
 import { BETA_PARAGRAPHS } from './other';
 
-export const PASSAGE_LICENSE = 'Original SparowType text, CC0-1.0.';
+export const PASSAGE_LICENSE = 'Original SparowTyping text, CC0-1.0.';
 
 export function paragraphsFor(language: IndicLanguageId): readonly string[] {
   if (language === 'hi') return HINDI_PARAGRAPHS;

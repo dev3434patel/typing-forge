@@ -1,6 +1,6 @@
 # Frontend-only deployment
 
-SparowType supports two deployment contracts. `npm run build` and `npm run build:hosting` retain the PHP/MySQL account backend. `npm run build:vercel` and `npm run build:pages` create an explicitly frontend-only application: no PHP server, database, API key or account secret is required.
+SparowTyping supports two deployment contracts. `npm run build` and `npm run build:hosting` retain the PHP/MySQL account backend. `npm run build:vercel` and `npm run build:pages` create an explicitly frontend-only application: no PHP server, database, API key or account secret is required.
 
 Frontend-only installations retain guest tests, adaptive practice, the structured course, local bots, Signal Run, all eight arcade modes, local progression, Studio, manual classroom reports, local history/statistics, preferences, JSON/image export and the public offline download. Account signup/signin/sync, friends/issued duels, Arena, public rankings, server-issued challenges and server classroom assignments need the separate PHP service and are unavailable in this mode. The application does not fabricate successful account saves or opponent scores. Static build commands force the API transport off even when a developer's environment contains `VITE_API_BASE_URL`.
 
@@ -28,7 +28,28 @@ To declare a production origin explicitly:
 npm run build:vercel -- --site-url https://typing.example.com/
 ```
 
-The hostname above is an example, not a configured SparowType domain. Vercel serves the app at `/`; PHP hosting remains a different build command and delivery package.
+The hostname above is an example, not a configured SparowTyping domain. Vercel serves the app at `/`; PHP hosting remains a different build command and delivery package.
+
+## sparowtyping.com and the move from darvikstore.in
+
+The site itself runs on an Apache server at `https://sparowtyping.com`. Vercel keeps the old address, `www.darvikstore.in`, and only redirects it.
+
+`npm run build:server` writes the server's files to `dist-static-server`, with an `.htaccess` made from `vercel.json`. Copy the whole folder to the domain's web root, hidden files included. The virtual host needs `AllowOverride All` and the modules `rewrite`, `headers` and `deflate`, and sends `http` and `www` to `https://sparowtyping.com` with a 301.
+
+On Vercel, a production build for sparowtyping.com does three things for the old address:
+
+- `vercel.json` redirects every page to the same page on the new address with a 308.
+- `sw.js` is replaced by `build/site-move/old-sw.js`. The app's own worker answers page visits from its cache, so without this returning visitors would never see the redirect. For that reason `/sw.js` itself must never be redirected.
+- `moved.html` hands the history saved in the browser to `welcome-back.html` on the new address. Browsers keep saved data per address, so nothing else can move it. Data already saved on the new address is never overwritten, and the original stays where it was.
+
+Order of the move:
+
+1. Run `npm run build:server -- --noindex`, put it on the server and check it. `--noindex` hides the copy from search engines.
+2. Build again without `--noindex` and replace the files.
+3. Merge the change to `vercel.json`, so that Vercel starts redirecting. In Vercel's domain settings, connect `darvikstore.in` to production instead of redirecting it to `www`, which saves one hop.
+4. In Search Console, submit `https://sparowtyping.com/sitemap.xml` and use Change of Address. Verify the old domain through DNS, because its pages can no longer be read. Then add the new site in AdSense.
+
+Keep the old domain and its redirects for [at least a year](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes).
 
 ## GitHub Pages
 

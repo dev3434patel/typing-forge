@@ -108,7 +108,7 @@ async function observeNativeWorker(page: Page, info: TestInfo) {
         const worker = Reflect.construct(target, args) as Worker;
         if (
           (args[1] as WorkerOptions | undefined)?.name !==
-          "SparowType keyboard renderer"
+          "SparowTyping keyboard renderer"
         )
           return worker;
         const record: WorkerRecord = {
@@ -505,7 +505,7 @@ test("native worker acknowledges real resource disposal at an explicitly idle re
         const worker = Reflect.construct(target, args) as Worker;
         if (
           (args[1] as WorkerOptions | undefined)?.name ===
-          "SparowType keyboard renderer"
+          "SparowTyping keyboard renderer"
         )
           worker.addEventListener("message", ({ data }: MessageEvent) => {
             // Request the boundary from the actual native ready event, before

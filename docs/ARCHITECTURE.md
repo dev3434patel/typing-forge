@@ -1,6 +1,6 @@
 # Architecture
 
-SparowType is a React app that works by itself, with an optional PHP server for anything shared between people.
+SparowTyping is a React app that works by itself, with an optional PHP server for anything shared between people.
 
 ```mermaid
 flowchart TB

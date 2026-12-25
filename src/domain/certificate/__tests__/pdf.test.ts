@@ -10,7 +10,7 @@ function text(bytes: Uint8Array): string {
 }
 
 describe('image PDF writer', () => {
-  const pdf = imagePdf({ jpeg: FAKE_JPEG, width: 1754, height: 1240, title: 'हिंदी टाइपिंग प्रमाणपत्र', link: 'https://www.darvikstore.in/verify/ABC' });
+  const pdf = imagePdf({ jpeg: FAKE_JPEG, width: 1754, height: 1240, title: 'हिंदी टाइपिंग प्रमाणपत्र', link: 'https://sparowtyping.com/verify/ABC' });
   const source = text(pdf);
 
   it('starts with a PDF header and ends with EOF', () => {
@@ -29,7 +29,7 @@ describe('image PDF writer', () => {
   it('uses A4 landscape for a wide image and stores the image length exactly', () => {
     expect(source).toContain('/MediaBox [0 0 842 595]');
     expect(source).toContain(`/Length ${FAKE_JPEG.length} >>`);
-    expect(source).toContain('/URI (https://www.darvikstore.in/verify/ABC)');
+    expect(source).toContain('/URI (https://sparowtyping.com/verify/ABC)');
   });
 
   it.runIf(process.env.PDF_DUMP === '1')('writes a PDF from a real JPEG', async () => {

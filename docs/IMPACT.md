@@ -1,12 +1,12 @@
 # Impact
 
-What SparowType is for, and what is known about its use. Only add a number here with its source and date.
+What SparowTyping is for, and what is known about its use. Only add a number here with its source and date.
 
 ## The problem
 
-- Practice in Indian languages needs scoring that treats a letter and its vowel sign as one. Testing in December 2026 showed that even SparowType's own main test got this wrong for Hindi. It was fixed that month.
+- Practice in Indian languages needs scoring that treats a letter and its vowel sign as one. Testing in December 2026 showed that even SparowTyping's own main test got this wrong for Hindi. It was fixed that month.
 - Teachers need to hand out their own passages without making accounts for children.
-- Developers who add a typing test have to define speed and accuracy themselves. SparowType publishes its definitions, the code and the tests together.
+- Developers who add a typing test have to define speed and accuracy themselves. SparowTyping publishes its definitions, the code and the tests together.
 
 ## Who it is for
 
@@ -18,7 +18,7 @@ What SparowType is for, and what is known about its use. Only add a number here 
 
 | | Status on 23 December 2026 |
 | --- | --- |
-| Public site | [www.darvikstore.in](https://www.darvikstore.in/), web-only version |
+| Public site | [sparowtyping.com](https://sparowtyping.com/), web-only version |
 | Languages | Ten built-in word lists, typing tests for ten Indian languages, and any language with custom text |
 | Reusable parts | `@sparowtype/core` 0.1.0, prepared but not published. Practice pack format with three packs. |
 | Known users of the package | None |

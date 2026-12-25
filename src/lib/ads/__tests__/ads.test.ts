@@ -111,7 +111,7 @@ describe("AdSense build output", () => {
     expect(Object.values(adsenseSlots({ VITE_ADSENSE_DISABLED: "true" }))).toEqual(["", "", "", "", ""]);
     // An explicitly empty variable turns that one placement off.
     expect(adsenseSlots({ VITE_ADSENSE_SLOT_RESULTS: "" }).VITE_ADSENSE_SLOT_RESULTS).toBe("");
-    // Another publisher never inherits SparowType's unit IDs.
+    // Another publisher never inherits SparowTyping's unit IDs.
     expect(Object.values(adsenseSlots({ VITE_ADSENSE_CLIENT: CLIENT }))).toEqual(["", "", "", "", ""]);
     expect(adsenseSlots({ VITE_ADSENSE_CLIENT: CLIENT, VITE_ADSENSE_SLOT_FOOTER: "7654321" }).VITE_ADSENSE_SLOT_FOOTER).toBe("7654321");
   });

@@ -27,7 +27,7 @@ export function CommandPalette({
   };
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} onCloseAutoFocus={onCloseAutoFocus}>
-      <DialogTitle className="sr-only">SparowType commands</DialogTitle>
+      <DialogTitle className="sr-only">SparowTyping commands</DialogTitle>
       <DialogDescription className="sr-only">
         Search pages and themes. Use arrow keys and Enter to select.
       </DialogDescription>

@@ -146,7 +146,7 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
         return;
       }
       if (action.type === 'ime') {
-        setNotice('An Indian-language keyboard is switched on in your computer. Switch the computer to English (US); SparowType types the layout for you.');
+        setNotice('An Indian-language keyboard is switched on in your computer. Switch the computer to English (US); SparowTyping types the layout for you.');
         return;
       }
       event.preventDefault();

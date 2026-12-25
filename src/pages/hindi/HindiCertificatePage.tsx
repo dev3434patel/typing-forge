@@ -18,7 +18,7 @@ import '@/components/hindi/hindi.css';
 
 const FAILURE_TEXT: Partial<Record<HindiFailureReason, Record<HindiUiLocale, string>>> = {
   offline: { en: 'You are offline. Connect to the internet to issue a verifiable certificate.', hi: 'आप ऑफ़लाइन हैं। जाँच योग्य प्रमाणपत्र के लिए इंटरनेट से जुड़ें।' },
-  unavailable: { en: 'The certificate service is not available on this copy of SparowType.', hi: 'SparowType की इस प्रति पर प्रमाणपत्र सेवा उपलब्ध नहीं है।' },
+  unavailable: { en: 'The certificate service is not available on this copy of SparowTyping.', hi: 'SparowTyping की इस प्रति पर प्रमाणपत्र सेवा उपलब्ध नहीं है।' },
   'not-installed': { en: 'The certificate service is not set up on this server yet.', hi: 'इस सर्वर पर प्रमाणपत्र सेवा अभी सेट नहीं है।' },
   'rate-limited': { en: 'Too many certificates from this network in the last hour. Try again later.', hi: 'पिछले एक घंटे में इस नेटवर्क से बहुत प्रमाणपत्र बने। बाद में प्रयास करें।' },
   ineligible: { en: 'This result does not meet the certificate rules.', hi: 'यह परिणाम प्रमाणपत्र के नियम पूरे नहीं करता।' },

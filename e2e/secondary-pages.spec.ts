@@ -23,7 +23,7 @@ test("public information pages have real recovery navigation and distinct metada
     ).toBeVisible();
     await expect(page.locator("main#main-content")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "SparowType home", exact: true }),
+      page.getByRole("link", { name: "SparowTyping home", exact: true }),
     ).toBeVisible();
     const description = await page
       .locator('meta[name="description"]')

@@ -7,7 +7,7 @@ const INSCRIPT_SOURCE = 'Keyman basic keyboards imported from Windows InScript (
 
 /**
  * Windows Bengali InScript has no danda key (Shift+Period types "{"). Bengali prose ends sentences
- * with the danda, so SparowType puts it on Shift+Period, where every other InScript layout has it.
+ * with the danda, so SparowTyping puts it on Shift+Period, where every other InScript layout has it.
  */
 const KEYMAP_ADDITIONS: Partial<Record<InscriptLayoutId, Record<string, string>>> = {
   'inscript-bengali': { 'Shift+Period': '।' },
@@ -34,7 +34,7 @@ export const INDIC_LAYOUTS: readonly IndicLayout[] = [
   inscript('inscript-marathi', 'mr', 'Devanagari', 'InScript Marathi', 'इनस्क्रिप्ट मराठी', 'Standard Marathi layout used by Maharashtra government typing tests.'),
   inscript('inscript-gujarati', 'gu', 'Gujarati', 'InScript Gujarati', 'ઇનસ્ક્રિપ્ટ ગુજરાતી', 'Standard Gujarati layout (Windows "Gujarati" keyboard).'),
   inscript('inscript-punjabi', 'pa', 'Gurmukhi', 'InScript Punjabi', 'ਇਨਸਕ੍ਰਿਪਟ ਪੰਜਾਬੀ', 'Standard Gurmukhi layout.', true),
-  inscript('inscript-bengali', 'bn', 'Bengali', 'InScript Bengali', 'ইনস্ক্রিপ্ট বাংলা', 'Standard Bengali layout; SparowType adds the danda on Shift+Period.', true),
+  inscript('inscript-bengali', 'bn', 'Bengali', 'InScript Bengali', 'ইনস্ক্রিপ্ট বাংলা', 'Standard Bengali layout; SparowTyping adds the danda on Shift+Period.', true),
   inscript('inscript-odia', 'or', 'Oriya', 'InScript Odia', 'ଇନସ୍କ୍ରିପ୍ଟ ଓଡ଼ିଆ', 'Standard Odia layout.', true),
   inscript('inscript-tamil', 'ta', 'Tamil', 'InScript Tamil', 'இன்ஸ்கிரிப்ட் தமிழ்', 'Standard Tamil InScript layout.', true),
   inscript('inscript-telugu', 'te', 'Telugu', 'InScript Telugu', 'ఇన్‌స్క్రిప్ట్ తెలుగు', 'Standard Telugu layout.', true),

@@ -83,7 +83,7 @@ const STRINGS = {
   serifPassage: { en: 'Serif passage font', hi: 'सेरिफ़ अनुच्छेद फ़ॉन्ट' },
   localKruti: { en: 'Show in my installed Kruti Dev font', hi: 'मेरे कंप्यूटर के कृतिदेव फ़ॉन्ट में दिखाएँ' },
   keyboardShow: { en: 'On-screen keyboard', hi: 'स्क्रीन कीबोर्ड' },
-  imeWarning: { en: 'A Hindi keyboard is switched on in your computer. Switch the computer to English (US) for an accurate test. SparowType types the layout for you.', hi: 'आपके कंप्यूटर में हिंदी कीबोर्ड चालू है। सही परिणाम के लिए कंप्यूटर को इंग्लिश (यूएस) पर करें। लेआउट SparowType स्वयं टाइप करता है।' },
+  imeWarning: { en: 'A Hindi keyboard is switched on in your computer. Switch the computer to English (US) for an accurate test. SparowTyping types the layout for you.', hi: 'आपके कंप्यूटर में हिंदी कीबोर्ड चालू है। सही परिणाम के लिए कंप्यूटर को इंग्लिश (यूएस) पर करें। लेआउट SparowTyping स्वयं टाइप करता है।' },
   capsWarning: { en: 'Caps Lock is on.', hi: 'कैप्स लॉक चालू है।' },
   backspaceBlocked: { en: 'Backspace is switched off for this exam, as in the real test.', hi: 'इस परीक्षा में असली टेस्ट की तरह बैकस्पेस बंद है।' },
   pasteBlocked: { en: 'Pasting is not allowed in a typing test.', hi: 'टाइपिंग टेस्ट में चिपकाने की अनुमति नहीं है।' },

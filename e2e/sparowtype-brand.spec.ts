@@ -30,39 +30,40 @@ async function expectMainTheme(page: Page, theme: "dark" | "light") {
   ).toBe(theme);
 }
 
-test("SparowType identity and the header theme choice persist across reload", async ({
+test("SparowTyping identity and the header theme choice persist across reload", async ({
   page,
 }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const home = page.getByRole("link", { name: "SparowType home", exact: true });
+  const home = page.getByRole("link", { name: "SparowTyping home", exact: true });
   await expect(home).toBeVisible();
   await expect(home.locator("svg")).toHaveCount(0);
-  await expect(home.locator(".brand-wordmark")).toHaveText("SparowType");
+  await expect(home.locator(".brand-wordmark")).toHaveText("SparowTyping");
   await expect(page).toHaveTitle(
-    "Free typing test online: check your WPM and accuracy · SparowType",
+    "Free typing test online: check your WPM and accuracy · SparowTyping",
   );
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
     "href",
-    "/sparowtype.svg",
+    "/sparowtyping.svg",
   );
-  const iconResponse = await page.request.get("/sparowtype.svg");
+  const iconResponse = await page.request.get("/sparowtyping.svg");
   expect(iconResponse.ok()).toBe(true);
   const icon = await page.evaluate(
     (source) => {
       const document = new DOMParser().parseFromString(source, "image/svg+xml");
       return {
-        text: Array.from(document.querySelectorAll("text")).map((node) =>
-          node.textContent?.trim(),
+        texts: document.querySelectorAll("text").length,
+        fills: Array.from(document.querySelectorAll("path")).map((node) =>
+          node.getAttribute("fill"),
         ),
-        background: document.querySelector("rect")?.getAttribute("fill"),
-        emblems: document.querySelectorAll(
-          "path, polygon, circle, ellipse, line, polyline, image, use",
-        ).length,
       };
     },
     await iconResponse.text(),
   );
-  expect(icon).toEqual({ text: ["S"], background: "#0B0C0E", emblems: 0 });
+  // The SparowTech sparrow: four shapes in the two company blues, no letter.
+  expect(icon).toEqual({
+    texts: 0,
+    fills: ["#2BAAE2", "#2BAAE2", "#283895", "#283895"],
+  });
   await expect(page.getByTestId("opening-experience")).toHaveCount(0);
 
   await expectMainTheme(page, "dark");
@@ -73,7 +74,7 @@ test("SparowType identity and the header theme choice persist across reload", as
   await page.reload({ waitUntil: "domcontentloaded" });
   await expectMainTheme(page, "light");
   await expect(page).toHaveTitle(
-    "Free typing test online: check your WPM and accuracy · SparowType",
+    "Free typing test online: check your WPM and accuracy · SparowTyping",
   );
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     "content",
@@ -177,7 +178,7 @@ test("light and dark headers keep every control separate at mobile, tablet and d
   await page.goto("/settings", { waitUntil: "domcontentloaded" });
   const header = page.getByRole("banner");
   await expect(
-    header.getByRole("link", { name: "SparowType home", exact: true }),
+    header.getByRole("link", { name: "SparowTyping home", exact: true }),
   ).toBeVisible();
   await waitForLayoutFonts(page);
   for (const width of [320, 390, 1024, 1440]) {

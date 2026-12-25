@@ -15,7 +15,7 @@ import { refreshTeacherProgress } from '@/domain/classroom/refresh';
 interface Student { classId: string; classTitle: string; memberId: string; alias: string; configuration: SessionConfig }
 const download = (data: unknown) => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'sparowtype-classroom-aggregates.json'; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'sparowtyping-classroom-aggregates.json'; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 export default function ClassroomPage() {
   const { user } = useAuth(), owner = user?.id ?? 'guest';

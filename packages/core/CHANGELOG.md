@@ -4,7 +4,7 @@ This package follows [semantic versioning](https://semver.org/). Before 1.0, a m
 
 ## 0.1.0
 
-- Sessions, scoring, statistics and replay, built from the engine the SparowType site runs.
+- Sessions, scoring, statistics and replay, built from the engine the SparowTyping site runs.
 - `editFromText` and `splitPendingCluster` for connecting a text field.
 - Practice pack reading, checking and writing.
 - React hook and components at `@sparowtype/core/react`.

@@ -1,9 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build:vercel -- --site-url https://www.darvikstore.in/",
+  "buildCommand": "npm run build:vercel -- --site-url https://sparowtyping.com/",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/arcade/:path*",
+      "has": [{ "type": "host", "value": "(?:www\\.)?darvikstore\\.in" }],
+      "destination": "https://sparowtyping.com/games",
+      "permanent": true
+    },
+    {
+      "source": "/((?!sw\\.js|moved\\.html|moved\\.js).*)",
+      "has": [{ "type": "host", "value": "(?:www\\.)?darvikstore\\.in" }],
+      "destination": "https://sparowtyping.com/$1",
+      "permanent": true
+    },
     { "source": "/arcade/:path*", "destination": "/games", "permanent": true }
   ],
   "rewrites": [
