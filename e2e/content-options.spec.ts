@@ -72,22 +72,26 @@ test("the Hard word level changes the words in each language and is recorded wit
   expect((await exportedResult(page)).configuration.contentRevision).toBe("sparow-hard-words-v1");
 });
 
-test("hard words that arrive late do not dismiss a result", async ({ page }) => {
-  let release = () => {};
-  const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route(/hard-words/, async route => { await held; await route.continue(); });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  const requested = page.waitForRequest(/hard-words/);
-  await page.getByRole("button", { name: "Hard", exact: true }).click();
-  await requested;
-  const input = await focusTyping(page);
-  await input.pressSequentially("test");
-  await input.press("ControlOrMeta+Enter");
-  const results = page.getByRole("region", { name: "Session results", exact: true });
-  await expect(results).toBeVisible();
-  const arrived = page.waitForResponse(/hard-words/);
-  release();
-  await (await arrived).finished();
-  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 200)));
-  await expect(results).toBeVisible();
+test.describe("slow connection", () => {
+  // The service worker keeps its own copy of the word file and would answer before the held route.
+  test.use({ serviceWorkers: "block" });
+  test("hard words that arrive late do not dismiss a result", async ({ page }) => {
+    let release = () => {}, requested = () => {};
+    const released = new Promise<void>(resolve => { release = resolve; });
+    const held = new Promise<void>(resolve => { requested = resolve; });
+    await page.route(/hard-words/, async route => { requested(); await released; await route.continue(); });
+    const arrived = page.waitForResponse(/hard-words/);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Hard", exact: true }).click();
+    await held;
+    const input = await focusTyping(page);
+    await input.pressSequentially("test");
+    await input.press("ControlOrMeta+Enter");
+    const results = page.getByRole("region", { name: "Session results", exact: true });
+    await expect(results).toBeVisible();
+    release();
+    await (await arrived).finished();
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 200)));
+    await expect(results).toBeVisible();
+  });
 });
