@@ -11,9 +11,14 @@ const typingArea = (page: Page) => page.getByRole("textbox", { name: /Typing are
 async function startHindiTest(page: Page, path: string) {
   await page.goto(path, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: /Start test/ }).click();
-  await page.getByRole("button", { name: "Skip the check" }).click();
+  const skip = page.getByRole("button", { name: "Skip the check" });
   const box = typingArea(page);
-  await expect(box).toBeFocused();
+  await skip.click();
+  // The panel is still scrolling into place when it opens, and a click can miss the moving button.
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click({ timeout: 1000 });
+    await expect(box).toBeFocused({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   return box;
 }
 
