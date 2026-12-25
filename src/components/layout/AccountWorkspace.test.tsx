@@ -40,7 +40,7 @@ describe("initial account ownership preparation", () => {
     expect(html).not.toContain("Owner-scoped practice");
     expect(state.mountedChildren).toBe(0);
   });
-  it.each(["/auth", "/about", "/privacy", "/terms", "/offline", "/touch-typing", "/leaderboard", "/missing-page", "/%E0%A4%A"])("keeps public %s available while account bootstrap is pending", pathname => {
+  it.each(["/auth", "/about", "/privacy", "/terms", "/contact", "/feedback", "/offline", "/touch-typing", "/leaderboard", "/missing-page", "/%E0%A4%A"])("keeps public %s available while account bootstrap is pending", pathname => {
     state.pathname = pathname;
     expect(render()).toContain("Owner-scoped practice");
     expect(state.mountedChildren).toBe(1);

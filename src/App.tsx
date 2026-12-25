@@ -44,6 +44,8 @@ const KeyboardLab = lazy(() => import("./pages/KeyboardLab"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Feedback = lazy(() => import("./pages/Feedback"));
 const Offline = lazy(() => import("./pages/Offline"));
 const TouchTyping = lazy(() => import("./pages/TouchTyping"));
 const Studio = lazy(() => import("./pages/Studio"));
@@ -221,6 +223,8 @@ export default function App() {
                   <Route path="/touch-typing" element={<TouchTyping />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/feedback" element={<Feedback />} />
                   <Route path="/offline" element={<Offline />} />
                   <Route path="/stats" element={<Stats />} />
                   <Route path="/leaderboard" element={<Leaderboard />} />
