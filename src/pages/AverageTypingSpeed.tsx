@@ -33,16 +33,16 @@ export default function AverageTypingSpeed() {
           <table className="mt-4 w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground border-b border-border">
-                <th className="py-2 pr-4 font-medium">Speed</th>
-                <th className="py-2 pr-4 font-medium">Level</th>
+                <th className="py-2 pr-3 sm:pr-4 font-medium">Speed</th>
+                <th className="py-2 pr-3 sm:pr-4 font-medium">Level</th>
                 <th className="py-2 font-medium">What it looks like</th>
               </tr>
             </thead>
             <tbody>
               {LEVELS.map((level) => (
                 <tr key={level.label} className="border-b border-border align-top">
-                  <td className="py-3 pr-4 font-mono whitespace-nowrap">{level.range}</td>
-                  <td className="py-3 pr-4 font-medium">{level.label}</td>
+                  <td className="py-3 pr-3 sm:pr-4 font-mono whitespace-nowrap">{level.range}</td>
+                  <td className="py-3 pr-3 sm:pr-4 font-medium">{level.label}</td>
                   <td className="py-3 text-muted-foreground">{level.note}</td>
                 </tr>
               ))}

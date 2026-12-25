@@ -192,6 +192,7 @@ export function hexToHsl(hex: string): string {
   const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
   return `${(h * 60).toFixed(2)} ${(s * 100).toFixed(2)}% ${(l * 100).toFixed(2)}%${rgba ? ` / ${rgba[4]}` : ""}`;
 }
+export const START_THEME_KEY = "sparowtype.start-theme";
 export function applyTheme(id: string, root = document.documentElement) {
   applyThemeDefinition(THEMES.find((t) => t.id === resolveThemeId(id)) || THEMES[0], root);
 }
@@ -202,6 +203,12 @@ export function applyThemeDefinition(theme: ForgeTheme, root = document.document
   root.style.colorScheme = theme.light ? "light" : "dark";
   if (typeof document !== "undefined" && root === document.documentElement) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", c.background);
+    try {
+      // public/theme.js reads this before the first paint of the next visit.
+      localStorage.setItem(START_THEME_KEY, theme.light ? "light" : "dark");
+    } catch {
+      /* The next visit starts light. */
+    }
   }
   const aliases: Record<string, string> = {
     background: c.background,
