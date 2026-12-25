@@ -1,5 +1,5 @@
 import type { Product } from '@/account/types';
-import { addResult, clearResults, listResults, type HindiResultRecord } from '@/components/hindi/history-store';
+import { listResults, replaceResults, type HindiResultRecord } from '@/components/hindi/history-store';
 import type { TutorProgress } from '@/components/hindi/tutor-store';
 import type { IndicHistoryEntry } from '@/components/indic/indic-history';
 
@@ -44,8 +44,7 @@ export const product: Product = {
       merge: togetherRecords,
       read: async () => { const all = await listResults(); return all.length ? JSON.stringify(all) : null; },
       write: async (raw) => {
-        if (raw === null) return clearResults();
-        for (const record of JSON.parse(raw) as HindiResultRecord[]) await addResult(record);
+        await replaceResults(raw === null ? [] : JSON.parse(raw) as HindiResultRecord[]);
       },
     },
     { name: 'sparowtype.hindi.tutor.v1', merge: togetherTutor },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { togetherRecords, togetherResults, togetherTutor } from './account-items';
+import { product, togetherRecords, togetherResults, togetherTutor } from './account-items';
 
 const text = JSON.stringify;
 
@@ -7,6 +7,14 @@ describe('work of two devices in one account', () => {
   it('keeps every Hindi result once, newest first', () => {
     const both = JSON.parse(togetherRecords(text([{ id: 'a', at: 3 }, { id: 'b', at: 1 }]), text([{ id: 'b', at: 1 }, { id: 'c', at: 2 }])));
     expect(both.map((record: { id: string }) => record.id)).toEqual(['a', 'c', 'b']);
+  });
+  it('puts the chosen results in the place of those on the device', async () => {
+    const results = product.items[0]!;
+    await results.write!(text([{ id: 'of another account', at: 1 }]));
+    await results.write!(text([{ id: 'mine', at: 2 }]));
+    expect(JSON.parse(await results.read!() ?? '')).toEqual([{ id: 'mine', at: 2 }]);
+    await results.write!(null);
+    expect(await results.read!()).toBeNull();
   });
   it('keeps the newest 50 results of the other languages', () => {
     const side = (from: number) => text(Array.from({ length: 40 }, (_, i) => ({ at: from + i, preset: 'x' })));

@@ -9,14 +9,19 @@ export interface Item {
   minor?: boolean
   /** Whether this is the visitor's own work. A sample that every visitor starts with is not, and is never saved over real work. */
   mine?: (raw: string) => boolean | Promise<boolean>
-  /** Puts both copies together, for lists that only grow. */
-  merge?: (here: string, there: string) => string
+  /**
+   * Puts both copies together, or says null where the visitor has to choose. Lists that only grow need no more than the two.
+   * With `base` the text that both began with is kept as well, so that an edit can be told from old work, and a removal from
+   * something new. It is null when there is none.
+   */
+  merge?: (here: string, there: string, base: string | null) => string | null
+  base?: boolean
   /**
    * The text is a key to work that lies on the product's own server. Without a key this device only does not know the work,
    * and where device and account have two, the work behind both becomes one: `write` is then called with `join`.
    */
   key?: boolean
-  /** For what lies elsewhere than in localStorage. Read only when a page opens and after signing in. */
+  /** For what lies elsewhere than in localStorage. Read when a page opens or is put away, and about once a minute. */
   read?: () => Promise<string | null>
   write?: (raw: string | null, join?: boolean) => Promise<void>
 }
@@ -26,6 +31,8 @@ export interface Product {
   /** The name on the logo, such as SparowInvoice. */
   name: string
   items: Item[]
+  /** Fits the names of further things in localStorage, such as one draft for each card. All of them are the visitor's own work. */
+  many?: RegExp
   /** What is kept, in the middle of a sentence: "your bills and customers". Empty when the product keeps nothing. */
   keeps: Text
   /** One more line before somebody signs in, where other people's data is saved. */

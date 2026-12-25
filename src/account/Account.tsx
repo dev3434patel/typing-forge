@@ -159,7 +159,7 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
       {shown === 'out' && (
         <div className="spa-body">
           <p>{t.outAbout}</p>
-          <Big title={t.outKeep} about={t.outKeepAbout} busy={busy} onClick={() => void act(async () => { await sync.leave(false); box.current?.close() })} />
+          <Big title={t.outKeep} about={t.outKeepAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(false)) throw new Refused('offline'); box.current?.close() })} />
           <Big title={t.outWipe} about={t.outWipeAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(true)) throw new Refused('notYet') }, { notYet: t.notYet } as object)} />
           {trouble}
         </div>

@@ -31,7 +31,7 @@ function Button({ product, portal, lang, className, start }: { product: Product;
   if ((on || open) && !used) setUsed(true)
   return (
     <>
-      <button type="button" className={`spa-button ${className}`} data-on={on || undefined} aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
+      <button type="button" className={`spa-button ${className}`} data-on={on || undefined} aria-haspopup="dialog" aria-label={BUTTON[lang][on ? 1 : 0]} onClick={(e) => { e.stopPropagation(); setOpen(true) }}>
         {on ? <i aria-hidden="true" translate="no">{email[0]?.toUpperCase()}</i> : <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.25" /><path d="M3.75 17c.6-3.3 3-5 6.25-5s5.65 1.7 6.25 5" /></svg>}
         <span>{BUTTON[lang][on ? 1 : 0]}</span>
       </button>

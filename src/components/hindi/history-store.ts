@@ -68,13 +68,16 @@ export async function listResults(): Promise<HindiResultRecord[]> {
   return all.sort((a, b) => b.at - a.at);
 }
 
-export async function clearResults(): Promise<void> {
-  memory = [];
+/** These and no others, in one step: when it fails, the old ones are still there. */
+export async function replaceResults(records: readonly HindiResultRecord[]): Promise<void> {
+  memory = records.slice(0, MAX_RECORDS);
   const db = await open();
   if (!db) return;
   await new Promise<void>((resolve) => {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).clear();
+    const store = tx.objectStore(STORE);
+    store.clear();
+    for (const record of records) store.put(record);
     tx.oncomplete = () => resolve();
     tx.onerror = () => resolve();
   });
