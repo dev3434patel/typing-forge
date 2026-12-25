@@ -13,8 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ### Added
 - `npm run build:server` packs the web-only site for an Apache server.
 - The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. The keyboard under the lesson shows the signs as keys and marks both parts of a letter such as मा. Letters a learner has already reached stay available.
+- A Hard word level next to the language on the typing test, in all ten languages: longer words with double letters, accents and awkward finger movements. Its personal bests are separate from Normal.
 
 ### Fixed
+- Tab then Enter on the results opens the next test at the top of the page. Next test and Repeat passage moved to the top of the results, so Tab no longer jumps to the bottom.
 - The next key no longer overlaps the note under the keyboard for Hindi and Arabic.
 
 ## 3.1.0 - 2026-12-24

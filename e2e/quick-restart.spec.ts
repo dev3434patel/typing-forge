@@ -174,3 +174,35 @@ test.describe("touch device with a physical keyboard", () => {
     await expect(page.getByTestId("typing-target")).not.toHaveText(before!);
   });
 });
+
+for (const { path, width, height } of [
+  { path: "/", width: 1366, height: 768 },
+  { path: "/", width: 390, height: 844 },
+  { path: "/race", width: 1366, height: 768 },
+  { path: "/race", width: 390, height: 844 },
+]) {
+  test(`${path} opens the next test with the passage on screen at ${width}px`, async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem("sparowtype.opening-animation.enabled", "false"),
+    );
+    await page.setViewportSize({ width, height });
+    if (path === "/race") await botPractice(page);
+    else await page.goto(path);
+    const input = await focusTyping(page);
+    const target = page.getByTestId("typing-target");
+    const before = await target.textContent();
+    await input.pressSequentially("test");
+    await input.press("ControlOrMeta+Enter");
+    const results = page.getByRole("region", { name: "Session results", exact: true });
+    await expect(results).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    // A reader can be anywhere in the long report when they start again.
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Next test", exact: true })).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(target).not.toHaveText(before!);
+    await expect(target).toBeInViewport();
+    if (width > 1000) expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+}

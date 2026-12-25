@@ -25,7 +25,8 @@ import {
 } from "@/lib/content-packs";
 import { getRandomCodeSnippet } from "@/lib/content-library";
 import { getRandomQuote } from "@/lib/quotes";
-import { CLASSIC_CONTENT_VERSION, generateConfiguredWords, sanitizeCustomPassage } from '@/lib/content-policy';
+import { CLASSIC_CONTENT_VERSION, HARD_CONTENT_VERSION, loadHardWords, generateConfiguredWords, sanitizeCustomPassage } from '@/lib/content-policy';
+import { useStartAtTop } from '@/hooks/useStartAtTop';
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 import type {
   SessionConfig,
@@ -74,9 +75,11 @@ export default function Index() {
       setRetestConfiguration(null);
       return;
     }
-    void sessionRepository.get(user?.id || "guest", retestId).then((record) => {
-      if (!active) return;
+    void sessionRepository.get(user?.id || "guest", retestId).then(async (record) => {
       const source = record?.candidate as SessionResult | undefined;
+      // A timed retest can run past its saved passage and then needs more hard words.
+      if (source?.configuration?.contentRevision === HARD_CONTENT_VERSION) await loadHardWords();
+      if (!active) return;
       if (
         !source?.configuration ||
         source.configuration.mode === "race" ||
@@ -102,6 +105,8 @@ export default function Index() {
         },
       });
       setCustomReady(true);
+    }).catch(() => {
+      if (active) setError("This passage could not be loaded. Check your connection and try again.");
     });
     return () => {
       active = false;
@@ -115,7 +120,7 @@ export default function Index() {
     const generatedWords = ["time", "words", "zen"].includes(mode) &&
       !(mode === "zen" && settings.zenStyle === "free");
     const words = (count: number) =>
-      generateConfiguredWords(p.language, count, seed, { classic: settings.wordPool === 'classic200', numbers: settings.numbers, punctuation: settings.punctuation });
+      generateConfiguredWords(p.language, count, seed, { classic: settings.wordPool === 'classic200', hard: settings.wordPool === 'hard', numbers: settings.numbers, punctuation: settings.punctuation });
     const passage = mode === "quote" ? getRandomQuote(seed, settings.quoteLength) : null,
       snippet =
         mode === "code" ? getRandomCodeSnippet(settings.codeLanguage) : null;
@@ -147,7 +152,7 @@ export default function Index() {
       keyboardLayout: p.layout,
       script: pack.script,
       inputMethod: "keyboard-or-composition",
-      contentRevision: passage?.revision ?? snippet?.revision ?? (generatedWords && settings.wordPool === 'classic200' && p.language === 'en' ? CLASSIC_CONTENT_VERSION : pack.revision),
+      contentRevision: passage?.revision ?? snippet?.revision ?? (generatedWords && settings.wordPool === 'hard' ? HARD_CONTENT_VERSION : generatedWords && settings.wordPool === 'classic200' && p.language === 'en' ? CLASSIC_CONTENT_VERSION : pack.revision),
       generatorVersion: "forge-content-v2",
       seed,
       punctuation: generatedWords && settings.punctuation,
@@ -210,6 +215,8 @@ export default function Index() {
     },
     [saveSession],
   );
+  // The results page is long and its reader may be far down it. The next test opens at the top.
+  useStartAtTop(result ? `result:${result.clientSessionId}` : `test:${nonce}`);
   const next = () => {
     setResult(null);
     setRepeat(null);
@@ -366,7 +373,7 @@ export default function Index() {
                         configuration.language || "en",
                         80,
                         `${configuration.seed}:${++appendCounter.current}`,
-                        { classic: configuration.contentRevision === CLASSIC_CONTENT_VERSION, numbers: configuration.numbers, punctuation: configuration.punctuation },
+                        { classic: configuration.contentRevision === CLASSIC_CONTENT_VERSION, hard: configuration.contentRevision === HARD_CONTENT_VERSION, numbers: configuration.numbers, punctuation: configuration.punctuation },
                       )
                   : undefined
               }
