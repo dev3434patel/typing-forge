@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 import { readFileSync } from 'node:fs';
+import { axeSource } from './axe';
 
 const catalog = JSON.parse(readFileSync(new URL('../backend/resources/typing-course-v1.json', import.meta.url), 'utf8')) as { lessons: Array<{ id: string }> };
 test.beforeEach(async ({ page }) => {
@@ -29,7 +30,7 @@ test('dashboard presents accessible empty evidence without inventing PBs or star
   await expect(page.getByRole('heading', { name: 'Learning dashboard', exact: true })).toBeVisible();
   await page.getByText('Course stars and comparison bests', { exact: true }).click();
   await expect(page.getByText('A qualifying course attempt starts your star record.', { exact: true })).toBeVisible();
-  await page.evaluate(axe.source);
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => (window as typeof window & { axe: typeof axe }).axe.run(document).then(result => result.violations));
   expect(violations).toEqual([]);
 });

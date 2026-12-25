@@ -4,6 +4,7 @@ import { THEMES } from '../src/lib/themes';
 import { ADSENSE_SCRIPT_ORIGIN } from '../src/lib/ads/adsense-loader';
 import axe from 'axe-core';
 import { settlePageVisuals, focusTyping } from './helpers';
+import { axeSource } from './axe';
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('sparowtype.opening-animation.enabled', 'false')); });
 test('studio themes, local JSON and Hindi navigation survive reload without network fonts', async ({ page, baseURL }) => {
@@ -61,7 +62,7 @@ for (const width of [390, 1440]) test(`studio accessibility at${width}px includi
   await page.goto('/studio');
   await page.getByRole('combobox', { name: 'Interface language', exact: true }).selectOption('ar-XB');
   await settlePageVisuals(page);
-  await page.evaluate(axe.source);
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (context: string, options: unknown) => Promise<{ violations: unknown[] }> } }).axe;
     return (await axe.run('#main-content', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations;

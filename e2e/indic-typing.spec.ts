@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { axeSource } from "./axe";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("sparowtype.opening-animation.enabled", "false"));
@@ -148,9 +149,8 @@ for (const width of [390, 1440]) {
   test(`Hindi test setup, console and result meet automated accessibility rules at ${width}px`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 900 });
-    const axe = (await import("axe-core")).default;
     const audit = async () => {
-      await page.evaluate(axe.source);
+      await page.evaluate(axeSource);
       return page.evaluate(async () => {
         const engine = (window as Window & { axe: typeof import("axe-core") }).axe;
         const report = await engine.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });

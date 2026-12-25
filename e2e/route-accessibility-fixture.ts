@@ -1,6 +1,7 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import axe from 'axe-core';
 import { settlePageVisuals } from './helpers';
+import { axeSource } from './axe';
 
 /** Real rendered geometry and WCAG2.2AA on an explicitly populated route fixture. */
 export async function auditPopulatedRoute(page: Page, info: TestInfo, state: string) {
@@ -9,7 +10,7 @@ export async function auditPopulatedRoute(page: Page, info: TestInfo, state: str
   await settlePageVisuals(page);
   // Playwright evaluation executes the bundled tool without injecting a script
   // element or weakening the application's script-src CSP.
-  await page.evaluate(axe.source);
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {
     const tool = (window as unknown as { axe: typeof axe }).axe;
     const result = await tool.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });

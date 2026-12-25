@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import axe from "axe-core";
 import { focusTyping, settlePageVisuals } from "./helpers";
+import { axeSource } from "./axe";
 
 const catalog = JSON.parse(readFileSync(new URL("../backend/resources/typing-course-v1.json", import.meta.url), "utf8")) as {
   lessons: { id: string; title: string; durationMs: number | null; variants: { id: string; text: string }[] }[];
@@ -300,7 +301,7 @@ for (const width of [320, 1440]) {
     const receipts: unknown[] = [];
     async function inspect(state: string) {
       await settlePageVisuals(page);
-      await page.evaluate(axe.source);
+      await page.evaluate(axeSource);
       const receipt = await page.evaluate(async () => {
         const report = await (window as unknown as Window & { axe: typeof axe }).axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
         const workspace = document.querySelector(".typing-workspace");

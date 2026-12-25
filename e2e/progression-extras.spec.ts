@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import axe from 'axe-core';
 import { settlePageVisuals } from './helpers';
+import { axeSource } from './axe';
 test.use({ serviceWorkers: 'block', timezoneId: 'UTC' });
 test.beforeEach(async ({ context }) => {
   await context.route('**/api/**', route => route.fulfill({ json: { user: null, csrfToken: 'collection-ui-fixture' } }));
@@ -53,7 +54,7 @@ test('progress image is a real1200×630 PNG and reminders require an explicit pe
 for (const width of [390, 1440]) test(`collection and personal appearance have automated accessible surfaces at${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   for (const route of ['/progression', '/profile']) {
-    await page.goto(route); await expect(page.locator('main#main-content')).toBeVisible(); await settlePageVisuals(page); await page.evaluate(axe.source);
+    await page.goto(route); await expect(page.locator('main#main-content')).toBeVisible(); await settlePageVisuals(page); await page.evaluate(axeSource);
     const violations = await page.evaluate(async () => (await (window as typeof window & { axe: typeof axe }).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations);
     expect(violations).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import axe from "axe-core";
 import { settlePageVisuals } from "./helpers";
+import { axeSource } from "./axe";
 
 const packs = path.resolve(import.meta.dirname, "../examples/practice-packs");
 test.beforeEach(async ({ page }) => {
@@ -18,7 +19,7 @@ test("a shared practice pack opens, can be chosen from, and starts a private pra
   await page.getByRole("combobox", { name: /Passage from/ }).selectOption({ label: "संयुक्त अक्षर" });
   await expect(page.getByRole("textbox", { name: "Custom practice passage" })).toHaveValue(/^विद्यार्थी क्षमा/);
   await settlePageVisuals(page);
-  await page.evaluate(axe.source);
+  await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {
     const engine = (window as unknown as { axe: typeof axe }).axe;
     const report = await engine.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] });
