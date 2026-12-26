@@ -66,7 +66,7 @@ function useRailRoom(pathname: string): Room {
 /**
  * The global ad layer: left and right skyscraper rails in the page gutters.
  * Rails exist only where the page's real gutter has room for one (160 px, or
- * 120 px on ordinary laptops), stay while the visitor types, and never appear on
+ * 120 px on ordinary laptops), leave while the visitor types, and never appear on
  * game, room or sign-in pages. At most one rail is sticky (AdSense's manual-unit rule).
  */
 export default function AdLayer({ config = ADS_CONFIG }: { config?: AdsConfig }) {

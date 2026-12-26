@@ -155,6 +155,8 @@ export default function HindiTestPage() {
     (outcome: HindiExamResult) => {
       setResult(outcome);
       setStage('result');
+      // The ads that left during the test may come back (lib/ads/work-time.ts).
+      window.dispatchEvent(new Event('sparow:work-done'));
       scrollTop();
       const id = newRecordId();
       const entry: HindiResultRecord = {

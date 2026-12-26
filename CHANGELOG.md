@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ### Changed
 - SparowType is now SparowTyping, at [sparowtyping.com](https://sparowtyping.com/). Saved history, settings, practice packs and exports keep working, and `@sparowtype/core` keeps its name.
 - Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
+- Ads leave the page a few seconds after typing starts and come back with the result.
 - New share picture and a blue offline page, matching the site's colours.
 
 ### Added
