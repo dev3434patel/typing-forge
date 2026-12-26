@@ -16,6 +16,7 @@ import {
   assessCourseResult, buildCourseConfiguration, deriveCourseProgress,
   getCourseLesson, type CourseLesson, type CourseAssessment,
 } from "@/lib/typing-course";
+import { WEB_ACCOUNT } from "@/lib/shared-account";
 import { cn } from "@/lib/utils";
 import { TrainingStudio } from "@/components/analytics/TrainingStudio";
 import "./lessons.css";
@@ -289,7 +290,7 @@ export default function Lessons() {
         </section>}
       </>}
 
-      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "Temporary browser storage: export important results before closing this visit. " : ""}{user ? "Course progress follows this account’s saved sessions." : "Guest course progress is kept on this device. Sign in to enable account sync."} Practice milestones are personal and are not ranked certificates. <Link to="/profile">Manage your data</Link>.</p>
+      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "Temporary browser storage: export important results before closing this visit. " : ""}{user ? "Course progress follows this account’s saved sessions." : WEB_ACCOUNT ? "Course progress is kept on this device. While you are signed in to your Sparow account, a copy goes there too." : "Guest course progress is kept on this device. Sign in to enable account sync."} Practice milestones are personal and are not ranked certificates. <Link to="/profile">Manage your data</Link>.</p>
     </main>
     <Footer />
   </div>;

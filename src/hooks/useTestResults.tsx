@@ -7,6 +7,8 @@ import type { SessionResult } from '@/lib/typing-core/types';
 import { EVIDENCE_TTL_MS, payloadIdentity, sessionRepository, type SaveState, type SessionRecord } from '@/services/session-repository';
 import { SessionSync } from '@/services/session-sync';
 import { downloadAccountHistory } from '@/services/account-data';
+import { signedInAs } from '@/account/memory';
+import { WEB_ACCOUNT } from '@/lib/shared-account';
 import { historyForOwner, type SessionHistoryState } from '@/services/history-state';
 
 export interface ExtendedTypingStats extends TypingStats { wpmHistory: number[]; backspaceCount?: number; keystrokeLog?: Keystroke[]; targetText?: string; typedText?: string; clientSessionId?: string }
@@ -97,7 +99,7 @@ export function useTestResults() {
     const privateContent = result.configuration.privacy === 'private-custom' || result.configuration.mode === 'custom' || result.configuration.scoringPolicy === 'free';
     const consent = options.cloudConsent === true;
     const queued = scope !== 'guest' && (!privateContent || consent) && isBackendConfigured&&!options.localOnly;
-    const record: SessionRecord = { schemaVersion: 3, ownerId: scope, clientSessionId: result.clientSessionId, payloadVersion: result.metricsVersion, payloadHash: candidateHash, summary, metricSummary: result.metrics, courseEvidence, placementEvidence, comparisonKey: result.comparisonKey, personalBestEligible: result.eligibility.eligible, candidate: result, privateContent, cloudConsent: consent, provenance: 'observed', state: queued ? 'queued' : 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: result.finishedAtWall, evidenceExpiresAt: result.finishedAtWall + EVIDENCE_TTL_MS, message: options.localOnly?'Saved personal result on this device. This session is not eligible for cloud ranking.':privateContent && !consent ? 'Private content saved on this device. Cloud storage requires your consent.' : scope === 'guest' ? 'Saved on this device. Sign in to enable account sync.' : queued ? 'Saved on this device; waiting to sync.' : 'Cloud saving is unavailable; saved on this device.' };
+    const record: SessionRecord = { schemaVersion: 3, ownerId: scope, clientSessionId: result.clientSessionId, payloadVersion: result.metricsVersion, payloadHash: candidateHash, summary, metricSummary: result.metrics, courseEvidence, placementEvidence, comparisonKey: result.comparisonKey, personalBestEligible: result.eligibility.eligible, candidate: result, privateContent, cloudConsent: consent, provenance: 'observed', state: queued ? 'queued' : 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: result.finishedAtWall, evidenceExpiresAt: result.finishedAtWall + EVIDENCE_TTL_MS, message: WEB_ACCOUNT&&signedInAs()?privateContent?'Saved on this device. Your Sparow account gets the numbers, not the text.':'Saved on this device. Your Sparow account gets a copy.':options.localOnly?'Saved personal result on this device. This session is not eligible for cloud ranking.':privateContent && !consent ? 'Private content saved on this device. Cloud storage requires your consent.' : scope === 'guest' ? 'Saved on this device. Sign in to enable account sync.' : queued ? 'Saved on this device; waiting to sync.' : 'Cloud saving is unavailable; saved on this device.' };
     await sessionRepository.save(record, revision);
     publish(record);
     void import('@/services/progression-service').then(module => module.claimProgression(result, { localOnly: options.localOnly })).catch(() => undefined);

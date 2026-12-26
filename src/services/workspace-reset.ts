@@ -13,6 +13,19 @@ export function publishWorkspaceSessionRemoval(ownerId: string, sessionId: strin
   try { globalThis.localStorage?.setItem(removedPrefix + encodeURIComponent(ownerId), JSON.stringify(detail)); } catch { /* The durable repository tombstone and local event still apply. */ }
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(removedEvent, { detail }));
 }
+/** The shared account may bring a deleted session back, so the last removal must not count any more. */
+export function forgetWorkspaceSessionRemoval(ownerId: string): void {
+  try { globalThis.localStorage?.removeItem(removedPrefix + encodeURIComponent(ownerId)); } catch { /* Without storage there is no account either. */ }
+}
+const refilledPrefix = 'sparowtype.sessions-refilled.v1:';
+/** Changes when a tab has replaced the stored sessions, so that other tabs read them again. */
+export function readWorkspaceRefill(ownerId: string): string | null {
+  try { return globalThis.localStorage?.getItem(refilledPrefix + encodeURIComponent(ownerId)) ?? null; } catch { return null; }
+}
+export function publishWorkspaceRefill(ownerId: string): string | null {
+  try { globalThis.localStorage?.setItem(refilledPrefix + encodeURIComponent(ownerId), crypto.randomUUID()); } catch { /* This tab opens again by itself. */ }
+  return readWorkspaceRefill(ownerId);
+}
 export function subscribeWorkspaceSessionRemoval(listener: (removal: WorkspaceSessionRemoval) => void): () => void {
   if (typeof window === 'undefined') return () => undefined;
   const local = (event: Event) => listener((event as CustomEvent<WorkspaceSessionRemoval>).detail);
