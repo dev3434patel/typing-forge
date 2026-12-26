@@ -43,15 +43,28 @@ function open(): Promise<IDBDatabase | null> {
   });
 }
 
+/** Results the browser refused to store, shown for this visit. */
+const unwritten = new Map<string, HindiResultRecord>();
+
 export async function addResult(record: HindiResultRecord): Promise<void> {
   memory = [record, ...memory].slice(0, MAX_RECORDS);
+  unwritten.set(record.id, record);
   const db = await open();
   if (!db) return;
   await new Promise<void>((resolve) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(record);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    try {
+      const late = [...unwritten.values()];
+      const tx = db.transaction(STORE, 'readwrite');
+      for (const row of late) tx.objectStore(STORE).put(row);
+      tx.oncomplete = () => {
+        for (const row of late) unwritten.delete(row.id);
+        resolve();
+      };
+      // A full device ends in an abort, not in an error. The result page waits for this answer.
+      tx.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
   });
   db.close();
 }
@@ -65,12 +78,14 @@ export async function listResults(): Promise<HindiResultRecord[]> {
     request.onerror = () => resolve([]);
   });
   db.close();
+  for (const row of unwritten.values()) if (!all.some((stored) => stored.id === row.id)) all.push(row);
   return all.sort((a, b) => b.at - a.at);
 }
 
 /** These and no others, in one step: when it fails, the old ones are still there. */
 export async function replaceResults(records: readonly HindiResultRecord[]): Promise<void> {
   memory = records.slice(0, MAX_RECORDS);
+  unwritten.clear();
   const db = await open();
   if (!db) return;
   await new Promise<void>((resolve) => {

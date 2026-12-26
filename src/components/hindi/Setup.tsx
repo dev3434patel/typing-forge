@@ -14,6 +14,9 @@ interface Props {
   allowedLayouts: readonly IndicLayout[];
   /** Null while the passage loads. */
   passage: ResolvedPassage | null;
+  /** The passage could not be loaded, for example without a connection. */
+  passageFailed: boolean;
+  onRetryPassage: () => void;
   backspace: boolean;
   /** Hindi Pro: custom length and own passage. */
   pro: boolean;
@@ -40,7 +43,7 @@ const DIFFICULTIES = [
  * Three-step setup: exam, layout, passage. Every step has a sensible default, so the Start button works
  * straight away; the summary on the right always says exactly what the test will be.
  */
-export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, backspace, pro, signedIn, onChange, onStart }: Props) {
+export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, passageFailed, onRetryPassage, backspace, pro, signedIn, onChange, onStart }: Props) {
   const tr = (id: Parameters<typeof t>[0]) => t(id, locale);
   const isPractice = !preset.exam;
   return (
@@ -165,9 +168,18 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
               {tr('newPassage')}
             </button>
           </div>
-          <p className="hx-preview" lang="hi" aria-busy={!passage}>
-            <span>{passage ? passage.text : locale === 'hi' ? 'अनुच्छेद लोड हो रहा है…' : 'Loading the passage…'}</span>
-          </p>
+          {passageFailed ? (
+            <div className="hx-notice mt-3 flex-col" role="alert">
+              <p>{tr('passageFailed')}</p>
+              <button type="button" className="forge-button-secondary" onClick={onRetryPassage}>
+                {tr('tryAgain')}
+              </button>
+            </div>
+          ) : (
+            <p className="hx-preview" lang="hi" aria-busy={!passage}>
+              <span>{passage ? passage.text : locale === 'hi' ? 'अनुच्छेद लोड हो रहा है…' : 'Loading the passage…'}</span>
+            </p>
+          )}
           <p className="mt-2 text-xs text-muted-foreground">
             {passage ? `${setup.ownText ? (locale === 'hi' ? 'आपका पाठ' : 'Your text') : passage.title} · ${formatNumber(passage.words)} ${locale === 'hi' ? 'शब्द' : 'words'}` : '\u00a0'}
           </p>
