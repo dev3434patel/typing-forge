@@ -9,6 +9,14 @@ import { atWork, whileIdle } from "@/lib/ads/work-time";
 import { adKind, MIN_REFILL_MS, type RailWidth } from "./ad-units";
 import "./ads.css";
 
+/** A page can hold several ads. Each region needs its own name, so a screen reader can tell them apart. */
+const REGION_NAME: Record<AdPlacement, string> = {
+  railLeft: "Advertisement, left side",
+  railRight: "Advertisement, right side",
+  inContent: "Advertisement in the page",
+  results: "Advertisement below the result",
+  footer: "Advertisement at the end of the page",
+};
 const lastFill = new Map<AdPlacement, number>();
 
 export interface AdSlotProps {
@@ -122,7 +130,7 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
     <aside
       ref={box}
       className={`ad-slot ad-slot--${kind} ${className}`.trim()}
-      aria-label="Advertisement"
+      aria-label={REGION_NAME[placement]}
       data-ad-placement={placement}
     >
       <span className="ad-slot__label" aria-hidden="true">

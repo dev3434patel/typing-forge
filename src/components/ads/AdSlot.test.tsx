@@ -29,11 +29,16 @@ describe("AdSlot", () => {
 
   it("reserves a labelled box and defers the ad request", () => {
     const html = render("/about", "inContent");
-    expect(html).toContain('aria-label="Advertisement"');
+    expect(html).toContain('aria-label="Advertisement in the page"');
     expect(html).toContain("ad-slot--inline");
     expect(html).toContain("Advertisement</span>");
     // The <ins> is only added on the client, once the box is near the viewport.
     expect(html).not.toContain("adsbygoogle");
+  });
+
+  it("gives every ad on a page its own region name", () => {
+    const names = (["railLeft", "inContent"] as const).map((placement) => /aria-label="([^"]+)"/.exec(render(placement === "inContent" ? "/about" : "/", placement))?.[1]);
+    expect(new Set(names).size).toBe(2);
   });
 
   it("respects the route policy", () => {
