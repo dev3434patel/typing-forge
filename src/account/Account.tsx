@@ -84,7 +84,7 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
   const asks = status === 'choose' && shown === 'account'
 
   // The page comes back at once. The window stays only for what somebody has to decide or know.
-  const leave = () => { if (sync.clash.length || ['signin', 'full', 'big'].includes(sync.status)) go('account'); else box.current?.close() }
+  const leave = () => { if (sync.clash.length || ['offline', 'signin', 'full', 'big'].includes(sync.status)) go('account'); else box.current?.close() }
   const entered = async (state: State) => {
     setPassword(''); setCode('')
     await sync.start(state)
