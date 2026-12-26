@@ -23,6 +23,7 @@
 - [Full hosting with PHP and MySQL](PHP_XAMPP_SETUP.md)
 - [One account for several sites](SHARED_ACCOUNT.md)
 - [Advertising setup](ADSENSE_SETUP.md)
+- [Blog](BLOG.md): drafts, checks and approval
 
 ## Run the project
 - [Maintaining](MAINTAINERS.md): reviews, releases and npm

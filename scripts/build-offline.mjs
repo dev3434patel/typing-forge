@@ -10,15 +10,16 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveDeploymentConfig } from "../build/deployment-config.mjs";
+import { blocksToHtml } from "../build/blog/markdown.mjs";
+import { BLOG_DIRECTORY, BLOG_INDEX, blogPreview, blogRoutes, loadBlog } from "../build/blog/store.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Route titles, descriptions, FAQ and JSON-LD come from the same file the app uses.
-const seoRoutes = JSON.parse(
+const siteRoutes = JSON.parse(
   await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
 ).routes;
-const publicRoutes = Object.keys(seoRoutes);
 // Main pages linked from every static page, so crawlers reach them without scripts.
-const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
+const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/keyboard-lab", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
 // Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
 const landingContent = JSON.parse(
   await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
@@ -47,7 +48,7 @@ function setHeadValue(html, pattern, value) {
   return html.replace(pattern, (_match, start, end) => `${start}${text(value)}${end}`);
 }
 /** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
-function routeDocument(html, route, url, image, breadcrumbs = null, link = (target) => target) {
+function routeDocument(html, route, url, image, { seoRoutes, articles }, breadcrumbs = null, link = (target) => target) {
   const data = seoRoutes[route];
   if (!data) return html;
   const title = `${data.title} · SparowTyping`;
@@ -62,6 +63,10 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
   const main =
     data.schema === "game"
       ? { "@type": "VideoGame", name, url, description: data.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowTyping" } }
+      : data.schema === "post"
+        ? { "@type": "BlogPosting", headline: data.h1, url, mainEntityOfPage: url, description: data.description, image, inLanguage: data.lang ?? "en", ...(data.published ? { datePublished: data.published, dateModified: data.updated } : {}), author: { "@type": "Organization", name: "SparowTyping", url: breadcrumbs?.[0].url ?? "/" }, publisher: { "@type": "Organization", name: "SparowTyping" } }
+      : data.schema === "blog"
+        ? { "@type": "Blog", name: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
       : data.schema === "article"
         ? { "@type": "Article", headline: data.h1, url, description: data.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
         : { "@type": "WebApplication", name: data.schema === "games" ? name : "SparowTyping", url, applicationCategory: data.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: data.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
@@ -83,6 +88,15 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
   const sections = (landing?.sections ?? [])
     .map((section) => `<h2>${text(section.h2)}</h2>${(section.paragraphs ?? []).map((paragraph) => `<p>${text(paragraph)}</p>`).join("")}${section.bullets?.length ? `<ul>${section.bullets.map((bullet) => `<li>${text(bullet)}</li>`).join("")}</ul>` : ""}`)
     .join("");
+  const article = articles.find((item) => item.path === route);
+  if (article) out = setHeadValue(out, /(<meta\s+property="og:type"\s+content=")[^"]*("\s*\/?>)/, "article");
+  const story = article
+    ? blocksToHtml(article.blocks, link)
+    : data.schema === "blog"
+      ? `<ul>${articles.map((item) => `<li><a href="${text(link(item.path))}">${text(item.meta.title)}</a><p>${text(item.meta.description)}</p></li>`).join("")}</ul>`
+      : data.schema === "games"
+        ? `<ul>${Object.keys(seoRoutes).filter((target) => seoRoutes[target].schema === "game").map((target) => `<li><a href="${text(link(target))}">${text(seoRoutes[target].h1)}</a>: ${text(seoRoutes[target].description)}</li>`).join("")}</ul>`
+        : "";
   const crumbs = breadcrumbs ? `<nav aria-label="Breadcrumb">${breadcrumbs.map((crumb) => `<a href="${text(crumb.url)}">${text(crumb.name)}</a>`).join(" / ")}</nav>` : "";
   const related = landing
     ? `<nav>${Object.keys(landingContent)
@@ -92,13 +106,20 @@ function routeDocument(html, route, url, image, breadcrumbs = null, link = (targ
           return `<a href="${text(target)}" hreflang="${data.lang ?? "en"}">${text(landingContent[key][data.lang ?? "en"].breadcrumb)}</a>`;
         })
         .join(" ")}</nav>`
-    : `<nav>${STATIC_LINKS.map((target) => `<a href="${text(link(target))}">${text(seoRoutes[target].h1)}</a>`).join(" ")}</nav>`;
-  const note = data.lang === "hi" ? "टाइपिंग टेस्ट चलाने के लिए SparowTyping को JavaScript चाहिए।" : "SparowTyping needs JavaScript to run the typing test and games.";
+    : `<nav>${[...STATIC_LINKS, ...(articles.length ? ["/blog"] : [])].map((target) => `<a href="${text(link(target))}">${text(seoRoutes[target].h1)}</a>`).join(" ")}</nav>`;
+  const note = article || data.schema === "blog" ? "" : data.lang === "hi" ? "टाइपिंग टेस्ट चलाने के लिए SparowTyping को JavaScript चाहिए।" : "SparowTyping needs JavaScript to run the typing test and games.";
   const faqTitle = faqItems.length && landing ? `<h2>${data.lang === "hi" ? "प्रश्न" : "Questions"}</h2>` : "";
-  const noscript = `<noscript><section class="seo-fallback">${crumbs}<h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${sections}${faqTitle}${faq}${related}<p>${note}</p></section></noscript>`;
+  const noscript = `<noscript><section class="seo-fallback">${crumbs}<h1>${text(data.h1)}</h1>${data.intro ? `<p>${text(data.intro)}</p>` : ""}<p>${text(data.description)}</p>${story}${sections}${faqTitle}${faq}${related}${note ? `<p>${note}</p>` : ""}</section></noscript>`;
   out = out.replace(/<noscript><section class="seo-fallback">[\s\S]*?<\/noscript>/, "");
   if (data.lang) out = out.replace(/<html\b([^>]*?)\slang="[^"]*"/, `<html$1 lang="${data.lang}"`);
   return out.replace("</body>", `${noscript}</body>`);
+}
+/** RSS feed of the approved articles, for feed readers and search engines. */
+function feed(articles, absolute) {
+  const items = articles
+    .map(({ path: address, meta }) => `<item><title>${text(meta.title)}</title><link>${absolute(address)}</link><guid>${absolute(address)}</guid><description>${text(meta.description)}</description><pubDate>${new Date(`${meta.published}T00:00:00Z`).toUTCString()}</pubDate></item>`)
+    .join("");
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${text(BLOG_INDEX.h1)}</title><link>${absolute("/blog")}</link><description>${text(BLOG_INDEX.description)}</description>${items}</channel></rss>`;
 }
 // Recovery must remain readable before JavaScript or the lazy app stylesheet
 // can load. These classes belong only to this static, public document.
@@ -130,6 +151,13 @@ export async function buildOffline(
 ) {
   const deployment = resolveDeploymentConfig({ ...process.env, ...options });
   const base = deployment.base;
+  const articles = loadBlog({
+    preview: blogPreview({ ...process.env, ...options }),
+    directory: options.blogDirectory || BLOG_DIRECTORY,
+  });
+  const seoRoutes = { ...siteRoutes, ...blogRoutes(articles) };
+  const publicRoutes = Object.keys(seoRoutes);
+  const pages = { seoRoutes, articles };
   const appPath = (route) => base + route.replace(/^\/+/, "");
   const publicPath = (route) =>
     appPath(
@@ -164,7 +192,7 @@ export async function buildOffline(
       .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, "")
       .replace(/<meta\b[^>]*property="og:url"[^>]*>/gi, "");
   html = withoutCanonical(html);
-  html = routeDocument(html, "/", siteUrl ? siteUrl.href : base, image, null, publicPath);
+  html = routeDocument(html, "/", siteUrl ? siteUrl.href : base, image, pages, null, publicPath);
   if (siteUrl)
     html = html.replace(
       "</head>",
@@ -183,7 +211,8 @@ export async function buildOffline(
     }));
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   const assetFiles = (await filesWithin(path.join(output, "assets"))).filter(
-    (file) => /\.(?:js|css|woff2?|png|svg|webp|ico)$/.test(file),
+    // Articles are read online, so the offline practice download leaves their text out.
+    (file) => /\.(?:js|css|woff2?|png|svg|webp|ico)$/.test(file) && !file.startsWith("blog-post-"),
   );
   if (!assetFiles.some((file) => file.endsWith(".js")))
     throw new Error(
@@ -288,12 +317,14 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
             .map(([lang, target]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${absolute(target)}"/>`)
             .join("")
         : "";
-      return `<url><loc>${absolute(route)}</loc>${links}</url>`;
+      const changed = seoRoutes[route].updated;
+      return `<url><loc>${absolute(route)}</loc>${changed ? `<lastmod>${changed}</lastmod>` : ""}${links}</url>`;
     };
     const urlset = (routes) =>
       `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${routes.map(entry).join("")}</urlset>`;
     // Addresses that point to another page as the original stay out of the sitemap.
-    await writeFile(path.join(output, "sitemap.xml"), urlset(publicRoutes.filter((route) => !seoRoutes[route].canonicalPath)));
+    await writeFile(path.join(output, "sitemap.xml"), urlset(publicRoutes.filter((route) => !seoRoutes[route].canonicalPath && !seoRoutes[route].draft)));
+    if (articles.length) await writeFile(path.join(output, "blog-feed.xml"), feed(articles, absolute));
     // Per-language sitemap for the Hindi-language pages.
     await writeFile(path.join(output, "sitemap-hi.xml"), urlset(publicRoutes.filter((route) => seoRoutes[route].lang === "hi")));
     await writeFile(
@@ -342,10 +373,14 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
             ]
           : [
               { name: "Home", url: absolute("/") },
+              ...(data.schema === "post" ? [{ name: BLOG_INDEX.h1, url: absolute("/blog") }] : []),
               ...(data.schema === "game" ? [{ name: seoRoutes["/games"].h1, url: absolute("/games") }] : []),
               { name: data.h1, url: canonical || publicPath(route) },
             ];
-        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image, breadcrumbs, publicPath);
+        routeHtml = routeDocument(routeHtml, route, canonical || publicPath(route), image, pages, breadcrumbs, publicPath);
+        if (data.draft) routeHtml = routeHtml.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>');
+        if (siteUrl && (data.schema === "blog" || data.schema === "post"))
+          routeHtml = routeHtml.replace("</head>", `<link rel="alternate" type="application/rss+xml" title="${text(BLOG_INDEX.h1)}" href="${absolute("/blog-feed.xml").replace(/\/$/, "")}"></head>`);
         if (data.alternates && siteUrl)
           routeHtml = routeHtml.replace(
             "</head>",

@@ -241,8 +241,9 @@ export default function IndicTypingTest() {
             </section>
 
             {languageId === 'hi' ? (
-              <section className="panel p-5 sm:p-7 overflow-x-auto">
-                <h2 className="text-xl font-medium">Exam presets</h2>
+              // Focusable, so the table can be scrolled with the keyboard on a narrow screen.
+              <section className="panel p-5 sm:p-7 overflow-x-auto" tabIndex={0} aria-labelledby="exam-presets">
+                <h2 id="exam-presets" className="text-xl font-medium">Exam presets</h2>
                 <table className="mt-4 w-full text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-muted-foreground">

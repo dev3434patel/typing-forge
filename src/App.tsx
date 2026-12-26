@@ -15,6 +15,7 @@ import { applyRouteSeo } from "@/lib/seo";
 import { APP_ROUTER_BASENAME } from "@/lib/deployment";
 import { getUiLocale, setUiLocale } from '@/i18n';
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { articles as BLOG_ARTICLES } from "virtual:blog";
 import { SHARED_ACCOUNT } from "@/lib/shared-account";
 import { watchTour } from "@/tour";
 const PwaStatus = lazy(() =>
@@ -39,6 +40,8 @@ const GamesHub = lazy(() => import("./arcade/ui/GamesHub"));
 const GamePage = lazy(() => import("./arcade/ui/GamePage"));
 const TimedTest = lazy(() => import("./pages/TimedTest"));
 const AverageTypingSpeed = lazy(() => import("./pages/AverageTypingSpeed"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Ranked = lazy(() => import("./pages/Ranked"));
 const Settings = lazy(() => import("./pages/Settings"));
 const About = lazy(() => import("./pages/About"));
@@ -195,6 +198,8 @@ export default function App() {
                   <Route path="/1-minute-typing-test" element={<TimedTest seconds={60} />} />
                   <Route path="/3-minute-typing-test" element={<TimedTest seconds={180} />} />
                   <Route path="/average-typing-speed" element={<AverageTypingSpeed />} />
+                  {BLOG_ARTICLES.length > 0 && <Route path="/blog" element={<Blog />} />}
+                  {BLOG_ARTICLES.length > 0 && <Route path="/blog/:slug" element={<BlogPost />} />}
                   <Route path="/hindi-typing-test" element={<HindiTestPage />} />
                   <Route path="/hi/hindi-typing-test" element={<HindiTestPage />} />
                   <Route path="/mangal-typing-test" element={<HindiTestPage />} />

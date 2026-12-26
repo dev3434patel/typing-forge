@@ -234,7 +234,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
   const store = phase === 'results' ? readGames(owner) : null;
 
   return (
-    <div className="sg-play" style={style} data-game={info.id} data-phase={phase}>
+    <main id="main-content" className="sg-play" style={style} data-game={info.id} data-phase={phase}>
       <div className="sg-bar">
         <Link to="/games" className="sg-bar-back" aria-label="Back to all games"><ArrowLeft size={18} aria-hidden="true" /><span>Games</span></Link>
         <h1 className="sg-bar-title">{info.name}{daily ? <span className="sg-bar-tag">Daily {utcDay()}</span> : null}</h1>
@@ -325,6 +325,6 @@ export function GameScreen({ info }: { info: GameInfo }) {
           </div>
         ) : null}
       </div>
-    </div>
+    </main>
   );
 }

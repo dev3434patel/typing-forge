@@ -1,5 +1,6 @@
 import { appPath, DEPLOYMENT_TARGET, PUBLIC_SITE_URL } from "./deployment";
 import seoRoutes from "./seo-routes.json";
+import { routes as blogRoutes } from "virtual:blog";
 import { getUiLocale, intlLocale } from "@/i18n";
 
 export interface PageSeo {
@@ -23,7 +24,7 @@ const page = (
 interface SeoRouteData {
   title: string;
   description: string;
-  schema: "app" | "article" | "games" | "game";
+  schema: "app" | "article" | "games" | "game" | "blog" | "post";
   canonicalPath?: string;
   faq?: { q: string; a: string }[];
   h1: string;
@@ -35,11 +36,19 @@ interface SeoRouteData {
   breadcrumb?: string;
   /** Landing-copy key in src/domain/indic/landing/content.json. */
   landing?: string;
+  /** Blog articles: first publication and last change. */
+  published?: string;
+  updated?: string;
+  /** An unapproved article in a local preview: never indexed. */
+  draft?: boolean;
 }
-/** One source for route metadata: the app and the static build both read seo-routes.json. */
-export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = seoRoutes.routes as Record<string, SeoRouteData>;
+/**
+ * One source for route metadata: the app and the static build both read seo-routes.json, and both add
+ * the approved blog articles from content/blog.
+ */
+export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = { ...seoRoutes.routes, ...blogRoutes } as Record<string, SeoRouteData>;
 export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = Object.fromEntries(
-  Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, true, data.canonicalPath)]),
+  Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, !data.draft, data.canonicalPath)]),
 );
 const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
   "/hindi-admin": page("Hindi typing admin", "Pro access and exam preset tools for administrators.", false),
@@ -175,7 +184,8 @@ export function applyRouteSeo(
   );
   setMeta(documentValue, "property", "og:title", metadata.title);
   setMeta(documentValue, "property", "og:description", metadata.description);
-  setMeta(documentValue, "property", "og:type", "website");
+  const kind = SEO_ROUTE_DATA[pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/"]?.schema;
+  setMeta(documentValue, "property", "og:type", kind === "post" ? "article" : "website");
   setMeta(documentValue, "name", "twitter:title", metadata.title);
   setMeta(documentValue, "name", "twitter:description", metadata.description);
   const image = new URL(
@@ -263,6 +273,10 @@ export function routeSchema(
   const main: Record<string, unknown> =
     data?.schema === "game"
       ? { "@type": "VideoGame", name, url: canonical, description: metadata.description, image, genre: ["Educational", "Typing"], gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "SparowTyping" } }
+      : data?.schema === "post"
+        ? { "@type": "BlogPosting", headline: data.h1, url: canonical, mainEntityOfPage: canonical, description: metadata.description, image, inLanguage: data.lang ?? "en", ...(data.published ? { datePublished: data.published, dateModified: data.updated ?? data.published } : {}), author: { "@type": "Organization", name: "SparowTyping", url: new URL("/", canonical).href }, publisher: { "@type": "Organization", name: "SparowTyping" } }
+      : data?.schema === "blog"
+        ? { "@type": "Blog", name: data.h1, url: canonical, description: metadata.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
       : data?.schema === "article"
         ? { "@type": "Article", headline: data.h1, url: canonical, description: metadata.description, image, publisher: { "@type": "Organization", name: "SparowTyping" } }
         : { "@type": "WebApplication", name: data?.schema === "games" ? name : "SparowTyping", url: canonical, applicationCategory: data?.schema === "games" ? "GameApplication" : "EducationalApplication", operatingSystem: "Web", description: metadata.description, image, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } };
