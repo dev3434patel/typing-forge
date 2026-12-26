@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { signedInAs, watchMemory } from '@/account/memory';
 import '@/account/touched';
 import { useAuth } from '@/hooks/useAuth';
-import { OPEN_ACCOUNT, WEB_ACCOUNT } from '@/lib/shared-account';
+import { onOpenAccount, WEB_ACCOUNT } from '@/lib/shared-account';
 import { authService } from '@/services/php-api';
 
 const Lost = ({ open }: { open: boolean }) => open
@@ -17,11 +17,7 @@ export default function SparowAccount() {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   if ((email || open) && !used) setUsed(true);
-  useEffect(() => {
-    const show = () => setOpen(true);
-    window.addEventListener(OPEN_ACCOUNT, show);
-    return () => window.removeEventListener(OPEN_ACCOUNT, show);
-  }, []);
+  useEffect(() => onOpenAccount(() => setOpen(true)), []);
   // Whoever signed in or out in the window is now the owner of this workspace as well.
   const before = useRef(email);
   useEffect(() => {
