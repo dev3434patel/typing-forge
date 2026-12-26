@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import type { createPortal } from 'react-dom'
 import type { Lang } from '../account/types'
-import { choose, type AdChoice } from './choice'
+import { asking, choose, type AdChoice } from './choice'
+import { giveWay } from './ask'
 import { cookieWords } from './words'
 import './cookies.css'
 
@@ -14,6 +15,8 @@ const Cross = () => <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10
 export default function Late({ lang, open, close, note, portal }: { lang: Lang; open: boolean; close: () => void; note: boolean; portal: typeof createPortal }) {
   const w = cookieWords(lang)
   const [asked, setAsked] = useState(note), [more, setMore] = useState(false)
+  // Two messages about cookies never stand on one page: Google's own one wins. Before the first paint, so that nothing flashes.
+  useLayoutEffect(() => (asked ? giveWay(() => { asking(false); setAsked(false) }) : undefined), [asked])
   const pick = (ads: AdChoice) => { choose(ads); setAsked(false) }
   const show = open || more
   return portal(

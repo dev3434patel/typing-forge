@@ -3,7 +3,7 @@ import type { Lang } from '../account/types'
 import { site } from '../cookie-items'
 import { choose, personal } from './choice'
 import { CookieTable } from './CookieTable'
-import { askAgain, whenGoogleAsks } from './google'
+import { askAgain, whenGoogleAsks } from './ask'
 import { cookieWords } from './words'
 import './cookies.css'
 

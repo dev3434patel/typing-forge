@@ -57,8 +57,8 @@ export function watchTour() {
   if (before === 'done' || Number(before) >= MOST) return
   // Not before the page is at rest, and not when somebody has already begun to work.
   const greet = async (tries = 4): Promise<void> => {
-    // First the cookie notice, then this card. Two of them at once would cover the page.
-    if (document.documentElement.dataset.cookies) { setTimeout(() => void greet(tries), 700); return }
+    // First the cookie notice, ours or Google's, then this card. Two of them at once would cover the page.
+    if (document.documentElement.dataset.cookies || document.querySelector('.fc-consent-root, .fc-message-root')) { setTimeout(() => void greet(tries), 700); return }
     const guide = busy ? null : await load().catch(() => null)
     // The tool can come later than the page. A page without one stays quiet.
     if (guide && !busy && !guide.offer() && tries) setTimeout(() => void greet(tries - 1), 1500)
