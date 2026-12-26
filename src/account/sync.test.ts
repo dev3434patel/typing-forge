@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Refused, type User } from './api'
+import { add, HISTORY, parse } from './history'
 import { MEMORY, recall, type Memory } from './memory'
 import { print, Sync, type World } from './sync'
 import type { Item } from './types'
@@ -86,6 +87,14 @@ describe('one person, two devices', () => {
     a.type('2'); await a.sync.tick(true)
     b.touched = true; await b.sync.start(); expect(b.sync.status).toBe('newer'); expect(b.work).toBe('1')
     await b.sync.show(); expect(b.work).toBe('2')
+  })
+  it('saves the history also while newer work waits, before all of it leaves the device', async () => {
+    const a = new Device(); a.type('1'); await a.signIn('asha'); const b = new Device(); await b.signIn('asha')
+    a.type('2'); await a.sync.tick(true)
+    b.touched = true; await b.sync.start(); expect(b.sync.status).toBe('newer')
+    add({ kind: 'file', name: 'mine' }, 'download', time, b.store)
+    expect(await b.sync.leave(true)).toBe(true)
+    expect(parse(far('asha', HISTORY) ?? null).list.map((e) => e.name)).toEqual(['mine']); expect(far('asha')).toBe('2')
   })
   it.each(['here', 'account'] as const)('asks when both changed, and keeps: %s', async (side) => {
     const a = new Device(); a.type('1'); await a.signIn('asha'); const b = new Device(); await b.signIn('asha')

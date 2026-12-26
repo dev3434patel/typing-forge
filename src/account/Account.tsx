@@ -6,7 +6,7 @@ import { theSync } from './desk'
 import { early } from './early'
 import { Quiet } from './Quiet'
 import { add, WORK_DONE, type Done } from './history'
-import { recall, signedInAs } from './memory'
+import { recall } from './memory'
 import { HELLO, type Side, type Sync } from './sync'
 import type { Lang, Product } from './types'
 import { words, type Words } from './words'
@@ -52,7 +52,9 @@ export default function Account({ product, lang, portal, open, show, changed }: 
   // What a signed-in person finishes goes into the history. The product decides what is worth a line.
   useEffect(() => {
     const keep = (done: Done | null, path = location.pathname + location.search) => {
-      if (done && signedInAs()) product.desk().then(({ desk }) => { const note = desk.note(done, path); if (note) add(note, done.how) }).catch(() => { /* the work itself is done */ })
+      const who = recall()
+      // While the desk loads, somebody can sign out, or somebody else in. The line belongs only to the person who did the work.
+      if (done && who?.on) product.desk().then(({ desk }) => { const now = recall(), note = now?.on && now.uid === who.uid ? desk.note(done, path) : null; if (note) add(note, done.how) }).catch(() => { /* the work itself is done */ })
     }
     const heard = (e: Event) => keep((e as CustomEvent<Done | null>).detail)
     early().forEach(([done, path]) => keep(done, path))

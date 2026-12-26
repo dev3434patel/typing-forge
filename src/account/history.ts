@@ -24,6 +24,8 @@ export interface Entry extends Note { i: string; at: number; how: Done['how']; t
 export interface History { v: 1; /** The visitor wants no history. */ off: boolean; /** When that was chosen. */ set: number; cleared: number; gone: string[]; list: Entry[] }
 
 const MOST = 400, SOON = 600_000
+/** Removed lines are remembered much longer, because a device that was away for long may still have them. */
+const GONE = 2000
 const none = (): History => ({ v: 1, off: false, set: 0, cleared: 0, gone: [], list: [] })
 const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : 0)
 
@@ -37,7 +39,7 @@ export function parse(raw: string | null): History {
 /** Newest first, without what was removed. */
 const tidy = (h: History): History => {
   const gone = new Set(h.gone)
-  return { ...h, gone: [...gone].slice(-MOST), list: h.list.filter((e) => !gone.has(e.i) && e.at > h.cleared).sort((a, b) => b.at - a.at || (a.i < b.i ? 1 : -1)).slice(0, MOST) }
+  return { ...h, gone: [...gone].slice(-GONE), list: h.list.filter((e) => !gone.has(e.i) && e.at > h.cleared).sort((a, b) => b.at - a.at || (a.i < b.i ? 1 : -1)).slice(0, MOST) }
 }
 /** What is needed to open a thing again can be long, such as a text. The newest things keep theirs. */
 const light = (h: History): History => {
@@ -63,7 +65,13 @@ export function together(here: string, there: string): string {
 export const historyItem: Item = { name: HISTORY, minor: true, quiet: true, merge: together, mine: (raw) => { const h = parse(raw); return h.list.length > 0 || h.gone.length > 0 || h.set > 0 || h.cleared > 0 } }
 
 const watchers = new Set<() => void>()
-export const watchHistory = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f) } }
+export const watchHistory = (f: () => void) => {
+  // Another tab of this browser can change the list too.
+  const other = (e: StorageEvent) => { if (e.key === HISTORY || e.key === null) f() }
+  watchers.add(f)
+  addEventListener('storage', other)
+  return () => { watchers.delete(f); removeEventListener('storage', other) }
+}
 export const rawHistory = () => { try { return localStorage.getItem(HISTORY) } catch { return null } }
 export const saidHistory = () => watchers.forEach((f) => f())
 function change(work: (h: History) => History, store: Store = localStorage) {
@@ -78,7 +86,7 @@ export function add(note: Note, how: Done['how'], now = Date.now(), store?: Stor
   const n: Note = { ...note, name: cut(note.name, 120), about: cut(note.about, 200) }
   change((h) => {
     if (h.off) return h
-    const same = h.list.find((e) => now - e.at < SOON && e.kind === n.kind && e.name === n.name && e.about === n.about)
+    const text = JSON.stringify(n.data), same = h.list.find((e) => now - e.at < SOON && e.kind === n.kind && e.name === n.name && e.about === n.about && JSON.stringify(e.data) === text)
     const entry: Entry = { ...n, how, i: same?.i ?? `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`, at: now, ...(same ? { times: (same.times ?? 1) + 1 } : {}) }
     return { ...h, list: [entry, ...h.list.filter((e) => e !== same)] }
   }, store)

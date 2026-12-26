@@ -10,6 +10,7 @@ const en = {
   looks: 'Looks and habits', looksAbout: 'The dark theme, favourites, and that you have seen the short guide.', forget: 'Forget these', forgot: 'Forgotten. The site looks new again when you open the next page.',
   ads: 'Ads from Google', adsAbout: 'With this on, Google and its partners may choose ads by your earlier visits to this and other sites. With it off you still see ads, but they fit only the page. Google may still use cookies to count ads and to stop fraud.', person: 'Personal ads', saved: 'Your choice is saved in this browser.',
   europe: 'Here Google asks you itself, in its own message.', again: 'Open Google’s message again', google: 'How Google uses this data',
+  lost: 'The choices could not be loaded. Check the internet and open them again.', page: 'The same list is on the privacy page.',
   table: 'The whole list', cols: ['Name', 'What it is for', 'How long'], until: 'Until you remove it', cookie: 'cookie', browser: 'Everything here can also be removed in the settings of your browser. Work that is only on this device is then gone too.',
 }
 type W = typeof en
@@ -22,6 +23,7 @@ const hi: W = {
   looks: 'रंग-रूप और पसंद', looksAbout: 'गहरा रंग, आपकी पसंद की चीज़ें, और यह कि आपने छोटी गाइड देख ली है।', forget: 'इन्हें भूल जाएँ', forgot: 'भुला दिया। अगला पेज खोलने पर साइट नई जैसी दिखेगी।',
   ads: 'Google के विज्ञापन', adsAbout: 'चालू रहने पर Google और उसके साझेदार आपकी इस और दूसरी साइटों की पिछली विज़िट देखकर विज्ञापन चुन सकते हैं। बंद करने पर भी विज्ञापन दिखेंगे, पर वे सिर्फ़ पेज के हिसाब से होंगे। विज्ञापन गिनने और धोखाधड़ी रोकने के लिए Google फिर भी कुकी इस्तेमाल कर सकता है।', person: 'पसंद के हिसाब से विज्ञापन', saved: 'आपकी पसंद इस ब्राउज़र में सहेज ली गई है।',
   europe: 'यहाँ Google अपने संदेश में आपसे ख़ुद पूछता है।', again: 'Google का संदेश फिर से खोलें', google: 'Google इस डेटा का क्या करता है',
+  lost: 'विकल्प नहीं खुल पाए। इंटरनेट देखकर फिर से खोलें।', page: 'यही सूची गोपनीयता वाले पेज पर भी है।',
   table: 'पूरी सूची', cols: ['नाम', 'किस काम आता है', 'कब तक'], until: 'जब तक आप न हटाएँ', cookie: 'कुकी', browser: 'यहाँ की हर चीज़ आप अपने ब्राउज़र की सेटिंग से भी हटा सकते हैं। तब वह काम भी चला जाएगा जो सिर्फ़ इसी डिवाइस पर है।',
 }
 const gu: W = {
@@ -33,6 +35,7 @@ const gu: W = {
   looks: 'દેખાવ અને પસંદ', looksAbout: 'ઘેરો રંગ, તમારી પસંદની વસ્તુઓ, અને તમે ટૂંકી માર્ગદર્શિકા જોઈ લીધી છે તે.', forget: 'આ ભૂલી જાઓ', forgot: 'ભૂલી ગયા. હવે પછીનું પેજ ખોલશો ત્યારે સાઇટ નવી જેવી દેખાશે.',
   ads: 'Google ની જાહેરાતો', adsAbout: 'ચાલુ હોય ત્યારે Google અને તેના ભાગીદારો આ અને બીજી સાઇટની તમારી અગાઉની મુલાકાતો પરથી જાહેરાતો પસંદ કરી શકે છે. બંધ કરો તો પણ જાહેરાતો દેખાશે, પણ તે માત્ર પેજ પ્રમાણે હશે. જાહેરાતો ગણવા અને છેતરપિંડી રોકવા Google તો પણ કૂકી વાપરી શકે છે.', person: 'પસંદ પ્રમાણે જાહેરાતો', saved: 'તમારી પસંદગી આ બ્રાઉઝરમાં સાચવી લીધી છે.',
   europe: 'અહીં Google પોતાના સંદેશમાં તમને જાતે પૂછે છે.', again: 'Google નો સંદેશ ફરી ખોલો', google: 'Google આ ડેટાનું શું કરે છે',
+  lost: 'વિકલ્પો ખૂલી શક્યા નહીં. ઇન્ટરનેટ તપાસીને ફરી ખોલો.', page: 'આ જ યાદી ગોપનીયતા પેજ પર પણ છે.',
   table: 'આખી યાદી', cols: ['નામ', 'શેના માટે છે', 'ક્યાં સુધી'], until: 'તમે કાઢો નહીં ત્યાં સુધી', cookie: 'કૂકી', browser: 'અહીંની દરેક વસ્તુ તમે તમારા બ્રાઉઝરના સેટિંગમાંથી પણ કાઢી શકો છો. ત્યારે માત્ર આ ડિવાઇસ પર હોય તે કામ પણ જતું રહેશે.',
 }
 const words = { en, hi, gu }

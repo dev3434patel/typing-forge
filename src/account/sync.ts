@@ -62,6 +62,8 @@ export class Sync {
   private mixed = false
   /** What the account did not take, and why: "full" or "big". */
   private stuck = new Map<string, 'full' | 'big'>()
+  /** This browser has no room for it. The person's work goes on without it. */
+  private tight = new Set<string>()
   /** Another tab has put newer work on this device, and this page still shows the old. */
   private stale = false
   /** What that tab changed: the text as another tab wrote it last, and what this page had in common with the account before. */
@@ -120,7 +122,7 @@ export class Sync {
           this.rewind()
           const s = (round ? undefined : state) ?? await this.w.ask<State>('state')
           this.asked = this.w.now()
-          if (!s.user) { this.uid ||= recall(this.w.store)?.uid ?? ''; this.remember((m) => { m.on = false }); this.say('signin'); return }
+          if (!s.user) { this.uid ||= recall(this.w.store)?.uid ?? ''; this.out(); this.say('signin'); return }
           this.left = false
           if (await this.compare(s.user, s.items ?? {}, asked)) return
         }
@@ -132,7 +134,7 @@ export class Sync {
 
   private fail(e: unknown) {
     const why = e instanceof Refused ? e.why : 'offline'
-    if (why === 'signin') this.remember((m) => { m.on = false })
+    if (why === 'signin') this.out()
     this.say(why === 'signin' || why === 'full' || why === 'big' ? why : 'offline')
   }
 
@@ -196,7 +198,14 @@ export class Sync {
     return true
   }
   /** What belongs to the account alone goes off this device. */
-  private hush() { for (const i of this.items) if (i.quiet) { this.w.store.removeItem(i.name); this.last.set(i.name, null) } }
+  private hush() { for (const i of this.items) if (i.quiet) { this.w.store.removeItem(i.name); this.last.set(i.name, null); this.changed.delete(i.name) } saidHistory() }
+  /** The sign-in is over. The next one brings back what goes off this device now. */
+  private out() {
+    // Somebody else may have signed in here meanwhile. What lies here then is theirs.
+    if ((recall(this.w.store)?.uid ?? this.uid) !== this.uid) return
+    this.hush()
+    this.remember((m) => { m.on = false; for (const i of this.items) if (i.quiet) delete m.seen[i.name] })
+  }
   private async moved(all: Item[]) { for (const i of all) if (await this.read(i) !== this.last.get(i.name)) return true; return false }
 
   private async save(uid: string, i: Item, value: string | null, base: number) {
@@ -216,7 +225,8 @@ export class Sync {
     // The page does not read these when it opens, so nobody has to wait for them.
     for (const [i, value, v, there] of every) if (i.quiet) {
       if (this.w.store.getItem(i.name) !== this.last.get(i.name)) return false
-      if (value === null) this.w.store.removeItem(i.name); else this.w.store.setItem(i.name, value)
+      try { if (value === null) this.w.store.removeItem(i.name); else this.w.store.setItem(i.name, value) } catch { this.tight.add(i.name); this.changed.delete(i.name); continue }
+      this.tight.delete(i.name)
       this.last.set(i.name, value)
       this.remember((m) => { this.common(m, i, v, there) })
       if (print(value) !== print(there)) this.changed.set(i.name, this.w.now())
@@ -327,7 +337,9 @@ export class Sync {
       if (t - this.asked > 30_000) { this.asked = t; this.changed.clear(); return this.start() }
       if (!now) return
     }
-    if (!this.changed.size || this.status === 'newer' && !this.stale) return
+    // A page with older work on it holds that back. What the page does not show, such as the history, can go.
+    const held = this.status === 'newer' && !this.stale, may = (name: string) => !held || !!this.items.find((x) => x.name === name)?.quiet
+    if (![...this.changed.keys()].some(may)) return
     if (this.status === 'saved') this.say('saving')
     // Short texts go after a few seconds, long ones with pictures in them at most once a minute.
     const size = Math.max(...[...this.changed.keys()].map((n) => this.last.get(n)?.length ?? 0))
@@ -335,7 +347,7 @@ export class Sync {
     this.sent = t
     try {
       await turn(async () => {
-        for (const [name, since] of [...this.changed]) {
+        for (const [name, since] of [...this.changed]) if (may(name)) {
           this.changed.delete(name)
           const i = this.items.find((x) => x.name === name)
           if (!i) continue
@@ -345,7 +357,7 @@ export class Sync {
             await this.offer(uid, i, raw, seen?.[0] ?? 0)
           } catch (e) { this.changed.set(name, since); throw e }
         }
-        this.say('saved')
+        this.say(held ? 'newer' : 'saved')
       })
     } catch (e) {
       if (e instanceof Refused && e.why === 'newer') await this.start(); else this.fail(e)
@@ -362,13 +374,12 @@ export class Sync {
   private async flush(): Promise<boolean> {
     const waits = async () => {
       const seen = recall(this.w.store)?.seen
-      for (const i of this.items) if (i.quiet && !this.stuck.has(i.name)) { const raw = await this.read(i); if (raw !== null && seen?.[i.name]?.[1] !== print(raw) && await this.isMine(i, raw)) return true }
+      for (const i of this.items) if (i.quiet && !this.stuck.has(i.name) && !this.tight.has(i.name)) { const raw = await this.read(i); if (raw !== null && seen?.[i.name]?.[1] !== print(raw) && await this.isMine(i, raw)) return true }
       return false
     }
     for (let n = 0; n < 4; n++) {
       await this.tick(true)
       if (this.status === 'signin' || !await waits()) return true
-      // A page with older work on it saves nothing by itself, so it looks at the account once more.
       await this.start()
     }
     return false
@@ -384,13 +395,13 @@ export class Sync {
       if (!await this.flush()) return false
     } else {
       await this.start()
-      await this.tick(true)
+      if (!await this.flush()) return false
       if (this.clash.length || this.stuck.size || this.mixed || this.status !== 'saved' && this.status !== 'newer') return false
     }
     // Only the server can end a sign-in: the cookie cannot be reached from here.
     try { await this.w.ask('signout') } catch (e) { if (!(e instanceof Refused && e.why === 'signin')) return false }
     this.left = true
-    if (!remove) { this.hush(); this.remember((m) => { m.on = false; for (const i of this.items) if (i.quiet) delete m.seen[i.name] }); this.say('signin'); return true }
+    if (!remove) { this.out(); this.say('signin'); return true }
     for (const i of this.items) if (i.write) await i.write(null)
     const wipe = () => { for (const i of this.items) if (!i.write) this.w.store.removeItem(i.name); this.unbase(); this.w.store.removeItem(MEMORY) }
     wipe()

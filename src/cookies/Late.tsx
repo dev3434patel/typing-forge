@@ -1,11 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import type { createPortal } from 'react-dom'
 import type { Lang } from '../account/types'
 import { choose, type AdChoice } from './choice'
 import { cookieWords } from './words'
 import './cookies.css'
 
-const Panel = lazy(() => import('./Panel'))
+/** Without the network the privacy page may still be in the browser, and it says the same. */
+const Lost = ({ lang }: { lang: Lang }) => <div className="spc"><p role="alert">{cookieWords(lang).lost} <a href={`${document.querySelector<HTMLAnchorElement>('a[href$="/privacy"]')?.href ?? '/privacy'}#cookies`}>{cookieWords(lang).page}</a></p></div>
+const Panel = lazy<ComponentType<{ lang: Lang }>>(() => import('./Panel').catch(() => ({ default: Lost })))
 const Cross = () => <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
 
 /** The window with the choices, and the small notice for a first visit. */

@@ -17,6 +17,15 @@ describe('the list', () => {
     expect(names(s.getItem(HISTORY))).toEqual(['a', 'a', 'b'])
     expect(parse(s.getItem(HISTORY)).list[1]?.times).toBe(2)
   })
+  it('keeps both when the work changed under the same name', () => {
+    const s = new Memo()
+    for (const [n, text] of ['one', 'two', 'two'].entries()) add({ kind: 'file', name: 'a', data: { text } }, 'copy', T + n, s)
+    expect(parse(s.getItem(HISTORY)).list.map((e) => e.data)).toEqual([{ text: 'two' }, { text: 'one' }])
+  })
+  it('remembers what was removed for longer than the list is', () => {
+    const gone = Array.from({ length: 900 }, (_, i) => `g${i}`)
+    expect(parse(together(h({ gone }), h({}))).gone).toHaveLength(900)
+  })
   it('writes nothing where the visitor wants no history', () => {
     const s = new Memo(); s.setItem(HISTORY, h({ off: true, set: T }))
     put(s, 'a')
@@ -124,5 +133,24 @@ describe('the list and the account', () => {
     put(one.store, 'a')
     expect(await one.sync.leave(true)).toBe(true)
     expect(far('dev')).toEqual(['b', 'a'])
+  })
+  it('leaves the device too when the sign-in was ended on another one', async () => {
+    const one = new Device()
+    await one.signIn('dev'); put(one.store, 'a'); await one.wait()
+    one.user = null
+    put(one.store, 'b', T + 1); await one.wait()
+    expect(one.sync.status).toBe('signin')
+    expect(one.list).toEqual([])
+    await one.signIn('dev')
+    expect(one.list).toEqual(['a'])
+  })
+  it('does not hold up the rest where the browser has no room for it', async () => {
+    const one = new Device(), two = new Device(), write = two.store.setItem
+    await one.signIn('dev'); put(one.store, 'a'); await one.wait()
+    two.store.setItem = (k, v) => { if (k === HISTORY) throw new Error('no room'); write(k, v) }
+    await two.signIn('dev'); await two.wait()
+    expect(two.sync.status).toBe('saved')
+    expect(await two.sync.leave(true)).toBe(true)
+    expect(far('dev')).toEqual(['a'])
   })
 })

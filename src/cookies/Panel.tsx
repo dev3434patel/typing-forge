@@ -15,6 +15,7 @@ export default function Panel({ lang }: { lang: Lang }) {
   const pick = (on: boolean) => { choose(on ? 'all' : 'plain'); setPerson(on); setSaid(w.saved) }
   const forget = () => {
     try { for (const name of Object.keys(localStorage)) if (site.forget.test(name)) localStorage.removeItem(name) } catch { /* there is nothing to forget */ }
+    for (const { name, cookie } of site.looks) if (cookie) document.cookie = `${name}=; path=/; max-age=0; samesite=lax`
     setSaid(w.forgot)
   }
   return (
