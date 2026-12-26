@@ -31,6 +31,7 @@ import type { HindiExamResult } from '@/components/hindi/useHindiExam';
 import { PASSAGE_COUNT } from '@/domain/indic/passages/bank/model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
+import { finished as workDone } from '@/lib/finished';
 import { useAuth } from '@/hooks/useAuth';
 import { useHindiPro } from '@/components/hindi/useEntitlement';
 import { FREE_HISTORY_LIMIT } from '@/domain/indic/plans';
@@ -156,7 +157,7 @@ export default function HindiTestPage() {
       setResult(outcome);
       setStage('result');
       // The ads that left during the test may come back (lib/ads/work-time.ts).
-      window.dispatchEvent(new Event('sparow:work-done'));
+      workDone('make', { kind: 'exam', name: preset.name, wpm: outcome.score.netWpm, accuracy: outcome.score.accuracy, passed: outcome.verdict.passed });
       scrollTop();
       const id = newRecordId();
       const entry: HindiResultRecord = {
@@ -180,7 +181,7 @@ export default function HindiTestPage() {
       const best = outcome.score.typedWords >= 10 && (!previousBest || entry.netWpm > previousBest.netWpm);
       void addResult(entry).then(() => setRecord({ id, best }));
     },
-    [history, layout.id, passage?.id, preset.id],
+    [history, layout.id, passage?.id, preset.id, preset.name],
   );
 
   const facts = [

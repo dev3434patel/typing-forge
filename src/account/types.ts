@@ -1,3 +1,5 @@
+import type { Desk } from './desk-types'
+
 export type Lang = 'en' | 'hi' | 'gu'
 /** Gujarati is spoken by SparowHR only. Where it is missing, English stands in. */
 export type Text = { en: string; hi: string; gu?: string }
@@ -7,6 +9,8 @@ export interface Item {
   name: string
   /** Habits such as favourite designs. Where two devices differ, the account's copy is taken without a question. */
   minor?: boolean
+  /** Changes without opening the page again, and leaves the device when somebody signs out: the history. */
+  quiet?: boolean
   /** Whether this is the visitor's own work. A sample that every visitor starts with is not, and is never saved over real work. */
   mine?: (raw: string) => boolean | Promise<boolean>
   /**
@@ -37,6 +41,8 @@ export interface Product {
   keeps: Text
   /** One more line before somebody signs in, where other people's data is saved. */
   note?: Text
+  /** What the dashboard shows of this product. */
+  desk: () => Promise<{ desk: Desk }>
   /** Where this product tells what is stored in other languages, or if it is not at /privacy. */
   privacy?: Partial<Record<Lang, string>>
 }

@@ -123,9 +123,9 @@ so no code is needed:
    `https://sparowtyping.com/privacy`.
 3. Choose **Consent** and **Manage options** buttons (keep "Do not consent" available if you
    want the cleanest compliance). Style it to match the dark theme if you like.
-4. Leave Google's **"Privacy and cookie settings" link** on. The app also adds a
-   **"Privacy and cookie choices"** button to the footer and the Privacy page for visitors
-   in the EEA, UK and Switzerland; it reopens Google's message so they can change or
+4. Leave Google's **"Privacy and cookie settings" link** on. The app also has a
+   **"Cookies"** button at the bottom of every page. It opens the cookie choices; for visitors
+   in the EEA, UK and Switzerland it reopens Google's message there, so they can change or
    withdraw consent.
 5. **Publish** the message.
 6. Optional but recommended: **Privacy & messaging > US state regulations** > create and

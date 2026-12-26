@@ -1,5 +1,6 @@
 import { ask as askServer, Refused, type Loaded, type State, type User, type Version } from './api'
 import { BASE, MEMORY, recall, type Memory, type Store } from './memory'
+import { HISTORY, historyItem, saidHistory } from './history'
 import { touched } from './touched'
 import type { Item, Product } from './types'
 
@@ -79,7 +80,7 @@ export class Sync {
     this.listeners.forEach((f) => f())
   }
 
-  private get items() { return this.found.size ? [...this.product.items, ...this.found.values()] : this.product.items }
+  private get items() { return [...this.product.items, historyItem, ...this.found.values()] }
   private find(names: string[]) {
     const { many } = this.product
     if (many) for (const name of names) if (many.test(name) && !this.found.has(name)) this.found.set(name, { name })
@@ -143,7 +144,7 @@ export class Sync {
     // Work of somebody else, or of another account of the same person, is never mixed in without a question.
     const switched = !!was && was.uid !== user.uid, other = switched || !!was?.strange
     const memory: Memory = switched || !was ? { uid: user.uid, email: user.email, on: true, at: '', seen: {} } : { ...was, email: user.email, on: true }
-    if (switched) this.unbase()
+    if (switched) { this.unbase(); this.hush() }
     this.stuck.clear()
     this.looked = this.w.now()
     const pull: Item[] = [], doubt: Item[] = [], push: [Item, string | null, number][] = []
@@ -177,7 +178,7 @@ export class Sync {
       else if (i.key && here !== null && g?.value && !other) write.push([i, g.value, g.v, g.value, true])
       else if (g && both !== null) {
         // First this device gets both parts. When the page is open again, they are a change that goes to the account.
-        if (both !== here) { write.push([i, both, g.v, g.value]); this.mixed ||= both !== g.value }
+        if (both !== here) { write.push([i, both, g.v, g.value]); this.mixed ||= !i.quiet && both !== g.value }
         else push.push([i, both, g.v])
       }
       // Removed there, but worked on here: the work stays.
@@ -194,6 +195,8 @@ export class Sync {
     else this.say('saved')
     return true
   }
+  /** What belongs to the account alone goes off this device. */
+  private hush() { for (const i of this.items) if (i.quiet) { this.w.store.removeItem(i.name); this.last.set(i.name, null) } }
   private async moved(all: Item[]) { for (const i of all) if (await this.read(i) !== this.last.get(i.name)) return true; return false }
 
   private async save(uid: string, i: Item, value: string | null, base: number) {
@@ -209,7 +212,18 @@ export class Sync {
   }
 
   /** Puts the account's work on this device. The page reads it when it opens, so it has to open again. False as in `compare`. */
-  private async take(all: Put[], asked: boolean, answered = false): Promise<boolean> {
+  private async take(every: Put[], asked: boolean, answered = false): Promise<boolean> {
+    // The page does not read these when it opens, so nobody has to wait for them.
+    for (const [i, value, v, there] of every) if (i.quiet) {
+      if (this.w.store.getItem(i.name) !== this.last.get(i.name)) return false
+      if (value === null) this.w.store.removeItem(i.name); else this.w.store.setItem(i.name, value)
+      this.last.set(i.name, value)
+      this.remember((m) => { this.common(m, i, v, there) })
+      if (print(value) !== print(there)) this.changed.set(i.name, this.w.now())
+      if (i.name === HISTORY) saidHistory()
+    }
+    const all = every.filter(([i]) => !i.quiet)
+    if (!all.length) { this.mixed = false; this.say('saved'); return true }
     const soon = Number(this.w.session.getItem(PULLED)) > this.w.now() - 20_000
     if (!asked && (this.w.touched() || soon)) { this.say('newer'); return true }
     if (!answered && await this.moved(all.map(([i]) => i))) return false
@@ -339,21 +353,23 @@ export class Sync {
   }
 
   /** The account is deleted. The work on this device stays. */
-  forget(): void { this.left = true; this.unbase(); this.w.store.removeItem(MEMORY); this.say('signin') }
+  forget(): void { this.left = true; this.unbase(); this.hush(); this.w.store.removeItem(MEMORY); this.say('signin') }
 
   /** When the visitor comes back to this tab after a while. */
   async back(): Promise<void> { if (this.w.now() - this.asked > 60_000 && !this.busy && (this.status !== 'signin' || recall(this.w.store)?.on)) await this.start() }
 
   /** Signs out. `remove` also takes the work off this device, but only once all of it is in the account. False when it did not happen. */
   async leave(remove: boolean): Promise<boolean> {
-    if (remove) {
+    if (!remove) await this.tick(true)
+    else {
       await this.start()
+      await this.tick(true)
       if (this.clash.length || this.stuck.size || this.mixed || this.status !== 'saved' && this.status !== 'newer') return false
     }
     // Only the server can end a sign-in: the cookie cannot be reached from here.
     try { await this.w.ask('signout') } catch (e) { if (!(e instanceof Refused && e.why === 'signin')) return false }
     this.left = true
-    if (!remove) { this.remember((m) => { m.on = false }); this.say('signin'); return true }
+    if (!remove) { this.hush(); this.remember((m) => { m.on = false; for (const i of this.items) if (i.quiet) delete m.seen[i.name] }); this.say('signin'); return true }
     for (const i of this.items) if (i.write) await i.write(null)
     const wipe = () => { for (const i of this.items) if (!i.write) this.w.store.removeItem(i.name); this.unbase(); this.w.store.removeItem(MEMORY) }
     wipe()

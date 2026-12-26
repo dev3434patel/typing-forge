@@ -24,7 +24,7 @@ class Device {
   sync!: Sync
   private screen: string | null = null
   constructor(readonly start: string | null = 'sample', private more: Item[] = [], beside?: Device) { if (beside) { this.store = beside.store; this.user = beside.user } else if (start !== null) this.store.setItem('work', start); this.make() }
-  private make() { this.world.store = this.store; this.screen = this.store.getItem('work') ?? this.start; if (this.screen !== null) this.store.setItem('work', this.screen); this.touched = false; this.opened++; this.sync = new Sync({ name: 'Test', items: [...items, ...this.more], keeps: { en: '', hi: '' }, many: /^card-/ }, this.world) }
+  private make() { this.world.store = this.store; this.screen = this.store.getItem('work') ?? this.start; if (this.screen !== null) this.store.setItem('work', this.screen); this.touched = false; this.opened++; this.sync = new Sync({ name: 'Test', items: [...items, ...this.more], keeps: { en: '', hi: '' }, desk: () => Promise.reject(new Error('no desk')), many: /^card-/ }, this.world) }
   private world: World = {
     store: null as never, names: () => this.store.names(), session: this.session, now: () => time, touched: () => this.touched,
     reload: (after) => { if (this.screen !== null) this.store.setItem('work', this.screen); after(); this.make() },
