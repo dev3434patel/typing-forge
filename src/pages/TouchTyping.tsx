@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
+import { Ideas } from "@/ideas/Ideas";
 export default function TouchTyping() {
   return (
     <div className="forge-shell">
@@ -99,6 +100,7 @@ export default function TouchTyping() {
             comparable.
           </p>
         </section>
+        <Ideas />
         <div className="flex flex-wrap gap-4">
           <Link className="forge-button" to="/typing-test">
             Take a baseline test
