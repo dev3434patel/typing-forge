@@ -122,6 +122,11 @@ function persistEnvelope(envelope: LearningEnvelope): boolean {
     return true;
   } catch { memoryFallback.set(envelope.owner, JSON.parse(JSON.stringify(envelope)) as LearningEnvelope); memoryOnlyOwners.add(envelope.owner); return false; }
 }
+/** The shared account keeps the key evidence of a site without a database of its own. */
+export type KeyEvidence = Pick<LearningEnvelope, 'sessions' | 'introduced' | 'legacyStats' | 'removedSessionIds'>;
+export const readKeyEvidence = (owner: string): KeyEvidence => loadEnvelope(owner);
+/** False when the browser has no room for it. */
+export const writeKeyEvidence = (owner: string, evidence: KeyEvidence): boolean => persistEnvelope({ ...emptyEnvelope(owner), ...evidence });
 function validEvidence(value: unknown): value is LearningSessionEvidence {
   if (!value || typeof value !== 'object') return false;
   const item = value as LearningSessionEvidence;

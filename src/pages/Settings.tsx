@@ -16,6 +16,7 @@ import {
   CONTENT_PACKS,
   LAYOUTS as KEYBOARD_LAYOUTS,
 } from "@/lib/content-packs";
+import { WEB_ACCOUNT } from "@/lib/shared-account";
 import { useSessionHistory } from "@/hooks/useTestResults";
 import { completeWorkspaceExport } from "@/services/workspace-extras";
 import { Download, RotateCcw, Check, Play } from "lucide-react";
@@ -93,8 +94,9 @@ export default function Settings() {
           Your practice, your space.
         </h1>
         <p className="text-muted-foreground mt-3 mb-10">
-          Preferences are saved separately for each account and this device’s
-          guest.
+          {WEB_ACCOUNT
+            ? "Preferences are saved on this device, and in your Sparow account while you are signed in."
+            : "Preferences are saved separately for each account and this device’s guest."}
         </p>
         <p role="status" className="text-xs text-muted-foreground -mt-6 mb-8">
           {preferenceSyncStatus}
@@ -321,12 +323,12 @@ export default function Settings() {
         <section className="panel p-6 mt-6">
           <h2 className="text-lg font-medium">Your data</h2>
           <p className="text-sm text-muted-foreground mt-2 mb-5">
-            {records.length} sessions in this account’s local history.{" "}
+            {records.length} sessions in {WEB_ACCOUNT ? "this device" : "this account"}’s local history.{" "}
             {storageMode === "indexeddb"
               ? "Browser storage is available."
               : "Memory storage only; export before closing."}{" "}
-            Private custom text stays on this device unless you choose account
-            storage. Event evidence expires after 90 days; summaries remain.
+            {WEB_ACCOUNT ? "Private custom text stays on this device." : "Private custom text stays on this device unless you choose account storage."}{" "}
+            Event evidence expires after 90 days; summaries remain.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - New share picture and a blue offline page, matching the site's colours.
 
 ### Added
-- Sign-in through one shared Sparow account, switched off. See [docs/SHARED_ACCOUNT.md](docs/SHARED_ACCOUNT.md).
+- Sign-in through one shared Sparow account, switched off. It works with the PHP backend and on the web-only site, where it carries results, lessons and settings to other devices. See [docs/SHARED_ACCOUNT.md](docs/SHARED_ACCOUNT.md).
 - A first-visit guide: a small card offers a walk over the typing test, in English and Hindi. It can be opened again with "Show me around" at the foot of every page.
 - `npm run build:server` packs the web-only site for an Apache server.
 - The Hindi lessons on the Learn page teach vowel signs. The first lesson already has ा, and each sign is measured on its own. The keyboard under the lesson shows the signs as keys and marks both parts of a letter such as मा. Letters a learner has already reached stay available.

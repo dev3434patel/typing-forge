@@ -18,7 +18,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { BrandWordmark } from "@/components/brand/BrandMark";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { THEMES } from "@/lib/themes";
-import { SHARED_ACCOUNT, openAccount } from '@/lib/shared-account';
+import { SHARED_ACCOUNT } from '@/lib/shared-account';
+import { AccountHeaderButton } from './AccountHeaderButton';
 import { useTranslation } from '@/i18n';
 import type { MessageId } from '@/i18n/messages';
 const items = [
@@ -97,10 +98,7 @@ export const Header = forwardRef<
             <Settings2 size={19} />
           </Link>
           {SHARED_ACCOUNT && !user ? (
-            <button aria-label="Sign in" aria-haspopup="dialog" className="forge-button-secondary !px-3" onClick={openAccount}>
-              <User size={16} />
-              <span className="hidden sm:inline">Sign in</span>
-            </button>
+            <AccountHeaderButton />
           ) : (
             <Link
               to={user ? "/profile" : "/auth"}

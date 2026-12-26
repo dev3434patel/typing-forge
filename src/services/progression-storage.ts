@@ -44,6 +44,10 @@ function fallbackRead(ownerId: string): StoredProgression {
   try { const raw = localStorage.getItem(PREFIX + ownerId); const envelope = decode(raw === null ? memory.get(ownerId) ?? empty(ownerId) : JSON.parse(raw), ownerId); memory.set(ownerId, envelope); return result(envelope, 'localstorage', 'IndexedDB is unavailable. Progression is stored in this browser’s local storage.'); }
   catch (error) { if (error instanceof SyntaxError || (error instanceof Error && /Stored progression/.test(error.message))) throw new Error('Progression storage is damaged. It was preserved; export the original copy before resetting.'); return result(memory.get(ownerId) ?? empty(ownerId), 'memory', 'Persistent storage is unavailable. Progression lasts for this visit only.'); }
 }
+const CHANGED_PREFIX = 'sparowtype:progression-changed:v1:';
+/** Differs after every change by any tab, so that nobody has to read and compare all receipts to see one. */
+export function progressionStamp(ownerId: string): string | null { try { return localStorage.getItem(CHANGED_PREFIX + ownerId); } catch { return null; } }
+function stamp(ownerId: string): void { try { localStorage.setItem(CHANGED_PREFIX + ownerId, crypto.randomUUID()); } catch { /* Nobody can read it then either. */ } }
 export function updateProgression(ownerId: string, change: (current: ProgressionEnvelope) => ProgressionEnvelope, generation = progressionGeneration(ownerId)): Promise<StoredProgression> {
   const previous = queues.get(ownerId) ?? Promise.resolve();
   const work = previous.catch(() => {}).then(async () => {
@@ -61,10 +65,27 @@ export function updateProgression(ownerId: string, change: (current: Progression
       transaction.onerror = () => reject(transaction.error ?? new Error('Progression could not be saved. Previous receipts remain intact.'));
     });
   });
-  queues.set(ownerId, work); void work.finally(() => { if (queues.get(ownerId) === work) queues.delete(ownerId); }).catch(() => {}); return work;
+  queues.set(ownerId, work); void work.then(() => stamp(ownerId)).finally(() => { if (queues.get(ownerId) === work) queues.delete(ownerId); }).catch(() => {}); return work;
+}
+/**
+ * Puts the shared account's receipts in the place of those here. Unlike a reset, `null` leaves no mark that would refuse the
+ * same receipts when somebody signs in again.
+ */
+export async function replaceProgression(ownerId: string, next: Pick<ProgressionEnvelope, 'receipts' | 'commands' | 'resetAt'> | null): Promise<void> {
+  invalidateProgressionWork(ownerId);
+  await (queues.get(ownerId) ?? Promise.resolve()).catch(() => {});
+  // Refuses what cannot be replayed before anything here is touched.
+  if (next) rebuildProfile(ownerId, 'local', next.receipts, next.commands);
+  const envelope = next && { ...empty(ownerId), ...next };
+  let connection: IDBDatabase | null = null;
+  try { connection = await db(); } catch { /* The fallback copy below is the only one. */ }
+  if (connection) await new Promise<void>((resolve, reject) => { const transaction = connection.transaction(STORE, 'readwrite'), store = transaction.objectStore(STORE); if (envelope) store.put(envelope); else store.delete(ownerId); transaction.oncomplete = () => resolve(); transaction.onerror = transaction.onabort = () => reject(transaction.error); });
+  if (envelope && !connection) localStorage.setItem(PREFIX + ownerId, JSON.stringify(envelope)); else localStorage.removeItem(PREFIX + ownerId);
+  if (envelope?.resetAt) localStorage.setItem(RESET_PREFIX + ownerId, String(envelope.resetAt)); else localStorage.removeItem(RESET_PREFIX + ownerId);
+  memory.delete(ownerId); memoryDirty.delete(ownerId); stamp(ownerId);
 }
 export async function clearProgression(ownerId: string): Promise<void> {
-  invalidateProgressionWork(ownerId);
+  invalidateProgressionWork(ownerId); stamp(ownerId);
   const resetAt = Date.now();
   try { localStorage.setItem(RESET_PREFIX + ownerId, String(resetAt)); } catch { /* The primary transaction retains its own reset tombstone. */ }
   await (queues.get(ownerId) ?? Promise.resolve()).catch(() => {}); memory.delete(ownerId); memoryDirty.delete(ownerId);

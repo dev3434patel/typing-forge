@@ -3,7 +3,7 @@ import type { SessionMetricValues } from '@/lib/typing-core/types';
 import type { CourseAssessment } from '@/lib/typing-course';
 import type { PlacementPartEvidence } from '@/domain/training/placement';
 import { typingGameStorageKey } from '@/lib/typing-game-records';
-import { publishWorkspaceReset, publishWorkspaceResetResult, readWorkspaceReset, publishWorkspaceSessionRemoval, readWorkspaceSessionRemoval, subscribeWorkspaceSessionRemoval } from './workspace-reset';
+import { publishWorkspaceReset, publishWorkspaceResetResult, readWorkspaceReset, forgetWorkspaceSessionRemoval, publishWorkspaceRefill, publishWorkspaceSessionRemoval, readWorkspaceRefill, readWorkspaceSessionRemoval, subscribeWorkspaceSessionRemoval } from './workspace-reset';
 import { EVIDENCE_TTL_MS } from '@/lib/evidence-policy';
 export { EVIDENCE_TTL_MS } from '@/lib/evidence-policy';
 
@@ -39,6 +39,9 @@ export interface SessionRecord {
   message?: string;
 }
 export type RepositoryEvent = { type: 'save' | 'remove' | 'clear'; ownerId: string; sessionId?: string };
+/** A session without its replay: what the shared account keeps and another device can show. */
+export type SessionSummary = Pick<SessionRecord, 'clientSessionId' | 'payloadVersion' | 'payloadHash' | 'summary' | 'metricSummary' | 'courseEvidence' | 'placementEvidence' | 'comparisonKey' | 'personalBestEligible' | 'privateContent' | 'provenance' | 'createdAt'>;
+export interface SessionSummaries { rows: SessionSummary[]; /** Ids that were deleted. */ gone: string[] }
 type Stored = SessionRecord & { key: string; workspaceResetId?: string };
 type Listener = (event: RepositoryEvent) => void;
 
@@ -62,6 +65,7 @@ export async function payloadIdentity(payload: unknown): Promise<string> {
 
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const keyFor = (owner: string, id: string) => `v${STORAGE_VERSION}:${owner}:${id}`;
+const LEGACY_HISTORY = ['typingmaster_history', 'typingforge:v3:legacy-history-backup', 'typingforge:v3:history-migrated'];
 
 /** Memory-first writes guarantee a result survives a blocked/full browser database this visit. */
 export class SessionRepository {
@@ -73,6 +77,8 @@ export class SessionRepository {
   private ownerRevisions = new Map<string, number>();
   private clearing = new Set<string>();
   private resetIds = new Map<string, string>();
+  private refills = new Map<string, string | null>();
+  private legacy?: Promise<unknown>;
   storageMode: StorageMode = 'memory';
   storageError: string | null = null;
   private stopRemovals: () => void;
@@ -151,6 +157,85 @@ export class SessionRepository {
         tx.onerror = tx.onabort = () => { this.storageMode = 'memory'; this.storageError = 'History storage is full or unavailable. This result is kept in memory; export it before closing.'; resolve(); };
       } catch { this.storageMode = 'memory'; this.storageError = 'History could not be persisted. Export results before closing this visit.'; resolve(); }
     });
+  }
+
+  private ownerKeys(ownerId: string) { return IDBKeyRange.bound(keyFor(ownerId, ''), keyFor(ownerId, '\uffff')); }
+
+  /** Adds what other tabs have saved or replaced since this one read the store. */
+  private async catchUp(ownerId: string): Promise<void> {
+    this.ownerRevision(ownerId);
+    const refill = readWorkspaceRefill(ownerId), db = await this.open();
+    if (db && this.storageMode === 'indexeddb' && this.refills.has(ownerId) && this.refills.get(ownerId) !== refill) {
+      const own = keyFor(ownerId, '');
+      for (const key of [...this.memory.keys(), ...this.tombstones]) if (key.startsWith(own)) { this.memory.delete(key); this.tombstones.delete(key); }
+      this.loaded = false;
+    }
+    this.refills.set(ownerId, refill);
+    await this.hydrate();
+    if (!db) return;
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction('sessions', 'readonly'), store = transaction.objectStore('sessions');
+      const keys = store.getAllKeys(this.ownerKeys(ownerId));
+      keys.onsuccess = () => {
+        const reset = readWorkspaceReset(ownerId);
+        for (const key of keys.result as string[]) if (!this.memory.has(key) && !this.tombstones.has(key)) {
+          const request = store.get(key);
+          request.onsuccess = () => {
+            const row = request.result as (Stored & { deleted?: boolean }) | undefined;
+            if (row?.deleted) this.tombstones.add(key);
+            else if (row && (!reset || row.createdAt > reset.at || row.workspaceResetId === reset.id)) this.memory.set(key, row);
+          };
+        }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('History could not be read from browser storage.'));
+    });
+  }
+
+  /** For the shared account. Replays, and with them everything that was typed, stay on this device. */
+  async summaries(ownerId: string): Promise<SessionSummaries> {
+    if (ownerId === 'guest') await (this.legacy ??= this.migrateLegacy());
+    await this.catchUp(ownerId);
+    const own = keyFor(ownerId, '');
+    const rows = [...this.memory.values()].filter(row => row.ownerId === ownerId).map((row): SessionSummary => ({
+      clientSessionId: row.clientSessionId, payloadVersion: row.payloadVersion, payloadHash: row.payloadHash, summary: row.summary, metricSummary: row.metricSummary,
+      courseEvidence: row.courseEvidence, placementEvidence: row.placementEvidence, comparisonKey: row.comparisonKey, personalBestEligible: row.personalBestEligible,
+      privateContent: row.privateContent, provenance: row.provenance, createdAt: row.createdAt,
+    }));
+    return { rows, gone: [...this.tombstones].filter(key => key.startsWith(own)).map(key => key.slice(own.length)) };
+  }
+
+  /**
+   * Puts the shared account's sessions in the place of those here, all or nothing. A session that is here already keeps its
+   * replay. `null` leaves nothing behind, not even the marks of deleted sessions, so that signing in again brings all back.
+   * `part` names the ids this is about, because the account keeps them in several parts.
+   */
+  async replaceSummaries(ownerId: string, next: SessionSummaries | null, part: (sessionId: string) => boolean = () => true): Promise<void> {
+    await this.summaries(ownerId);
+    const reset = readWorkspaceReset(ownerId), own = keyFor(ownerId, '');
+    const old = [...this.memory.keys(), ...this.tombstones].filter(key => key.startsWith(own) && part(key.slice(own.length)));
+    const rows = new Map<string, Stored>(), gone = new Set((next?.gone ?? []).map(id => own + id));
+    for (const row of next?.rows ?? []) {
+      const key = keyFor(ownerId, row.clientSessionId);
+      if (gone.has(key)) continue;
+      rows.set(key, { ...(this.memory.get(key) ?? { ...copy(row), schemaVersion: 3, ownerId, key, cloudConsent: false, state: 'local-only', attempts: 0, nextAttemptAt: 0, evidenceExpiresAt: 0, message: 'Brought here by your Sparow account. The replay stays on the device where you typed it.' }), workspaceResetId: reset?.id });
+    }
+    const db = await this.open();
+    if (db) await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction('sessions', 'readwrite'), store = transaction.objectStore('sessions');
+      for (const key of old) store.delete(key);
+      for (const row of rows.values()) store.put(row);
+      for (const key of gone) store.put({ key, ownerId, clientSessionId: key.slice(own.length), deleted: true });
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('History could not be written to browser storage.'));
+    });
+    for (const key of old) { this.memory.delete(key); this.tombstones.delete(key); }
+    for (const [key, row] of rows) this.memory.set(key, row);
+    for (const key of gone) this.tombstones.add(key);
+    // The oldest history was imported from here once. It must not come back by itself.
+    if (ownerId === 'guest') for (const key of LEGACY_HISTORY) { try { globalThis.localStorage?.removeItem(key); } catch { /* Nothing was imported either. */ } }
+    forgetWorkspaceSessionRemoval(ownerId);
+    this.refills.set(ownerId, publishWorkspaceRefill(ownerId));
   }
 
   async get(ownerId: string, sessionId: string): Promise<SessionRecord | null> {
@@ -245,7 +330,7 @@ export class SessionRepository {
     try {
       try { await this.clearStoredOwner(ownerId); }
       catch (error) { failures.push(error instanceof Error ? error.message : 'Persistent history deletion could not be confirmed.'); }
-      const keys = [`typingforge:v3:${ownerId}:preferences`, typingGameStorageKey(ownerId), ...(ownerId === 'guest' ? ['typingmaster_history', 'typingforge:v3:legacy-history-backup', 'typingforge:v3:history-migrated'] : [])];
+      const keys = [`typingforge:v3:${ownerId}:preferences`, typingGameStorageKey(ownerId), ...(ownerId === 'guest' ? LEGACY_HISTORY : [])];
       for (const key of keys) { try { globalThis.localStorage?.removeItem(key); } catch { failures.push('A persistent workspace preference could not be removed.'); } }
       try { await (await import('./workspace-extras')).clearWorkspaceExtras(ownerId); } catch (error) { failures.push(error instanceof Error ? error.message : 'Additional workspace data could not be fully removed.'); }
       if (failures.length) throw new Error([...new Set(failures)].join(' '));
