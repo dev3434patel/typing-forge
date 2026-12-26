@@ -58,7 +58,7 @@ export default function Dashboard({ sync, t, lang, product, part, show, step, go
     let on = true
     Promise.resolve().then(() => desk.look(lang)).then((x) => { if (on) { setLook(x); setLost(false) } }, () => { if (on) setLost(true) })
     return () => { on = false }
-  }, [desk, lang, at, part])
+  }, [desk, lang, at, part, raw])
   const learn = useCallback(() => ask<About>('about').then(setAbout, () => { /* The rest works without it. */ }), [])
   useEffect(() => { void learn() }, [learn])
 

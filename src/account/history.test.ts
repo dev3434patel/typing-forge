@@ -22,6 +22,11 @@ describe('the list', () => {
     for (const [n, text] of ['one', 'two', 'two'].entries()) add({ kind: 'file', name: 'a', data: { text } }, 'copy', T + n, s)
     expect(parse(s.getItem(HISTORY)).list.map((e) => e.data)).toEqual([{ text: 'two' }, { text: 'one' }])
   })
+  it('keeps two things of the same name apart by where they open', () => {
+    const s = new Memo()
+    for (const open of ['/my/1', '/my/2']) add({ kind: 'file', name: 'a', open }, 'download', T, s)
+    expect(parse(s.getItem(HISTORY)).list).toHaveLength(2)
+  })
   it('remembers what was removed for longer than the list is', () => {
     const gone = Array.from({ length: 900 }, (_, i) => `g${i}`)
     expect(parse(together(h({ gone }), h({}))).gone).toHaveLength(900)
@@ -52,8 +57,8 @@ describe('the list', () => {
 })
 
 describe('the list and the account', () => {
-  let desk: Record<string, Record<string, { v: number; at: string; value: string | null }>>, time: number, jam = false
-  beforeEach(() => { desk = {}; time = T; jam = false })
+  let desk: Record<string, Record<string, { v: number; at: string; value: string | null }>>, time: number, jam = false, slow: Promise<void> | null = null
+  beforeEach(() => { desk = {}; time = T; jam = false; slow = null })
   class Device {
     store = new Memo(); session = new Memo(); user: User | null = null; opened = 0
     sync = new Sync({ name: 'Test', items: [], keeps: { en: '', hi: '' }, desk: () => Promise.reject(new Error('no desk')) }, {
@@ -65,7 +70,7 @@ describe('the list and the account', () => {
         if (act === 'state') return { user: this.user, items: Object.fromEntries(Object.entries(mine ?? {}).map(([k, i]) => [k, { v: i.v, at: i.at, gone: i.value === null }])) } as A
         if (!mine || act === 'save' && uid !== this.user?.uid) throw new Refused('signin')
         if (act === 'save' && jam) throw new Refused('offline')
-        if (act === 'load') return { uid: this.user?.uid, items: Object.fromEntries(all.filter((n) => mine[n]).map((n) => [n, { ...mine[n] }])) } as A
+        if (act === 'load') { const who = this.user?.uid, got = structuredClone(all.filter((n) => mine[n]).map((n) => [n, mine[n]] as const)); await slow; return { uid: who, items: Object.fromEntries(got) } as A }
         if ((mine[name]?.v ?? 0) !== base) throw new Refused('newer')
         mine[name] = { v: base! + 1, at: '', value }
         return { v: base! + 1 } as A
@@ -143,6 +148,18 @@ describe('the list and the account', () => {
     expect(one.list).toEqual([])
     await one.signIn('dev')
     expect(one.list).toEqual(['a'])
+  })
+  it('does not come back when it was still loading while the person signed out', async () => {
+    const one = new Device(), two = new Device()
+    await one.signIn('dev'); put(one.store, 'a'); await one.wait()
+    let go = () => {}
+    slow = new Promise((done) => { go = done })
+    const start = two.signIn('dev')
+    await new Promise((done) => setTimeout(done, 5))
+    expect(await two.sync.leave(false)).toBe(true)
+    go(); await start
+    expect(two.list).toEqual([])
+    expect(JSON.parse(two.store.getItem(MEMORY) ?? '{"on":false}').on).toBe(false)
   })
   it('does not hold up the rest where the browser has no room for it', async () => {
     const one = new Device(), two = new Device(), write = two.store.setItem

@@ -86,7 +86,7 @@ export function add(note: Note, how: Done['how'], now = Date.now(), store?: Stor
   const n: Note = { ...note, name: cut(note.name, 120), about: cut(note.about, 200) }
   change((h) => {
     if (h.off) return h
-    const text = JSON.stringify(n.data), same = h.list.find((e) => now - e.at < SOON && e.kind === n.kind && e.name === n.name && e.about === n.about && JSON.stringify(e.data) === text)
+    const text = JSON.stringify(n.data), same = h.list.find((e) => now - e.at < SOON && e.kind === n.kind && e.name === n.name && e.about === n.about && e.open === n.open && JSON.stringify(e.data) === text)
     const entry: Entry = { ...n, how, i: same?.i ?? `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`, at: now, ...(same ? { times: (same.times ?? 1) + 1 } : {}) }
     return { ...h, list: [entry, ...h.list.filter((e) => e !== same)] }
   }, store)

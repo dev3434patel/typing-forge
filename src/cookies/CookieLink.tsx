@@ -9,7 +9,11 @@ const LINK: Record<string, string> = { en: 'Cookies', hi: 'कुकी', gu: '�
 /** The way to the cookie choices at the bottom of every page. On a first visit it also shows a small notice, where the page has ads. */
 export function CookieLink({ lang = 'en', ads, className, start = false }: { lang?: string; /** Whether this build shows ads. Without them there is nothing to ask. */ ads: boolean; className?: string; /** For pages that load this button only after a click: open at once. */ start?: boolean }) {
   const [Part, setPart] = useState<Late | null>(null), [open, setOpen] = useState(start), [note, setNote] = useState(false)
-  const load = (asked = true) => import('./Late').then((m) => setPart(() => m.default as Late), () => { if (asked) location.href = `${document.querySelector<HTMLAnchorElement>('a[href$="/privacy"]')?.href ?? '/privacy'}#cookies` })
+  const load = (asked = true) => import('./Late').then((m) => setPart(() => m.default as Late), () => {
+    if (asked) location.href = `${document.querySelector<HTMLAnchorElement>('a[href$="/privacy"]')?.href ?? '/privacy'}#cookies`
+    // Nothing is asked now, so the guide need not wait. The next page asks again.
+    else asking(false)
+  })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (start) void load() }, [])
   useEffect(() => {

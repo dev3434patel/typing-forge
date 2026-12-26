@@ -49,6 +49,8 @@ export default function Account({ product, lang, portal, open, show, changed }: 
   const [away, setAway] = useState('')
   const t = words(lang)
   useEffect(() => { if (recall()?.on) void sync.start() }, [sync])
+  // The desk is here before the first work is done, so that it sees the page as it was at that moment.
+  useEffect(() => { if (!recall()?.on) return; const w = setTimeout(() => { product.desk().catch(() => { /* asked again when it is needed */ }) }, 1500); return () => clearTimeout(w) }, [product, status])
   // What a signed-in person finishes goes into the history. The product decides what is worth a line.
   useEffect(() => {
     const keep = (done: Done | null, path = location.pathname + location.search) => {

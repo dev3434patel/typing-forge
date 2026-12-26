@@ -58,6 +58,8 @@ export class Sync {
   private asked = 0
   private busy = false
   private uid = ''
+  /** Counts the sign-outs. What was asked for before one of them no longer belongs on this device. */
+  private era = 0
   /** Both parts of a list wait to be put together, so this device still has something that the account lacks. */
   private mixed = false
   /** What the account did not take, and why: "full" or "big". */
@@ -116,11 +118,14 @@ export class Sync {
   /** After signing in, or when a page opens and this device is signed in. */
   async start(state?: State, asked = !!state): Promise<void> {
     if (state) this.left = false
+    const era = this.era
     await turn(async () => {
       try {
         for (let round = 0; round < 3; round++) {
+          if (era !== this.era) return
           this.rewind()
           const s = (round ? undefined : state) ?? await this.w.ask<State>('state')
+          if (era !== this.era) return
           this.asked = this.w.now()
           if (!s.user) { this.uid ||= recall(this.w.store)?.uid ?? ''; this.out(); this.say('signin'); return }
           this.left = false
@@ -128,7 +133,7 @@ export class Sync {
         }
         // Somebody works on it without a pause.
         this.say('newer')
-      } catch (e) { this.fail(e) }
+      } catch (e) { if (era === this.era) this.fail(e) }
     })
   }
 
@@ -140,7 +145,7 @@ export class Sync {
 
   /** False when the work on this device changed meanwhile, so that all has to be looked at again. */
   private async compare(user: User, there: Record<string, Version>, asked: boolean): Promise<boolean> {
-    const was = recall(this.w.store)
+    const was = recall(this.w.store), era = this.era
     this.find([...this.w.names(), ...Object.keys(there), ...Object.keys(was?.seen ?? {})])
     this.uid = user.uid
     // Work of somebody else, or of another account of the same person, is never mixed in without a question.
@@ -166,6 +171,7 @@ export class Sync {
     }
     const names = [...pull, ...doubt].filter((i) => there[i.name]).map((i) => i.name)
     const got = names.length ? await this.w.ask<Loaded>('load', { names }) : { uid: user.uid, items: {} }
+    if (era !== this.era) return true
     if (got.uid !== user.uid) throw new Refused('signin')
     // Loading can take long, and the page can be used all the time.
     if (names.length && await this.moved([...pull, ...doubt])) return false
@@ -365,7 +371,7 @@ export class Sync {
   }
 
   /** The account is deleted. The work on this device stays. */
-  forget(): void { this.left = true; this.unbase(); this.hush(); this.w.store.removeItem(MEMORY); this.say('signin') }
+  forget(): void { this.left = true; this.era++; this.unbase(); this.hush(); this.w.store.removeItem(MEMORY); this.say('signin') }
 
   /** When the visitor comes back to this tab after a while. */
   async back(): Promise<void> { if (this.w.now() - this.asked > 60_000 && !this.busy && (this.status !== 'signin' || recall(this.w.store)?.on)) await this.start() }
@@ -401,6 +407,7 @@ export class Sync {
     // Only the server can end a sign-in: the cookie cannot be reached from here.
     try { await this.w.ask('signout') } catch (e) { if (!(e instanceof Refused && e.why === 'signin')) return false }
     this.left = true
+    this.era++
     if (!remove) { this.out(); this.say('signin'); return true }
     for (const i of this.items) if (i.write) await i.write(null)
     const wipe = () => { for (const i of this.items) if (!i.write) this.w.store.removeItem(i.name); this.unbase(); this.w.store.removeItem(MEMORY) }
