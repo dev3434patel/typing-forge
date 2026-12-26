@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ### Fixed
 - Tab then Enter on the results opens the next test at the top of the page. Next test and Repeat passage moved to the top of the results, so Tab no longer jumps to the bottom.
 - The next key no longer overlaps the note under the keyboard for Hindi and Arabic.
+- Results stay in the history when the browser closes its database connection while the page is open. A result that could not be stored is stored with the next one.
+- When the results screen cannot be loaded, speed and accuracy of the finished test stay on screen with a Try again button. Before, an error page took their place.
+- A new test on the 1-minute and 3-minute pages stays on that page and keeps the touch keyboard open.
+- The Hindi typing test says when its passage cannot be loaded and offers to try again. Its result page also works when the device is full.
 
 ## 3.1.0 - 2026-12-24
 

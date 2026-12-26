@@ -55,6 +55,7 @@ const STRINGS = {
   pastePlaceholder: { en: 'Paste any Hindi text in Unicode (Mangal) here.', hi: 'यहाँ यूनिकोड (मंगल) में कोई भी हिंदी पाठ चिपकाएँ।' },
   newPassage: { en: 'Another passage', hi: 'दूसरा अनुच्छेद' },
   start: { en: 'Start test', hi: 'टेस्ट शुरू करें' },
+  passageFailed: { en: 'The passage could not be loaded. Check your connection and try again.', hi: 'अनुच्छेद लोड नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।' },
   startHint: { en: 'The timer starts with your first key press.', hi: 'टाइमर आपकी पहली कुंजी दबाते ही शुरू होगा।' },
   verifyNote: { en: 'Verify with your official notification. Rules can change between recruitments.', hi: 'अपनी आधिकारिक अधिसूचना से जाँच लें। हर भर्ती में नियम बदल सकते हैं।' },
   layoutCheckTitle: { en: 'Quick layout check', hi: 'लेआउट की त्वरित जाँच' },

@@ -12,6 +12,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PageGuide } from "@/components/layout/PageGuide";
+import { prepareSessionResults, ResultsLoader } from "@/components/typing/ResultsLoader";
 import { TestSettings } from "@/components/typing/TestSettings";
 import { TypingArea } from "@/components/typing/TypingArea";
 import { sessionRepository } from "@/services/session-repository";
@@ -33,18 +34,13 @@ import type {
   SessionResult,
   SessionSnapshot,
 } from "@/lib/typing-core";
-const SessionResults = lazy(() =>
-  import("@/components/typing/SessionResults").then((module) => ({
-    default: module.SessionResults,
-  })),
-);
 // Opened only for custom practice, so the first page stays small.
 const PracticePackPicker = lazy(() => import("@/components/typing/PracticePackPicker"));
 /** Id of the built-in language that provides the font and direction, if there is one. */
 const builtInLanguage = (tag: string | null) =>
   tag && (CONTENT_PACKS.find((item) => item.id === tag) ?? CONTENT_PACKS.find((item) => item.id === tag.split("-")[0]))?.id;
 export default function Index() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { settings, resetTest } = useTestStore(),
     { preferences: p } = usePreferences(),
     { user } = useAuth(),
@@ -222,7 +218,8 @@ export default function Index() {
     setRepeat(null);
     setRetestConfiguration(null);
     if (settings.mode === "custom") setCustomReady(false);
-    navigate("/");
+    // Stay on this page: leaving /1-minute-typing-test closed the touch keyboard and lost the page's address.
+    if (retestId) setParams({});
     setNonce((value) => value + 1);
   };
   const repeatPassage = () => {
@@ -246,6 +243,8 @@ export default function Index() {
           : status === "ready"
             ? "idle"
             : "running";
+      if (mapped === "running" && useTestStore.getState().status !== mapped)
+        prepareSessionResults();
       // Input/timer snapshots keep reporting their status. Publish only a real
       // transition so store subscribers do not rebuild the page shell per key.
       useTestStore.setState((state) =>
@@ -284,102 +283,94 @@ export default function Index() {
             {error}
           </p>
         )}
-        <Suspense
-          fallback={
-            <p className="panel p-10 text-muted-foreground" role="status">
-              Preparing your session results…
-            </p>
-          }
-        >
-          {result ? (
-            <>
-            <SessionResults
-              result={result}
-              onRestart={next}
-              quickRestart
-              onRepeat={repeatPassage}
-              saveStatus={syncState}
-              onRetrySave={() => void retrySync()}
-              onCloudConsent={() => {
-                if (
-                  window.confirm(
-                    "Allow this session’s target text, typed text and input evidence to be stored in your account?",
-                  )
+        {result ? (
+          <>
+          <ResultsLoader
+            result={result}
+            onRestart={next}
+            quickRestart
+            onRepeat={repeatPassage}
+            saveStatus={syncState}
+            onRetrySave={() => void retrySync()}
+            onCloudConsent={() => {
+              if (
+                window.confirm(
+                  "Allow this session’s target text, typed text and input evidence to be stored in your account?",
                 )
-                  void enableCloudStorage(result.clientSessionId).catch(
-                    (cause) => setError(String(cause)),
-                  );
+              )
+                void enableCloudStorage(result.clientSessionId).catch(
+                  (cause) => setError(String(cause)),
+                );
+            }}
+          />
+          {/* Shown only after a finished test, well below the result actions. */}
+          <LazyAdSlot placement="results" className="mt-16" />
+          </>
+        ) : configuration.mode === "custom" && !customReady ? (
+          <section className="panel p-6">
+            <h2 className="font-medium mb-2">Bring your own passage</h2>
+            <p className="text-sm text-muted-foreground mb-5">
+              Paste up to 10,000 characters to practice. Your text stays
+              private on this device.
+            </p>
+            <label htmlFor="custom-passage" className="sr-only">
+              Custom practice passage
+            </label>
+            <textarea
+              id="custom-passage"
+              className="forge-input min-h-48 font-mono leading-relaxed"
+              value={custom}
+              maxLength={10000}
+              onChange={(e) => {
+                setCustom(e.target.value);
+                if (!e.target.value) setPackLanguage(null);
               }}
+              placeholder="Add something you want to get better at typing…"
             />
-            {/* Shown only after a finished test, well below the result actions. */}
-            <LazyAdSlot placement="results" className="mt-16" />
-            </>
-          ) : configuration.mode === "custom" && !customReady ? (
-            <section className="panel p-6">
-              <h2 className="font-medium mb-2">Bring your own passage</h2>
-              <p className="text-sm text-muted-foreground mb-5">
-                Paste up to 10,000 characters to practice. Your text stays
-                private on this device.
-              </p>
-              <label htmlFor="custom-passage" className="sr-only">
-                Custom practice passage
-              </label>
-              <textarea
-                id="custom-passage"
-                className="forge-input min-h-48 font-mono leading-relaxed"
-                value={custom}
-                maxLength={10000}
-                onChange={(e) => {
-                  setCustom(e.target.value);
-                  if (!e.target.value) setPackLanguage(null);
+            <button
+              className="forge-button mt-4"
+              disabled={!custom.trim()}
+              onClick={() => {
+                try { const clean = sanitizeCustomPassage(custom); setCustom(clean.text); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }
+                catch (cause) { setError(cause instanceof Error ? cause.message : 'Check your custom passage.'); }
+              }}
+            >
+              Start private practice
+              <ArrowUpRight size={16} />
+            </button>
+            <Suspense fallback={null}>
+              <PracticePackPicker
+                text={custom}
+                language={packLanguage ?? p.language}
+                onPick={(text, language) => {
+                  setCustom(text);
+                  setPackLanguage(language);
                 }}
-                placeholder="Add something you want to get better at typing…"
               />
-              <button
-                className="forge-button mt-4"
-                disabled={!custom.trim()}
-                onClick={() => {
-                  try { const clean = sanitizeCustomPassage(custom); setCustom(clean.text); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }
-                  catch (cause) { setError(cause instanceof Error ? cause.message : 'Check your custom passage.'); }
-                }}
-              >
-                Start private practice
-                <ArrowUpRight size={16} />
-              </button>
-              <Suspense fallback={null}>
-                <PracticePackPicker
-                  text={custom}
-                  language={packLanguage ?? p.language}
-                  onPick={(text, language) => {
-                    setCustom(text);
-                    setPackLanguage(language);
-                  }}
-                />
-              </Suspense>
-            </section>
-          ) : (
-            <TypingArea
-              key={configuration.clientSessionId}
-              configuration={configuration}
-              onTestComplete={complete}
-              onRestart={next}
-              onStatusChange={onStatus}
-              autoFocus={nonce > 0 ? true : undefined}
-              appendContent={
-                ["time", "zen"].includes(configuration.mode) &&
-                configuration.scoringPolicy === "prose"
-                  ? () =>
-                      generateConfiguredWords(
-                        configuration.language || "en",
-                        80,
-                        `${configuration.seed}:${++appendCounter.current}`,
-                        { classic: configuration.contentRevision === CLASSIC_CONTENT_VERSION, hard: configuration.contentRevision === HARD_CONTENT_VERSION, numbers: configuration.numbers, punctuation: configuration.punctuation },
-                      )
-                  : undefined
-              }
-            />
-          )}
-        </Suspense>
+            </Suspense>
+          </section>
+        ) : (
+          <TypingArea
+            key={configuration.clientSessionId}
+            configuration={configuration}
+            onTestComplete={complete}
+            onRestart={next}
+            onStatusChange={onStatus}
+            autoFocus={nonce > 0 ? true : undefined}
+            appendContent={
+              ["time", "zen"].includes(configuration.mode) &&
+              configuration.scoringPolicy === "prose"
+                ? () =>
+                    generateConfiguredWords(
+                      configuration.language || "en",
+                      80,
+                      `${configuration.seed}:${++appendCounter.current}`,
+                      { classic: configuration.contentRevision === CLASSIC_CONTENT_VERSION, hard: configuration.contentRevision === HARD_CONTENT_VERSION, numbers: configuration.numbers, punctuation: configuration.punctuation },
+                    )
+                : undefined
+            }
+          />
+        )}
       </main>
       {/* Below the test, so the typing screen itself stays as it was. */}
       <div className="mx-auto w-full max-w-[1232px] px-5 sm:px-8">
