@@ -43,8 +43,8 @@ describe('the list', () => {
 })
 
 describe('the list and the account', () => {
-  let desk: Record<string, Record<string, { v: number; at: string; value: string | null }>>, time: number
-  beforeEach(() => { desk = {}; time = T })
+  let desk: Record<string, Record<string, { v: number; at: string; value: string | null }>>, time: number, jam = false
+  beforeEach(() => { desk = {}; time = T; jam = false })
   class Device {
     store = new Memo(); session = new Memo(); user: User | null = null; opened = 0
     sync = new Sync({ name: 'Test', items: [], keeps: { en: '', hi: '' }, desk: () => Promise.reject(new Error('no desk')) }, {
@@ -55,6 +55,7 @@ describe('the list and the account', () => {
         const mine = this.user && (desk[this.user.uid] ??= {})
         if (act === 'state') return { user: this.user, items: Object.fromEntries(Object.entries(mine ?? {}).map(([k, i]) => [k, { v: i.v, at: i.at, gone: i.value === null }])) } as A
         if (!mine || act === 'save' && uid !== this.user?.uid) throw new Refused('signin')
+        if (act === 'save' && jam) throw new Refused('offline')
         if (act === 'load') return { uid: this.user?.uid, items: Object.fromEntries(all.filter((n) => mine[n]).map((n) => [n, { ...mine[n] }])) } as A
         if ((mine[name]?.v ?? 0) !== base) throw new Refused('newer')
         mine[name] = { v: base! + 1, at: '', value }
@@ -86,6 +87,16 @@ describe('the list and the account', () => {
     await one.signIn('dev')
     expect(one.list).toEqual(['a'])
     expect(one.opened).toBe(0)
+  })
+  it('stays on the device, with the sign-in, while the account cannot take it', async () => {
+    const one = new Device()
+    await one.signIn('dev'); put(one.store, 'a')
+    jam = true
+    expect(await one.sync.leave(false)).toBe(false)
+    expect(one.list).toEqual(['a'])
+    jam = false
+    expect(await one.sync.leave(false)).toBe(true)
+    expect(far('dev')).toEqual(['a'])
   })
   it('never goes into the account of somebody else', async () => {
     const one = new Device()

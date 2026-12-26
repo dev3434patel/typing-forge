@@ -17,6 +17,11 @@ export const month = (key: string, lang: Lang) => { const d = new Date(`${key.sl
 /** The end of a long text says little in a list. */
 export const short = (text: string, most = 70) => { const one = text.replace(/\s+/g, ' ').trim(), all = [...one]; return all.length > most ? `${all.slice(0, most - 1).join('').trimEnd()}…` : one }
 
+/** Work as the history keeps it: without its large pictures, which would fill the account. */
+export const lean = <T,>(work: T, most = 40_000): T => JSON.parse(JSON.stringify(work, (_, v: unknown) => (typeof v === 'string' && v.length > most && v.startsWith('data:') ? '' : v))) as T
+/** Opens such work again. Pictures that the history left out are taken from what is on the page now. */
+export const refill = <T extends object>(kept: T, now: Partial<T> | null): T => ({ ...kept, ...Object.fromEntries(Object.entries(now ?? {}).filter(([k, v]) => typeof v === 'string' && v.length > 40_000 && v.startsWith('data:') && kept[k as keyof T] === '')) })
+
 export const past = () => parse(rawHistory()).list
 /** How much was finished this month, for every product. */
 export const finished = (): Look['numbers'][number] => {

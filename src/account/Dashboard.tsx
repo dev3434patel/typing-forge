@@ -129,11 +129,13 @@ interface Names { w: DeskWords; d: Dates; lang: Lang; desk: Desk | null }
 function Line({ e, w, d, lang, desk, dated, remove }: Names & { e: Entry; dated?: boolean; remove?: () => void }) {
   const kind = say(desk?.kinds[e.kind], lang)
   const name = e.name || kind
+  // Where only the page is known and not the work itself, the link must not promise more.
+  const open = e.data !== undefined || /[?#]|\/(links|my)\//.test(e.open ?? '') ? w.open : w.page
   return (
     <li>
       <div><b translate="no">{name}</b><small>{big([name !== kind && kind, w.how[e.how], e.times && w.times(e.times)].filter(Boolean).join(', '))}</small>{e.about && <small translate="no">{e.about}</small>}</div>
       <div className="spd-when"><time dateTime={new Date(e.at).toISOString()}>{dated ? d.both(e.at) : d.clock(e.at)}</time><Ends ends={e.ends} w={w} d={d} /></div>
-      {(e.open || remove) && <div className="spd-do">{e.open && <a href={e.open} aria-label={`${name}: ${w.open}`} onClick={(x) => { sessionStorage.setItem(AGAIN, e.i); reopen(x, desk, e.data) }}>{w.open}</a>}{remove && <button type="button" className="spa-x" aria-label={w.removeOne(name)} title={w.removeOne(name)} onClick={remove}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9" /></svg></button>}</div>}
+      {(e.open || remove) && <div className="spd-do">{e.open && <a href={e.open} aria-label={`${name}: ${open}`} onClick={(x) => { sessionStorage.setItem(AGAIN, e.i); reopen(x, desk, e.data) }}>{open}</a>}{remove && <button type="button" className="spa-x" aria-label={w.removeOne(name)} title={w.removeOne(name)} onClick={remove}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9" /></svg></button>}</div>}
     </li>
   )
 }

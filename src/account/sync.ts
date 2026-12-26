@@ -360,8 +360,13 @@ export class Sync {
 
   /** Signs out. `remove` also takes the work off this device, but only once all of it is in the account. False when it did not happen. */
   async leave(remove: boolean): Promise<boolean> {
-    if (!remove) await this.tick(true)
-    else {
+    // A round that is under way ends first, because a second one would do nothing.
+    for (let n = 0; this.busy && n < 100; n++) await new Promise((done) => setTimeout(done, 100))
+    if (!remove) {
+      await this.tick(true)
+      // The history leaves this device now, so what is new in it has to be in the account.
+      if (this.status === 'offline' && this.items.some((i) => i.quiet && this.changed.has(i.name))) return false
+    } else {
       await this.start()
       await this.tick(true)
       if (this.clash.length || this.stuck.size || this.mixed || this.status !== 'saved' && this.status !== 'newer') return false
