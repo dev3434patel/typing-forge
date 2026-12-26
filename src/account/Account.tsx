@@ -83,10 +83,12 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
   const shown = view === 'account' && status === 'signin' ? 'signin' : view
   const asks = status === 'choose' && shown === 'account'
 
+  // The page comes back at once. The window stays only for what somebody has to decide or know.
+  const leave = () => { if (sync.clash.length || ['signin', 'full', 'big'].includes(sync.status)) go('account'); else box.current?.close() }
   const entered = async (state: State) => {
     setPassword(''); setCode('')
     await sync.start(state)
-    go('account')
+    leave()
   }
   const send = (e: FormEvent, work: () => Promise<void>, own?: Partial<Words['why']>) => { e.preventDefault(); void act(work, own) }
   const signIn = (e: FormEvent) => send(e, async () => entered(await ask<State>('signin', { email, password, keep })))
@@ -153,7 +155,7 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
         </form>
       )}
 
-      {asks && <Choice sync={sync} t={t} lang={lang} product={product} />}
+      {asks && <Choice sync={sync} t={t} lang={lang} product={product} done={leave} />}
       {shown === 'account' && !asks && <Home sync={sync} t={t} lang={lang} product={product} said={said} go={go} act={act} trouble={trouble} done={setSaid} />}
 
       {shown === 'out' && (
@@ -251,9 +253,9 @@ function Home({ sync, t, lang, product, said, go, act, trouble, done }: { sync: 
 }
 
 /** Both sides have work of their own. The visitor chooses, and can take a copy of both first. */
-function Choice({ sync, t, lang, product }: { sync: Sync; t: Words; lang: Lang; product: Product }) {
+function Choice({ sync, t, lang, product, done }: { sync: Sync; t: Words; lang: Lang; product: Product; done: () => void }) {
   const [busy, setBusy] = useState(false)
-  const choose = async (side: Side) => { if (busy) return; setBusy(true); await sync.choose(side); setBusy(false) }
+  const choose = async (side: Side) => { if (busy) return; setBusy(true); await sync.choose(side); setBusy(false); done() }
   const last = sync.clash.map((c) => c.at).sort().at(-1), nothing = sync.clash.every((c) => c.there === null)
   return (
     <div className="spa-body">
