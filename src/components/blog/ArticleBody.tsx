@@ -37,7 +37,7 @@ function Bars({ block }: { block: Extract<Block, { type: "bars" }> }) {
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, name }: { block: Block; name: string }) {
   switch (block.type) {
     case "heading":
       return block.level === 2
@@ -56,7 +56,7 @@ function BlockView({ block }: { block: Block }) {
     case "table":
       return (
         // Focusable, so a wide table can be scrolled with the keyboard too.
-        <div className="panel overflow-x-auto p-1" role="region" aria-label={block.head.map((cell) => cell.map((part) => part.v).join("")).join(", ")} tabIndex={0}>
+        <div className="panel overflow-x-auto p-1" role="region" aria-label={name} tabIndex={0}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left">
@@ -78,8 +78,21 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
+/** Names each table after its section and its place in the article, so no two scroll areas sound alike. */
+function tableNames(blocks: Block[]) {
+  let section = "";
+  let count = 0;
+  return blocks.map((block) => {
+    if (block.type === "heading") section = block.text;
+    if (block.type !== "table") return "";
+    count += 1;
+    return `${count}. ${section || block.head.map((cell) => cell.map((part) => part.v).join("")).join(", ")}`;
+  });
+}
+
 /** An article, with one ad between two sections when it is long enough to have a middle. */
 export function ArticleBody({ blocks }: { blocks: Block[] }) {
+  const names = tableNames(blocks);
   const sections = blocks.flatMap((block, index) => (block.type === "heading" && block.level === 2 ? [index] : []));
   const adBefore = sections.length >= 4 ? sections[2] : -1;
   return (
@@ -87,7 +100,7 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
       {blocks.map((block, index) => (
         <Fragment key={index}>
           {index === adBefore && <LazyAdSlot placement="inContent" className="my-8" />}
-          <BlockView block={block} />
+          <BlockView block={block} name={names[index]} />
         </Fragment>
       ))}
     </div>
