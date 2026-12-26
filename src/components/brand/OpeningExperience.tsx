@@ -23,8 +23,7 @@ import {
 import "./opening-experience.css";
 
 type Receipt = { name: string; status: "ready" | "pending" | "fallback" };
-// The film types the short name; the product itself is SparowTyping.
-const WORDMARK = "SparowType";
+const WORDMARK = "SparowTyping";
 // The last letter lands 0.81 s after the first, whatever the length of the name.
 const LETTER_INTERVAL_MS = 810 / (WORDMARK.length - 1);
 const FADE_MS = 160;
@@ -255,7 +254,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         clearTimeout(preparationDeadline);
         setPlaying(true);
         later(() => setPhase("Keys online."), 1600);
-        later(() => setPhase("Ten keystrokes. One new beginning."), 2700);
+        later(() => setPhase("Twelve keystrokes. One new beginning."), 2700);
         for (let index = 0; index < WORDMARK.length; index++)
           later(() => {
             setLetters(index + 1);
@@ -464,7 +463,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
           </p>
           <div className="awakening-grid" aria-hidden="true" />
           <div className="awakening-coordinates" aria-hidden="true">
-            <span>SPAROWTYPE / INPUT SYSTEM 01</span>
+            <span>SPAROWTYPING / INPUT SYSTEM 01</span>
             <span>EST. 2026 · READY FOR YOUR RHYTHM</span>
           </div>
           <div className="awakening-signal" aria-hidden="true" />
@@ -488,7 +487,7 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
           )}
           <div className="awakening-title" aria-hidden="true">
             <span className="awakening-title-underlay">
-              <BrandWordmark second="Type" />
+              <BrandWordmark second="Typing" />
             </span>
             <span className="awakening-title-typed">
               <Sparrow lit={letters > 0} />

@@ -102,7 +102,7 @@ export interface KeyboardSceneHandle {
 type BloomChain = ReturnType<
   (typeof import("./keyboard-bloom"))["createKeyboardBloom"]
 >;
-const WORDMARK = "SparowType";
+const WORDMARK = "SparowTyping";
 // Matches LETTER_INTERVAL_MS in OpeningExperience: the last key falls 0.81 s after the first.
 const LETTER_INTERVAL = 0.81 / (WORDMARK.length - 1);
 const clamp = (value: number, min = 0, max = 1) =>
