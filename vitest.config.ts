@@ -2,9 +2,10 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { keyboardWorkerPlugin } from "./build/keyboard-worker-plugin";
+import { blogPlugin } from "./build/blog-plugin";
 
 export default defineConfig({
-  plugins: [react(), keyboardWorkerPlugin()],
+  plugins: [react(), keyboardWorkerPlugin(), blogPlugin()],
   test: {
     globals: true,
     environment: "node", // Use node environment for pure unit tests

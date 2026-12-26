@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - New share picture and a blue offline page, matching the site's colours.
 
 ### Added
+- A blog that stays hidden until a person approves its first article, and a draft writer with quality checks behind it. See [docs/BLOG.md](docs/BLOG.md).
 - Sign-in through one shared Sparow account, switched off. It works with the PHP backend and on the web-only site, where it carries results, lessons and settings to other devices. See [docs/SHARED_ACCOUNT.md](docs/SHARED_ACCOUNT.md).
 - A first-visit guide: a small card offers a walk over the typing test, in English and Hindi. It can be opened again with "Show me around" at the foot of every page.
 - `npm run build:server` packs the web-only site for an Apache server.
@@ -19,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - A Hard word level next to the language on the typing test, in all ten languages: longer words with double letters, accents and awkward finger movements. Its personal bests are separate from Normal.
 
 ### Fixed
+- Screen readers can tell several ads on one page apart, the games have a main region, and the exam table on the Indian languages page scrolls with the keyboard.
+- Pages without scripts link to the four games and the keyboard tester.
 - Tab then Enter on the results opens the next test at the top of the page. Next test and Repeat passage moved to the top of the results, so Tab no longer jumps to the bottom.
 - The next key no longer overlaps the note under the keyboard for Hindi and Arabic.
 
