@@ -5,6 +5,7 @@ import { ADS_CONFIG, type AdPlacement, type AdsConfig } from "@/lib/ads/config";
 import { loadAdSense, requestAdFill, whenPageSettled } from "@/lib/ads/adsense-loader";
 import { placementAllowed } from "@/lib/ads/placement-policy";
 import { resultsPresence, resultsUnitMounted } from "@/lib/ads/results-presence";
+import { atWork, whileIdle } from "@/lib/ads/work-time";
 import { adKind, MIN_REFILL_MS, type RailWidth } from "./ad-units";
 import "./ads.css";
 
@@ -20,9 +21,10 @@ export interface AdSlotProps {
 
 /**
  * One manual AdSense unit. Its box is reserved up front (no layout shift), the
- * ad is requested only when the box is near the viewport. Units stay on the
- * page while the visitor types; placement-policy keeps them away from the
- * typing area, keyboard and games.
+ * ad is requested only when the box is near the viewport. A few seconds into a
+ * test the unit is taken off the page and its box stays empty until the test is
+ * over (work-time.ts); placement-policy keeps units away from the typing area,
+ * keyboard and games.
  */
 export default function AdSlot({ placement, className = "", config = ADS_CONFIG, railWidth }: AdSlotProps) {
   const { pathname } = useLocation();
@@ -33,6 +35,7 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
   const kind = adKind(placement);
   const box = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
+  const [away, setAway] = useState(atWork);
   const [blocked, setBlocked] = useState(false);
   const [unit, setUnit] = useState<number | null>(null);
   const unitRef = useRef<number | null>(null);
@@ -44,8 +47,21 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
   }, [placement, allowed, blocked]);
 
   useEffect(() => {
+    if (!allowed) return;
+    return whileIdle(
+      () => setAway(false),
+      () => {
+        // An unfilled unit is collapsed; keep it, so its box does not open again.
+        if (box.current?.querySelector('[data-ad-status="unfilled"]')) return;
+        setAway(true);
+        setNear(false);
+      },
+    );
+  }, [allowed]);
+
+  useEffect(() => {
     const element = box.current;
-    if (!allowed || near || !element) return;
+    if (!allowed || away || near || !element) return;
     if (typeof IntersectionObserver !== "function") return setNear(true);
     const observer = new IntersectionObserver(
       (entries) => {
@@ -58,11 +74,11 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [allowed, near]);
+  }, [allowed, away, near]);
 
   useEffect(() => {
-    // A disallowed route unmounts the <ins>; drop the unit so returning requests a new one.
-    if (!allowed) {
+    // A disallowed route or a running test takes the <ins> away; drop the unit so returning requests a new one.
+    if (!allowed || away) {
       setUnit(null);
       return;
     }
@@ -81,7 +97,7 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [allowed, near, blocked, placement]);
+  }, [allowed, away, near, blocked, placement]);
 
   useEffect(() => {
     if (unit === null) return;
@@ -113,7 +129,7 @@ export default function AdSlot({ placement, className = "", config = ADS_CONFIG,
         Advertisement
       </span>
       <div className="ad-slot__frame" style={{ width: frame.width, height: frame.height }}>
-        {unit !== null && (
+        {unit !== null && !away && (
           <ins
             key={unit}
             className={`adsbygoogle ad-unit ad-unit--${kind}`}
