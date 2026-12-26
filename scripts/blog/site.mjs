@@ -7,7 +7,17 @@ import { BLOG_DIRECTORY, loadDrafts, loadPosts } from "../../build/blog/store.mj
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const json = async (...parts) => JSON.parse(await readFile(path.join(root, ...parts), "utf8"));
-const load = async (name) => (await runnerImport(path.join(root, "scripts", "blog", name), { configFile: false, logLevel: "error" })).module;
+/** Compiling and measuring take seconds and always give the same answer, so both happen once per run. */
+const once = (make) => {
+  const kept = new Map();
+  return (name) => kept.get(name) ?? kept.set(name, make(name)).get(name);
+};
+const load = once(async (name) => (await runnerImport(path.join(root, "scripts", "blog", name), { configFile: false, logLevel: "error" })).module);
+const fact = once(async (name) => {
+  const module = await load("facts.ts");
+  if (typeof module[name] !== "function") throw new Error(`Unknown fact "${name}". Known: ${Object.keys(module).join(", ")}.`);
+  return module[name]();
+});
 const strings = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []);
 
 export async function siteContext(directory = BLOG_DIRECTORY) {
@@ -28,11 +38,6 @@ export async function loadTopics(directory = BLOG_DIRECTORY) {
 
 /** Measures the named facts with the site's own engine. */
 export async function measure(names) {
-  const module = await load("facts.ts");
-  return Object.fromEntries(
-    (names ?? Object.keys(module)).map((name) => {
-      if (typeof module[name] !== "function") throw new Error(`Unknown fact "${name}". Known: ${Object.keys(module).join(", ")}.`);
-      return [name, module[name]()];
-    }),
-  );
+  const wanted = names ?? Object.keys(await load("facts.ts"));
+  return Object.fromEntries(await Promise.all(wanted.map(async (name) => [name, await fact(name)])));
 }
