@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
 - Ads leave the page a few seconds after typing starts and come back with the result.
 - New share picture and a blue offline page, matching the site's colours.
+- Phone keyboards that send whole words are timed from the first letter, and the word being typed when time ends counts as it stands. Saved results stay as they are. New results from these keyboards have their own personal bests.
 
 ### Added
 - Sign-in through one shared Sparow account, switched off. It works with the PHP backend and on the web-only site, where it carries results, lessons and settings to other devices. See [docs/SHARED_ACCOUNT.md](docs/SHARED_ACCOUNT.md).

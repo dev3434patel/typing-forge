@@ -45,14 +45,19 @@ class FirstInputChallengeController extends SessionController {
   }
   override input(edit: NormalizedEdit, at?: number) {
     const now = at ?? this.issuedClock.now();
-    if (this.status === 'ready') {
-      const wall = this.issuedClock.wallNow();
-      // Navigation/deletion/empty submission cannot create evidence before the
-      // first inserted character. Wrong characters still start immediately.
-      if (!edit.text || edit.type === 'delete' || edit.type === 'submit' || wall < this.opens || wall > this.latestStart)
-        return this.snapshot(now);
-    }
+    // Navigation/deletion/empty submission cannot create evidence before the
+    // first inserted character. Wrong characters still start immediately.
+    if (this.status === 'ready' && (!edit.text || edit.type === 'delete' || edit.type === 'submit' || !this.open))
+      return this.snapshot(now);
     return super.input(edit, now);
+  }
+  override compose(edit: NormalizedEdit | null, at?: number) {
+    const now = at ?? this.issuedClock.now();
+    return this.status === 'ready' && !this.open ? this.snapshot(now) : super.compose(edit, now);
+  }
+  private get open(): boolean {
+    const wall = this.issuedClock.wallNow();
+    return wall >= this.opens && wall <= this.latestStart;
   }
 }
 

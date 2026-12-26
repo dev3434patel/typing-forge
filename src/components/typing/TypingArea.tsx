@@ -466,6 +466,7 @@ function TypingAreaContent({
       );
     const change = graphemeChange(oldUnits, newUnits);
     if (!change) {
+      if (compositionId) controller.compose(null);
       showText(controller.currentText + pending);
       if (pendingChanged) sound();
       if (source === "autocorrect") {
@@ -520,6 +521,17 @@ function TypingAreaContent({
     provenance.current = "keyboard";
     if (!touchesPreviousWord && (text || oldUnits.length > newUnits.length))
       sound();
+  };
+  /** Time a word that the keyboard still holds back from its first letter. */
+  const follow = (newValue: string, stamp: number) => {
+    const text = configuration.scoringPolicy === "code"
+      ? newValue
+      : newValue.normalize("NFC");
+    const change = graphemeChange(graphemes(controller.currentText), graphemes(text));
+    update(controller.compose(
+      change && { ...change, type: "composition", provenance: "composition", compositionId: crypto.randomUUID() },
+      eventInstant(controller, stamp),
+    ));
   };
   /** End now. A letter still waiting for its vowel sign is scored as it stands. */
   const finishNow = useCallback(() => {
@@ -867,7 +879,9 @@ function TypingAreaContent({
                 return;
               }
               setValue(event.currentTarget.value);
-              if (!composing.current && !native.isComposing) {
+              if (composing.current || native.isComposing) {
+                follow(event.currentTarget.value, native.timeStamp);
+              } else {
                 if (compositionEcho.current.consume(native.data ?? "", native.inputType || "")) {
                   showText(controller.currentText + pendingCluster.current);
                   provenance.current = "keyboard";

@@ -70,7 +70,7 @@ final class CourseAssessment
         $timed = $lesson['durationMs'] !== null;
         if ($timed) while (strlen($target) < 2400) $target .= ' '.$variant['text'];
         self::check(($config['initialTarget'] ?? null) === $target && ($candidate['initialTarget'] ?? null) === $target && ($candidate['targetText'] ?? null) === $target, 'Use the exact versioned course passage.');
-        $allowed = ['clientSessionId','mode','initialTarget','scoringPolicy','durationMs','ownerScope','language','script','keyboardLayout','inputMethod','contentRevision','generatorVersion','seed','repeatedContent','paused','rejectIncorrect','correctionPolicy','punctuation','numbers','settings','privacy'];
+        $allowed = ['clientSessionId','mode','initialTarget','scoringPolicy','durationMs','ownerScope','language','script','keyboardLayout','inputMethod','compositionTiming','contentRevision','generatorVersion','seed','repeatedContent','paused','rejectIncorrect','correctionPolicy','punctuation','numbers','settings','privacy'];
         foreach ($config as $key => $_) self::check(in_array($key, $allowed, true), 'Course configuration contains an unsupported dimension.');
         self::check(array_keys($settings) === ['course'], 'Course settings contain unsupported client-controlled assessment values.');
         self::check(($config['mode'] ?? null) === ($timed ? 'time' : 'learn') && ($config['scoringPolicy'] ?? null) === 'prose', 'Course mode or scoring policy differs from its curriculum.');
