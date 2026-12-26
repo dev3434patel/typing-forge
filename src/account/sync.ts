@@ -358,14 +358,30 @@ export class Sync {
   /** When the visitor comes back to this tab after a while. */
   async back(): Promise<void> { if (this.w.now() - this.asked > 60_000 && !this.busy && (this.status !== 'signin' || recall(this.w.store)?.on)) await this.start() }
 
+  /** Saves what leaves the device with the account. True when the account has it, or never takes it because it is full. */
+  private async flush(): Promise<boolean> {
+    const waits = async () => {
+      const seen = recall(this.w.store)?.seen
+      for (const i of this.items) if (i.quiet && !this.stuck.has(i.name)) { const raw = await this.read(i); if (raw !== null && seen?.[i.name]?.[1] !== print(raw) && await this.isMine(i, raw)) return true }
+      return false
+    }
+    for (let n = 0; n < 4; n++) {
+      await this.tick(true)
+      if (this.status === 'signin' || !await waits()) return true
+      // A page with older work on it saves nothing by itself, so it looks at the account once more.
+      await this.start()
+    }
+    return false
+  }
+
   /** Signs out. `remove` also takes the work off this device, but only once all of it is in the account. False when it did not happen. */
   async leave(remove: boolean): Promise<boolean> {
     // A round that is under way ends first, because a second one would do nothing.
     for (let n = 0; this.busy && n < 100; n++) await new Promise((done) => setTimeout(done, 100))
     if (!remove) {
-      await this.tick(true)
-      // The history leaves this device now, so what is new in it has to be in the account.
-      if (this.status === 'offline' && this.items.some((i) => i.quiet && this.changed.has(i.name))) return false
+      // The history leaves this device now, so what is new in it has to be in the account. Another device may have
+      // saved its own meanwhile: then the first round only puts both together.
+      if (!await this.flush()) return false
     } else {
       await this.start()
       await this.tick(true)

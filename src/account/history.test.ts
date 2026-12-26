@@ -98,6 +98,15 @@ describe('the list and the account', () => {
     expect(await one.sync.leave(false)).toBe(true)
     expect(far('dev')).toEqual(['a'])
   })
+  it('is put together with that of another device before it leaves this one', async () => {
+    const one = new Device(), two = new Device()
+    await one.signIn('dev'); await two.signIn('dev')
+    put(one.store, 'a'); await one.wait()
+    put(two.store, 'b', T + 1)
+    expect(await two.sync.leave(false)).toBe(true)
+    expect(far('dev')).toEqual(['b', 'a'])
+    expect(two.list).toEqual([])
+  })
   it('never goes into the account of somebody else', async () => {
     const one = new Device()
     await one.signIn('dev'); put(one.store, 'a'); await one.wait()

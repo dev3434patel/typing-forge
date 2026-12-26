@@ -69,7 +69,8 @@ export const deskOf = (owner: () => string): Desk => ({
     const hi = lang === 'hi', times = (n: number) => (hi ? `${plain(n)} बार` : n === 1 ? 'once' : `${plain(n)} times`);
     const [{ rows }, hindi] = await Promise.all([sessionRepository.summaries(owner()), listResults()]);
     const indic = readIndicHistory(), games = readGames(owner());
-    const sessions = rows.map((row) => ({ at: row.createdAt, wpm: row.metricSummary?.wpm ?? row.summary.wpm, accuracy: row.metricSummary?.inputAccuracy ?? row.summary.accuracy, seconds: row.summary.duration, kind: row.comparisonKey ?? '', good: row.personalBestEligible !== false }));
+    // Bests count like on the statistics page: results from before the present way of measuring stay out.
+    const sessions = rows.map((row) => ({ at: row.createdAt, wpm: row.metricSummary?.wpm ?? row.summary.wpm, accuracy: row.metricSummary?.inputAccuracy ?? row.summary.accuracy, seconds: row.summary.duration, kind: row.comparisonKey ?? '', good: row.payloadVersion === 'forge-v3' && row.personalBestEligible === true }));
     const fair = sessions.filter((one) => one.good && known(one.wpm));
     const days = new Set([...sessions, ...hindi, ...indic].map(({ at }) => localDateKey(at)));
     const seconds = sessions.reduce((sum, one) => sum + (known(one.seconds) ? one.seconds : 0), 0) + hindi.reduce((sum, one) => sum + one.durationSeconds, 0) + Object.values(games.records).reduce((sum, one) => sum + one.seconds, 0);
