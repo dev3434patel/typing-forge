@@ -77,6 +77,7 @@ export function validateCandidate(input: unknown, owner: string, options: { inte
   let target = normalizeTarget(config.initialTarget, config.scoringPolicy); let lastSegment = -1;
   const composition=candidate.events.some(event=>event.provenance==='composition');
   if(composition)assert(config.inputMethod==='composition','Input-method comparison dimensions do not match composition evidence.');
+  if (config.compositionTiming !== undefined) assert(composition && config.compositionTiming === 'first-letter-v1', 'Composition timing does not match composition evidence.');
   for (const segment of candidate.issuedTargetSegments) {
     assert(config.mode==='time'||config.mode==='zen','This mode does not permit target extensions.');
     assert(typeof segment.text === 'string' && Number.isFinite(segment.offsetMs) && segment.offsetMs >= lastSegment && segment.offsetMs <= candidate.wallDurationMs, 'Invalid target extension order.');

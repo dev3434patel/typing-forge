@@ -152,6 +152,7 @@ final class ClassroomService
         $expected['paused'] = count($candidate['pauseIntervals'] ?? []) > 0;
         $method = $candidate['configuration']['inputMethod'] ?? 'keyboard';
         if (in_array($method, ['keyboard', 'composition', 'virtual'], true)) $expected['inputMethod'] = $method;
+        if ($method === 'composition' && ($candidate['configuration']['compositionTiming'] ?? null) === 'first-letter-v1') $expected['compositionTiming'] = 'first-letter-v1';
         if (SessionValidator::stablePayload($expected) !== SessionValidator::stablePayload($candidate['configuration'] ?? null)) throw new ApiException(422, 'classroom-contract', 'This result does not match the classroom practice contract.');
         if (($candidate['finishReason'] ?? null) !== 'completed' || ($candidate['elapsedMs'] ?? 0) > 600000 || count($candidate['events'] ?? []) > 10000) throw new ApiException(422, 'classroom-completion', 'Complete the issued practice within ten active minutes and the evidence limit.');
     }
