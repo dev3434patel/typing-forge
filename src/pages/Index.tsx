@@ -7,13 +7,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PageGuide } from "@/components/layout/PageGuide";
 import { TestSettings } from "@/components/typing/TestSettings";
 import { TypingArea } from "@/components/typing/TypingArea";
+import { SEO_ROUTE_DATA } from "@/lib/seo";
 import { sessionRepository } from "@/services/session-repository";
 import { useTestStore } from "@/stores/test-store";
 import { usePreferences } from "@/contexts/PreferencesContext";
@@ -49,6 +50,7 @@ export default function Index() {
     { preferences: p } = usePreferences(),
     { user } = useAuth(),
     navigate = useNavigate();
+  const { pathname } = useLocation();
   const { saveSession, syncState, retrySync, enableCloudStorage } =
     useTestResults();
   const [nonce, setNonce] = useState(0),
@@ -254,6 +256,8 @@ export default function Index() {
     },
     [],
   );
+  // Several addresses open this page. Each names itself the way its search result does.
+  const heading = SEO_ROUTE_DATA[pathname.replace(/(.)\/+$/, "$1")]?.h1 ?? "Typing practice";
   return (
     <div className="forge-shell practice-shell">
       <Header />
@@ -263,7 +267,7 @@ export default function Index() {
       >
         {!result && (
           <>
-            <h1 className="sr-only">Typing practice</h1>
+            <h1 className="sr-only">{heading}</h1>
             {retestConfiguration ? (
               <div className="panel p-4 mb-8 flex flex-wrap justify-between gap-3 items-center text-sm">
                 <span>

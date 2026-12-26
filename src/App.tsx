@@ -180,11 +180,9 @@ export default function App() {
             </Suspense>
             <Suspense
               fallback={
-                <main
-                  className="forge-main py-24 text-muted-foreground"
-                  role="status"
-                >
-                  Loading your workspace…
+                // The same words as ApplicationRoot, so the wait does not change its look halfway.
+                <main className="workspace-loading" aria-label="Typing workspace">
+                  <p role="status">Preparing your typing workspace…</p>
                 </main>
               }
             >
