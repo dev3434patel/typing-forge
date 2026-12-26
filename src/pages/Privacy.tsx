@@ -2,10 +2,13 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ADS_CONFIG } from "@/lib/ads/config";
-import { PrivacyChoicesLink } from "@/components/ads/PrivacyChoicesLink";
 import { MAIL } from "@/message/head";
 import { SHARED_ACCOUNT, WEB_ACCOUNT } from "@/lib/shared-account";
 import { accountParts } from "@/account/privacy-words";
+import { CookieBody } from "@/cookies/CookieTable";
+import { cookieWords } from "@/cookies/words";
+import { site } from "@/cookie-items";
+import "@/components/layout/sparow-account.css";
 
 const external = "text-primary underline underline-offset-4";
 
@@ -31,8 +34,8 @@ function AdvertisingSection() {
         </p>
         <p>
           Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent
-          through Google’s certified consent message before personalised ads are shown, and can change that
-          choice at any time with “Privacy and cookie choices” at the bottom of every page. Where US state
+          through Google’s certified consent message before personalised ads are shown. Everybody can change
+          the choice at any time with “Cookies” at the bottom of every page. Where US state
           privacy laws apply, Google’s message offers the opt-out those laws require.
         </p>
         <p>
@@ -40,14 +43,13 @@ function AdvertisingSection() {
           code runs in the page, and Google may read public page content to choose relevant ads. Ads stay
           clear of the typing area and never appear inside games, races or sign-in.
         </p>
-        <PrivacyChoicesLink className={`${external} min-h-11 inline-flex items-center`} />
       </div>
     </section>
   );
 }
 /** The shared Sparow account. The words before the last part are the same on every Sparow site. */
 const accountSections = (): [string, string][] => [
-  ...accountParts({ name: "SparowTyping", items: [], keeps: { en: WEB_ACCOUNT ? "your typing results, lessons, progress, game records and settings" : "your Hindi and Indian language results, your progress in the Hindi lessons and the setup you chose last", hi: "" } })
+  ...accountParts({ name: "SparowTyping", desk: () => import("@/account-desk"), items: [], keeps: { en: WEB_ACCOUNT ? "your typing results, lessons, progress, game records and settings" : "your Hindi and Indian language results, your progress in the Hindi lessons and the setup you chose last", hi: "" } })
     .map(({ h, p }): [string, string] => [h, p.join(" ")]),
   WEB_ACCOUNT ? [
     "What goes into your account, and what stays here",
@@ -139,7 +141,7 @@ export default function Privacy() {
           <p className="mt-4 text-muted-foreground leading-relaxed">
             A clear account of what this app stores, what can leave this device,
             and the controls available to you. Updated{" "}
-            25 December 2026.
+            26 December 2026.
           </p>
         </div>
         {sections.map(([title, text]) => (
@@ -150,6 +152,10 @@ export default function Privacy() {
             </p>
           </section>
         ))}
+        <section className="panel p-5 sm:p-7" id="cookies">
+          <h2 className="text-lg font-medium mb-3">{cookieWords("en").head}</h2>
+          <CookieBody site={site} />
+        </section>
         {ADS_CONFIG.enabled && <AdvertisingSection />}
         <nav
           className="flex flex-wrap gap-4 text-sm"

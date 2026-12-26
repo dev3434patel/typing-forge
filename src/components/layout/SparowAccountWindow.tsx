@@ -31,7 +31,7 @@ function deviceCopy(owner: { id: string }): Item {
 
 export default function SparowAccountWindow({ owner, open, show }: { owner: string; open: boolean; show: (open: boolean) => void }) {
   const [last] = useState(() => ({ id: owner }));
-  const [all] = useState(() => ({ ...product, items: [...product.items, deviceCopy(last)] }));
+  const [all] = useState(() => ({ ...product, items: [...product.items, deviceCopy(last)], desk: async () => ({ desk: (await import('@/account-desk')).deskOf(() => last.id || 'guest') }) }));
   // Signing out is known here a moment before the window has cleaned up.
   useEffect(() => { if (owner) last.id = owner; }, [owner, last]);
   useEffect(() => {

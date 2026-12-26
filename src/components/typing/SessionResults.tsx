@@ -26,6 +26,7 @@ import type { SaveStatus } from "@/hooks/useTestResults";
 import { useSessionHistory } from "@/hooks/useTestResults";
 import { LAYOUTS, getContentPack, type LayoutId } from "@/lib/content-packs";
 import { HARD_CONTENT_VERSION } from "@/lib/content-policy";
+import { finished, type Work } from "@/lib/finished";
 import { cn } from "@/lib/utils";
 import { learningEvidenceFromResult } from "@/lib/learning-evidence";
 import { sessionView } from "@/services/history-model";
@@ -48,6 +49,16 @@ function exportResult(result: SessionResult) {
   a.download = `sparowtyping-session-${result.clientSessionId}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/** Results that the history has already: the page can open them again. */
+const told = new Set<string>();
+function workOf({ configuration: c, metrics }: SessionResult): Work {
+  const seconds = c.durationMs ? `${Math.round(c.durationMs / 1000)} seconds` : null;
+  const lesson = c.mode === "learn" || c.mode === "learning";
+  const name = lesson ? "Lesson"
+    : c.mode === "custom" || c.privacy === "private-custom" ? "Your own text"
+    : { time: seconds ?? "Timed test", words: c.wordCount ? `${c.wordCount} words` : "Words", quote: "Quote", code: `Code${c.codeLanguage ? `: ${c.codeLanguage}` : ""}`, zen: "Free writing", race: "Race" }[c.mode];
+  return { kind: lesson ? "lesson" : "test", name, wpm: metrics.wpm, accuracy: metrics.inputAccuracy };
 }
 export interface SessionResultsProps {
   result: SessionResult;
@@ -74,7 +85,9 @@ export function SessionResults({
   }, [quickRestart, result.clientSessionId]);
   // The ads that left during the test may come back (lib/ads/work-time.ts).
   useEffect(() => {
-    window.dispatchEvent(new Event("sparow:work-done"));
+    finished("make", told.has(result.clientSessionId) ? undefined : workOf(result));
+    told.add(result.clientSessionId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result.clientSessionId]);
   const { records } = useSessionHistory();
   const [showRaw, setShowRaw] = useState(true),

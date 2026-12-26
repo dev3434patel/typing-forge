@@ -1,12 +1,20 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import type { createPortal } from 'react-dom'
 import { ask, Refused, type State } from './api'
+import type { Part } from './Dashboard'
 import { theSync } from './desk'
+import { early } from './early'
+import { Quiet } from './Quiet'
+import { add, WORK_DONE, type Done } from './history'
 import { recall } from './memory'
 import { HELLO, type Side, type Sync } from './sync'
 import type { Lang, Product } from './types'
 import { words, type Words } from './words'
 import './account.css'
+
+/** A file of its own: only people who are signed in and open their account need it. */
+const Dashboard = lazy(() => import('./Dashboard'))
+const DESK: Record<Lang, [title: string, lost: string]> = { en: ['your dashboard', 'Your dashboard did not load. Check your internet and open this page again.'], hi: ['आपका डैशबोर्ड', 'आपका डैशबोर्ड नहीं खुला। इंटरनेट जाँचें और यह पेज फिर से खोलें।'], gu: ['તમારું ડેશબોર્ડ', 'તમારું ડેશબોર્ડ ખૂલ્યું નહીં. ઇન્ટરનેટ તપાસો અને આ પેજ ફરી ખોલો.'] }
 
 type View = 'signin' | 'join' | 'code' | 'reset' | 'fresh' | 'account' | 'out' | 'password' | 'take' | 'remove'
 
@@ -41,6 +49,20 @@ export default function Account({ product, lang, portal, open, show, changed }: 
   const [away, setAway] = useState('')
   const t = words(lang)
   useEffect(() => { if (recall()?.on) void sync.start() }, [sync])
+  // The desk is here before the first work is done, so that it sees the page as it was at that moment.
+  useEffect(() => { if (!recall()?.on) return; const w = setTimeout(() => { product.desk().catch(() => { /* asked again when it is needed */ }) }, 1500); return () => clearTimeout(w) }, [product, status])
+  // What a signed-in person finishes goes into the history. The product decides what is worth a line.
+  useEffect(() => {
+    const keep = (done: Done | null, path = location.pathname + location.search) => {
+      const who = recall()
+      // While the desk loads, somebody can sign out, or somebody else in. The line belongs only to the person who did the work.
+      if (done && who?.on) product.desk().then(({ desk }) => { const now = recall(), note = now?.on && now.uid === who.uid ? desk.note(done, path) : null; if (note) add(note, done.how) }).catch(() => { /* the work itself is done */ })
+    }
+    const heard = (e: Event) => keep((e as CustomEvent<Done | null>).detail)
+    early().forEach(([done, path]) => keep(done, path))
+    addEventListener(WORK_DONE, heard)
+    return () => removeEventListener(WORK_DONE, heard)
+  }, [product])
   useEffect(() => { if (!hello) return; const w = setTimeout(() => setHello(false), 7000); return () => clearTimeout(w) }, [hello])
   // The button in the header follows what happens here.
   useEffect(changed, [status, open]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,6 +94,7 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
   const [code, setCode] = useState('')
   const [keep, setKeep] = useState(true)
   const [said, setSaid] = useState('')
+  const [part, setPart] = useState<Part>('home')
   const { busy, bad, setBad, act } = useAct(t)
   const title = useId()
 
@@ -98,14 +121,15 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
 
   const heads: Record<View, string> = { signin: t.signin, join: t.join, code: t.mailed, reset: t.reset, fresh: t.fresh, account: asks ? t.which : t.account, out: t.out, password: t.change, take: t.take, remove: t.remove }
   const inside = shown === 'out' || shown === 'password' || shown === 'take' || shown === 'remove'
+  const wide = (shown === 'account' || inside) && !asks
   const mail = <Field label={t.email}><input data-first={email ? undefined : ''} type="email" name="email" autoComplete="username" inputMode="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
   const trouble = <p className="spa-bad" role="alert">{bad}</p>
 
   return (
-    <dialog ref={box} className="spa-window" aria-labelledby={title} onClose={close} onCancel={(e) => { if (busy) e.preventDefault() }}>
+    <dialog ref={box} className="spa-window" data-wide={wide || undefined} aria-labelledby={title} onClose={close} onCancel={(e) => { if (busy) e.preventDefault() }}>
       <header>
         {(inside || shown === 'join' || shown === 'reset' || shown === 'code') && <button type="button" className="spa-x" aria-label={t.back} onClick={() => go(inside ? 'account' : shown === 'code' ? (purpose === 'join' ? 'join' : 'reset') : 'signin')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg></button>}
-        <h2 id={title} ref={top} tabIndex={-1}>{heads[shown]}</h2>
+        <h2 id={title} ref={top} tabIndex={-1}>{wide && !inside ? <>{product.name}: {DESK[lang][0]}</> : heads[shown]}</h2>
         <button type="button" className="spa-x" aria-label={t.close} onClick={() => box.current?.close()}><Cross /></button>
       </header>
 
@@ -156,20 +180,21 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
       )}
 
       {asks && <Choice sync={sync} t={t} lang={lang} product={product} done={leave} />}
-      {shown === 'account' && !asks && <Home sync={sync} t={t} lang={lang} product={product} said={said} go={go} act={act} trouble={trouble} done={setSaid} />}
-
-      {shown === 'out' && (
-        <div className="spa-body">
-          <p>{t.outAbout}</p>
-          <Big title={t.outKeep} about={t.outKeepAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(false)) throw new Refused('offline'); box.current?.close() })} />
-          <Big title={t.outWipe} about={t.outWipeAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(true)) throw new Refused('notYet') }, { notYet: t.notYet } as object)} />
-          {trouble}
-        </div>
-      )}
-
-      {shown === 'password' && <ChangePassword {...{ t, email, busy, trouble, send }} done={async (state) => { await sync.start(state); go('account'); setSaid(t.changed) }} lang={lang} />}
-      {shown === 'take' && <Sure {...{ t, email, busy, trouble, send }} about={t.takeAbout} label={t.download} work={async (old) => { save('sparow-account', await ask('export', { old })); go('account'); setSaid(t.taken) }} />}
-      {shown === 'remove' && <Sure {...{ t, email, busy, trouble, send }} danger about={t.removeAbout} label={t.removeSure} work={async (old) => { await ask('delete', { old, lang }); sync.forget(); setEmail(''); go('signin'); setSaid(t.removed) }} />}
+      {wide && <Quiet said={DESK[lang][1]}><Suspense fallback={<p className="spd-wait">{t.wait}</p>}>
+        <Dashboard {...{ sync, t, lang, product, part, go, busy, act, said, trouble }} step={inside} show={(p) => { setPart(p); go('account') }} done={setSaid}>
+          {shown === 'out' && (
+            <div className="spa-body">
+              <p>{t.outAbout}</p>
+              <Big title={t.outKeep} about={t.outKeepAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(false)) throw new Refused('offline'); box.current?.close() })} />
+              <Big title={t.outWipe} about={t.outWipeAbout} busy={busy} onClick={() => void act(async () => { if (!await sync.leave(true)) throw new Refused('notYet') }, { notYet: t.notYet } as object)} />
+              {trouble}
+            </div>
+          )}
+          {shown === 'password' && <ChangePassword {...{ t, email, busy, trouble, send }} done={async (state) => { await sync.start(state); go('account'); setSaid(t.changed) }} lang={lang} />}
+          {shown === 'take' && <Sure {...{ t, email, busy, trouble, send }} about={t.takeAbout} label={t.download} work={async (old) => { save('sparow-account', await ask('export', { old })); go('account'); setSaid(t.taken) }} />}
+          {shown === 'remove' && <Sure {...{ t, email, busy, trouble, send }} danger about={t.removeAbout} label={t.removeSure} work={async (old) => { await ask('delete', { old, lang }); sync.forget(); setEmail(''); go('signin'); setSaid(t.removed) }} />}
+        </Dashboard>
+      </Suspense></Quiet>}
     </dialog>
   )
 }
@@ -227,29 +252,6 @@ function Again({ t, busy, send }: { t: Words; busy: boolean; send: () => void })
   const [round, setRound] = useState(0), [ready, setReady] = useState(false)
   useEffect(() => { const w = setTimeout(() => setReady(true), 60_000); return () => clearTimeout(w) }, [round])
   return ready ? <button type="button" className="spa-link" aria-disabled={busy || undefined} onClick={() => { setReady(false); setRound(round + 1); send() }}>{t.again}</button> : <p className="spa-small">{t.again60}</p>
-}
-
-function Home({ sync, t, lang, product, said, go, act, trouble, done }: { sync: Sync; t: Words; lang: Lang; product: Product; said: string; go: (v: View) => void; act: (work: () => Promise<void>) => Promise<void>; trouble: ReactNode; done: (said: string) => void }) {
-  const status = useSyncExternalStore(sync.subscribe, () => sync.status)
-  const m = recall()
-  const line = status === 'saved' && !product.items.length ? t.keeps(product.name, '') : t.status[status](when(m?.at, lang))
-  return (
-    <div className="spa-body">
-      <p className="spa-who">{t.signedIn(m?.email ?? '')}</p>
-      <p className="spa-state" data-state={status} role="status">{line}</p>
-      {said && <p className="spa-good" role="status">{said}</p>}
-      {status === 'newer' && <button type="button" className="spa-main" onClick={() => void sync.show()}>{t.showNew}</button>}
-      {trouble}
-      <ul className="spa-list">
-        <li><button type="button" onClick={() => go('password')}>{t.change}</button></li>
-        <li><button type="button" onClick={() => void act(async () => { await ask('everywhere'); done(t.othersDone) })}>{t.others}</button></li>
-        <li><button type="button" onClick={() => go('take')}>{t.take}</button></li>
-        <li><a href={product.privacy?.[lang] ?? '/privacy'} target="_blank" rel="noopener">{t.privacy}</a></li>
-        <li><button type="button" onClick={() => go('remove')}>{t.remove}</button></li>
-      </ul>
-      <button type="button" className="spa-plain" onClick={() => go('out')}>{t.out}</button>
-    </div>
-  )
 }
 
 /** Both sides have work of their own. The visitor chooses, and can take a copy of both first. */

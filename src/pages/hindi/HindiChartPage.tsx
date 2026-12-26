@@ -8,6 +8,7 @@ import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { alternatePath, localeFromPath, localPath } from '@/components/hindi/i18n';
 import { KeyboardView } from '@/components/hindi/KeyboardView';
 import { landingCopy } from '@/components/hindi/landing';
+import { finished } from '@/lib/finished';
 import { layoutName, layoutUsedFor } from '@/components/hindi/labels';
 import { HINDI_LAYOUTS } from '@/components/hindi/setup-model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
@@ -44,7 +45,7 @@ export default function HindiChartPage() {
             <input type="checkbox" checked={fingers} onChange={(event) => setFingers(event.target.checked)} />
             <span>{hi ? 'उँगलियों के रंग' : 'Finger colours'}</span>
           </label>
-          <button type="button" className="forge-button-secondary ml-auto" onClick={() => window.print()}>
+          <button type="button" className="forge-button-secondary ml-auto" onClick={() => { window.print(); finished('print', { kind: 'chart', name: layoutName(layout, 'en') }); }}>
             {hi ? 'चार्ट प्रिंट करें' : 'Print this chart'}
           </button>
         </div>

@@ -38,6 +38,7 @@ export function togetherTutor(here: string, there: string): string {
 export const product: Product = {
   name: 'SparowTyping',
   keeps: { en: 'your typing results, settings and lessons', hi: 'आपके टाइपिंग के नतीजे, सेटिंग और पाठ' },
+  desk: () => import('./account-desk'),
   items: [
     {
       name: 'sparowtype-hindi.results',

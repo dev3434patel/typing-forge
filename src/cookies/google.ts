@@ -1,0 +1,2 @@
+/** A guess before Google's answer is there, so that two messages never stand on one page. */
+export const likelyEurope = () => { try { return /^(Europe|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\/Longyearbyen|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|Indian\/(Reunion|Mayotte)|America\/(Cayenne|Guadeloupe|Martinique))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) } catch { return false } }
