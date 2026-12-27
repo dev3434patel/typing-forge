@@ -57,6 +57,10 @@ type AuditedWindow = Window & {
     sample: () => FallbackAnimationSample[];
   };
 };
+// terminate() returns at once, but the browser can only close the native worker after
+// the graphics call it is in. While the scene is still being prepared that took 1.4 s on
+// an idle machine and over 5 s on a busy one. A worker that never closes still fails.
+const NATIVE_CLOSE_TIMEOUT_MS = 20_000;
 const workerEntry = /\/keyboard-render[.-]worker[^/]*\.(?:js|ts)(?:\?.*)?$/;
 
 async function observeNativeWorker(page: Page, info: TestInfo) {
@@ -311,6 +315,7 @@ async function expectWorkerClosed(
       () =>
         page.workers().filter((worker) => workerEntry.test(worker.url()))
           .length,
+      { timeout: NATIVE_CLOSE_TIMEOUT_MS },
     )
     .toBe(0);
   const [record] = await records(page);
@@ -618,6 +623,8 @@ addEventListener("message", ({data}) => {
 test("five consecutive native-worker startup reloads close each prior owner and final skip closes the last worker", async ({
   page,
 }, info) => {
+  // Six native workers close in this test, each within its own limit.
+  test.setTimeout(90_000);
   await observeNativeWorker(page, info);
   info.annotations.push({
     type: "scope",
@@ -723,7 +730,9 @@ test("five consecutive native-worker startup reloads close each prior owner and 
       // dedicated quality and idle-ack cases prove full PBR readiness;
       // cancellation must still close each native owner before the next one.
       await firstWorkerInitialized(page);
-      await expect.poll(() => closed.length).toBe(reload);
+      await expect
+        .poll(() => closed.length, { timeout: NATIVE_CLOSE_TIMEOUT_MS })
+        .toBe(reload);
       // A successful constructor/postMessage in the document can precede
       // Playwright's native worker publication, especially during rapid Edge
       // reloads. Wait for the real owner; retain the exact ownership checks.
