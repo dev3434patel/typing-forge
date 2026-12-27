@@ -112,18 +112,30 @@ export default function HindiTestPage() {
   const allowedLayouts = useMemo(() => layoutsForPreset(preset), [preset]);
   const layout = useMemo(() => resolveLayout(effective, preset), [effective, preset]);
   const [passage, setPassage] = useState<ResolvedPassage | null>(null);
+  const [passageFailed, setPassageFailed] = useState(false);
+  const [passageTry, setPassageTry] = useState(0);
+  // "Another passage" from the results starts the test as soon as the new passage has loaded.
+  const [startWhenReady, setStartWhenReady] = useState(false);
   useEffect(() => {
     let live = true;
     setPassage(null);
-    void loadPassage(effective, preset).then((loaded) => live && setPassage(loaded));
+    setPassageFailed(false);
+    loadPassage(effective, preset).then(
+      (loaded) => live && setPassage(loaded),
+      () => {
+        if (!live) return;
+        setPassageFailed(true);
+        setStartWhenReady(false);
+        // "Another passage" waits on the results page. The message and the retry button are in the setup.
+        setStage((current) => (current === 'result' ? 'setup' : current));
+      },
+    );
     return () => {
       live = false;
     };
     // Only the passage fields matter; layout or backspace changes keep the same passage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effective.ownText, effective.style, effective.difficulty, effective.seed, preset]);
-  // "Another passage" from the results starts the test as soon as the new passage has loaded.
-  const [startWhenReady, setStartWhenReady] = useState(false);
+  }, [effective.ownText, effective.style, effective.difficulty, effective.seed, preset, passageTry]);
   const backspace = resolveBackspace(effective, preset);
 
   const change = useCallback((patch: Partial<HindiTestSetup>) => {
@@ -213,6 +225,8 @@ export default function HindiTestPage() {
             layout={layout}
             allowedLayouts={allowedLayouts}
             passage={passage}
+            passageFailed={passageFailed}
+            onRetryPassage={() => setPassageTry((value) => value + 1)}
             backspace={backspace}
             pro={pro}
             signedIn={signedIn}
