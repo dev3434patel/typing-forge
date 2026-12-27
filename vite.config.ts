@@ -6,6 +6,7 @@ import { keyboardWorkerPlugin } from "./build/keyboard-worker-plugin";
 import { openingCriticalPlugin } from "./build/opening-critical-plugin";
 import { resolveDeploymentConfig } from "./build/deployment-config.mjs";
 import { adsPlugin } from "./build/ads-plugin";
+import { blogChunkName, blogPlugin } from "./build/blog-plugin";
 import { adsenseClient, adsenseSlots, HEADER_CSP } from "./build/ads-config.mjs";
 
 // https://vitejs.dev/config/
@@ -77,6 +78,7 @@ export default defineConfig(({ mode }) => {
       keyboardWorkerPlugin(),
       openingCriticalPlugin(),
       adsPlugin(environment),
+      blogPlugin(environment),
     ],
     worker: { format: "es" },
     resolve: {
@@ -88,12 +90,16 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       target: "es2022",
       manifest: true,
+      rollupOptions: { output: { chunkFileNames: blogChunkName } },
       modulePreload: {
         // A failed preloaded App module can remain poisoned across reloads in
         // affected WebKit builds (bug270357). Its real import still loads normally;
         // keep CSS and every other dependency's existing preload behavior.
-        resolveDependencies: (_url, dependencies) =>
-          dependencies.filter((file) => !/(?:^|\/)App-[^/]+\.js$/.test(file)),
+        // The results screen offers a retry, so none of its scripts may be
+        // poisoned. It is fetched while the visitor types: no time is lost.
+        resolveDependencies: (url, dependencies) =>
+          dependencies.filter((file) => !/(?:^|\/)App-[^/]+\.js$/.test(file) &&
+            !(/(?:^|\/)SessionResults-[^/]+\.js$/.test(url) && file.endsWith(".js"))),
       },
     },
   };

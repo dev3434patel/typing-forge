@@ -79,6 +79,11 @@ export class SessionRepository {
   private resetIds = new Map<string, string>();
   private refills = new Map<string, string | null>();
   private legacy?: Promise<unknown>;
+  /** Keys of rows that could not be written yet. The next write that works takes them along, unless they were deleted since. */
+  private unwritten = new Set<string>();
+  private writeFailed = false;
+  private connection: IDBDatabase | null = null;
+  private wasConnected = false;
   storageMode: StorageMode = 'memory';
   storageError: string | null = null;
   private stopRemovals: () => void;
@@ -117,12 +122,26 @@ export class SessionRepository {
         request.onupgradeneeded = () => {
           if (!request.result.objectStoreNames.contains('sessions')) request.result.createObjectStore('sessions', { keyPath: 'key' });
         };
-        request.onsuccess = () => { this.storageMode = 'indexeddb'; resolve(request.result); };
+        request.onsuccess = () => {
+          const db = request.result;
+          // A browser can close the connection of a page that stays open, for example a phone that needs
+          // memory. Forget it then, so that the next result opens a new one instead of being lost.
+          db.onclose = () => this.forget(db);
+          db.onversionchange = () => { db.close(); this.forget(db); };
+          this.connection = db; this.wasConnected = true;
+          if (!this.writeFailed) this.storageMode = 'indexeddb';
+          resolve(db);
+        };
         request.onerror = () => { this.storageError = 'Browser storage is unavailable. Results are kept in memory for this visit.'; resolve(null); };
         request.onblocked = () => { this.storageError = 'Close older SparowTyping tabs to enable durable storage.'; resolve(null); };
       } catch { this.storageError = 'Browser storage is blocked. Results are kept in memory for this visit.'; resolve(null); }
     });
     return this.database;
+  }
+
+  private forget(db: IDBDatabase) {
+    if (this.connection !== db) return;
+    this.connection = null; this.database = undefined;
   }
 
   private async hydrate() {
@@ -146,17 +165,41 @@ export class SessionRepository {
     this.loaded = true;
   }
 
-  private async persist(action: (store: IDBObjectStore) => void) {
-    const db = await this.open();
-    if (!db) return;
-    await new Promise<void>(resolve => {
+  private write(db: IDBDatabase, action: (store: IDBObjectStore) => void): Promise<'done' | 'refused' | 'disconnected'> {
+    return new Promise(resolve => {
       try {
-        const tx = db.transaction('sessions', 'readwrite');
-        action(tx.objectStore('sessions'));
-        tx.oncomplete = () => resolve();
-        tx.onerror = tx.onabort = () => { this.storageMode = 'memory'; this.storageError = 'History storage is full or unavailable. This result is kept in memory; export it before closing.'; resolve(); };
-      } catch { this.storageMode = 'memory'; this.storageError = 'History could not be persisted. Export results before closing this visit.'; resolve(); }
+        const tx = db.transaction('sessions', 'readwrite'), store = tx.objectStore('sessions');
+        const late = [...this.unwritten];
+        for (const key of late) { const row = this.memory.get(key); if (row) store.put(row); }
+        action(store);
+        tx.oncomplete = () => { late.forEach(key => this.unwritten.delete(key)); resolve('done'); };
+        // A full device refuses the write on every connection. Any other failure can be the connection itself.
+        tx.onabort = () => resolve(tx.error?.name === 'QuotaExceededError' ? 'refused' : 'disconnected');
+      } catch { resolve('disconnected'); }
     });
+  }
+
+  /** `key` names the row to write later when this write fails. */
+  private async persist(action: (store: IDBObjectStore) => void, key?: string) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const db = await this.open();
+      if (!db) {
+        // Without browser storage from the start there is nothing to wait for. A lost connection can come back.
+        if (!this.wasConnected) return;
+        this.database = undefined; break;
+      }
+      const outcome = await this.write(db, action);
+      if (outcome === 'done') {
+        if (this.writeFailed) { this.writeFailed = false; this.storageMode = 'indexeddb'; this.storageError = null; }
+        return;
+      }
+      if (outcome === 'refused') break;
+      try { db.close(); } catch { /* It was closed already. */ }
+      this.forget(db);
+    }
+    if (key) this.unwritten.add(key);
+    this.writeFailed = true; this.storageMode = 'memory';
+    this.storageError = 'History storage is full or unavailable. This result is kept in memory; export it before closing.';
   }
 
   private ownerKeys(ownerId: string) { return IDBKeyRange.bound(keyFor(ownerId, ''), keyFor(ownerId, '\uffff')); }
@@ -268,7 +311,7 @@ export class SessionRepository {
     if (record.privateContent && !record.cloudConsent && record.state !== 'local-only') throw new Error('Private content requires explicit cloud-storage consent.');
     const row = copy({ ...record, key, workspaceResetId: reset?.id });
     this.memory.set(key, row);
-    await this.persist(store => store.put(row));
+    await this.persist(store => store.put(row), key);
     if (expectedRevision !== this.ownerRevision(record.ownerId) || this.clearing.has(record.ownerId)) throw new Error('This workspace was reset. Start a new attempt before saving.');
     this.emit({ type: 'save', ownerId: row.ownerId, sessionId: row.clientSessionId });
     return copy(row);
