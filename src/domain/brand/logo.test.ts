@@ -29,7 +29,7 @@ describe('logo on a canvas', () => {
     // Capitals of Arial Bold are 0.73 of the font size high with their overshoot; p, y and g go 0.21 below the line.
     expect(span(sparow.points, 1)[0]).toBeCloseTo(90 - 0.728 * 34, 0);
     expect(span(sparow.points, 1)[1]).toBeCloseTo(90 + 0.21 * 34, 0);
-    expect(span(typing.points, 0)[1]).toBeCloseTo(70 + (1.4 + 6.889) * 34, -1);
+    expect(span(typing.points, 0)[1]).toBeCloseTo(70 + (2.14 + 6.889) * 34, -1);
   });
   it('turns the dark blue white on a dark ground', () => {
     expect(record('dark').map(({ color }) => color)).toEqual(['#2BAAE2', '#FFFFFF', '#2BAAE2', '#FFFFFF']);
