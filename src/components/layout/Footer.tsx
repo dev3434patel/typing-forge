@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandWordmark } from "@/components/brand/BrandMark";
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
+import { articles } from "virtual:blog";
 import { tourLink } from "@/tour";
 const PrivacyChoicesLink = ADS_BUILD_ENABLED
   ? lazy(() => import("@/components/ads/PrivacyChoicesLink").then((module) => ({ default: module.PrivacyChoicesLink })))
@@ -27,6 +28,7 @@ export const Footer = forwardRef<
         </Link>
         <Link to="/touch-typing" className="inline-flex min-h-11 items-center hover:text-foreground">Touch typing guide</Link>
         <Link to="/average-typing-speed" className="inline-flex min-h-11 items-center hover:text-foreground">Average typing speed</Link>
+        {articles.length > 0 && <Link to="/blog" className="inline-flex min-h-11 items-center hover:text-foreground">Blog</Link>}
         <Link to="/1-minute-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">1 minute test</Link>
         <Link to="/hindi-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">Hindi typing test</Link>
         <Link to="/gujarati-typing-test" className="inline-flex min-h-11 items-center hover:text-foreground">Gujarati typing test</Link>
