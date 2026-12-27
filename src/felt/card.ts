@@ -26,10 +26,14 @@ export function show() {
   // A click in here is not one of the page's.
   root.addEventListener('click', (e) => e.stopPropagation())
   // The tools tell of work without a field, such as a keyboard on the screen, with "sparow:work".
-  const signs = ['input', 'keydown', 'sparow:work']
+  const signs = ['input', 'keydown', 'click', 'sparow:work']
   const work = (e: Event) => {
-    if (e instanceof KeyboardEvent && (e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey)) return
-    if (!(e.target instanceof Node && root.contains(e.target))) leave()
+    const at = e.target instanceof Element ? e.target : null
+    if (at && root.contains(at)) return
+    // Sliders and lists of our own change by arrow keys and clicks, which the browser reports as no input. Elsewhere those only move about.
+    if (e.type === 'click' && !at?.closest('[role="option"], [role="gridcell"]')) return
+    if (e instanceof KeyboardEvent && (e.ctrlKey || e.metaKey || e.altKey || !(e.key.length === 1 || /^(Backspace|Delete)$/.test(e.key) || (/^(Arrow|Page|Home|End)/.test(e.key) && at?.closest('input, select, [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="grid"]'))))) return
+    leave()
   }
   const leave = () => { for (const sign of signs) removeEventListener(sign, work, true); root.remove() }
   for (const sign of signs) addEventListener(sign, work, true)
