@@ -8,6 +8,9 @@ import { overlap, reviewArticle } from "../../../build/blog/review.mjs";
 import { nextTopic, PACE, paceProblem, run, searchPhrases } from "../../../scripts/blog.mjs";
 import { buildBrief, MODEL, writeDraft } from "../../../scripts/blog/writer.mjs";
 import { siteContext } from "../../../scripts/blog/site.mjs";
+import { shortestKeys } from "../../../scripts/blog/facts";
+import { committedText, parseSpec, replay } from "@/domain/indic/engine";
+import { getLayout } from "@/domain/indic/layouts";
 import { buildOffline } from "../../../scripts/build-offline.mjs";
 
 const folders: string[] = [];
@@ -207,5 +210,18 @@ describe("static pages", () => {
     expect(await readdir(output)).not.toContain("blog-feed.xml");
     expect(await read("sitemap.xml")).not.toContain("/blog");
     expect(await read("index.html")).not.toContain("/blog");
+  });
+});
+
+describe("shortest keys", () => {
+  it("uses the InScript keys that type a whole join", () => {
+    expect(shortestKeys("inscript-hindi", "प्र").keys).toEqual(["KeyH", "Shift+Digit3"]);
+    expect(shortestKeys("inscript-hindi", "र्म").keys).toEqual(["Shift+Digit4", "KeyC"]);
+    expect(shortestKeys("inscript-hindi", "क्षत्रिय ज्ञान श्रम").keys.slice(0, 2)).toEqual(["Shift+Digit7", "Shift+Digit6"]);
+  });
+  it("still types the same text", () => {
+    const text = "प्रकार कर्म पत्र राष्ट्र क्षमता ज्ञान श्रम स्थान";
+    const typed = replay(getLayout("inscript-hindi"), shortestKeys("inscript-hindi", text).keys.map(parseSpec));
+    expect(committedText(typed).normalize("NFC")).toBe(text.normalize("NFC"));
   });
 });
