@@ -31,27 +31,28 @@ test("a new release takes over on its own, without a notice or a forced reload",
 }) => {
   await page.goto("/offline");
   await expect(page.getByText(/Public download: available/)).toBeVisible();
+  // "pending" covers a release that is still downloading or being switched to.
   const installed = () =>
-    page.evaluate(async () => ({
-      builds: (await caches.keys()).filter((name) =>
-        name.startsWith("sparowtype-public-v1-"),
-      ),
-      waiting: Boolean(
-        (await navigator.serviceWorker.getRegistration())?.waiting,
-      ),
-    }));
+    page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return {
+        builds: (await caches.keys()).filter((name) =>
+          name.startsWith("sparowtype-public-v1-"),
+        ),
+        pending: Boolean(registration?.installing || registration?.waiting),
+      };
+    });
   expect((await installed()).builds).toHaveLength(1);
   offlineServer.publish("second");
   await page.reload();
   await page.evaluate(() => {
     (window as Window & { sameDocument?: boolean }).sameDocument = true;
   });
-  await expect
-    .poll(installed, { timeout: 15_000 })
-    .toEqual({
-      builds: expect.arrayContaining([expect.stringMatching(/-second$/)]),
-      waiting: false,
-    });
+  const updated = {
+    builds: expect.arrayContaining([expect.stringMatching(/-second$/)]),
+    pending: false,
+  };
+  await expect.poll(installed, { timeout: 15_000 }).toEqual(updated);
   const notice = page.getByRole("complementary", { name: "App availability" });
   await expect(page.getByText(/Public download: available/)).toBeVisible();
   await expect(notice).toHaveCount(0);
@@ -64,7 +65,7 @@ test("a new release takes over on its own, without a notice or a forced reload",
   await page.reload();
   await expect(page.getByText(/Public download: available/)).toBeVisible();
   await expect(notice).toHaveCount(0);
-  expect((await installed()).waiting).toBe(false);
+  await expect.poll(installed).toEqual(updated);
 });
 test("public app download supports a real server outage and clearing preserves real history", async ({
   page,
