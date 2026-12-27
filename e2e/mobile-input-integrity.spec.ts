@@ -186,7 +186,8 @@ test.describe("mobile retained-text input integrity", () => {
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, change.prefix + change.text);
         field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: change.text, isComposing: true }));
       }, { prefix, text: composedText });
-      await expect(page.getByRole("region", { name: "Typing session", exact: true })).toHaveAttribute("data-status", prefix ? "running" : "ready");
+      // The first letter starts the clock, also while the keyboard still holds the word.
+      await expect(page.getByRole("region", { name: "Typing session", exact: true })).toHaveAttribute("data-status", "running");
       await input.evaluate((element, text) => element.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: text })), composedText);
       await expect(input).toHaveValue(prefix + first);
       await expect(page.getByRole("region", { name: "Typing session", exact: true })).toHaveAttribute("data-status", "running");
@@ -282,3 +283,67 @@ for (const inputType of ["insertReplacementText", "insertText"]) {
     } else expect(result.assistance).not.toContain("autocorrect");
   });
 }
+
+test.describe("keyboards that hold whole words back", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  /** The field as a phone shows it while a word is still underlined. */
+  const hold = (input: Locator, value: string) => input.evaluate((element, text) => {
+    const field = element as HTMLTextAreaElement;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, text);
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: text, isComposing: true }));
+  }, value);
+  const begin = (input: Locator) => input.evaluate(element =>
+    void element.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" })));
+
+  test("the clock starts at the first letter of the first word", async ({ page }) => {
+    const input = await customPractice(page, "cat dog");
+    const session = page.getByRole("region", { name: "Typing session", exact: true });
+    await begin(input);
+    await expect(session).toHaveAttribute("data-status", "ready");
+    await hold(input, "c");
+    await expect(session).toHaveAttribute("data-status", "running");
+    await expect(page.locator(".typing-hud")).toContainText("1s");
+    await hold(input, "cat");
+    await expect(input).toHaveValue("cat");
+    await input.evaluate(element => void element.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "cat" })));
+    await input.pressSequentially(" dog");
+    const result = await exportedResult(page);
+    expect(result.finalText).toBe("cat dog");
+    expect(result.events[0].text).toBe("cat");
+    expect(result.events[0].offsetMs).toBeGreaterThanOrEqual(1000);
+    expect(result.configuration.compositionTiming).toBe("first-letter-v1");
+  });
+
+  test("the word on screen counts when time runs out", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("group", { name: "Test duration", exact: true }).getByRole("button", { name: "15 seconds", exact: true }).click();
+    const input = page.getByRole("textbox", { name: "Typing input" });
+    const target = await page.locator("#typing-passage").textContent();
+    const start = target!.replace("Practice passage: ", "").slice(0, 2);
+    await begin(input);
+    await hold(input, start);
+    const result = await exportedResult(page);
+    expect(result.finishReason).toBe("timeout");
+    expect(result.finalText).toBe(start);
+    expect(result.metrics.insertionAttempts).toBe(2);
+  });
+
+  test("one tap on Restart is enough while a wrong word is still held", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Only Chromium lets a test hold a real composition open");
+    await page.goto("/");
+    const input = page.getByRole("textbox", { name: "Typing input" });
+    await input.focus();
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send("Input.imeSetComposition", { text: "#x", selectionStart: 2, selectionEnd: 2 });
+    await expect(input).toHaveValue("#x");
+    const session = page.getByRole("region", { name: "Typing session", exact: true });
+    await expect(session).toHaveAttribute("data-status", "running");
+    await page.getByRole("button", { name: "Restart with new text", exact: true }).tap();
+    await expect(input).toHaveValue("");
+    await expect(session).toHaveAttribute("data-status", "ready");
+    await input.focus();
+    await devtools.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
+    await expect(input).toHaveValue("a");
+  });
+});

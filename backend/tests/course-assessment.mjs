@@ -106,6 +106,13 @@ try {
     capture('composition-recorded-with-actual-method', item, false, { failedCheck: 'configuration', actualMethod: 'composition' });
   }
   {
+    const item = create(finite, variant, { inputMethod: 'composition' });
+    const word = (text, id) => ({ type: 'composition', start: 0, end: 0, text, provenance: 'composition', compositionId: id });
+    item.controller.compose(word(item.target[0], 'draft')); item.advance(finite.minDurationMs + 100);
+    item.input(item.target, 100, word(item.target, 'whole'));
+    capture('composition-first-letter-timing-recorded', item, false, { failedCheck: 'configuration', actualMethod: 'composition' });
+  }
+  {
     const item = create(finite, variant, { inputMethod: 'virtual' }); fill(item, finite, variant);
     capture('virtual-recorded-with-actual-method', item, false, { failedCheck: 'unassisted', actualMethod: 'virtual' });
   }

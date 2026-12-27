@@ -43,7 +43,7 @@ export function comparisonContent(config: SessionConfig): { contentId: string | 
 }
 export function comparisonKey(config: SessionConfig): string {
   const content = comparisonContent(config);
-  return JSON.stringify({ version: 'forge-v3', comparisonPolicy: 'forge-cohorts-v2', contentId: content.contentId, sessionId: content.sessionId, policy: config.scoringPolicy ?? (config.mode === 'code' ? 'code' : 'prose'), mode: config.mode, durationMs: config.durationMs ?? null, words: config.wordCount ?? null, language: config.language ?? 'en', script: config.script ?? 'Latin', layout: config.keyboardLayout ?? 'qwerty', method: config.inputMethod ?? 'keyboard', punctuation: !!config.punctuation, numbers: !!config.numbers, codeLanguage: config.codeLanguage ?? null, corpus: config.contentRevision ?? 'unspecified', generator: config.generatorVersion ?? 'unspecified', segmentation: SEGMENTATION_POLICY, repeated: !!config.repeatedContent, paused: !!config.paused, rejectionPolicy: !!config.rejectIncorrect, ...(config.correctionPolicy !== undefined ? { correctionPolicy: config.correctionPolicy } : {}) });
+  return JSON.stringify({ version: 'forge-v3', comparisonPolicy: 'forge-cohorts-v2', contentId: content.contentId, sessionId: content.sessionId, policy: config.scoringPolicy ?? (config.mode === 'code' ? 'code' : 'prose'), mode: config.mode, durationMs: config.durationMs ?? null, words: config.wordCount ?? null, language: config.language ?? 'en', script: config.script ?? 'Latin', layout: config.keyboardLayout ?? 'qwerty', method: config.inputMethod ?? 'keyboard', punctuation: !!config.punctuation, numbers: !!config.numbers, codeLanguage: config.codeLanguage ?? null, corpus: config.contentRevision ?? 'unspecified', generator: config.generatorVersion ?? 'unspecified', segmentation: SEGMENTATION_POLICY, repeated: !!config.repeatedContent, paused: !!config.paused, rejectionPolicy: !!config.rejectIncorrect, ...(config.correctionPolicy !== undefined ? { correctionPolicy: config.correctionPolicy } : {}), ...(config.compositionTiming !== undefined ? { compositionTiming: config.compositionTiming } : {}) });
 }
 /** Monotonic clock and wall clock are injected; the core has no browser or persistence dependency. */
 /** Upper bound on recorded key timings (matches the server's event limit). */
@@ -68,6 +68,9 @@ export class SessionController {
   private retainedText = '';
   private keyLog: Array<{ code: string; key: string; down: number; up: number | null }> = [];
   private openKeys = new Map<string, number>();
+  /** A word the keyboard still holds back, with the instant of its last change. */
+  private composition: { edit: NormalizedEdit; at: number } | null = null;
+  private tracksComposition = false;
 
   constructor(config: SessionConfig, private readonly clock: SessionClock) {
     if (!config.clientSessionId || config.clientSessionId.length > 200) throw new Error('Session ID is required');
@@ -165,7 +168,16 @@ export class SessionController {
     const now = this.readNow(at);
     if (this.pauseStart !== null) return this.snapshot(now);
     if (this.startMono !== null && this.configuration.durationMs !== undefined && this.elapsed(now) >= this.configuration.durationMs) return this.finish('timeout', now);
+    this.composition = null;
     if (this.transcriptEvents.length >= 100_000) throw new Error('Session event limit exceeded');
+    if (!this.applyEdit(edit, now)) return this.snapshot(now);
+    const snapshot = this.snapshot(now);
+    const finite = !['time', 'zen'].includes(this.configuration.mode) && this.configuration.scoringPolicy !== 'free';
+    if (finite && targetGraphemes(this.target).length > 0 && snapshot.metrics.progress === 100) return this.finish('completed', now);
+    return snapshot;
+  }
+  /** Validate, clip and record one edit. Returns false when a locked word refuses it. */
+  private applyEdit(edit: NormalizedEdit, now: number): boolean {
     const text = edit.text ?? '';
     const length = this.state.units.length;
     let start = edit.start ?? (edit.type === 'delete' ? Math.max(0, length - 1) : length);
@@ -179,10 +191,10 @@ export class SessionController {
         const reopens = end === length && previous !== null && !previous.correct &&
           (start < this.state.editableStart || previous.separator === 'submit' && start === this.state.editableStart);
         const floor = reopens ? previous.start : this.state.editableStart;
-        if (end <= floor && !(reopens && previous.separator === 'submit' && start === end)) return this.snapshot(now);
+        if (end <= floor && !(reopens && previous.separator === 'submit' && start === end)) return false;
         start = Math.max(start, floor);
-        if (start === end && !reopens) return this.snapshot(now);
-      } else if (start < this.state.editableStart) return this.snapshot(now);
+        if (start === end && !reopens) return false;
+      } else if (start < this.state.editableStart) return false;
     }
     if (this.startMono === null && text && edit.type !== 'delete' && edit.type !== 'submit') this.start(now);
     event.start = start;
@@ -190,10 +202,28 @@ export class SessionController {
     this.retainedTextSequence = null;
     applyEvent(this.state, event, this.target, this.configuration);
     this.transcriptEvents.push(event);
-    const snapshot = this.snapshot(now);
-    const finite = !['time', 'zen'].includes(this.configuration.mode) && this.configuration.scoringPolicy !== 'free';
-    if (finite && targetGraphemes(this.target).length > 0 && snapshot.metrics.progress === 100) return this.finish('completed', now);
-    return snapshot;
+    return true;
+  }
+  /** Follow a word that the keyboard has not committed yet. Its first letter
+   * starts the clock; nothing is scored until the word is committed or the
+   * deadline arrives. Pass null when the keyboard no longer holds a word.
+   */
+  compose(edit: NormalizedEdit | null, at?: number): SessionSnapshot {
+    if (this.finalized) return this.finalized;
+    const now = this.readNow(at);
+    if (this.pauseStart !== null) return this.snapshot(now);
+    if (this.startMono !== null && this.configuration.durationMs !== undefined && this.elapsed(now) >= this.configuration.durationMs) return this.finish('timeout', now);
+    this.tracksComposition = true;
+    this.composition = edit && { edit: { ...edit }, at: now };
+    if (this.startMono === null && edit?.text) this.start(now);
+    return this.snapshot(now);
+  }
+  /** At the deadline the word on screen counts as it stood after its last change. */
+  private settleComposition(now: number): void {
+    const held = this.composition;
+    this.composition = null;
+    const duration = this.configuration.durationMs;
+    if (held && duration !== undefined && this.elapsed(now) >= duration && this.transcriptEvents.length < 100_000) this.applyEdit(held.edit, held.at);
   }
   tick(at?: number): SessionSnapshot {
     if (this.finalized) return this.finalized;
@@ -249,6 +279,7 @@ export class SessionController {
     if (this.finalized) return this.finalized;
     const now = this.readNow(at);
     if (reason === 'timeout' && (this.startMono === null || this.configuration.durationMs === undefined || this.elapsed(now) < this.configuration.durationMs)) throw new Error('A timeout requires reaching the configured active deadline');
+    this.settleComposition(now);
     this.finalized = this.buildResult(reason, now, true);
     return this.finalized;
   }
@@ -294,7 +325,9 @@ export class SessionController {
     const insertionEvents = events.filter(event => event.text && !['delete', 'submit'].includes(event.type));
     const hasComposition = insertionEvents.some(event => event.provenance === 'composition');
     const inputMethod = hasComposition ? 'composition' : this.configuration.inputMethod === 'keyboard-or-composition' ? 'keyboard' : this.configuration.inputMethod ?? 'keyboard';
-    const finalizedConfig = { ...copy(this.configuration), paused: pauseIntervals.length > 0, inputMethod };
+    const finalizedConfig: SessionConfig = { ...copy(this.configuration), paused: pauseIntervals.length > 0, inputMethod };
+    if (hasComposition && this.tracksComposition) finalizedConfig.compositionTiming = 'first-letter-v1';
+    else delete finalizedConfig.compositionTiming;
     const keyTimings = this.keyTimingsUntil(now);
     for (let index = 0; index < replayed.characters.length; index++) {
       const character: FlatAlignmentLeaf<Alignment['characters'][number]> = replayed.characters[index];

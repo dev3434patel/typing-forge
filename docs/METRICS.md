@@ -4,7 +4,9 @@ The canonical implementation is `src/lib/typing-core`, version **forge-v3**. Thi
 
 ## Lifecycle and evidence
 
-`SessionController` receives a configuration and injected monotonic/wall clocks. Personal practice starts on the first committed or rejected insertion attempt. Idle time always remains in elapsed duration. `startAt(monotonicStart, wallStart)` supports a shared server-owned race start, including time missed by a late joining client. Timed deadlines do not move when input stops; inputs at or after the cutoff are excluded. A delayed timeout callback still finalizes the configured duration.
+`SessionController` receives a configuration and injected monotonic/wall clocks. Personal practice starts on the first committed or rejected insertion attempt, or on the first letter of a word that the keyboard still holds back. Idle time always remains in elapsed duration. `startAt(monotonicStart, wallStart)` supports a shared server-owned race start, including time missed by a late joining client. Timed deadlines do not move when input stops; inputs at or after the cutoff are excluded. A delayed timeout callback still finalizes the configured duration.
+
+Keyboards that hold a word back until it is complete report it through `compose(edit)`. Its first letter starts the clock and scores nothing. When a timed session reaches its deadline, the held word is recorded as one composition event at the instant of its last change, so it counts as it stood on the screen, right or wrong. Ending a session by hand does not count a held word. Such results carry `compositionTiming: "first-letter-v1"` in their configuration and comparison key. Earlier composition results have no such field, are never rescored and do not compare with the new ones. Keyboards that send single letters are unaffected.
 
 Explicit personal pauses are recorded as non-overlapping wall-time intervals. Active duration excludes those intervals, while `wallDurationMs` retains them. Inputs during pause are ignored. Paused sessions use a separate comparison key and are ineligible for ranked comparison. Races/challenges cannot pause.
 

@@ -29,6 +29,9 @@ export interface SessionConfig {
   numbers?: boolean;
   wordCount?: number;
   codeLanguage?: string;
+  /** Set on results whose uncommitted words were timed from their first letter
+   * and counted at the deadline. Absent on earlier composition results. */
+  compositionTiming?: 'first-letter-v1';
   comparisonKey?: string;
   settings?: Record<string, unknown>;
   privacy?: 'public-corpus' | 'private-custom';

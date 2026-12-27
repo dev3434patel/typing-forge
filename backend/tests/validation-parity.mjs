@@ -76,6 +76,25 @@ try {
     item.input({type:'insert',text:'at dog fox'}); save('zero-composition-id',item);
   }
   {
+    // A phone keyboard that holds words back: timed from the first letter, last word counted at the deadline.
+    const word = (text, start, id) => ({ type: 'composition', start, end: start, text, provenance: 'composition', compositionId: id });
+    const item = create({ mode: 'time', durationMs: 5000, inputMethod: 'keyboard-or-composition', correctionPolicy: 'correct-words-locked' });
+    const compose = (text, start, id) => { item.advance(300); item.controller.compose(word(text, start, id)); };
+    for (const [index, text] of ['c', 'ca', 'cat'].entries()) compose(text, 0, `first-${index}`);
+    item.input(word('cat', 0, 'first'), 300); item.input({ type: 'insert', text: ' ' }, 0);
+    for (const [index, text] of ['d', 'dx'].entries()) compose(text, 4, `last-${index}`);
+    item.advance(5000); item.controller.tick();
+    const candidate = save('composition-first-letter-deadline', item);
+    assert.equal(candidate.finalText, 'cat dx'); assert.equal(candidate.events[0].offsetMs, 900); assert.equal(candidate.events.at(-1).offsetMs, 1500);
+    const forge = (name, change) => {
+      const forged = structuredClone(candidate); forged.clientSessionId += `-${name}`; forged.configuration.clientSessionId = forged.clientSessionId; change(forged);
+      cases.push({ name: `composition-timing-${name}`, candidate: forged, owner, consent: true, reject: true });
+    };
+    forge('unknown', forged => { forged.configuration.compositionTiming = 'other'; forged.comparisonKey = forged.comparisonKey.replace('first-letter-v1', 'other'); });
+    forge('removed', forged => { delete forged.configuration.compositionTiming; });
+    forge('letters', forged => { for (const event of forged.events) { event.provenance = 'keyboard'; event.type = 'insert'; delete event.compositionId; } });
+  }
+  {
     const item = create(); item.input({ type: 'insert', text: 'c' }); item.advance(300); item.controller.pause(); item.advance(2000); item.controller.resume();
     item.input({ type: 'insert', text: 'at dog fox' }); item.advance(1000); save('pause-latency', item);
   }
@@ -383,6 +402,12 @@ try {
     checkpointInputs.push({ batch, rows: proof.rows.length, inputHash: createHash('sha256').update(input).digest('hex'), outputHash: createHash('sha256').update(child.stdout).digest('hex') });
     for (const [index, row] of proof.rows.entries()) {
       const label = batch + ':' + inputCases[index].name;
+      // The frozen class predates compositionTiming, so it cannot judge that dimension.
+      // The TypeScript comparison below still covers these cases in full.
+      if (inputCases[index].candidate.configuration.compositionTiming !== undefined) {
+        checkpointChecks.push({ name: label, pass: true, outcome: 'not-applicable-newer-than-frozen-reference' });
+        continue;
+      }
       try {
         assert.equal(row.ok, fullRows[index].ok, label + ': original acceptance');
         assert.equal(row.defaultFullBundleUnchanged, true, label + ': entire source33 default bundle/hash');

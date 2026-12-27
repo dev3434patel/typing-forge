@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
 - Ads leave the page a few seconds after typing starts and come back with the result.
 - New share picture and a blue offline page, matching the site's colours.
+- Phone keyboards that send whole words are timed from the first letter, and the word being typed when time ends counts as it stands. Saved results stay as they are. New results from these keyboards have their own personal bests.
+- One tap on Restart is enough while a phone keyboard still underlines a wrong word. Before, the button moved away and the tap was lost.
 
 ### Added
 - A blog that stays hidden until a person approves its first article, and a draft writer with quality checks behind it. See [docs/BLOG.md](docs/BLOG.md).

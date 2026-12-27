@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import type { KeyboardAudio } from "@/lib/keyboard-audio";
 import { useWordCorrection } from "@/hooks/useWordCorrection";
 import { CompositionEchoGuard } from "@/lib/composition-echo";
-import { SessionController, splitPendingCluster, type SessionResult, type InputProvenance } from "@/lib/typing-core";
+import { SessionController, graphemes, splitPendingCluster, type SessionResult, type InputProvenance } from "@/lib/typing-core";
 import { displayUnit, getContentPack } from "@/lib/content-packs";
 import {
   summarizeLearningAttempts,
@@ -590,6 +590,13 @@ export function KeybrLessonMode({
     const text = event.currentTarget.value;
     if (composed.current || (event.nativeEvent as InputEvent).isComposing) {
       setDraft(text);
+      // The word is scored when it is committed; its first letter starts the clock.
+      const { controller } = session;
+      const position = graphemes(controller.currentText).length;
+      setView(controller.compose(
+        text ? { type: "composition", start: position, end: position, text, provenance: "composition", compositionId: crypto.randomUUID() } : null,
+        eventInstant(controller, native.timeStamp),
+      ));
       return;
     }
     commitDraft(text, native.inputType || "", native.timeStamp);
