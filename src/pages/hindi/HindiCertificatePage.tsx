@@ -12,6 +12,7 @@ import { layoutName, presetName } from '@/components/hindi/labels';
 import { checkCertificateEligibility } from '@/domain/indic/certificate-rules';
 import { getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
+import { finished } from '@/lib/finished';
 import { useAuth } from '@/hooks/useAuth';
 import { certificatePassageId, createCertificate, type HindiFailure, type HindiFailureReason } from '@/services/hindi-api';
 import '@/components/hindi/hindi.css';
@@ -78,6 +79,12 @@ export default function HindiCertificatePage() {
         }
       : null;
 
+  const save = (draw: typeof downloadCertificatePdf | typeof downloadCertificatePng) => {
+    if (!canvasRef.current || !drawing) return;
+    void draw(canvasRef.current, drawing);
+    finished('download', { kind: 'certificate', name: drawing.exam, wpm: drawing.netWpm, accuracy: drawing.accuracy, ...(drawing.id ? { open: `/verify/${drawing.id}` } : {}) });
+  };
+
   const issue = async () => {
     if (!record || name.trim().length < 2) return;
     setBusy(true);
@@ -124,10 +131,10 @@ export default function HindiCertificatePage() {
             </header>
             <canvas ref={canvasRef} className="w-full rounded-md border border-border" style={{ aspectRatio: '1754 / 1240', height: 'auto' }} aria-label={hi ? 'प्रमाणपत्र का पूर्वावलोकन' : 'Certificate preview'} />
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="forge-button" onClick={() => canvasRef.current && downloadCertificatePdf(canvasRef.current, drawing)}>
+              <button type="button" className="forge-button" onClick={() => save(downloadCertificatePdf)}>
                 {hi ? 'पीडीएफ डाउनलोड करें' : 'Download PDF'}
               </button>
-              <button type="button" className="forge-button-secondary" onClick={() => canvasRef.current && downloadCertificatePng(canvasRef.current, drawing)}>
+              <button type="button" className="forge-button-secondary" onClick={() => save(downloadCertificatePng)}>
                 {hi ? 'चित्र डाउनलोड करें' : 'Download image'}
               </button>
             </div>
