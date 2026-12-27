@@ -2,7 +2,7 @@
  * Numbers for blog drafts, measured with the same engine and passages the site uses.
  * Every figure a draft quotes from here can be measured again with `npm run blog -- facts`.
  */
-import { planKeystrokes } from "../../src/domain/indic/inverse";
+import { planKeystrokes, type KeyPlan } from "../../src/domain/indic/inverse";
 import { getLayout } from "../../src/domain/indic/layouts";
 import { altCodeCharacter, LEGACY_ENCODINGS, legacyBufferToUnicode } from "../../src/domain/indic/legacy";
 import { HINDI_PASSAGE_BANK } from "../../src/domain/indic/passages/bank";
@@ -10,13 +10,34 @@ import { HINDI_PASSAGE_BANK } from "../../src/domain/indic/passages/bank";
 const LAYOUTS = ["inscript-hindi", "remington-gail", "krutidev"] as const;
 const round = (value: number, digits = 1) => Number(value.toFixed(digits));
 
+/**
+ * The shortest keys for a text. The site's own planner types InScript one character at a time, but that
+ * layout also has keys for whole joins (Shift+3 types \u094D\u0930), and leaving them out makes InScript look slower.
+ */
+export function shortestKeys(id: (typeof LAYOUTS)[number], text: string): KeyPlan {
+  const layout = getLayout(id);
+  if (layout.family !== "inscript") return planKeystrokes(layout, text);
+  const joins = new Map(Object.entries(layout.keymap).filter(([, output]) => output.length > 1).map(([key, output]) => [output, key]));
+  const longestFirst = [...joins.keys()].sort((a, b) => b.length - a.length).join("|");
+  const plans = text.normalize("NFC").split(new RegExp(`(${longestFirst})`, "u")).filter(Boolean).map((part): KeyPlan => {
+    const key = joins.get(part);
+    return key ? { keys: [key], untypeable: [], keyDepressions: 1, physicalPresses: key.split("+").length } : planKeystrokes(layout, part);
+  });
+  return {
+    keys: plans.flatMap(({ keys }) => keys),
+    untypeable: plans.flatMap(({ untypeable }) => untypeable),
+    keyDepressions: plans.reduce((sum, plan) => sum + plan.keyDepressions, 0),
+    physicalPresses: plans.reduce((sum, plan) => sum + plan.physicalPresses, 0),
+  };
+}
+
 /** Key presses that the 300 original passages need on each layout. */
 export function layoutEffort() {
   const words = HINDI_PASSAGE_BANK.reduce((sum, passage) => sum + passage.text.trim().split(/\s+/u).length, 0);
   const layouts = LAYOUTS.map((id) => {
     let keys = 0, shifted = 0, alt = 0, physical = 0, skipped = 0;
     for (const passage of HINDI_PASSAGE_BANK) {
-      const plan = planKeystrokes(getLayout(id), passage.text);
+      const plan = shortestKeys(id, passage.text);
       keys += plan.keyDepressions;
       physical += plan.physicalPresses;
       skipped += plan.untypeable.length;
@@ -51,7 +72,7 @@ export function commonConjuncts(limit = 20) {
       text,
       count,
       share: round((count / total) * 100),
-      keys: Object.fromEntries(LAYOUTS.map((id) => [id, planKeystrokes(getLayout(id), text).keys])),
+      keys: Object.fromEntries(LAYOUTS.map((id) => [id, shortestKeys(id, text).keys])),
     })),
   };
 }
@@ -109,6 +130,6 @@ export function signs() {
   ];
   return kinds.map(({ name, pattern, example }) => {
     const count = words.filter((word) => pattern.test(word)).length;
-    return { name, words: count, share: round((count / words.length) * 100), example, keys: Object.fromEntries(LAYOUTS.map((id) => [id, planKeystrokes(getLayout(id), example).keys])) };
+    return { name, words: count, share: round((count / words.length) * 100), example, keys: Object.fromEntries(LAYOUTS.map((id) => [id, shortestKeys(id, example).keys])) };
   });
 }
