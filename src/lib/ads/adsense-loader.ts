@@ -1,3 +1,4 @@
+import { prepareAds } from "@/cookies/choice";
 import type { AdsConfig } from "./config";
 
 /**
@@ -9,13 +10,6 @@ import type { AdsConfig } from "./config";
 declare global {
   interface Window {
     adsbygoogle?: Array<Record<string, unknown>>;
-    googlefc?: { callbackQueue?: Array<unknown>; showRevocationMessage?: () => void };
-    __tcfapi?: (
-      command: string,
-      version: number,
-      callback: (data: { gdprApplies?: boolean; listenerId?: number } | boolean, success: boolean) => void,
-      parameter?: unknown,
-    ) => void;
   }
 }
 
@@ -31,6 +25,7 @@ export function loadAdSense(config: AdsConfig): Promise<boolean> {
   if (!config.enabled || typeof document === "undefined") return Promise.resolve(false);
   if (loading) return loading;
   loading = new Promise<boolean>((resolve) => {
+    prepareAds();
     const script = document.createElement("script");
     script.async = true;
     script.src = adsenseScriptUrl(config.client);
@@ -46,37 +41,6 @@ export function loadAdSense(config: AdsConfig): Promise<boolean> {
 /** Fill the most recently inserted, still empty <ins class="adsbygoogle">. */
 export function requestAdFill(): void {
   (window.adsbygoogle = window.adsbygoogle || []).push({});
-}
-
-function consentQueue(): Array<unknown> {
-  const googlefc = (window.googlefc = window.googlefc || {});
-  return (googlefc.callbackQueue = googlefc.callbackQueue || []);
-}
-
-/** Reopen Google's consent message so a visitor can change or withdraw consent. */
-export function showPrivacyChoices(): void {
-  consentQueue().push(() => window.googlefc?.showRevocationMessage?.());
-}
-
-/**
- * Report whether the visitor is in a region where the TCF consent message
- * applies (EEA, UK, Switzerland), once Google's consent API is ready.
- */
-export function watchConsentRegion(report: (applies: boolean) => void): () => void {
-  let live = true;
-  consentQueue().push({
-    CONSENT_API_READY: () => {
-      window.__tcfapi?.("addEventListener", 2, (data, success) => {
-        if (!success || typeof data !== "object") return;
-        if (live) report(data.gdprApplies === true);
-        if (data.listenerId !== undefined)
-          window.__tcfapi?.("removeEventListener", 2, () => undefined, data.listenerId);
-      });
-    },
-  });
-  return () => {
-    live = false;
-  };
 }
 
 /**

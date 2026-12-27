@@ -13,6 +13,7 @@ import { INDIC_LANGUAGES, getLanguage, getLayout, layoutsFor } from '@/domain/in
 import { buildPassage } from '@/domain/indic/passages';
 import { EXAM_PRESETS, getPreset, presetsFor } from '@/domain/indic/presets';
 import type { IndicLanguageId } from '@/domain/indic/types';
+import { finished } from '@/lib/finished';
 import { SEO_ROUTE_DATA } from '@/lib/seo';
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -64,7 +65,10 @@ export default function IndicTypingTest() {
   }, [languageId, test.result]);
   // The ads that left during the test may come back (lib/ads/work-time.ts).
   useEffect(() => {
-    if (test.phase === 'finished') window.dispatchEvent(new Event('sparow:work-done'));
+    if (test.phase !== 'finished') return;
+    const score = test.result?.score;
+    finished('make', score && { kind: 'indic', name: `${language.name}, ${preset.name}`, wpm: score.netWpm, accuracy: score.accuracy, passed: test.result?.verdict?.passed });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [test.phase]);
 
   const running = test.phase === 'running';

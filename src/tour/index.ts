@@ -25,7 +25,8 @@ export function remember(value?: string) {
 export function watchTour() {
   const load = () => import('./guide')
   let busy = false
-  for (const act of ['pointerdown', 'keydown']) addEventListener(act, () => { busy = true }, { capture: true, once: true })
+  // An answer to the cookie notice is no work yet.
+  for (const act of ['pointerdown', 'keydown']) addEventListener(act, (e) => { if (!(e.target as Partial<Element> | null)?.closest?.('.spc-root')) busy = true }, true)
 
   /** The address asks for the guide. The tool may still be on its way. */
   const asked = async (tries = 30) => {
@@ -55,7 +56,9 @@ export function watchTour() {
   const before = remember()
   if (before === 'done' || Number(before) >= MOST) return
   // Not before the page is at rest, and not when somebody has already begun to work.
-  const greet = async (tries = 4) => {
+  const greet = async (tries = 4): Promise<void> => {
+    // First the cookie notice, ours or Google's, then this card. Two of them at once would cover the page.
+    if (document.documentElement.dataset.cookies || document.querySelector('.fc-consent-root, .fc-message-root')) { setTimeout(() => void greet(tries), 700); return }
     const guide = busy ? null : await load().catch(() => null)
     // The tool can come later than the page. A page without one stays quiet.
     if (guide && !busy && !guide.offer() && tries) setTimeout(() => void greet(tries - 1), 1500)

@@ -10,6 +10,7 @@ import { bestFor, readGames, saveRun, setSound, type RunOutcome } from '../core/
 import type { RunSummary } from '../core/metrics';
 import { DAILY_VARIANT, type GameInfo } from '../catalog';
 import type { GameHud } from '../games/types';
+import { finished } from '@/lib/finished';
 import { MAX_EVENT_STAMP_AGE_MS } from '@/lib/key-timing-capture';
 import { focusLetters, formatNumber, prefersReducedMotion } from './shared';
 
@@ -117,6 +118,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
     const outcome = saveRun(owner, info.id, recordVariant, score, summary, { daily, timeline: active.game.timeline?.() });
     if (outcome.isBest && outcome.previousBest) audio.best();
     setBest(outcome.record.best ?? null);
+    if (summary.keystrokes > 0) finished('make', { kind: 'game', name: `${info.name}, ${info.variants.find((x) => x.id === variant)?.label ?? variant}`, score, wpm: summary.wpm, accuracy: summary.accuracy });
     setResult({ score, summary, outcome, line: active.game.resultLine() });
     go('results');
   };
