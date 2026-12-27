@@ -15,9 +15,10 @@ import { BLOG_DIRECTORY, BLOG_INDEX, blogPreview, blogRoutes, loadBlog } from ".
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Route titles, descriptions, FAQ and JSON-LD come from the same file the app uses.
-const siteRoutes = JSON.parse(
+const seoRoutes = JSON.parse(
   await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
 ).routes;
+const withBlog = (articles) => ({ ...seoRoutes, ...blogRoutes(articles) });
 // Main pages linked from every static page, so crawlers reach them without scripts.
 const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/keyboard-lab", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
 // Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
@@ -155,7 +156,7 @@ export async function buildOffline(
     preview: blogPreview({ ...process.env, ...options }),
     directory: options.blogDirectory || BLOG_DIRECTORY,
   });
-  const seoRoutes = { ...siteRoutes, ...blogRoutes(articles) };
+  const seoRoutes = withBlog(articles);
   const publicRoutes = Object.keys(seoRoutes);
   const pages = { seoRoutes, articles };
   const appPath = (route) => base + route.replace(/^\/+/, "");
