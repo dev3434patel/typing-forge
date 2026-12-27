@@ -23,6 +23,54 @@ const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/l
 const landingContent = JSON.parse(
   await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
 );
+/** The source file behind the public addresses. Every page with landing copy and no line here is a Hindi test. */
+const ROUTE_PAGES = {
+  "/1-minute-typing-test": "src/pages/TimedTest.tsx",
+  "/3-minute-typing-test": "src/pages/TimedTest.tsx",
+  "/average-typing-speed": "src/pages/AverageTypingSpeed.tsx",
+  "/learn": "src/pages/Learn.tsx",
+  "/typing-practice": "src/pages/Learn.tsx",
+  "/practice": "src/pages/Learn.tsx",
+  "/lessons": "src/pages/Lessons.tsx",
+  "/touch-typing": "src/pages/TouchTyping.tsx",
+  "/games": "src/arcade/ui/GamesHub.tsx",
+  "/typing-games": "src/arcade/ui/GamesHub.tsx",
+  "/gujarati-typing-test": "src/pages/IndicTypingTest.tsx",
+  "/marathi-typing-test": "src/pages/IndicTypingTest.tsx",
+  "/indian-language-typing-test": "src/pages/IndicTypingTest.tsx",
+  "/hindi-typing": "src/pages/hindi/HindiTutorPage.tsx",
+  "/hindi-keyboard-chart": "src/pages/hindi/HindiChartPage.tsx",
+  "/hindi-typing-certificate": "src/pages/hindi/HindiCertificatePage.tsx",
+};
+/**
+ * Asks for the app and the page's own code together with the document. Without this the browser
+ * finds them one after the other, each a round trip later. The home page and the typing test are
+ * left out: their opening film paints first and warms the page itself.
+ */
+export function preloadLinks(manifest, route, base = "/") {
+  const landing = seoRoutes[route]?.landing;
+  const page = ROUTE_PAGES[landing ?? route] ?? (landing ? "src/pages/hindi/HindiTestPage.tsx" : null);
+  if (!page) return "";
+  const application = Object.keys(manifest).find((key) => manifest[key].name === "App");
+  if (!application || !manifest[page]) throw new Error(`No built file for ${route} (${page}).`);
+  const seen = new Set(["index.html"]); // The entry is already in the document.
+  const scripts = new Set();
+  const styles = new Set();
+  const visit = (key) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const item = manifest[key];
+    scripts.add(item.file);
+    for (const file of item.css ?? []) styles.add(file);
+    for (const next of item.imports ?? []) visit(next);
+  };
+  visit(application);
+  visit(page);
+  return [
+    ...[...styles].map((file) => `<link rel="preload" as="style" crossorigin href="${text(base + file)}">`),
+    ...[...scripts].map((file) => `<link rel="modulepreload" crossorigin href="${text(base + file)}">`),
+  ].join("");
+}
 async function filesWithin(directory, prefix = "") {
   const entries = await readdir(path.join(directory, prefix), {
     withFileTypes: true,
@@ -320,6 +368,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
         ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify", "/feedback"]
         : []),
     ];
+    const built = await readFile(path.join(output, ".vite", "manifest.json"), "utf8").then(JSON.parse, () => null);
     for (const route of routes.filter((route) => route !== "/")) {
       const directory = path.join(output, route.slice(1));
       await mkdir(directory, { recursive: true });
@@ -359,6 +408,8 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
             `<link rel="canonical" href="${text(canonical)}"><meta property="og:url" content="${text(canonical)}"></head>`,
           );
       }
+      if (built && publicRoutes.includes(route))
+        routeHtml = routeHtml.replace("</head>", `${preloadLinks(built, route, base)}</head>`);
       await writeFile(path.join(directory, "index.html"), routeHtml);
     }
   }
