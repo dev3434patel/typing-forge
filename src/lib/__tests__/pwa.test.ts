@@ -75,7 +75,6 @@ describe("public offline download controls", () => {
     expect(historyClear).not.toHaveBeenCalled();
     expect(getPwaState()).toMatchObject({
       phase: "idle",
-      updateAvailable: false,
     });
   });
 });

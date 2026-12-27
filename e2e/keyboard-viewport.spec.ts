@@ -38,19 +38,18 @@ async function setCssViewport(page: Page, width: number, height: number) {
 }
 
 /**
- * The update fixture follows pwa-notices.spec.ts: startPwa observes a real
- * EventTarget registration with a waiting worker and an existing controller.
- * Only the browser service-worker boundary is replaced. The production PWA
- * state, actual update banner, route layout and typing input all run normally.
+ * The offline fixture follows pwa-notices.spec.ts: only navigator.onLine and
+ * the browser service-worker boundary are replaced. The production PWA state,
+ * actual offline banner, route layout and typing input all run normally.
  */
 async function preparePage(
   page: Page,
   viewport: ViewportCase,
-  updateAvailable: boolean,
+  offline: boolean,
 ) {
   await setCssViewport(page, viewport.width, viewport.height);
   await page.addInitScript(
-    ({ fontSize, updateAvailable }) => {
+    ({ fontSize, offline }) => {
       localStorage.setItem("sparowtype.opening-animation.enabled", "false");
       localStorage.setItem(
         "typingforge:v3:guest:preferences",
@@ -64,10 +63,13 @@ async function preparePage(
       );
       const registration = Object.assign(new EventTarget(), {
         installing: null,
-        waiting: updateAvailable
-          ? { state: "installed", postMessage: () => undefined }
-          : null,
+        waiting: null,
       });
+      if (offline)
+        Object.defineProperty(navigator, "onLine", {
+          configurable: true,
+          value: false,
+        });
       Object.defineProperty(navigator, "serviceWorker", {
         configurable: true,
         value: Object.assign(new EventTarget(), {
@@ -76,7 +78,7 @@ async function preparePage(
         }),
       });
     },
-    { fontSize: viewport.fontSize, updateAvailable },
+    { fontSize: viewport.fontSize, offline },
   );
   await page.goto("/");
   await expect(page.getByTestId("live-keyboard-board")).toBeVisible();
@@ -84,9 +86,9 @@ async function preparePage(
     name: "App availability",
     exact: true,
   });
-  if (updateAvailable) {
+  if (offline) {
     await expect(
-      banner.getByRole("button", { name: "Reload to update", exact: true }),
+      banner.getByRole("link", { name: "Offline information", exact: true }),
     ).toBeVisible();
   } else {
     await expect(banner).toHaveCount(0);
@@ -346,15 +348,15 @@ for (const { width, height } of [
 }
 
 for (const viewport of desktopViewports) {
-  for (const updateAvailable of [false, true]) {
-    test(`whole keyboard and feedback fit ${viewport.width}x${viewport.height} at 100% ${updateAvailable ? "with" : "without"} update banner`, async ({
+  for (const offline of [false, true]) {
+    test(`whole keyboard and feedback fit ${viewport.width}x${viewport.height} at 100% ${offline ? "with" : "without"} update banner`, async ({
       page,
     }, info) => {
-      const input = await preparePage(page, viewport, updateAvailable);
+      const input = await preparePage(page, viewport, offline);
       const receipts: unknown[] = [];
       async function inspect(state: string) {
         const receipt = await layoutReceipt(page);
-        receipts.push({ state, updateAvailable, ...receipt });
+        receipts.push({ state, offline, ...receipt });
         checkSharedContract(receipt, viewport.fontSize, state);
         expect
           .soft(receipt.scrollY, `${state}: no initial scrolling needed`)
@@ -421,15 +423,15 @@ const scrollingViewports: ViewportCase[] = [
 ];
 
 for (const viewport of scrollingViewports) {
-  for (const updateAvailable of [false, true]) {
-    test(`all keyboard rows stay reachable by normal scrolling at ${viewport.width}x${viewport.height}, font ${viewport.fontSize}, ${updateAvailable ? "with" : "without"} update banner`, async ({
+  for (const offline of [false, true]) {
+    test(`all keyboard rows stay reachable by normal scrolling at ${viewport.width}x${viewport.height}, font ${viewport.fontSize}, ${offline ? "with" : "without"} update banner`, async ({
       page,
     }, info) => {
-      const input = await preparePage(page, viewport, updateAvailable);
+      const input = await preparePage(page, viewport, offline);
       const receipts: unknown[] = [];
       try {
         const initial = await layoutReceipt(page);
-        receipts.push({ state: "initial", updateAvailable, ...initial });
+        receipts.push({ state: "initial", offline, ...initial });
         checkSharedContract(initial, viewport.fontSize, "scrolling layout");
         const reachables = page.locator(
           ".live-keyboard-row, .live-keyboard-feedback, .live-keyboard-caption",

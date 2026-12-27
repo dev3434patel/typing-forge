@@ -25,7 +25,7 @@ const INITIAL_MESSAGE = "Fixture public download is preparing.";
 const READY_MESSAGE = "Fixture public download is ready.";
 const STORE_SOURCE = `
 let snapshot = Object.freeze({ supported: true, phase: "preparing", offline: false,
-  installed: false, installAvailable: false, updateAvailable: false,
+  installed: false, installAvailable: false,
   message: ${JSON.stringify(INITIAL_MESSAGE)} });
 const listeners = new Set();
 const journal = [];
@@ -41,7 +41,7 @@ export function subscribePwa(listener) {
   return () => { if (listeners.delete(listener)) { unsubscribeCount++; note("unsubscribe"); } };
 }
 export function publish() {
-  snapshot = Object.freeze({ ...snapshot, phase: "ready", installAvailable: true, updateAvailable: true,
+  snapshot = Object.freeze({ ...snapshot, phase: "ready", installAvailable: true, offline: true,
     message: ${JSON.stringify(READY_MESSAGE)} });
   note("publish");
   for (const listener of [...listeners]) { notificationCount++; listener(); }
@@ -56,7 +56,6 @@ export function inspect() {
 // The fixture owns only the consumer/store boundary. Native PWA lifecycle and
 // permissions remain covered by the separate real-worker/lifecycle suites.
 export const startPwa = () => () => {};
-export const applyPwaUpdate = () => {};
 export const installPwa = async () => {};
 export const checkPwaDownload = async () => {};
 export const clearPwaDownload = async () => {};
@@ -187,14 +186,14 @@ async function openScenario(page: Page, scenario: Scenario) {
 async function expectLatestBoth(page: Page) {
   const banner = page.getByRole("region", { name: "Actual PWA banner", exact: true });
   const offline = page.getByRole("region", { name: "Actual offline page", exact: true });
-  // The banner shows only offline and update notices; installing is offered on the offline page alone.
+  // The banner shows only the offline notice; installing is offered on the offline page alone.
   await expect.poll(async () => ({
-    bannerUpdate: await banner.getByRole("button", { name: "Reload to update", exact: true }).isVisible(),
+    bannerOffline: await banner.getByRole("link", { name: "Offline information", exact: true }).isVisible(),
     bannerInstall: await banner.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineInstall: await offline.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineReady: (await offline.getByRole("status").textContent()) === READY_MESSAGE,
-    offlineAvailable: await offline.getByText("Connection: online · Public download: available", { exact: true }).isVisible(),
-  })).toEqual({ bannerUpdate: true, bannerInstall: false, offlineInstall: true, offlineReady: true, offlineAvailable: true });
+    offlineAvailable: await offline.getByText("Connection: offline · Public download: available", { exact: true }).isVisible(),
+  })).toEqual({ bannerOffline: true, bannerInstall: false, offlineInstall: true, offlineReady: true, offlineAvailable: true });
 }
 function expectOwnedNetwork(observed: { errors: string[]; urls: string[] }) {
   expect(observed.errors).toEqual([]);

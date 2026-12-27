@@ -374,7 +374,6 @@ describe("actual service worker public-cache boundary", () => {
         (request) => request.credentials === "omit",
       ),
     ).toBe(true);
-    expect(instance.skipWaiting).not.toHaveBeenCalled();
   });
   it("refuses an unprocessed build template rather than claiming offline readiness", async () => {
     await expect(worker(false).lifecycle("install")).rejects.toThrow(
@@ -494,14 +493,14 @@ describe("actual service worker public-cache boundary", () => {
     ).toBeUndefined();
     expect(instance.fetchNetwork).not.toHaveBeenCalled();
   });
-  it("waits for explicit activation of an installed update", async () => {
+  it("takes over without asking, but only after every public file is stored", async () => {
     const instance = worker();
+    instance.skipWaiting.mockImplementation(async () => {
+      expect(instance.store.get(current)?.has("/index.html")).toBe(true);
+    });
     await instance.lifecycle("install");
-    expect(instance.skipWaiting).not.toHaveBeenCalled();
-    await instance.lifecycle("message", { type: "unrelated" });
-    expect(instance.skipWaiting).not.toHaveBeenCalled();
-    await instance.lifecycle("message", { type: "ACTIVATE_UPDATE" });
     expect(instance.skipWaiting).toHaveBeenCalledTimes(1);
+    await expect(worker(false).lifecycle("install")).rejects.toThrow();
   });
   it("retains two previous public builds and never deletes another cache namespace", async () => {
     const instance = worker();

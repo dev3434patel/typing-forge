@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
     const installer = Object.assign(new EventTarget(), { state: "installing" });
     const registration = Object.assign(new EventTarget(), {
       installing: installer,
-      waiting: null as null | { postMessage: () => void },
+      waiting: null as null | { postMessage: (message: { type: string }, ports: MessagePort[]) => void },
     });
     Object.defineProperty(navigator, "serviceWorker", {
       configurable: true,
@@ -25,19 +25,16 @@ test.beforeEach(async ({ page }) => {
       window.dispatchEvent(offer);
     });
     window.addEventListener("sparowtype:test-update-ready", () => {
-      registration.waiting = { postMessage: () => undefined };
+      registration.waiting = {
+        postMessage: (message, [port]) => port.postMessage({ type: message.type, ready: true }),
+      };
       installer.state = "installed";
-      installer.dispatchEvent(new Event("statechange"));
-    });
-    window.addEventListener("sparowtype:test-update-cleared", () => {
-      registration.waiting = null;
-      installer.state = "activated";
       installer.dispatchEvent(new Event("statechange"));
     });
   });
 });
 
-test("an install offer shows no banner, but app updates and offline information still do", async ({ page }) => {
+test("install offers and app updates show no banner, offline information still does", async ({ page }) => {
   await page.goto("/offline", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Public download: preparing", { exact: false })).toBeVisible();
   const availability = page.getByRole("complementary", { name: "App availability", exact: true });
@@ -46,27 +43,11 @@ test("an install offer shows no banner, but app updates and offline information 
   await expect(page.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
   await expect(availability).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
-  await expect(availability.getByRole("button", { name: "Reload to update", exact: true })).toBeVisible();
-  await availability.getByRole("button", { name: "Remind me about the update later", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Public app files are available" })).toBeVisible();
   await expect(availability).toBeHidden();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
     window.dispatchEvent(new Event("offline"));
   });
   await expect(availability.getByRole("link", { name: "Offline information", exact: true })).toBeVisible();
-});
-
-test("update dismissal does not dismiss a subsequent update", async ({ page }) => {
-  await page.goto("/offline", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("Public download: preparing", { exact: false })).toBeVisible();
-  const availability = page.getByRole("complementary", { name: "App availability", exact: true });
-  await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
-  await availability.getByRole("button", { name: "Remind me about the update later", exact: true }).click();
-  await expect(availability).toBeHidden();
-  await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-cleared")));
-  await expect(page.getByRole("button", { name: "Reload to apply update", exact: true })).toBeHidden();
-  await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-install-offer")));
-  await expect(availability).toBeHidden();
-  await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
-  await expect(availability.getByRole("button", { name: "Reload to update", exact: true })).toBeVisible();
 });

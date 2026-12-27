@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - A Hard word level next to the language on the typing test, in all ten languages: longer words with double letters, accents and awkward finger movements. Its personal bests are separate from Normal.
 
 ### Fixed
+- The "An app update is ready" message no longer comes back on every reload. A new version installs by itself and is used from the next page load, without interrupting an open test.
 - Screen readers can tell several ads on one page apart, the games have a main region, and the exam table on the Indian languages page scrolls with the keyboard.
 - Pages without scripts link to the four games and the keyboard tester.
 - Tab then Enter on the results opens the next test at the top of the page. Next test and Repeat passage moved to the top of the results, so Tab no longer jumps to the bottom.
