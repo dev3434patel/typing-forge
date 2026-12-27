@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentProps, type ComponentType } from 'react'
 import { createPortal } from 'react-dom'
+import { felt } from '../felt/on'
 import { asking, chosen } from './choice'
 import { likelyEurope } from './google'
 
@@ -14,6 +15,8 @@ export function CookieLink({ lang = 'en', ads, className, start = false }: { lan
     // Nothing is asked now, so the guide need not wait. The next page asks again.
     else asking(false)
   })
+  // This button is on every page, so the question after finished work starts from here too. In a file of its own, for a quick first load.
+  useEffect(() => { if (felt && !navigator.webdriver) void import('../felt/watch').then((m) => m.watchFelt(), () => { /* nobody waits for it */ }) }, [])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (start) void load() }, [])
   useEffect(() => {

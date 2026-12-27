@@ -93,6 +93,8 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [keep, setKeep] = useState(true)
+  /** News and offers by email. Never ticked for anybody. */
+  const [news, setNews] = useState(false)
   const [said, setSaid] = useState('')
   const [part, setPart] = useState<Part>('home')
   const { busy, bad, setBad, act } = useAct(t)
@@ -115,9 +117,9 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
   }
   const send = (e: FormEvent, work: () => Promise<void>, own?: Partial<Words['why']>) => { e.preventDefault(); void act(work, own) }
   const signIn = (e: FormEvent) => send(e, async () => entered(await ask<State>('signin', { email, password, keep })))
-  const join = (agree: boolean) => async () => { if (!agree) throw new Refused('agree'); await ask('join', { email, password, agree, lang }); setPurpose('join'); go('code') }
+  const join = (agree: boolean) => async () => { if (!agree) throw new Refused('agree'); await ask('join', { email, password, agree, news, lang }); setPurpose('join'); go('code') }
   const forgot = async () => { await ask('forgot', { email, lang }); setPurpose('reset'); setPassword(''); go('code') }
-  const again = () => (purpose === 'join' ? ask('join', { email, password, agree: true, lang }) : ask('forgot', { email, lang }))
+  const again = () => (purpose === 'join' ? ask('join', { email, password, agree: true, news, lang }) : ask('forgot', { email, lang }))
 
   const heads: Record<View, string> = { signin: t.signin, join: t.join, code: t.mailed, reset: t.reset, fresh: t.fresh, account: asks ? t.which : t.account, out: t.out, password: t.change, take: t.take, remove: t.remove }
   const inside = shown === 'out' || shown === 'password' || shown === 'take' || shown === 'remove'
@@ -147,7 +149,7 @@ function Window({ product, lang, sync, close }: { product: Product; lang: Lang; 
         </form>
       )}
 
-      {shown === 'join' && <Join {...{ t, lang, product, mail, password, setPassword, busy, trouble, send, join }} have={() => go('signin')} />}
+      {shown === 'join' && <Join {...{ t, lang, product, mail, password, setPassword, news, setNews, busy, trouble, send, join }} have={() => go('signin')} />}
 
       {shown === 'reset' && (
         <form onSubmit={(e) => send(e, forgot)}>
@@ -227,7 +229,7 @@ function Big({ title, about, busy, onClick }: { title: string; about: string; bu
 
 type Send = (e: FormEvent, work: () => Promise<void>, own?: Partial<Words['why']>) => void
 
-function Join({ t, lang, product, mail, password, setPassword, busy, trouble, send, join, have }: { t: Words; lang: Lang; product: Product; mail: ReactNode; password: string; setPassword: (v: string) => void; busy: boolean; trouble: ReactNode; send: Send; join: (agree: boolean) => () => Promise<void>; have: () => void }) {
+function Join({ t, lang, product, mail, password, setPassword, news, setNews, busy, trouble, send, join, have }: { t: Words; lang: Lang; product: Product; mail: ReactNode; password: string; setPassword: (v: string) => void; news: boolean; setNews: (v: boolean) => void; busy: boolean; trouble: ReactNode; send: Send; join: (agree: boolean) => () => Promise<void>; have: () => void }) {
   const [agree, setAgree] = useState(false)
   return (
     <form onSubmit={(e) => send(e, join(agree))}>
@@ -236,6 +238,7 @@ function Join({ t, lang, product, mail, password, setPassword, busy, trouble, se
       <Secret t={t} label={t.password} name="new-password" value={password} set={setPassword} hint={t.least} />
       {product.note && <p className="spa-note">{product.note[lang] ?? product.note.en}</p>}
       <Tick checked={agree} set={setAgree}>{t.agree}</Tick>
+      <Tick checked={news} set={setNews}>{t.news}</Tick>
       <p className="spa-small"><a href={product.privacy?.[lang] ?? '/privacy'} target="_blank" rel="noopener">{t.privacy}</a>. {t.young}</p>
       {trouble}
       <Go busy={busy} t={t}>{t.join}</Go>

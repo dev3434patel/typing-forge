@@ -12,6 +12,7 @@ const en = {
   clear: 'Clear the history', clearSure: 'Clear all of it? This cannot be undone.', yes: 'Yes, clear it', no: 'Keep it', cleared: 'The history is empty now. Your saved work is still there.', csv: 'Download as a table',
   cols: ['Day', 'Time', 'What', 'Name', 'Details', 'How', 'Valid until'], noSaved: 'This product keeps nothing but the history.', rows: (n: number) => `Show all ${n}`, changed: 'Changed',
   since: 'Member since', where: 'Signed in on', here: 'This browser', used: (at: string) => `Last used ${at}`, end: 'Sign out there', ended: 'Signed out there.', space: 'Space used', of: (a: string, b: string) => `${a} of ${b}`,
+  news: 'News and offers', newsAbout: 'Now and then an email about Sparow products. Codes and notices about your account come either way.', newsTick: 'Email me news and offers', newsOn: 'You will get news and offers by email.', newsOff: 'You will get no more news and offers.',
   data: 'Your data', toolsAbout: 'The same email and password work on all of them. Each site asks for the password once in a new browser.', has: (at: string) => `Work saved, last on ${at}`, hasNot: 'Nothing saved yet', this: 'You are here',
 }
 export type DeskWords = typeof en
@@ -27,6 +28,7 @@ const hi: DeskWords = {
   clear: 'इतिहास साफ़ करें', clearSure: 'पूरा इतिहास साफ़ करें? इसे वापस नहीं लाया जा सकता।', yes: 'हाँ, साफ़ करें', no: 'रहने दें', cleared: 'इतिहास अब ख़ाली है। आपका सहेजा हुआ काम वैसा ही है।', csv: 'टेबल डाउनलोड करें',
   cols: ['दिन', 'समय', 'क्या', 'नाम', 'जानकारी', 'कैसे', 'कब तक मान्य'], noSaved: 'यह टूल इतिहास के अलावा कुछ नहीं रखता।', rows: (n) => `सभी ${n} दिखाएँ`, changed: 'बदला गया',
   since: 'सदस्य बने', where: 'यहाँ साइन इन हैं', here: 'यही ब्राउज़र', used: (at) => `पिछली बार ${at}`, end: 'वहाँ से साइन आउट करें', ended: 'वहाँ से साइन आउट हो गया।', space: 'इस्तेमाल हुई जगह', of: (a, b) => `${b} में से ${a}`,
+  news: 'नई चीज़ें और ऑफ़र', newsAbout: 'Sparow के टूल के बारे में कभी-कभार एक ईमेल। अकाउंट के कोड और सूचनाएँ हर हाल में आती हैं।', newsTick: 'मुझे नई चीज़ें और ऑफ़र ईमेल करें', newsOn: 'अब आपको नई चीज़ें और ऑफ़र ईमेल पर मिलेंगे।', newsOff: 'अब नई चीज़ों और ऑफ़र के ईमेल नहीं आएँगे।',
   data: 'आपका डेटा', toolsAbout: 'सब पर यही ईमेल और पासवर्ड चलता है। नए ब्राउज़र में हर साइट एक बार पासवर्ड पूछती है।', has: (at) => `काम सहेजा हुआ है, पिछली बार ${at}`, hasNot: 'अभी कुछ सहेजा नहीं', this: 'आप यहाँ हैं',
 }
 const gu: DeskWords = {
@@ -41,6 +43,7 @@ const gu: DeskWords = {
   clear: 'ઇતિહાસ સાફ કરો', clearSure: 'આખો ઇતિહાસ સાફ કરવો છે? તે પાછો લાવી શકાતો નથી.', yes: 'હા, સાફ કરો', no: 'રહેવા દો', cleared: 'ઇતિહાસ હવે ખાલી છે. તમારું સાચવેલું કામ એમ જ છે.', csv: 'ટેબલ ડાઉનલોડ કરો',
   cols: ['દિવસ', 'સમય', 'શું', 'નામ', 'વિગત', 'કેવી રીતે', 'ક્યાં સુધી માન્ય'], noSaved: 'આ ટૂલ ઇતિહાસ સિવાય કંઈ રાખતું નથી.', rows: (n) => `બધા ${n} બતાવો`, changed: 'બદલાયું',
   since: 'સભ્ય બન્યા', where: 'અહીં સાઇન ઇન છો', here: 'આ જ બ્રાઉઝર', used: (at) => `છેલ્લે ${at}`, end: 'ત્યાંથી સાઇન આઉટ કરો', ended: 'ત્યાંથી સાઇન આઉટ થઈ ગયું.', space: 'વપરાયેલી જગ્યા', of: (a, b) => `${b} માંથી ${a}`,
+  news: 'નવી વસ્તુઓ અને ઑફર', newsAbout: 'Sparow ના ટૂલ વિશે ક્યારેક એક ઈમેલ. એકાઉન્ટના કોડ અને સૂચનાઓ તો આવશે જ.', newsTick: 'મને નવી વસ્તુઓ અને ઑફર ઈમેલ કરો', newsOn: 'હવે તમને નવી વસ્તુઓ અને ઑફર ઈમેલ પર મળશે.', newsOff: 'હવે નવી વસ્તુઓ અને ઑફરના ઈમેલ નહીં આવે.',
   data: 'તમારો ડેટા', toolsAbout: 'બધા પર આ જ ઈમેલ અને પાસવર્ડ ચાલે છે. નવા બ્રાઉઝરમાં દરેક સાઇટ એક વાર પાસવર્ડ પૂછે છે.', has: (at) => `કામ સાચવેલું છે, છેલ્લે ${at}`, hasNot: 'હજી કંઈ સાચવ્યું નથી', this: 'તમે અહીં છો',
 }
 const all = { en, hi, gu }
