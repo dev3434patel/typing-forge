@@ -328,4 +328,22 @@ test.describe("keyboards that hold whole words back", () => {
     expect(result.finalText).toBe(start);
     expect(result.metrics.insertionAttempts).toBe(2);
   });
+
+  test("one tap on Restart is enough while a wrong word is still held", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "Only Chromium lets a test hold a real composition open");
+    await page.goto("/");
+    const input = page.getByRole("textbox", { name: "Typing input" });
+    await input.focus();
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send("Input.imeSetComposition", { text: "#x", selectionStart: 2, selectionEnd: 2 });
+    await expect(input).toHaveValue("#x");
+    const session = page.getByRole("region", { name: "Typing session", exact: true });
+    await expect(session).toHaveAttribute("data-status", "running");
+    await page.getByRole("button", { name: "Restart with new text", exact: true }).tap();
+    await expect(input).toHaveValue("");
+    await expect(session).toHaveAttribute("data-status", "ready");
+    await input.focus();
+    await devtools.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
+    await expect(input).toHaveValue("a");
+  });
 });

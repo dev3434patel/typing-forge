@@ -592,6 +592,9 @@ function TypingAreaContent({
                   ? "Restart with new text"
                   : "Restart · Tab then Enter"
               }
+              // Taking the focus would commit a word the keyboard still holds. A wrong word
+              // then shows its message, the button moves and the tap misses it.
+              onMouseDown={(event) => event.preventDefault()}
               onClick={onRestart}
             >
               <RotateCcw size={18} />
