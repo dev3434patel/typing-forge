@@ -10,7 +10,6 @@ export interface PwaState {
   offline: boolean;
   installed: boolean;
   installAvailable: boolean;
-  updateAvailable: boolean;
   message: string;
 }
 let state: PwaState = {
@@ -19,7 +18,6 @@ let state: PwaState = {
   offline: false,
   installed: false,
   installAvailable: false,
-  updateAvailable: false,
   message: "Offline availability has not been checked.",
 };
 const listeners = new Set<() => void>();
@@ -28,8 +26,6 @@ const registrationRequests = new Set<Promise<ServiceWorkerRegistration>>();
 const removalCandidates = new Set<ServiceWorkerRegistration>();
 let installPrompt: InstallPrompt | null = null;
 let cleanup: (() => void) | null = null;
-let explicitReload = false;
-let reloading = false;
 let registerGeneration = 0;
 let readinessRevision = 0;
 let documentCleanup: (() => void) | null = null;
@@ -170,12 +166,6 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
     installPrompt = null;
     update({ installed: true, installAvailable: false });
   };
-  const changed = () => {
-    if (explicitReload && !reloading) {
-      reloading = true;
-      location.reload();
-    }
-  };
   window.addEventListener("online", online);
   window.addEventListener("offline", online);
   window.addEventListener("beforeinstallprompt", beforeInstall);
@@ -191,7 +181,6 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
     window.removeEventListener("offline", online);
     window.removeEventListener("beforeinstallprompt", beforeInstall);
     window.removeEventListener("appinstalled", installed);
-    navigator.serviceWorker?.removeEventListener("controllerchange", changed);
     detachRegistration();
     cleanup = null;
   };
@@ -212,7 +201,6 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
     message: "Preparing public app files for offline practice…",
   });
   const generation = ++registerGeneration;
-  navigator.serviceWorker.addEventListener("controllerchange", changed);
   let requested: Promise<ServiceWorkerRegistration>;
   try {
     requested = navigator.serviceWorker.register(appPath("/sw.js"), {
@@ -249,9 +237,6 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
         ) return;
         update({
           phase: ready ? "ready" : "preparing",
-          updateAvailable: Boolean(
-            value.waiting && navigator.serviceWorker.controller,
-          ),
           message: ready
             ? "Public app files are available on this device. Account requests and live competitions still need a connection."
             : "The public app download has not finished. Keep this page open while connected.",
@@ -324,7 +309,6 @@ export async function checkPwaDownload(): Promise<void> {
     if (!isCurrent()) return;
     update({
       phase: ready ? "ready" : "preparing",
-      updateAvailable: Boolean(current.waiting),
       message: ready
         ? "Public app files are available on this device."
         : "The download is still being prepared. Keep this page open while connected.",
@@ -356,11 +340,6 @@ export async function installPwa(): Promise<void> {
         "Installation was not completed. Your browser may offer its own install menu.",
     });
   }
-}
-export function applyPwaUpdate(): void {
-  if (!registration?.waiting) return;
-  explicitReload = true;
-  registration.waiting.postMessage({ type: "ACTIVATE_UPDATE" });
 }
 function waitForInstaller(worker: ServiceWorker | null): Promise<void> {
   if (!worker || ["installed", "activated", "redundant"].includes(worker.state))
@@ -401,8 +380,6 @@ export async function clearPwaDownload(): Promise<void> {
   if (registration) removalCandidates.add(registration);
   registerGeneration++;
   cancelReadinessChecks();
-  explicitReload = false;
-  reloading = false;
   registration = null;
   try {
     const resolved = await boundedRemovalWait(Promise.allSettled(requested));
@@ -422,7 +399,6 @@ export async function clearPwaDownload(): Promise<void> {
       );
     update({
       phase: "idle",
-      updateAvailable: false,
       message:
         "Public offline files removed. Your typing history and preferences are unchanged. This open tab may keep its current worker until it closes.",
     });

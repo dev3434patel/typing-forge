@@ -123,7 +123,10 @@ self.addEventListener("install", (event) => {
             }),
         ),
       );
-      // An update waits for an explicit user action or for all old tabs to close.
+      // Take over at once: a waiting worker would keep serving the old build on
+      // every reload. Open pages are not reloaded. They keep their own build,
+      // whose files stay in the previous caches, until their next page load.
+      await self.skipWaiting();
     })(),
   );
 });
@@ -144,8 +147,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "ACTIVATE_UPDATE")
-    event.waitUntil(self.skipWaiting());
   if (
     event.data?.type === "SPAROWTYPE_PUBLIC_READINESS_V1" &&
     event.ports?.[0]
@@ -206,7 +207,7 @@ self.addEventListener("fetch", (event) => {
         // Installed public pages use this worker's versioned app shell. Waiting
         // for a failed network on every hard navigation makes offline practice
         // slow even though all required public files are already installed.
-        // New builds still enter through the explicit worker update lifecycle.
+        // A new build installs in the background and is used from the next load.
         if (PUBLIC_ROUTES.has(pathname)) {
           try {
             const shell = await publicCacheMatch(appPath("/index.html"));

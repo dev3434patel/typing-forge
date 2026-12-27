@@ -38,6 +38,7 @@ export async function startPwaStaticServer() {
     if (match) globalHeaders[match[1].trim()] = match[2];
   }
   const requests: { path: string; method: string }[] = [];
+  let release = "";
   const server = createServer(async (request, response) => {
     let pathname: string;
     try {
@@ -71,7 +72,11 @@ export async function startPwaStaticServer() {
         response.writeHead(403).end();
         return;
       }
-      const body = await readFile(resolved);
+      let body = await readFile(resolved);
+      if (release && pathname === "/sw.js")
+        body = Buffer.from(
+          body.toString("utf8").replace(build.version, build.version + release),
+        );
       response.writeHead(200, {
         ...globalHeaders,
         "Content-Type": MIME[path.extname(file)] || "application/octet-stream",
@@ -121,6 +126,10 @@ export async function startPwaStaticServer() {
     origin,
     build,
     requests,
+    /** Serves the same files as a later build: only the worker's build id changes. */
+    publish: (name: string) => {
+      release = `-${name}`;
+    },
     stop,
     resume: async () => {
       if (!running) await listen(port);

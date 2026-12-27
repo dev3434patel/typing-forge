@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import {
-  applyPwaUpdate,
   checkPwaDownload,
   clearPwaDownload,
   getPwaState,
@@ -68,11 +67,6 @@ export default function Offline() {
                 onClick={() => void installPwa()}
               >
                 Install app
-              </button>
-            )}
-            {state.updateAvailable && (
-              <button className="forge-button" onClick={applyPwaUpdate}>
-                Reload to apply update
               </button>
             )}
             <button
