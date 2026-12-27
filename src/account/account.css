@@ -28,5 +28,7 @@
 .spa-off { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .spa-bar { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; z-index: 90; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: fit-content; max-width: 560px; margin-inline: auto; padding: 8px 6px 8px 16px; border: 1px solid var(--l); border-radius: 12px; background: var(--b); box-shadow: 0 12px 36px -8px rgb(0 0 0 / .35); } .spa-bar[hidden] { display: none; }
 .spa .spa-bar p { flex: 1; color: var(--i); } .spa .spa-bar .spa-main { min-height: 44px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.spa-window[data-wide] { width: min(1040px, 100vw - 32px); height: min(780px, 100dvh - 32px); max-height: none; padding: 0; overflow: hidden; } .spa-window[data-wide][open] { display: flex; flex-direction: column; } .spa-window[data-wide] > header { position: static; flex: none; margin: 0; padding: 0 12px 0 24px; border-bottom: 1px solid var(--l); } .spa .spd-wait { padding: 24px; }
+@media (max-width: 760px) { .spa-window[data-wide] { width: 100vw; height: 100dvh; max-width: 100vw; border: 0; border-radius: 0; } .spa-window[data-wide] > header { min-height: 56px; padding: 0 6px 0 16px; border-bottom: 0; } }
 @media (max-width: 420px) { .spa-window { padding-inline: 18px; } }
 @media print { .spa { display: none !important; } }
