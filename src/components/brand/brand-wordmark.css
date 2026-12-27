@@ -15,16 +15,26 @@ html[data-theme="paper"] .brand-wordmark {
   line-height: 1.25;
   white-space: nowrap;
 }
+/* The proportions of the SparowTech logo, and in the header its size on sparowtech.com: 36px high, 40px from 768px on. */
+:where(.brand-wordmark) {
+  font-size: 0.9875rem;
+}
+@media (min-width: 768px) {
+  :where(.brand-wordmark) {
+    font-size: 1.0975rem;
+  }
+}
 .brand-name {
   flex: none;
   height: 1.25em;
+  margin-top: -0.178em;
   fill: var(--logo-first);
 }
 .brand-sparrow {
   flex: none;
-  width: 1.106em;
-  height: 1.3em;
-  margin-right: 0.3em;
+  width: 1.947em;
+  height: 2.278em;
+  margin-right: 0.193em;
   fill: var(--logo-first);
 }
 .brand-sparrow path:first-child,

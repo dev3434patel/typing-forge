@@ -1,6 +1,6 @@
 .awakening {
   /* The bird and the name fit a 320px phone; index.html draws the first frame at the same size. */
-  --title-size: clamp(min(48px, 10.6vw), 9vw, 128px);
+  --title-size: clamp(min(43.6px, 9.6vw), min(6.9vw, 12.2vh), 100px);
   position: fixed;
   inset: 0;
   z-index: 110;
@@ -190,6 +190,7 @@
   transform: translateX(-50%);
   z-index: 3;
   white-space: nowrap;
+  margin-top: -0.55em;
   font-size: var(--title-size);
   line-height: 1.1;
 }
@@ -198,6 +199,7 @@
 }
 /* The unlit name under the letters: one grey for the bird and both words. */
 .awakening-title-underlay .brand-wordmark {
+  font-size: inherit;
   --logo-first: #77778f !important;
   --logo-second: #77778f;
 }
@@ -219,7 +221,7 @@
   flex-shrink: 0;
   width: 3px;
   height: 0.82em;
-  margin-left: 0.08em;
+  margin: -0.178em 0 0 0.08em;
   background: #2baae2;
   animation: awakening-blink 1s steps(1) infinite;
 }
@@ -234,7 +236,7 @@
 }
 .awakening-caption {
   position: absolute;
-  top: calc(64% + var(--title-size) * 1.5);
+  top: calc(64% + var(--title-size) * 1.95);
   left: 20px;
   right: 20px;
   display: flex;
@@ -355,7 +357,7 @@
 }
 .awakening[data-mode="returning"] .awakening-caption,
 .awakening[data-mode="reduced"] .awakening-caption {
-  top: calc(43% + var(--title-size) * 1.5);
+  top: calc(43% + var(--title-size) * 1.95);
 }
 .awakening[data-mode="returning"] .awakening-signal,
 .awakening[data-mode="reduced"] .awakening-signal {
@@ -500,7 +502,7 @@
 }
 @media (max-height: 500px) {
   .awakening {
-    --title-size: min(48px, 10.6vw);
+    --title-size: min(43.6px, 9.6vw);
   }
   .awakening-title {
     top: 56%;

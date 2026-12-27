@@ -15,7 +15,7 @@ export default function SharedAuth() {
   return (
     <main id="main-content" className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="auth-card-enter w-full min-w-0 max-w-md text-center">
-        <div className="flex justify-center mb-4"><BrandWordmark className="text-2xl" /></div>
+        <div className="flex justify-center mb-4"><BrandWordmark className="text-xl" /></div>
         <h1 className="text-3xl font-bold mb-2">Your Sparow account</h1>
         <p className="text-muted-foreground">One email and password for SparowTyping and all other Sparow tools. Practice works without it. {WEB_ACCOUNT ? 'With it, your results, lessons and settings wait for you on your other devices.' : 'With it, your results are saved and you can race and join the rankings.'}</p>
         <button className="forge-button mt-6 w-full" aria-haspopup="dialog" onClick={openAccount}>Sign in or create an account</button>

@@ -88,7 +88,7 @@ const Auth = () => {
       <div className="auth-card-enter w-full min-w-0 max-w-md [&_input]:min-h-11 [&_button]:min-h-11">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <BrandWordmark className="text-2xl" />
+            <BrandWordmark className="text-xl" />
           </div>
           <h1 className="text-3xl font-bold mb-2">
             {isLogin ? 'Welcome Back' : 'Create Account'}

@@ -12,7 +12,7 @@ const BODY = [
   [9.8, 94.44, 31.73, 57.37, 32.19, 49.23, 65.39, 49.23, 49.7, 67.46, 32.31, 67.28],
 ];
 const path = (shapes: number[][]) => shapes.map((points) => `M${points.join(' ')}Z`).join('');
-export const SPARROW_VIEW_BOX = '8 1 80 94';
+export const SPARROW_VIEW_BOX = '8.3 1.56 79.4 92.88';
 export const SPARROW_WINGS = path(WINGS);
 export const SPARROW_BODY = path(BODY);
 
@@ -46,17 +46,17 @@ function trace(context: LogoContext, d: string, left: number, top: number, scale
   }
 }
 
-/** Draws the logo on a canvas. x is its left end and y the baseline of the name. On a dark ground "Sparow" is white. */
+/** Draws the logo on a canvas, in the proportions of the SparowTech logo. x is its left end and y the baseline of the name. On a dark ground "Sparow" is white. */
 export function drawLogo(context: LogoContext, x: number, y: number, size: number, ground: 'light' | 'dark') {
   const first = ground === 'dark' ? '#FFFFFF' : LOGO_DARK_BLUE;
-  const scale = (1.3 * size) / 94;
+  const scale = (2.278 * size) / 92.88;
   for (const [shapes, color] of [[WINGS, LOGO_LIGHT_BLUE], [BODY, first]] as const) {
     context.fillStyle = color;
     context.beginPath();
     for (const points of shapes) {
       for (let index = 0; index < points.length; index += 2) {
-        const left = x + (points[index] - 8) * scale;
-        const top = y - size + (points[index + 1] - 1) * scale;
+        const left = x + (points[index] - 8.3) * scale;
+        const top = y - 1.4 * size + (points[index + 1] - 1.56) * scale;
         if (index === 0) context.moveTo(left, top);
         else context.lineTo(left, top);
       }
@@ -67,7 +67,7 @@ export function drawLogo(context: LogoContext, x: number, y: number, size: numbe
   for (const [shape, color] of [[NAME_SECOND.Typing.path, LOGO_LIGHT_BLUE], [NAME_FIRST, first]] as const) {
     context.fillStyle = color;
     context.beginPath();
-    trace(context, shape, x + 1.4 * size, y - 0.975 * size, size / 1000);
+    trace(context, shape, x + 2.14 * size, y - 0.975 * size, size / 1000);
     context.fill();
   }
 }

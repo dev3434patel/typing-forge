@@ -63,7 +63,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
 
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  drawLogo(ctx, 130, 160, 44, 'light');
+  drawLogo(ctx, 130, 150, 38, 'light');
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#141824';

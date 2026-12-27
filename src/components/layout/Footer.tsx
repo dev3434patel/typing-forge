@@ -17,7 +17,7 @@ export const Footer = forwardRef<
   <footer ref={ref} className="border-t border-border mt-auto" {...props}>
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-wrap justify-between gap-4 text-xs text-muted-foreground">
       <span className="flex flex-wrap gap-x-4 gap-y-2 items-center">
-        <BrandWordmark className="text-sm" /> Find your rhythm.
+        <BrandWordmark /> Find your rhythm.
       </span>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
         <Link to="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
