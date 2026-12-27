@@ -16,7 +16,7 @@ export type Part = 'home' | 'history' | 'saved' | 'safe' | 'tools' | 'cookies'
 export type Step = 'out' | 'password' | 'take' | 'remove'
 interface Session { id: string; site: string; since: string; seen: string; here: boolean }
 /** What the server tells about the account. A server from before the dashboard does not know the question. */
-interface About { since: string; size: number; most: number; sites: Record<string, { n: number; at: string }>; sessions: Session[] }
+interface About { since: string; size: number; most: number; sites: Record<string, { n: number; at: string }>; sessions: Session[]; /** Whether news and offers may come by email. */ news?: boolean }
 
 const say = (text: Text | undefined, lang: Lang) => text?.[lang] ?? text?.en ?? ''
 /** "2026-12-26" is a day everywhere on earth, so it is not read as midnight in London. */
@@ -104,6 +104,9 @@ export default function Dashboard({ sync, t, lang, product, part, show, step, go
                 {!s.here && <button type="button" className="spa-link" aria-disabled={busy || undefined} aria-label={`${siteName(s.site)}: ${w.end}`} onClick={() => void act(async () => { await ask('end', { id: s.id }); await learn(); done(w.ended) })}>{w.end}</button>}</li>)}</ul>
             </section>}
             {(!about || about.sessions.length > 1) && <p><button type="button" className="spa-link" aria-disabled={busy || undefined} onClick={() => void act(async () => { await ask('everywhere'); await learn(); done(t.othersDone) })}>{t.others}</button></p>}
+            {about?.news !== undefined && <section><Head title={w.news} />
+              <label className="spa-tick"><input type="checkbox" checked={about.news} disabled={busy} onChange={(e) => { const on = e.target.checked; void act(async () => { await ask('news', { on }); setAbout({ ...about, news: on }); done(on ? w.newsOn : w.newsOff) }) }} /><span>{w.newsTick}<small>{w.newsAbout}</small></span></label>
+            </section>}
             <section><Head title={w.data} /><ul className="spa-list">
               <li><button type="button" onClick={() => go('take')}>{t.take}</button></li>
               <li><a href={product.privacy?.[lang] ?? '/privacy'} target="_blank" rel="noopener">{t.privacy}</a></li>
