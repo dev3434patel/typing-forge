@@ -50,5 +50,6 @@ const signIn: Kept[] = [
 ]
 const mine: Kept = { name: 'sparow-cookies', what: { en: 'What you chose about cookies.', hi: 'कुकी के बारे में आपकी पसंद।', gu: 'કૂકી વિશે તમારી પસંદગી.' } }
 const google: Kept = { name: '__gads, __gpi, __eoi, FCCDCF, FCNEC', cookie: true, what: { en: 'Set by Google where ads are shown: choosing, counting and protecting the ads, and your answer to Google’s message. Google also uses cookies on its own addresses.', hi: 'जहाँ विज्ञापन दिखते हैं वहाँ Google रखता है: विज्ञापन चुनना, गिनना, धोखाधड़ी रोकना, और Google के संदेश पर आपका जवाब। Google अपने पतों पर भी कुकी रखता है।', gu: 'જ્યાં જાહેરાતો દેખાય ત્યાં Google રાખે છે: જાહેરાતો પસંદ કરવી, ગણવી, છેતરપિંડી રોકવી, અને Google ના સંદેશ પર તમારો જવાબ. Google પોતાના સરનામાં પર પણ કૂકી રાખે છે.' }, until: { en: 'Up to 13 months', hi: '13 महीने तक', gu: '13 મહિના સુધી' } }
+const felt: Kept = { name: 'sparow-felt', what: { en: 'When we last asked you “How was it?”, so that we do not ask again for 30 days.', hi: 'हमने आपसे “अनुभव कैसा रहा?” पिछली बार कब पूछा, ताकि 30 दिन तक फिर न पूछें।', gu: 'અમે તમને “અનુભવ કેવો રહ્યો?” છેલ્લે ક્યારે પૂછ્યું, જેથી 30 દિવસ સુધી ફરી ન પૂછીએ.' } }
 /** The whole list of one site, for the privacy page and the panel. */
-export const listOf = (site: CookieSite): Kept[] => [...(site.account ? signIn : []), ...site.work, ...site.looks, ...(site.ads ? [mine, google] : [])]
+export const listOf = (site: CookieSite): Kept[] => [...(site.account ? signIn : []), ...site.work, ...site.looks, ...(site.account ? [felt] : []), ...(site.ads ? [mine, google] : [])]
