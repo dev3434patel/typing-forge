@@ -92,8 +92,11 @@ export default defineConfig(({ mode }) => {
         // A failed preloaded App module can remain poisoned across reloads in
         // affected WebKit builds (bug270357). Its real import still loads normally;
         // keep CSS and every other dependency's existing preload behavior.
-        resolveDependencies: (_url, dependencies) =>
-          dependencies.filter((file) => !/(?:^|\/)App-[^/]+\.js$/.test(file)),
+        // The results screen offers a retry, so none of its scripts may be
+        // poisoned. It is fetched while the visitor types: no time is lost.
+        resolveDependencies: (url, dependencies) =>
+          dependencies.filter((file) => !/(?:^|\/)App-[^/]+\.js$/.test(file) &&
+            !(/(?:^|\/)SessionResults-[^/]+\.js$/.test(url) && file.endsWith(".js"))),
       },
     },
   };
