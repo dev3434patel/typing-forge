@@ -58,7 +58,7 @@ export const Header = forwardRef<
           aria-label="SparowTyping home"
           className="flex items-center gap-1.5 min-[360px]:gap-2 shrink-0"
         >
-          <BrandWordmark className="text-lg sm:text-xl" />
+          <BrandWordmark />
         </Link>
         <nav aria-label="Main navigation" className="forge-main-navigation hidden min-[1200px]:flex gap-0.5 shrink-0">
           {items.map((item) => (

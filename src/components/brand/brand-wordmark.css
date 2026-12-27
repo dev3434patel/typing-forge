@@ -1,4 +1,4 @@
-/* The logo: SparowTech's sparrow, then the name in the company's two blues. On dark, "Sparow" is white. */
+/* The logo: SparowTech's sparrow, then the name in the letters of SparowTech's logo and the company's two blues. On dark, "Sparow" is white. */
 .brand-wordmark,
 .awakening {
   --logo-first: #ffffff;
@@ -12,22 +12,32 @@ html[data-theme="paper"] .brand-wordmark {
   display: inline-flex;
   align-items: center;
   color: var(--logo-first);
-  font-family: "Chakra Petch", "Chakra Petch Fallback", system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.01em;
   line-height: 1.25;
   white-space: nowrap;
 }
-.brand-wordmark-accent {
-  color: var(--logo-second);
+/* The proportions of the SparowTech logo, and in the header its size on sparowtech.com: 36px high, 40px from 768px on. */
+:where(.brand-wordmark) {
+  font-size: 0.9875rem;
+}
+@media (min-width: 768px) {
+  :where(.brand-wordmark) {
+    font-size: 1.0975rem;
+  }
+}
+.brand-name {
+  flex: none;
+  height: 1.25em;
+  margin-top: -0.178em;
+  fill: var(--logo-first);
 }
 .brand-sparrow {
   flex: none;
-  width: 1.106em;
-  height: 1.3em;
-  margin-right: 0.3em;
+  width: 1.947em;
+  height: 2.278em;
+  margin-right: 0.193em;
   fill: var(--logo-first);
 }
-.brand-sparrow path:first-child {
+.brand-sparrow path:first-child,
+.brand-name path:first-child {
   fill: var(--logo-second);
 }
