@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useOpeningPreferences as usePreferences } from "@/lib/opening-preferences";
 import { scheduleAfterFirstPaint } from "@/lib/after-first-paint";
-import { BrandWordmark, Sparrow } from "./BrandMark";
+import { BrandWordmark, Name, Sparrow } from "./BrandMark";
 import { KeyboardFallback } from "./KeyboardFallback";
 import type { KeyboardSceneHandle } from "./keyboard-scene";
 import {
@@ -300,7 +300,6 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
         .catch(() => receipt("Practice text", "fallback"));
       let fontSettled = false;
       const fonts = Promise.all([
-        document.fonts.load("700 72px \"Chakra Petch\""),
         document.fonts.load('400 26px "JetBrains Mono Variable"'),
         document.fonts.load('400 16px "Inter Variable"'),
       ]);
@@ -490,12 +489,9 @@ export function OpeningExperience({ children }: { children: ReactNode }) {
             <span className="awakening-title-underlay">
               <BrandWordmark second="Type" />
             </span>
-            <span className="awakening-title-typed">
+            <span className="awakening-title-typed" data-typed={WORDMARK.slice(0, letters)}>
               <Sparrow lit={letters > 0} />
-              <span>{WORDMARK.slice(0, Math.min(letters, 6))}</span>
-              <span className="awakening-accent">
-                {WORDMARK.slice(6, letters)}
-              </span>
+              {letters > 0 && <Name second="Type" typed={letters} />}
               <i className="awakening-type-caret" />
             </span>
           </div>

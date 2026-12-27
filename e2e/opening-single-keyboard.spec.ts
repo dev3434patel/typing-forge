@@ -74,7 +74,7 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
     await expect(opening).toHaveAttribute("data-closing", "false");
     await expect(fallback).toHaveCount(0);
     await expect(opening.locator(".awakening-key")).toHaveCount(0);
-    await expect(opening.locator(".awakening-title-typed")).toHaveText("");
+    await expect(opening.locator(".awakening-title-typed")).toHaveAttribute("data-typed", "");
     await expect(opening.locator(".awakening-type-caret")).toHaveCSS(
       "visibility",
       "hidden",
@@ -113,7 +113,7 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
       "opacity",
       "1",
     );
-    await expect(opening.locator(".awakening-title-typed")).toHaveText("");
+    await expect(opening.locator(".awakening-title-typed")).toHaveAttribute("data-typed", "");
     const canvas = opening.locator(".awakening-canvas");
     const diagnostics: KeyboardSceneDiagnostics = JSON.parse(
       (await canvas.getAttribute("data-scene"))!,
@@ -136,11 +136,11 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
     await expect(opening.locator(".awakening-caption")).toContainText(
       "Keys online.",
     );
-    await expect(opening.locator(".awakening-title-typed")).toHaveText("");
+    await expect(opening.locator(".awakening-title-typed")).toHaveAttribute("data-typed", "");
     await expect(fallback).toHaveCSS("visibility", "hidden");
     await page.screenshot({ path: info.outputPath("main-webgl-keyboard.png") });
     await page.clock.runFor(180);
-    await expect(opening.locator(".awakening-title-typed")).toHaveText("S");
+    await expect(opening.locator(".awakening-title-typed")).toHaveAttribute("data-typed", "S");
     await expect(opening.locator(".awakening-type-caret")).toHaveCSS(
       "visibility",
       "visible",
@@ -152,8 +152,8 @@ test("a late real 3D scene gets its complete keyboard and wordmark choreography 
       path: info.outputPath("real-keyboard-types-S.png"),
     });
     await page.clock.runFor(900);
-    await expect(opening.locator(".awakening-title-typed")).toHaveText(
-      "SparowType",
+    await expect(opening.locator(".awakening-title-typed")).toHaveAttribute(
+      "data-typed", "SparowType",
     );
     await expect(opening).toHaveAttribute("data-closing", "false");
     await expect(fallback).toHaveCSS("visibility", "hidden");
@@ -192,8 +192,9 @@ test("a genuinely unavailable scene retains the complete recovery keyboard and u
   await expect(opening.locator(".awakening-fallback")).toBeVisible();
   await expect(opening.locator(".awakening-key")).toHaveCount(61);
   await page.clock.runFor(3300);
-  await expect(opening.locator(".awakening-title-typed")).toContainText(
-    "Sparow",
+  await expect(opening.locator(".awakening-title-typed")).toHaveAttribute(
+    "data-typed",
+    /Sparow/,
   );
   await expect(
     opening.locator('.awakening-key[data-press="true"]'),
@@ -305,13 +306,13 @@ test("the normal-clock production worker shows the creative 3D keyboard through 
             playing: current?.getAttribute("data-presentation") === "playing",
             closing: current?.getAttribute("data-closing") === "true",
             text:
-              current?.querySelector(".awakening-title-typed")?.textContent ||
+              current?.querySelector<HTMLElement>(".awakening-title-typed")?.dataset.typed ||
               "",
           };
         }, 2705);
       }
       if (receipt.startedAt === null) return;
-      const text = opening.querySelector(".awakening-title-typed")?.textContent;
+      const text = opening.querySelector<HTMLElement>(".awakening-title-typed")?.dataset.typed;
       if (text && text !== receipt.words.at(-1)?.text) {
         receipt.words.push({ text, atMs: performance.now() });
         if (text === "SparowType") {

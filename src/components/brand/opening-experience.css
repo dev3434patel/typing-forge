@@ -190,23 +190,11 @@
   transform: translateX(-50%);
   z-index: 3;
   white-space: nowrap;
-  font:
-    700 var(--title-size)/1.1 "Chakra Petch",
-    "Chakra Petch Fallback",
-    "Inter Variable",
-    sans-serif;
-  letter-spacing: -0.01em;
-}
-.awakening-title .brand-wordmark {
-  font: inherit;
-  letter-spacing: inherit;
+  font-size: var(--title-size);
+  line-height: 1.1;
 }
 .awakening-title-underlay {
   display: flex;
-  color: #77778f;
-  text-shadow:
-    0 1px 0 #ffffff08,
-    0 -1px 0 #000;
 }
 /* The unlit name under the letters: one grey for the bird and both words. */
 .awakening-title-underlay .brand-wordmark {
@@ -225,9 +213,6 @@
 }
 .awakening-title-typed .brand-sparrow[data-lit="false"] {
   opacity: 0;
-}
-.awakening-accent {
-  color: var(--logo-second);
 }
 .awakening-type-caret {
   display: inline-block;
