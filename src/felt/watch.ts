@@ -1,4 +1,5 @@
 import type { Done } from '../account/history'
+import { missed } from './on'
 
 /** When this browser was last asked how it was. */
 export const FELT = 'sparow-felt'
@@ -14,9 +15,8 @@ export function watchFelt() {
   if (on || navigator.webdriver) return
   on = true
   let look: ReturnType<typeof setInterval> | undefined
-  addEventListener('sparow:work-done', (e) => {
-    // Without a detail only a step is done, not the work.
-    if (!(e as CustomEvent<Done | null>).detail || !due()) return
+  const ask = () => {
+    if (!due()) return
     clearInterval(look)
     let left = 20
     look = setInterval(() => {
@@ -24,5 +24,8 @@ export function watchFelt() {
       clearInterval(look)
       if (left >= 0) void import('./card').then((m) => { if (!busy() && due()) m.show() }, () => { /* nobody waits for it */ })
     }, 2500)
-  })
+  }
+  // Without a detail only a step is done, not the work.
+  addEventListener('sparow:work-done', (e) => { if ((e as CustomEvent<Done | null>).detail) ask() })
+  if (missed()) ask()
 }

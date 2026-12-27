@@ -25,9 +25,14 @@ export function show() {
   root.append(bar)
   // A click in here is not one of the page's.
   root.addEventListener('click', (e) => e.stopPropagation())
-  const work = new MutationObserver(() => { if ('working' in document.documentElement.dataset) leave() })
-  const leave = () => { work.disconnect(); root.remove() }
-  work.observe(document.documentElement, { attributeFilter: ['data-working'] })
+  // The tools tell of work without a field, such as a keyboard on the screen, with "sparow:work".
+  const signs = ['input', 'keydown', 'sparow:work']
+  const work = (e: Event) => {
+    if (e instanceof KeyboardEvent && (e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey)) return
+    if (!(e.target instanceof Node && root.contains(e.target))) leave()
+  }
+  const leave = () => { for (const sign of signs) removeEventListener(sign, work, true); root.remove() }
+  for (const sign of signs) addEventListener(sign, work, true)
 
   const button = (label: string, run: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = run; return b }
   const cross = button('', leave)
