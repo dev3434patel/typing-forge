@@ -39,7 +39,7 @@ export function TestSettings() {
     // Closed by the tap that starts the typing, so the words do not move away under the first letter.
     // Not by focus: a new text can take the focus by itself while somebody still picks settings.
     const close = (event: MouseEvent) => {
-      if ((event.target as Element).closest(".typing-workspace")) setOpen(false);
+      if ((event.target as Element).closest(".typing-workspace, [data-starts-typing]")) setOpen(false);
     };
     document.addEventListener("click", close, true);
     return () => document.removeEventListener("click", close, true);

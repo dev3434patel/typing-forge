@@ -333,6 +333,7 @@ export default function Index() {
             />
             <button
               className="forge-button mt-4"
+              data-starts-typing
               disabled={!custom.trim()}
               onClick={() => {
                 try { const clean = sanitizeCustomPassage(custom); setCustom(clean.text); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }

@@ -42,7 +42,8 @@ test.describe("phone", () => {
     const top = (await words.boundingBox())!.y;
     await page.keyboard.type((await words.textContent())![0]);
     await expect(page.locator('.typing-workspace[data-status="running"]')).toBeVisible();
-    expect(Math.abs((await words.boundingBox())!.y - top)).toBeLessThan(40);
+    // One line of hints above the words may go. The open settings took more than 250 pixels.
+    expect(Math.abs((await words.boundingBox())!.y - top)).toBeLessThan(80);
   });
 
   test("a note at the bottom steps aside while somebody types", async ({ page }) => {
