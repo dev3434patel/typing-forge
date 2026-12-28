@@ -68,7 +68,13 @@ for (const [route, name, caret] of [
     await page.keyboard.type(" a");
     await expect.poll(() => lineShown(page, caret)).toBe(true);
 
+    // Nothing may still be as wide as the sideways page, not even for the first moment.
+    await page.evaluate(() => addEventListener("resize", () => {
+      const { dataset, scrollWidth, clientWidth } = document.documentElement;
+      dataset.tooWide = String(Math.max(Number(dataset.tooWide ?? 0), scrollWidth - clientWidth));
+    }));
     await page.setViewportSize({ width: 402, height: 700 });
+    await expect(page.locator("html")).toHaveAttribute("data-too-wide", "0");
     await cover(page, 330);
     await expect.poll(() => lineShown(page, caret)).toBe(true);
   });
