@@ -77,8 +77,9 @@ function onPop(e: PopStateEvent) {
     // A window may refuse, to ask about unsaved work. Then it counts again.
     setTimeout(() => { for (const layer of top) layer.asked = false; soon() }, 400)
   } else if (mark > now) {
-    // Nothing is open for this step any more: walk over it.
-    e.stopImmediatePropagation()
+    // Nothing is open for this step any more: walk over it. It can be the way back from another page, so the site's router
+    // has to hear of it. This step has the address and the state of the page it lies on, and the walk itself stays silent.
+    here = location.href
     soon()
   } else if (before) { e.stopImmediatePropagation(); sameAddress(here) } else here = location.href
 }
