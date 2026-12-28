@@ -32,6 +32,7 @@ import {
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { getContentPack } from "@/lib/content-packs";
 import { cn } from "@/lib/utils";
+import { useLineAboveKeyboard } from "@/hooks/useLineAboveKeyboard";
 import { TypingPassage } from "./TypingPassage";
 import { TypingFeedback } from "./TypingFeedback";
 import { OpponentPaceMarker } from "./OpponentPaceMarker";
@@ -365,6 +366,16 @@ function TypingAreaContent({
       invalidate();
     };
   }, [measureCaret]);
+  const currentLine = useCallback(() => {
+    const style = caret.current?.style;
+    const top = parseFloat(style?.getPropertyValue("--caret-y") ?? "") - (viewport.current?.scrollTop ?? 0);
+    const height = parseFloat(style?.getPropertyValue("--caret-height") ?? "");
+    // Every caret style ends at the foot of the letters, so the line is counted from there.
+    return Number.isFinite(top + height)
+      ? { top: Math.max(0, top + height - p.fontSize * 1.5), bottom: top + height + p.fontSize / 2 }
+      : null;
+  }, [p.fontSize]);
+  useLineAboveKeyboard(viewport, currentLine, focused && !revealed, snapshot.cursor);
   useEffect(() => {
     // Desktop users can type immediately. Touch users choose when to open their keyboard.
     if (autoFocus ?? matchMedia("(pointer: fine)").matches)
