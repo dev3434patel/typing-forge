@@ -13,6 +13,8 @@ export function chosen(): AdChoice | null {
 export const asking = (on: boolean) => { if (on) document.documentElement.dataset.cookies = 'ask'; else delete document.documentElement.dataset.cookies }
 export function choose(ads: AdChoice) {
   asking(false)
+  // The question after finished work leaves some peace after this (felt/watch.ts).
+  document.documentElement.dataset.said = String(Date.now())
   try { localStorage.setItem(COOKIES, JSON.stringify({ ads, at: new Date().toISOString() })) } catch { /* it holds until the page is closed */ }
   plainAds(ads === 'plain')
 }

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { THEMES } from '../src/lib/themes';
 import { ADSENSE_SCRIPT_ORIGIN } from '../src/lib/ads/adsense-loader';
 import axe from 'axe-core';
-import { settlePageVisuals, focusTyping } from './helpers';
+import { settlePageVisuals, focusTyping, openTestSettings } from './helpers';
 import { axeSource } from './axe';
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('sparowtype.opening-animation.enabled', 'false')); });
@@ -49,7 +49,8 @@ test('font validation rejects foreign files, accepts local WOFF2 and restores de
 test('classic preset keeps its content pool and input after rotation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Classic60s curated200 preset', exact: true }).click();
+  await openTestSettings(page);
+  await page.getByRole('button', { name: 'Classic 60s: 200 common English words', exact: true }).click();
   const input = await focusTyping(page);
   const prefix = (await page.getByTestId('typing-target').textContent())!.slice(0, 12);
   await input.pressSequentially(prefix, { delay: 20 });

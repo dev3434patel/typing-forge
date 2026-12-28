@@ -271,7 +271,7 @@ test('learning reuses saved key evidence during live input and refreshes it when
   await input.pressSequentially(firstText!, { delay: 3 });
   const results = page.getByRole('region', { name: 'Session results' });
   await expect(results).toBeVisible();
-  await expect(results).toContainText('Saved on this device. Sign in to enable account sync.');
+  await expect(results).toContainText('Saved on this device only.');
   const completed = await exportedResult(page);
   expect(completed.finalText).toBe(firstText);
   expect(completed.metrics.insertionAttempts).toBe([...firstText!].length);

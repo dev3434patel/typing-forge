@@ -43,8 +43,16 @@ export async function focusTyping(page: Page) {
   await expect(input).toBeFocused();
   return input;
 }
+/** On a phone the settings wait behind one button; wider screens show them at once. */
+export async function openTestSettings(page: Page) {
+  // The opening film may still be on. Like a click, this waits for as long as the test may take.
+  await page.getByRole("region", { name: "Test configuration" }).waitFor();
+  const button = page.locator(".test-toolbar-toggle");
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") await button.click();
+}
 export async function customPractice(page: Page, passage: string) {
   await page.goto("/");
+  await openTestSettings(page);
   await page
     .getByRole("group", { name: "Test mode", exact: true })
     .getByRole("button", { name: "Custom", exact: true })
@@ -57,7 +65,14 @@ export async function customPractice(page: Page, passage: string) {
     .click();
   return focusTyping(page);
 }
+/** Everything beyond speed, accuracy and keys to practise waits behind one button on the results. */
+export async function openResultDetails(page: Page) {
+  const button = page.getByRole("button", { name: /^(More|Hide) details$/ });
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+}
 export async function exportedResult(page: Page): Promise<SessionResult> {
+  await openResultDetails(page);
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export JSON", exact: true }).click();
   const download = await downloadEvent;

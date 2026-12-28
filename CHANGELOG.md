@@ -8,10 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ### Changed
 - SparowType is now SparowTyping, at [sparowtyping.com](https://sparowtyping.com/). Saved history, settings, practice packs and exports keep working, and `@sparowtype/core` keeps its name.
 - Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
+- On a phone the words to type come first, the times are larger, and all other settings open with one button.
+- The results show speed, accuracy and the keys to practise. Every other number is behind "More details".
+- Without the PHP backend, rankings, the arena, friends, server classes and races against other people are no longer offered. The race page offers the bot, and old links lead to a page that works.
+- The guide, the cookie choice and the question about the visit appear one at a time, stay small, and hide while a test runs.
 - Ads leave the page a few seconds after typing starts and come back with the result.
 - New share picture and a blue offline page, matching the site's colours.
 
 ### Added
+- A practice certificate as a PDF or picture after a timed test of 60 seconds or more. It is made in the browser and the name is not stored.
+- Links to the other Sparow tools at the foot of the page.
 - A blog that stays hidden until a person approves its first article, and a draft writer with quality checks behind it. See [docs/BLOG.md](docs/BLOG.md).
 - Sign-in through one shared Sparow account, switched off. It works with the PHP backend and on the web-only site, where it carries results, lessons and settings to other devices. See [docs/SHARED_ACCOUNT.md](docs/SHARED_ACCOUNT.md).
 - A first-visit guide: a small card offers a walk over the typing test, in English and Hindi. It can be opened again with "Show me around" at the foot of every page.
@@ -20,6 +26,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - A Hard word level next to the language on the typing test, in all ten languages: longer words with double letters, accents and awkward finger movements. Its personal bests are separate from Normal.
 
 ### Fixed
+- Race, stats, rankings and the other private pages have a title of their own instead of the home page's.
+- The Hindi typing certificate works without the PHP backend. Before, its button always ended in an error there.
+- The answers about typing speed no longer describe a formula the test does not use.
+- A quick tap on Normal while the Hard words still load no longer ends on Hard.
+- The Back button of the phone closes an open window or search instead of leaving the page.
 - With a phone held sideways, the touch keyboard no longer hides the words to type. The current line stays above the keyboard after the phone is turned and while typing, in the tests and in the lessons.
 - The "An app update is ready" message no longer comes back on every reload. A new version installs by itself and is used from the next page load, without interrupting an open test.
 - Screen readers can tell several ads on one page apart, the games have a main region, and the exam table on the Indian languages page scrolls with the keyboard.

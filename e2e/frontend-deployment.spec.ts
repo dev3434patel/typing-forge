@@ -45,6 +45,8 @@ for (const directory of outputs)
           const url = new URL(value);
           return (
             ["http:", "https:"].includes(url.protocol) &&
+            // The pages carry the ad script of the site on purpose.
+            url.hostname !== "pagead2.googlesyndication.com" &&
             (url.origin !== base.origin ||
               !url.pathname.startsWith(base.pathname) ||
               /^\/(?:api|auth\/v1|rest\/v1|functions\/v1)(?:\/|$)/.test(
@@ -113,7 +115,7 @@ for (const directory of outputs)
       ).toEqual([]);
     });
 
-    test("account, human rooms and rankings are unavailable honestly while bot practice starts", async ({
+    test("sign-in is unavailable honestly while bot practice starts", async ({
       page,
     }) => {
       await goto(page, "auth");
@@ -126,29 +128,12 @@ for (const directory of outputs)
       await expect(
         page.getByRole("button", { name: "Sign In", exact: true }),
       ).toBeDisabled();
-      await goto(page, "ranked");
-      await expect(
-        page.getByText(/Ranked challenges require a server\./),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("link", { name: "Sign in to start", exact: true }),
-      ).toHaveCount(0);
       await goto(page, "race");
-      await expect(
-        page.getByText(/Human races require a server\./),
-      ).toBeVisible();
       await page
         .getByRole("button", { name: "Start bot practice", exact: true })
         .click();
       await expect(
         page.getByRole("textbox", { name: "Typing input", exact: true }),
-      ).toBeVisible();
-      await goto(page, "leaderboard");
-      await expect(page.locator("#main-content")).toBeVisible();
-      await expect(
-        page
-          .getByText(/not configured|unavailable|requires? a server/i)
-          .first(),
       ).toBeVisible();
     });
 
@@ -201,6 +186,31 @@ for (const directory of outputs)
       await expect(language).toHaveValue("es");
     });
 
+    test("a finished Hindi exam gives a certificate without a server", async ({ page }) => {
+      await goto(page, "hindi-typing-certificate");
+      await page.evaluate(() => new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("sparowtype-hindi", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("results", { keyPath: "id" }).createIndex("at", "at");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const change = request.result.transaction("results", "readwrite");
+          change.objectStore("results").put({
+            id: "exam-1", at: Date.now(), presetId: "custom", layoutId: "inscript", passageId: "p1", durationSeconds: 600,
+            netWpm: 32, grossWpm: 35, accuracy: 95, errorPercent: 5, kdph: 9000, fullMistakes: 3, halfMistakes: 2, typedWords: 320, passed: true,
+          });
+          change.oncomplete = () => { request.result.close(); resolve(); };
+          change.onerror = () => reject(change.error);
+        };
+      }));
+      await goto(page, "hindi-typing-certificate?result=exam-1");
+      await page.getByRole("textbox", { name: "Full name", exact: true }).fill("Asha Patel");
+      await page.getByRole("button", { name: "Make my certificate", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Your certificate is ready", exact: true })).toBeVisible();
+      const download = page.waitForEvent("download");
+      await page.getByRole("button", { name: /PDF/ }).click();
+      expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+    });
+
     test("a structured lesson saves local checkpoint evidence", async ({
       page,
     }) => {
@@ -214,7 +224,7 @@ for (const directory of outputs)
         page.getByRole("region", { name: "Course lesson result", exact: true }),
       ).toBeVisible();
       await expect(page.locator(".course-save-status")).toContainText(
-        "Saved on this device.",
+        "Saved on this device only.",
       );
       await expect(
         page.getByRole("heading", { name: "Checkpoint earned.", exact: true }),
@@ -236,7 +246,7 @@ for (const directory of outputs)
       expect(server.requests.filter(record => record.status >= 400)).toEqual([]);
     });
 
-    test("new guest tools persist locally while friends and arena disclose missing backend on direct reload", async ({ page }, info) => {
+    test("new guest tools persist locally while pages for playing other people lead to what works here", async ({ page }, info) => {
       const direct = async (route: string) => {
         expect((await goto(page, route))?.status()).toBe(200);
         expect(new URL(page.url()).pathname.replace(/\/$/, "")).toBe(`${server.deployment.base}${route}`);
@@ -259,7 +269,7 @@ for (const directory of outputs)
       expect(progression.ownerId).toBe("guest"); expect(progression.verification).toBe("local");
       await direct("classroom");
       await expect(page.getByRole("heading", { name: "Classroom lite", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Server classroom", exact: true })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Server classroom", exact: true })).toHaveCount(0);
       await page.getByRole("textbox", { name: "Classroom title", exact: true }).fill("Static guest practice");
       await page.getByRole("button", { name: "Create device-only classroom", exact: true }).click();
       const code = await page.getByRole("region", { name: "New private class code", exact: true }).locator("code").innerText();
@@ -276,17 +286,19 @@ for (const directory of outputs)
       const classroomText = await readFile(classroomFile!, "utf8"), aggregate = JSON.parse(classroomText);
       expect(classroomText).not.toContain(code); expect(aggregate.source).toBe("device-only-manual-unverified");
       expect(aggregate.members).toHaveLength(1); expect(aggregate.members[0]).toMatchObject({ alias: "Learner-static", verification: "manual-unverified", insertionAttempts: 100, correctAttempts: 98 });
-      await direct("friends");
-      await expect(page.getByRole("heading", { name: "Private contacts use an account server", exact: true })).toBeVisible();
-      await expect(page.locator("main#main-content").getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Send private request", exact: true })).toHaveCount(0);
-      await direct("arena");
-      await expect(page.getByRole("heading", { name: "This frontend build supports local practice.", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Create eight-seat room", exact: true })).toHaveCount(0);
-      await expect(page.locator("main#main-content").getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Practise with a labelled bot", exact: true })).toHaveAttribute("href", `${server.deployment.base}race`);
-      expect(server.requests.filter(record => record.status >= 400)).toEqual([]);
-      await info.attach("static-new-tool-boundaries", { contentType: "application/json", body: JSON.stringify({ deployment: server.deployment, mockedApis: false, studioOutlinePersisted: true, progressionOwner: progression.ownerId, progressionVerification: progression.verification, classroomSource: aggregate.source, manualRows: aggregate.members.length, friendsAndArena: "Backend unavailable; no fake contacts, peers or sign-in call to action." }, null, 2) });
+      // Nobody can meet other people without the server, so old links open the nearest thing that works.
+      for (const [route, target] of [["friends", "race"], ["arena", "race"], ["ranked", "race"], ["race/ABCDEF", "race"], ["leaderboard", "stats"]]) {
+        await goto(page, route);
+        await expect(page).toHaveURL(new RegExp(`${server.deployment.base}${target}$`));
+      }
+      await goto(page, "race");
+      await expect(page.getByRole("heading", { name: "Typing race", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start bot practice", exact: true })).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(/require a server|frontend-only|unavailable in this installation/i);
+      await expect(page.getByRole("link", { name: "Rankings", exact: true })).toHaveCount(0);
+      // A room code has no file of its own: the host answers 404 with the app, which then opens the race page.
+      expect(server.requests.filter(record => record.status >= 400 && !record.path.endsWith("/race/ABCDEF"))).toEqual([]);
+      await info.attach("static-new-tool-boundaries", { contentType: "application/json", body: JSON.stringify({ deployment: server.deployment, mockedApis: false, studioOutlinePersisted: true, progressionOwner: progression.ownerId, progressionVerification: progression.verification, classroomSource: aggregate.source, manualRows: aggregate.members.length, friendsAndArena: "Backend unavailable; these addresses open the bot race." }, null, 2) });
     });
 
     test("a completed public download reopens the game and local pages during a real origin outage", async ({

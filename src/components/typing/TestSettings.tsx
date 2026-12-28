@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useTestStore,
   type TestMode,
@@ -12,6 +12,7 @@ import {
   Code2,
   FileText,
   Plus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { CODE_LANGUAGES } from "@/lib/content-library";
 import { CONTENT_PACKS } from "@/lib/content-packs";
@@ -28,11 +29,20 @@ const modes = [
 export function TestSettings() {
   const { settings, setSettings, status } = useTestStore(),
     { preferences, updatePreferences } = usePreferences(),
-    [hardUnavailable, setHardUnavailable] = useState(false);
+    [hardUnavailable, setHardUnavailable] = useState(false),
+    // On a phone the words come first, and everything but the length of the test waits behind one button.
+    [open, setOpen] = useState(false);
+  const hardAsked = useRef(0);
+  useEffect(() => {
+    if (status === "running") setOpen(false);
+  }, [status]);
   const chooseHard = () => {
     setHardUnavailable(false);
+    const asked = ++hardAsked.current;
     loadHardWords().then(
       () => {
+        // Normal was tapped while the hard words were on their way.
+        if (asked !== hardAsked.current) return;
         // The lists can arrive late on a slow connection. A newer choice, a started test and a
         // result on screen all win. Every settings change creates a new settings object.
         const now = useTestStore.getState();
@@ -46,10 +56,11 @@ export function TestSettings() {
       aria-label="Test configuration"
       className="test-toolbar"
       data-running={status === "running"}
+      data-open={open}
     >
       <div className="flex items-center flex-wrap gap-1 justify-between">
         <div
-          className="flex flex-wrap gap-1"
+          className="test-toolbar-modes flex flex-wrap gap-1"
           role="group"
           aria-label="Test mode"
         >
@@ -64,21 +75,22 @@ export function TestSettings() {
               {label}
             </button>
           ))}
-          <button className="forge-chip" aria-label="Classic60s curated200 preset" aria-pressed={settings.wordPool === 'classic200'} onClick={() => {
+          <button className="forge-chip" aria-label="Classic 60s: 200 common English words" title="One minute with the 200 most common English words" aria-pressed={settings.wordPool === 'classic200'} onClick={() => {
             if (settings.wordPool === 'classic200') setSettings({ wordPool: 'curated' });
             else { updatePreferences({ language: 'en' }); setSettings({ mode: 'time', duration: 60, wordPool: 'classic200', punctuation: false, numbers: false }); }
-          }}>Classic60s</button>
+          }}>Classic 60s</button>
         </div>
         {["time", "words"].includes(settings.mode) && (
           <div
-            className="flex gap-1 pl-2 border-l"
+            className="test-toolbar-lengths flex gap-1 pl-2 border-l"
             role="group"
             aria-label={
               settings.mode === "time" ? "Test duration" : "Word count"
             }
           >
             {(settings.mode === "time"
-              ? [15, 30, 60, 120]
+              ? // The page for the 3 minute test shows its own length too.
+                [...new Set([15, 30, 60, 120, settings.duration])].sort((a, b) => a - b)
               : [10, 25, 50, 100]
             ).map((value) => (
               <button
@@ -106,7 +118,7 @@ export function TestSettings() {
           </div>
         )}
         {settings.mode === "quote" && (
-          <div role="group" aria-label="Quote length" className="flex gap-1 pl-2 border-l">
+          <div role="group" aria-label="Quote length" className="test-toolbar-lengths flex gap-1 pl-2 border-l">
             {(["short", "medium", "long"] as const).map((length) => (
               <button key={length} className="forge-chip" aria-pressed={settings.quoteLength === length} onClick={() => setSettings({ quoteLength: length })}>
                 {length === "short" ? "Short" : length === "medium" ? "Medium" : "Long"}
@@ -114,8 +126,21 @@ export function TestSettings() {
             ))}
           </div>
         )}
+        {["code", "custom", "zen"].includes(settings.mode) && (
+          <span className="test-toolbar-mode">{modes.find((mode) => mode.value === settings.mode)?.label}</span>
+        )}
+        <button
+          type="button"
+          className="test-toolbar-toggle forge-chip"
+          aria-expanded={open}
+          aria-controls="test-options"
+          onClick={() => setOpen(!open)}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          {open ? "Close" : "Settings"}
+        </button>
       </div>
-      <div className="test-toolbar-options flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2">
+      <div id="test-options" className="test-toolbar-options flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2">
         {!(settings.mode === "zen" && settings.zenStyle === "free") && (
           <label
             className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground"
@@ -174,6 +199,7 @@ export function TestSettings() {
                 className="forge-chip !text-xs"
                 aria-pressed={settings.wordPool !== "hard"}
                 onClick={() => {
+                  hardAsked.current++;
                   if (settings.wordPool === "hard") setSettings({ wordPool: "curated" });
                 }}
               >

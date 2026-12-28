@@ -18,6 +18,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const seoRoutes = JSON.parse(
   await readFile(path.join(root, "src", "lib", "seo-routes.json"), "utf8"),
 ).routes;
+// Pages for one visitor stay out of search engines, but a browser tab, a bookmark and a shared link still show their name.
+const privateRoutes = JSON.parse(await readFile(path.join(root, "src", "lib", "private-routes.json"), "utf8"));
+const privatePages = { ...privateRoutes.pages, "/verify": privateRoutes.verify };
 const withBlog = (articles) => ({ ...seoRoutes, ...blogRoutes(articles) });
 // Main pages linked from every static page, so crawlers reach them without scripts.
 const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/keyboard-lab", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
@@ -96,17 +99,21 @@ function text(value) {
 function setHeadValue(html, pattern, value) {
   return html.replace(pattern, (_match, start, end) => `${start}${text(value)}${end}`);
 }
-/** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
-function routeDocument(html, route, url, image, { seoRoutes, articles }, breadcrumbs = null, link = (target) => target) {
-  const data = seoRoutes[route];
-  if (!data) return html;
+/** The title and description of a page, in the page itself and in what other sites show of it. */
+function headDocument(html, data) {
   const title = `${data.title} · SparowTyping`;
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${text(title)}</title>`);
   out = setHeadValue(out, /(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/, data.description);
   out = setHeadValue(out, /(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/, title);
   out = setHeadValue(out, /(<meta\s+property="og:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
   out = setHeadValue(out, /(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, title);
-  out = setHeadValue(out, /(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+  return setHeadValue(out, /(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/, data.description);
+}
+/** Gives a public route its own title, description, social tags, JSON-LD and no-JS content. */
+function routeDocument(html, route, url, image, { seoRoutes, articles }, breadcrumbs = null, link = (target) => target) {
+  const data = seoRoutes[route];
+  if (!data) return html;
+  let out = headDocument(html, data);
   out = setHeadValue(out, /(<meta\s+property="og:locale"\s+content=")[^"]*("\s*\/?>)/, data.lang === "hi" ? "hi_IN" : "en_US");
   const name = data.title;
   const main =
@@ -397,7 +404,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
     const routes = [
       ...publicRoutes,
       ...(deployment.frontendOnly
-        ? ["/stats", "/settings", "/profile", "/auth", "/race", "/ranked", "/leaderboard", "/offline", "/studio", "/progression", "/classroom", "/friends", "/arena", "/hindi-admin", "/verify", "/feedback"]
+        ? Object.keys(privatePages)
         : []),
     ];
     const built = await readFile(path.join(output, ".vite", "manifest.json"), "utf8").then(JSON.parse, () => null);
@@ -406,7 +413,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
       await mkdir(directory, { recursive: true });
       let routeHtml = withoutCanonical(html);
       if (!publicRoutes.includes(route))
-        routeHtml = routeHtml.replace(
+        routeHtml = headDocument(routeHtml, privatePages[route]).replace(
           "</head>",
           '<meta name="robots" content="noindex,nofollow"></head>',
         );
@@ -452,7 +459,7 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
   if (deployment.frontendOnly) {
     await writeFile(
       path.join(output, "404.html"),
-      withoutCanonical(html).replace(
+      headDocument(withoutCanonical(html), { title: "Page not found", description: "This page is unavailable. Return to typing practice or explore the touch typing guide." }).replace(
         "</head>",
         '<meta name="robots" content="noindex,nofollow"></head>',
       ),

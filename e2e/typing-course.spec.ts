@@ -107,10 +107,10 @@ test("an older failed course save cannot mark a newly saved result as failed", a
   expect(newerId).not.toBe(olderId);
   await qualify(page);
   await expect(page.locator(".course-save-status")).toHaveAttribute("data-session-id", newerId!);
-  await expect(page.locator(".course-save-status")).toContainText("Saved on this device.");
+  await expect(page.locator(".course-save-status")).toContainText("Saved on this device only.");
   await page.evaluate(() => (window as unknown as CourseSaveWindow).courseSaveGate.reject(0));
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  await expect(page.locator(".course-save-status")).toContainText("Saved on this device.");
+  await expect(page.locator(".course-save-status")).toContainText("Saved on this device only.");
   await expect(page.getByRole("button", { name: "Retry saving", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Repeat this passage", exact: true })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "Checkpoint earned.", exact: true })).toBeVisible();
@@ -139,7 +139,7 @@ test("an older successful course save cannot finish a newer pending save or supp
   await expect(page.locator(".course-full-result")).toContainText("Saving this attempt on this device…");
   await expect(page.locator(".course-full-result")).not.toContainText("Saved on this device. Sign in to enable account sync.");
   await page.evaluate(() => (window as unknown as CourseSaveWindow).courseSaveGate.release(1));
-  await expect(page.locator(".course-save-status")).toContainText("Saved on this device.");
+  await expect(page.locator(".course-save-status")).toContainText("Saved on this device only.");
   await expect(page.locator(".course-save-status")).toHaveAttribute("data-session-id", newerId);
   await expect(page.getByRole("button", { name: "Repeat this passage", exact: true })).toBeEnabled();
   await expect(page.locator(".course-full-result")).not.toContainText("This attempt has not been saved yet.");

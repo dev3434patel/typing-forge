@@ -61,7 +61,7 @@ test("correct Hindi and Gujarati typing scores 100% when letters are built key b
     await page.getByRole("button", { name: "Start private practice", exact: true }).click();
     await page.getByRole("textbox", { name: "Typing input" }).focus();
     for (const point of text) await page.keyboard.insertText(point);
-    await expect(page.getByText(/^(\d+) \/ \1 insertion attempts$/)).toBeVisible();
+    await expect(page.getByText(/^(\d+) of \1 typed characters correct$/)).toBeVisible();
   }
 });
 

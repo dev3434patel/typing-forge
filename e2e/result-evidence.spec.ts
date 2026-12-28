@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeCorrectedCat, exportedResult, focusTyping } from "./helpers";
+import { completeCorrectedCat, exportedResult, focusTyping, openResultDetails } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -10,6 +10,7 @@ test("results explain both accuracy denominators and replay corrections without 
   page,
 }, testInfo) => {
   await completeCorrectedCat(page);
+  await openResultDetails(page);
   const proof = page.getByRole("region", { name: "Score explanation" });
   await expect(
     proof.getByText(/3 correct ÷ 4 insertion attempts × 100 = 75.0%/),
@@ -59,6 +60,7 @@ test("score explanations and replay fit a narrow viewport", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await completeCorrectedCat(page);
+  await openResultDetails(page);
   const proof = page.getByRole("region", { name: "Score explanation" });
   expect(
     await page.evaluate(

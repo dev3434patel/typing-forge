@@ -5,8 +5,7 @@ import {
   completeCorrectedCat,
   customPractice,
   exportedResult,
-  focusTyping,
-} from "./helpers";
+  focusTyping, openResultDetails } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -42,8 +41,9 @@ test("a corrected mistake yields 75% input accuracy and perfect final text once"
     exact: true,
   });
   await expect(
-    results.getByText("3 / 4 insertion attempts", { exact: true }),
+    results.getByText("3 of 4 typed characters correct", { exact: true }),
   ).toBeVisible();
+  await openResultDetails(page);
   await expect(results.getByText("75.0%", { exact: true })).toBeVisible();
   await expect(
     results

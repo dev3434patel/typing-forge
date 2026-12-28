@@ -105,6 +105,7 @@ document.getElementById("unmount-components").addEventListener("click", () => ro
       resolveId(id) {
         if (id === fixtureEntry) return resolvedFixtureEntry;
         if (id === "@/lib/pwa" || id === "fixture:pwa-store") return fixtureStore;
+        if (id === "@/services/php-api") return "\0pwa-snapshot-server.js";
         if (id === "lucide-react") return "\0pwa-snapshot-icons.js";
         if (/^@\/components\/layout\/(?:Header|Footer)$/.test(id)) return `\0pwa-snapshot-layout-${path.basename(id)}.js`;
         if (id.startsWith("./src/")) return path.resolve(id);
@@ -112,6 +113,7 @@ document.getElementById("unmount-components").addEventListener("click", () => ro
       load(id) {
         if (id === resolvedFixtureEntry) return entry;
         if (id === fixtureStore) return STORE_SOURCE;
+        if (id === "\0pwa-snapshot-server.js") return "export const isBackendConfigured = true;";
         // Import the same four real icon modules directly. Scanning the entire
         // unrelated icon barrel can exhaust the existing30s hook deadline.
         if (id === "\0pwa-snapshot-icons.js") return iconSource;

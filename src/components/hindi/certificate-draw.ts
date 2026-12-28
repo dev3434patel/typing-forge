@@ -13,6 +13,8 @@ export interface CertificateDrawing {
   kdph: number;
   durationSeconds: number;
   takenAt: string;
+  /** English name of the language of a normal typing test. Left out for the Hindi exam tests, which have their own wording. */
+  language?: string;
   /** Verified id from the server, or null for an unverified copy (no QR). */
   id: string | null;
 }
@@ -68,10 +70,12 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   ctx.textAlign = 'center';
   ctx.fillStyle = '#141824';
   ctx.font = `600 64px ${SERIF}`;
-  ctx.fillText('Hindi Typing Certificate', W / 2, 340);
-  ctx.font = `600 46px ${DEV}`;
-  ctx.fillStyle = '#334155';
-  ctx.fillText('हिंदी टाइपिंग प्रमाणपत्र', W / 2, 410);
+  ctx.fillText(data.language ? 'Typing Certificate' : 'Hindi Typing Certificate', W / 2, data.language ? 375 : 340);
+  if (!data.language) {
+    ctx.font = `600 46px ${DEV}`;
+    ctx.fillStyle = '#334155';
+    ctx.fillText('हिंदी टाइपिंग प्रमाणपत्र', W / 2, 410);
+  }
 
   ctx.font = `400 30px ${UI}`;
   ctx.fillStyle = '#475569';
@@ -87,11 +91,12 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   ctx.stroke();
   ctx.font = `400 30px ${UI}`;
   ctx.fillStyle = '#475569';
-  ctx.fillText(`completed a ${Math.round(data.durationSeconds / 60)}-minute Hindi typing test (${data.exam}, ${data.layout}) with`, W / 2, 690, W - 300);
+  const minutes = Math.round(data.durationSeconds / 60);
+  ctx.fillText(data.language ? `completed a ${minutes}-minute ${data.language} typing test with` : `completed a ${minutes}-minute Hindi typing test (${data.exam}, ${data.layout}) with`, W / 2, 690, W - 300);
 
   const stats: [string, string][] = [
-    ['Net speed', `${data.netWpm.toFixed(1)} WPM`],
-    ['Gross speed', `${data.grossWpm.toFixed(1)} WPM`],
+    [data.language ? 'Speed' : 'Net speed', `${data.netWpm.toFixed(1)} WPM`],
+    [data.language ? 'With mistakes counted' : 'Gross speed', `${data.grossWpm.toFixed(1)} WPM`],
     ['Accuracy', `${data.accuracy.toFixed(1)}%`],
     ['Key depressions / hour', Math.round(data.kdph).toLocaleString('en-IN')],
   ];
@@ -122,8 +127,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
     ctx.fillText(`Certificate ID: ${data.id.replace(/(.{5})(?=.)/gu, '$1-')}`, 130, 1050);
     ctx.fillText(`Verify: ${verifyUrl(data.id)}`, 130, 1090, 1100);
   } else {
-    ctx.fillStyle = '#B91C1C';
-    ctx.fillText('Unverified copy: this certificate has no ID and cannot be checked online.', 130, 1050, 1100);
+    ctx.fillText('Unverified copy: made on the typist’s own device, with no ID to check online.', 130, 1050, 1100);
   }
   ctx.font = `400 20px ${UI}`;
   ctx.fillStyle = '#64748B';
@@ -159,12 +163,14 @@ function download(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+const fileName = (data: CertificateDrawing) => `sparowtyping-${data.language ? '' : 'hindi-'}certificate${data.id ? `-${data.id}` : ''}`;
+
 export function downloadCertificatePdf(canvas: HTMLCanvasElement, data: CertificateDrawing): void {
   const jpeg = dataUrlBytes(canvas.toDataURL('image/jpeg', 0.92));
-  const pdf = imagePdf({ jpeg, width: canvas.width, height: canvas.height, title: `Hindi typing certificate: ${data.holderName}`, link: data.id ? verifyUrl(data.id) : undefined });
-  download(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `sparowtyping-hindi-certificate${data.id ? `-${data.id}` : ''}.pdf`);
+  const pdf = imagePdf({ jpeg, width: canvas.width, height: canvas.height, title: `${data.language ? 'Typing' : 'Hindi typing'} certificate: ${data.holderName}`, link: data.id ? verifyUrl(data.id) : undefined });
+  download(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `${fileName(data)}.pdf`);
 }
 
 export function downloadCertificatePng(canvas: HTMLCanvasElement, data: CertificateDrawing): void {
-  canvas.toBlob((blob) => blob && download(blob, `sparowtyping-hindi-certificate${data.id ? `-${data.id}` : ''}.png`), 'image/png');
+  canvas.toBlob((blob) => blob && download(blob, `${fileName(data)}.png`), 'image/png');
 }

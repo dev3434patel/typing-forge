@@ -32,6 +32,7 @@ import {
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { getContentPack } from "@/lib/content-packs";
 import { cn } from "@/lib/utils";
+import { touchFirst } from "@/lib/touch-first";
 import { useLineAboveKeyboard } from "@/hooks/useLineAboveKeyboard";
 import { TypingPassage } from "./TypingPassage";
 import { TypingFeedback } from "./TypingFeedback";
@@ -630,13 +631,18 @@ function TypingAreaContent({
         </div>
         <TypingShortcutHelp>
           <p>
-            {canPause ? "Esc pauses · " : fixedClockHint}Ctrl+Enter finishes
-            ·
-            {tabIndents
-              ? " Tab indents · Shift+Tab moves focus"
-              : onRestart
-                ? " Tab → Enter restarts"
-                : " Tab moves focus"}
+            {touchFirst() ? (
+              "Finish ends the test early"
+            ) : (
+              <>
+                {canPause ? "Esc pauses · " : fixedClockHint}Ctrl+Enter finishes ·
+                {tabIndents
+                  ? " Tab indents · Shift+Tab moves focus"
+                  : onRestart
+                    ? " Tab → Enter restarts"
+                    : " Tab moves focus"}
+              </>
+            )}
             {configuration.correctionPolicy === "current-word" &&
               " · Correct current word only"}
             {configuration.correctionPolicy === "correct-words-locked" &&
@@ -1039,8 +1045,10 @@ function TypingAreaContent({
               <Keyboard size={22} className="text-primary" />
               <span>
                 {snapshot.status === "running"
-                  ? `${configuration.mode === "race" ? "Race" : "Practice"} clock continues · click or tab to continue`
-                  : "Click here or tab to start typing"}
+                  ? `${configuration.mode === "race" ? "Race" : "Practice"} clock continues · ${touchFirst() ? "tap here" : "click or press Tab"} to continue`
+                  : touchFirst()
+                    ? "Tap here to start typing"
+                    : "Click here or press Tab to start typing"}
               </span>
             </button>
           )}
