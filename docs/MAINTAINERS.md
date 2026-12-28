@@ -40,7 +40,9 @@ Once, before the first time: npm has to know the name `sparowtype`, because `@sp
 2. `npm run test:toolkit`
 3. `cd packages/core && npm publish --access public --dry-run`, and read the list of files.
 4. Run it again without `--dry-run`. A published version cannot be replaced, only followed by a new one.
-5. Update the notes about npm in both READMEs, then tag the commit you published from.
+5. Update the notes about npm in the main README and `docs/IMPACT.md`, then tag the commit you published from.
+
+Before the first version, also replace the note "not on npm yet" in the package README with `npm install @sparowtype/core`, because npm shows that file.
 
 ## What works with what
 

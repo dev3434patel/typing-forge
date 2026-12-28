@@ -11,11 +11,7 @@ This is version 0.1. The API can still change between minor versions.
 
 ## Install
 
-```sh
-npm install @sparowtype/core
-```
-
-If npm does not find it, the version is not published yet. You can build it from the repository and install the archive:
+The package is not on npm yet. Build it from the repository and install the archive:
 
 ```sh
 git clone https://github.com/dev3434patel/typing-forge.git
