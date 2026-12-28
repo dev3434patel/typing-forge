@@ -34,13 +34,15 @@ Merging to `main` updates the public site through Vercel.
 
 ## Publish the package
 
-Once, before the first time: create the free `sparowtype` organization on npm, because the name `@sparowtype/core` needs it. Turn on two-factor authentication.
+Once, before the first time: npm has to know the name `sparowtype`, because `@sparowtype/core` needs it. Either sign up with `sparowtype` as the user name, or create a free organization with that name. Turn on two-factor authentication.
 
 1. Update the version and [its changelog](../packages/core/CHANGELOG.md).
 2. `npm run test:toolkit`
 3. `cd packages/core && npm publish --access public --dry-run`, and read the list of files.
 4. Run it again without `--dry-run`. A published version cannot be replaced, only followed by a new one.
-5. Update the notes about npm in both READMEs, then tag the commit you published from.
+5. Update the notes about npm in the main README and `docs/IMPACT.md`, then tag the commit you published from.
+
+Before the first version, also replace the note "not on npm yet" in the package README with `npm install @sparowtype/core`, because npm shows that file.
 
 ## What works with what
 

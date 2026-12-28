@@ -238,20 +238,24 @@ test("bot and user progress keep native resize and scroll subscriptions stable u
 
 test("Learn reuses measured glyph windows across spaces and preserves native caret geometry after font, error and rotation changes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/learn?language=en&layout=qwerty");
   const input = page.getByRole("textbox", { name: "Type the practice text", exact: true });
-  await input.focus();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
-      .map(animation => animation.finished.catch(() => undefined)));
-  });
-  const text = (await page.locator("#lesson-passage").textContent())!;
-  let count = Math.min(60, text.length - 20);
-  // Exercise replacement inside a word and a serif-sensitive glyph. Some
-  // letters have almost identical native widths in these two font families.
-  // Keep the measured >0.5px font-change assertion meaningful on every engine.
-  while (count > 20 && (!/^[ilrt]$/.test(text[count]) || !/^[A-Za-z]$/.test(text[count - 1]))) count--;
+  let text = "", count = 0;
+  // Lessons are random, and about one in 600 has no suitable letter in this range. Open another one then.
+  for (let attempt = 0; attempt < 4 && count <= 20; attempt++) {
+    await page.goto("/learn?language=en&layout=qwerty");
+    await input.focus();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map(animation => animation.finished.catch(() => undefined)));
+    });
+    text = (await page.locator("#lesson-passage").textContent())!;
+    count = Math.min(60, text.length - 20);
+    // Exercise replacement inside a word and a serif-sensitive glyph. Some
+    // letters have almost identical native widths in these two font families.
+    // Keep the measured >0.5px font-change assertion meaningful on every engine.
+    while (count > 20 && (!/^[ilrt]$/.test(text[count]) || !/^[A-Za-z]$/.test(text[count - 1]))) count--;
+  }
   expect(count).toBeGreaterThan(20);
   expect(text[count]).toMatch(/^[ilrt]$/);
   expect(text[count - 1]).toMatch(/^[A-Za-z]$/);
