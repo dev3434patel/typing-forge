@@ -213,8 +213,9 @@ export default function Index() {
     },
     [saveSession],
   );
-  // The results page is long and its reader may be far down it. The next test opens at the top.
-  useStartAtTop(result ? `result:${result.clientSessionId}` : `test:${nonce}`);
+  // The results page is long and its reader may be far down it. The next test opens at the top. So does a passage
+  // of one's own: on a phone its form ends lower than the words begin.
+  useStartAtTop(result ? `result:${result.clientSessionId}` : `test:${nonce}:${settings.mode === "custom" && customReady}`);
   const next = () => {
     setResult(null);
     setRepeat(null);

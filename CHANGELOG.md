@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - Race, stats, rankings and the other private pages have a title of their own instead of the home page's.
 - The Hindi typing certificate works without the PHP backend. Before, its button always ended in an error there.
 - The answers about typing speed no longer describe a formula the test does not use.
+- A passage of one's own starts with its words on screen, also on a phone.
 - A quick tap on Normal while the Hard words still load no longer ends on Hard.
 - The Back button of the phone closes an open window or search instead of leaving the page.
 - With a phone held sideways, the touch keyboard no longer hides the words to type. The current line stays above the keyboard after the phone is turned and while typing, in the tests and in the lessons.

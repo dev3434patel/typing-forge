@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { focusTyping } from "./helpers";
+import { customPractice, focusTyping } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("sparowtype.opening-animation.enabled", "false"));
@@ -44,6 +44,17 @@ test.describe("phone", () => {
     await expect(page.locator('.typing-workspace[data-status="running"]')).toBeVisible();
     // One line of hints above the words may go. The open settings took more than 250 pixels.
     expect(Math.abs((await words.boundingBox())!.y - top)).toBeLessThan(80);
+  });
+
+  test("a passage of one's own starts with the words on screen and nothing moves", async ({ page }) => {
+    await customPractice(page, "one two three");
+    const words = page.getByTestId("typing-target");
+    await expect(words).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("group", { name: "Test mode", exact: true })).toBeHidden();
+    const scrolled = await page.evaluate(() => scrollY);
+    await page.keyboard.type("one");
+    await expect(page.locator('.typing-workspace[data-status="running"]')).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
   });
 
   test("a note at the bottom steps aside while somebody types", async ({ page }) => {
