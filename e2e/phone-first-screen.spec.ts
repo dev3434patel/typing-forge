@@ -31,6 +31,20 @@ test.describe("phone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(384);
   });
 
+  test("open settings close before the first letter, so the words stay in place", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".test-toolbar").getByRole("button", { name: "Settings", exact: true }).click();
+    const modes = page.getByRole("group", { name: "Test mode", exact: true });
+    await expect(modes).toBeVisible();
+    await page.getByRole("button", { name: "Tap here to start typing", exact: true }).tap();
+    await expect(modes).toBeHidden();
+    const words = page.getByTestId("typing-target");
+    const top = (await words.boundingBox())!.y;
+    await page.keyboard.type((await words.textContent())![0]);
+    await expect(page.locator('.typing-workspace[data-status="running"]')).toBeVisible();
+    expect(Math.abs((await words.boundingBox())!.y - top)).toBeLessThan(40);
+  });
+
   test("a note at the bottom steps aside while somebody types", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => {

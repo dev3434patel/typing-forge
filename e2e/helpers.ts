@@ -57,6 +57,15 @@ export async function openTestSettings(page: Page) {
     });
   }
 }
+/** Reaching a button lower on a phone can start a smooth scroll that goes on after the click. */
+async function settleScroll(page: Page) {
+  await page.evaluate(async () => {
+    for (let still = 0, last = scrollY; still < 12; last = scrollY) {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      still = scrollY === last ? still + 1 : 0;
+    }
+  });
+}
 export async function customPractice(page: Page, passage: string) {
   await page.goto("/");
   await openTestSettings(page);
@@ -70,7 +79,9 @@ export async function customPractice(page: Page, passage: string) {
   await page
     .getByRole("button", { name: "Start private practice", exact: true })
     .click();
-  return focusTyping(page);
+  const input = await focusTyping(page);
+  await settleScroll(page);
+  return input;
 }
 /** Everything beyond speed, accuracy and keys to practise waits behind one button on the results. */
 export async function openResultDetails(page: Page) {

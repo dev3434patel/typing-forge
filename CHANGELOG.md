@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 ### Changed
 - SparowType is now SparowTyping, at [sparowtyping.com](https://sparowtyping.com/). Saved history, settings, practice packs and exports keep working, and `@sparowtype/core` keeps its name.
 - Every page of the old address, www.darvikstore.in, redirects to the same page here. Visitors who practised there can bring their history along with one click.
-- On a phone the words to type come first, the times are larger, and all other settings open with one button.
+- On a phone the words to type come first, the times are larger, and all other settings open with one button. They close when typing starts.
 - The results show speed, accuracy and the keys to practise. Every other number is behind "More details".
 - Without the PHP backend, rankings, the arena, friends, server classes and races against other people are no longer offered. The race page offers the bot, and old links lead to a page that works.
 - The guide, the cookie choice and the question about the visit appear one at a time, stay small, and hide while a test runs.

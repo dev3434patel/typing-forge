@@ -34,8 +34,16 @@ export function TestSettings() {
     [open, setOpen] = useState(false);
   const hardAsked = useRef(0);
   useEffect(() => {
-    if (status === "running") setOpen(false);
-  }, [status]);
+    if (!open) return;
+    if (status === "running") return setOpen(false);
+    // Closed by the tap that starts the typing, so the words do not move away under the first letter.
+    // Not by focus: a new text can take the focus by itself while somebody still picks settings.
+    const close = (event: MouseEvent) => {
+      if ((event.target as Element).closest(".typing-workspace")) setOpen(false);
+    };
+    document.addEventListener("click", close, true);
+    return () => document.removeEventListener("click", close, true);
+  }, [open, status]);
   const chooseHard = () => {
     setHardUnavailable(false);
     const asked = ++hardAsked.current;
