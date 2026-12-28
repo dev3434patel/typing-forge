@@ -375,7 +375,7 @@ function TypingAreaContent({
       ? { top: Math.max(0, top + height - p.fontSize * 1.5), bottom: top + height + p.fontSize / 2 }
       : null;
   }, [p.fontSize]);
-  useLineAboveKeyboard(viewport, currentLine, focused && !revealed, snapshot.cursor);
+  useLineAboveKeyboard(viewport, textarea, currentLine, focused && !revealed, snapshot.cursor);
   useEffect(() => {
     // Desktop users can type immediately. Touch users choose when to open their keyboard.
     if (autoFocus ?? matchMedia("(pointer: fine)").matches)

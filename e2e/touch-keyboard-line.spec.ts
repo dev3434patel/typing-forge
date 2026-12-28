@@ -2,13 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Desktop engines have no touch keyboard. This one replaces only the size that the browser reports for the
- * part of the page above it; the page, its scrolling and the typing input run normally.
+ * part of the page above it, and an offset as Safari does while boxes are still measured from the visible top; the page, its scrolling and the typing input run normally.
  */
 async function phone(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("sparowtype.opening-animation.enabled", "false");
     const state = { covered: 0 };
-    const view = Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, pageLeft: 0, scale: 1 });
+    const view = Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 109, pageLeft: 0, scale: 1 });
     Object.defineProperties(view, {
       width: { get: () => innerWidth },
       height: { get: () => innerHeight - state.covered },
@@ -27,7 +27,16 @@ const lineShown = (page: Page, caret: string) => page.evaluate(selector => {
   return box.height > 0 && box.top >= 0 && box.bottom <= window.visualViewport!.height;
 }, caret);
 
-test.use({ viewport: { width: 402, height: 700 }, hasTouch: true });
+/** Safari scrolls to the caret of the invisible input, so its row has to lie over the line that is shown. */
+const sameRow = (page: Page, name: string, caret: string) => page.evaluate(([name, selector]) => {
+  const input = document.querySelector<HTMLTextAreaElement>(`textarea[aria-label="${name}"]`)!;
+  const { paddingTop, lineHeight } = getComputedStyle(input);
+  const top = input.getBoundingClientRect().top + parseFloat(paddingTop);
+  const box = document.querySelector(selector)!.getBoundingClientRect();
+  return box.top >= top - 4 && box.bottom <= top + parseFloat(lineHeight) + 4;
+}, [name, caret]);
+
+test.use({ viewport: { width: 402, height: 700 }, hasTouch: true, isMobile: true });
 
 for (const [route, name, caret] of [
   ["/", "Typing input", '[data-testid="typing-caret"]'],
@@ -45,8 +54,16 @@ for (const [route, name, caret] of [
     await cover(page, 190);
     await expect.poll(() => lineShown(page, caret)).toBe(true);
 
+    await expect.poll(() => sameRow(page, name, caret)).toBe(true);
+
     // The line stays readable while typing on, also into later lines and after the page was moved.
-    await page.keyboard.type("the quick brown fox jumps over");
+    // A lesson ends with its last letter, so a few are left over.
+    const letters = await page.locator("[data-slot-index]").count();
+    for (let typed = 0; typed + 16 < Math.min(letters, 200); typed += 12) {
+      await page.keyboard.type("quick foxes ");
+      await expect.poll(() => lineShown(page, caret)).toBe(true);
+      await expect.poll(() => sameRow(page, name, caret)).toBe(true);
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.keyboard.type(" a");
     await expect.poll(() => lineShown(page, caret)).toBe(true);

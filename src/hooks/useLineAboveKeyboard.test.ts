@@ -8,7 +8,7 @@ describe("scrollToLine", () => {
     expect(scrollToLine(span(0, 500), span(200, 160), span(250, 50))).toBe(0);
   });
   it("brings the whole passage above the keyboard where it fits", () => {
-    expect(scrollToLine(span(0, 300), span(200, 160), span(200, 50))).toBe(68);
+    expect(scrollToLine(span(0, 300), span(200, 160), span(200, 50))).toBe(128);
   });
   it("keeps the current and the next line in a strip too low for the passage", () => {
     // A sideways phone: 130 px above the keyboard, a passage of three 50 px lines.
@@ -21,6 +21,9 @@ describe("scrollToLine", () => {
   });
   it("falls back to the current line alone", () => {
     expect(scrollToLine(span(0, 80), span(200, 150), span(250, 50))).toBe(228);
+  });
+  it("keeps clear of the bar that floats above an upright phone's keyboard", () => {
+    expect(scrollToLine(span(0, 400), span(200, 160), span(200, 50))).toBe(28);
   });
   it("counts from where the visible part begins after a pan", () => {
     expect(scrollToLine(span(100, 300), span(120, 160), span(120, 50))).toBe(0);

@@ -282,15 +282,6 @@ export function KeybrLessonMode({
     );
     return () => document.documentElement.classList.remove("forge-focused");
   }, [focused, view.status]);
-  const currentLine = useCallback(() => {
-    const style = caretRef.current?.style;
-    const top = parseFloat(style?.getPropertyValue("--learn-caret-y") ?? "") - (stageRef.current?.scrollTop ?? 0);
-    const height = parseFloat(style?.getPropertyValue("--learn-caret-height") ?? "");
-    return Number.isFinite(top + height)
-      ? { top: Math.max(0, top + height - preferences.fontSize * 1.5), bottom: top + height + preferences.fontSize / 2 }
-      : null;
-  }, [preferences.fontSize]);
-  useLineAboveKeyboard(stageRef, currentLine, focused, view.cursor);
   useLayoutEffect(() => {
     if (view.status !== "paused") return;
     resumeRef.current?.focus({ preventScroll: true });
@@ -378,6 +369,15 @@ export function KeybrLessonMode({
     focused,
     lessonFinished,
   ]);
+  const currentLine = useCallback(() => {
+    const style = caretRef.current?.style;
+    const top = parseFloat(style?.getPropertyValue("--learn-caret-y") ?? "") - (stageRef.current?.scrollTop ?? 0);
+    const height = parseFloat(style?.getPropertyValue("--learn-caret-height") ?? "");
+    return Number.isFinite(top + height)
+      ? { top: Math.max(0, top + height - preferences.fontSize * 1.5), bottom: top + height + preferences.fontSize / 2 }
+      : null;
+  }, [preferences.fontSize]);
+  useLineAboveKeyboard(stageRef, inputRef, currentLine, focused, view.cursor);
   useLayoutEffect(() => {
     const container = stageRef.current;
     const text = container?.querySelector(".learn-stream-text");
