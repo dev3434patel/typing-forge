@@ -34,7 +34,7 @@ Merging to `main` updates the public site through Vercel.
 
 ## Publish the package
 
-Once, before the first time: create the free `sparowtype` organization on npm, because the name `@sparowtype/core` needs it. Turn on two-factor authentication.
+Once, before the first time: npm has to know the name `sparowtype`, because `@sparowtype/core` needs it. Either sign up with `sparowtype` as the user name, or create a free organization with that name. Turn on two-factor authentication.
 
 1. Update the version and [its changelog](../packages/core/CHANGELOG.md).
 2. `npm run test:toolkit`

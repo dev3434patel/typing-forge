@@ -2,6 +2,8 @@
 
 Thank you for helping. Small fixes are as welcome as features: a wrong word in a lesson, a missing translation or an unclear sentence are good first changes. For anything large, open an issue first so you do not build something that cannot be merged.
 
+**New to this?** [Your first pull request](docs/FIRST_PULL_REQUEST.md) goes through every step, also on Windows, and also without installing anything. Then pick one of the [issues for newcomers](https://github.com/dev3434patel/typing-forge/contribute).
+
 ## Set up
 
 ```sh
@@ -19,6 +21,8 @@ You need Node 22.12 or newer. You do not need PHP or a database for most work. [
 4. Open a pull request and fill in the form. Add a screenshot for anything visible.
 
 A maintainer reviews it. Pull requests from forks run the same checks and need no secrets.
+
+**One issue, one person, one pull request.** Comment on the issue before you start, so two people do not do the same work. Pull requests that repeat another one, or change a few words without helping a reader, are closed.
 
 ## Rules that protect people's data
 
@@ -42,6 +46,9 @@ See [adding a language](docs/MULTILINGUAL.md#add-a-language).
 
 ### Change the engine
 Read [the typing engine](docs/TYPING_ENGINE.md) first.
+
+### Change a game screen
+Go through the [checklist for game screens](docs/DESIGN_SPEC.md#checklist-for-game-screens).
 
 ## License of your contribution
 

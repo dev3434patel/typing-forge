@@ -4,7 +4,7 @@
 - [Getting started](GETTING_STARTED.md): run the app, with or without a server
 - [Architecture](ARCHITECTURE.md): the parts and how they connect
 - [Testing](TESTING.md): every check and what it needs
-- [Contributing](../CONTRIBUTING.md) and [good first issues](GOOD_FIRST_ISSUES.md)
+- [Contributing](../CONTRIBUTING.md), [your first pull request](FIRST_PULL_REQUEST.md) and [good first issues](GOOD_FIRST_ISSUES.md)
 
 ## Use it elsewhere
 - [`@sparowtype/core`](../packages/core/README.md): the typing engine and React hook
