@@ -64,6 +64,19 @@ for (const [route, name, caret] of [
       await expect.poll(() => lineShown(page, caret)).toBe(true);
       await expect.poll(() => sameRow(page, name, caret)).toBe(true);
     }
+    // A passage that shifts without a key takes the input's row along. A lesson is too short to scroll a whole row.
+    if (route === "/") {
+      const shifted = await page.evaluate(selector => {
+        let box = document.querySelector(selector)!.parentElement!;
+        while (box !== document.documentElement && !box.scrollTop) box = box.parentElement!;
+        const from = box.scrollTop;
+        box.scrollTop -= 40;
+        return box === document.documentElement ? 0 : from - box.scrollTop;
+      }, caret);
+      expect(shifted).toBeGreaterThan(30);
+      await expect.poll(() => sameRow(page, name, caret)).toBe(true);
+    }
+
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.keyboard.type(" a");
     await expect.poll(() => lineShown(page, caret)).toBe(true);

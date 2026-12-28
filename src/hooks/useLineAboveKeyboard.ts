@@ -83,15 +83,18 @@ export function useLineAboveKeyboard(
     };
   }, [active, reveal]);
   useLayoutEffect(() => {
-    const field = input.current;
-    if (!active || !field || !touch()) return;
+    const field = input.current, box = passage.current;
+    if (!active || !field || !box || !touch()) return;
     const style = field.style;
     style.whiteSpace = "pre";
     style.overflow = "hidden";
+    // The passage can move to another row after the key that caused it, once its new height is known.
+    box.addEventListener("scroll", align);
     return () => {
+      box.removeEventListener("scroll", align);
       for (const name of ["white-space", "overflow", "padding-top", "padding-bottom", "line-height"]) style.removeProperty(name);
     };
-  }, [active, input]);
+  }, [active, input, passage, align]);
   useLayoutEffect(() => {
     if (!active || !touch()) return;
     // At once, before Safari looks for the input's caret.
