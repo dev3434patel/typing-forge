@@ -48,7 +48,14 @@ export async function openTestSettings(page: Page) {
   // The opening film may still be on. Like a click, this waits for as long as the test may take.
   await page.getByRole("region", { name: "Test configuration" }).waitFor();
   const button = page.locator(".test-toolbar-toggle");
-  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  if ((await button.isVisible()) && (await button.getAttribute("aria-expanded")) !== "true") {
+    await button.click();
+    // The language names need letters that no text showed before. Their font may only start to load a frame later.
+    await page.evaluate(async () => {
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      while ([...document.fonts].some(font => font.status === "loading")) await new Promise(resolve => setTimeout(resolve, 20));
+    });
+  }
 }
 export async function customPractice(page: Page, passage: string) {
   await page.goto("/");
