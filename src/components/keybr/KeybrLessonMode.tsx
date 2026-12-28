@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { KeyboardAudio } from "@/lib/keyboard-audio";
 import { useWordCorrection } from "@/hooks/useWordCorrection";
+import { useLineAboveKeyboard } from "@/hooks/useLineAboveKeyboard";
 import { CompositionEchoGuard } from "@/lib/composition-echo";
 import { SessionController, splitPendingCluster, type SessionResult, type InputProvenance } from "@/lib/typing-core";
 import { displayUnit, getContentPack } from "@/lib/content-packs";
@@ -368,6 +369,15 @@ export function KeybrLessonMode({
     focused,
     lessonFinished,
   ]);
+  const currentLine = useCallback(() => {
+    const style = caretRef.current?.style;
+    const top = parseFloat(style?.getPropertyValue("--learn-caret-y") ?? "") - (stageRef.current?.scrollTop ?? 0);
+    const height = parseFloat(style?.getPropertyValue("--learn-caret-height") ?? "");
+    return Number.isFinite(top + height)
+      ? { top: Math.max(0, top + height - preferences.fontSize * 1.5), bottom: top + height + preferences.fontSize / 2 }
+      : null;
+  }, [preferences.fontSize]);
+  useLineAboveKeyboard(stageRef, inputRef, currentLine, focused, view.cursor);
   useLayoutEffect(() => {
     const container = stageRef.current;
     const text = container?.querySelector(".learn-stream-text");
