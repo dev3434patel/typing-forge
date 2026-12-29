@@ -27,7 +27,11 @@ export class ErrorBoundary extends Component<
             It opens by itself when the internet is back. Your results are safe on this device.
           </p>
           <button type="button" onClick={() => {
-            window.addEventListener("popstate", () => this.setState({ failed: false }), { once: true });
+            window.addEventListener("popstate", () => {
+              // The page before it works, so nothing may reload it under a running test.
+              window.removeEventListener("online", this.back);
+              this.setState({ failed: false });
+            }, { once: true });
             history.back();
           }}>
             Go back
