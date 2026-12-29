@@ -22,7 +22,8 @@ describe("opening critical styles", () => {
       "<style data-inline-fonts>@font-face{src:url(/fonts/sora.woff2)}",
     );
     expect(result).toContain('href="/assets/app-b.css"');
-    expect(result).not.toContain('href="/assets/opening-a.css"');
+    // Named only for Vite's loader, and never fetched.
+    expect(result).toContain('<link rel="stylesheet" disabled href="/assets/opening-a.css">');
     expect(result).not.toContain('href="/fonts/fonts.css"');
   });
 

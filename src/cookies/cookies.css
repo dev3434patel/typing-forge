@@ -16,4 +16,6 @@
 .spc-bar .spc-x { flex: none; width: 44px; padding: 0; border-color: transparent; } .spc-bar a { display: inline-flex; align-items: center; min-height: 44px; color: var(--a); font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } .spc-bar p[role='status'] { font-size: 16px; font-weight: 600; }
 .spc-root :focus-visible, .spc :focus-visible, .spc-scroll:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
 @media (max-width: 720px) { .spc-bar { flex-direction: column; align-items: stretch; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; width: auto; padding: 12px 14px; } .spc-bar p { font-size: 13.5px; line-height: 1.4; } .spc-bar > div { flex-wrap: nowrap; } .spc-bar button { flex: 1 1 auto; padding: 0 8px; font-size: 14px; } .spc-bar .spc-link { flex: 0 0 auto; } .spc-window { padding-inline: 18px; } .spc li { grid-template-columns: minmax(0, 1fr); } }
+/* A card in a corner, where the bar would lie over buttons. */
+@media (min-width: 721px) { .spc-bar[data-at] { flex-direction: column; align-items: stretch; width: 340px; margin: 0; } .spc-bar[data-at='right'] { left: auto; } .spc-bar[data-at='left'] { right: auto; } .spc-bar[data-at] button { flex: 1 1 auto; } }
 @media print { .spc-root { display: none !important; } }

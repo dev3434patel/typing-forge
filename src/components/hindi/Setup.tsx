@@ -1,7 +1,8 @@
 import { PASSAGE_STYLES } from '@/domain/indic/passages/bank/model';
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { IndicLayout } from '@/domain/indic/types';
-import { formatNumber, t, type HindiUiLocale } from './i18n';
+import { Link } from 'react-router-dom';
+import { formatNumber, localPath, t, type HindiUiLocale } from './i18n';
 import { ProBadge, ProNote } from './ProNote';
 import { layoutName, layoutUsedFor, passMark, presetName, presetSummary } from './labels';
 import { HINDI_EXAM_PRESETS, HINDI_LAYOUTS, PRACTICE_MINUTES, newSeed, type HindiTestSetup, type ResolvedPassage } from './setup-model';
@@ -23,6 +24,8 @@ interface Props {
   signedIn: boolean;
   onChange: (patch: Partial<HindiTestSetup>) => void;
   onStart: () => void;
+  /** Set on a phone or tablet: opens the practice that the touch keyboard can type. */
+  onTouchPractice?: () => void;
 }
 
 const PRACTICE_NOTE: Record<(typeof PRACTICE_MINUTES)[number], Record<HindiUiLocale, string>> = {
@@ -43,7 +46,7 @@ const DIFFICULTIES = [
  * Three-step setup: exam, layout, passage. Every step has a sensible default, so the Start button works
  * straight away; the summary on the right always says exactly what the test will be.
  */
-export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, passageFailed, onRetryPassage, backspace, pro, signedIn, onChange, onStart }: Props) {
+export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, passageFailed, onRetryPassage, backspace, pro, signedIn, onChange, onStart, onTouchPractice }: Props) {
   const tr = (id: Parameters<typeof t>[0]) => t(id, locale);
   const isPractice = !preset.exam;
   return (
@@ -231,10 +234,21 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
           <dt>{locale === 'hi' ? 'जाँच नियम' : 'Rules'}</dt>
           <dd>{locale === 'hi' && preset.rules.nameHi ? preset.rules.nameHi : preset.rules.name}</dd>
         </dl>
-        <button type="button" className="hx-start" onClick={onStart} disabled={!passage}>
-          {tr('start')}
-          <span aria-hidden="true">→</span>
-        </button>
+        {onTouchPractice ? (
+          <>
+            <button type="button" className="hx-start" onClick={onTouchPractice}>
+              {tr('touchPractice')}
+              <span aria-hidden="true">→</span>
+            </button>
+            <Link className="forge-button-secondary" to={localPath('/hindi-typing', locale)}>{tr('touchLearn')}</Link>
+            <button type="button" className="forge-button-secondary" onClick={onStart} disabled={!passage}>{tr('touchStart')}</button>
+          </>
+        ) : (
+          <button type="button" className="hx-start" onClick={onStart} disabled={!passage}>
+            {tr('start')}
+            <span aria-hidden="true">→</span>
+          </button>
+        )}
         <p className="hx-note">{tr('startHint')}</p>
         {preset.exam ? (
           <p className="hx-note">

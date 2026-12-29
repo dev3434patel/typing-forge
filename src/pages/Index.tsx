@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -27,7 +27,7 @@ import {
 } from "@/lib/content-packs";
 import { getRandomCodeSnippet } from "@/lib/content-library";
 import { getRandomQuote } from "@/lib/quotes";
-import { CLASSIC_CONTENT_VERSION, HARD_CONTENT_VERSION, loadHardWords, generateConfiguredWords, sanitizeCustomPassage } from '@/lib/content-policy';
+import { CLASSIC_CONTENT_VERSION, HARD_CONTENT_VERSION, loadHardWords, generateConfiguredWords, sanitizeCustomPassage, typeablePunctuation } from '@/lib/content-policy';
 import { useStartAtTop } from '@/hooks/useStartAtTop';
 import { LazyAdSlot } from "@/components/ads/LazyAdSlot";
 import type {
@@ -53,6 +53,7 @@ export default function Index() {
     [result, setResult] = useState<SessionResult | null>(null),
     [custom, setCustom] = useState(""),
     [customReady, setCustomReady] = useState(false),
+    [plainSigns, setPlainSigns] = useState(false),
     // Language tag of the practice pack the custom passage came from.
     [packLanguage, setPackLanguage] = useState<string | null>(null),
     [repeat, setRepeat] = useState<string | null>(null),
@@ -281,6 +282,16 @@ export default function Index() {
             ) : (
               <TestSettings />
             )}
+            {!retestConfiguration && p.language === "hi" && (
+              <p className="text-sm text-muted-foreground mb-6">
+                <Link className="inline-flex min-h-11 items-center text-primary underline underline-offset-4" to="/hindi-typing-test">Take the Hindi test with your keyboard: InScript, Remington GAIL or Kruti Dev</Link>
+              </p>
+            )}
+            {configuration.mode === "custom" && customReady && plainSigns && (
+              <p role="status" className="text-sm text-muted-foreground mb-4">
+                Curly quotes, long dashes and other signs without a key were changed to the ones on your keyboard.
+              </p>
+            )}
           </>
         )}
         {error && (
@@ -337,7 +348,7 @@ export default function Index() {
               data-starts-typing
               disabled={!custom.trim()}
               onClick={() => {
-                try { const clean = sanitizeCustomPassage(custom); setCustom(clean.text); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }
+                try { const clean = sanitizeCustomPassage(custom), typeable = typeablePunctuation(clean.text); setCustom(typeable.text); setPlainSigns(typeable.changed); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }
                 catch (cause) { setError(cause instanceof Error ? cause.message : 'Check your custom passage.'); }
               }}
             >

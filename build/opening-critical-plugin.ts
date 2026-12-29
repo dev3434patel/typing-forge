@@ -43,7 +43,9 @@ export function inlineOpeningStyles(
       css.includes(".awakening") &&
       !css.includes(".forge-main")
     )
-      return inlineStyle(css, "data-opening-critical");
+      // The disabled link is never fetched. It tells Vite's loader that these styles are here already;
+      // without it every lazy part waits a round trip for the same file.
+      return `${inlineStyle(css, "data-opening-critical")}<link rel="stylesheet" disabled href="${href}">`;
     return tag;
   });
 }

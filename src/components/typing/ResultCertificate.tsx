@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
-import { drawCertificate, downloadCertificatePdf, downloadCertificatePng } from "@/components/hindi/certificate-draw";
+import { drawCertificate, downloadCertificatePdf, downloadCertificatePng, NAME_LIMIT } from "@/components/hindi/certificate-draw";
 import { finished } from "@/lib/finished";
 import type { SessionResult } from "@/lib/typing-core";
 import { certificateOf } from "./result-certificate";
@@ -28,8 +28,9 @@ export default function ResultCertificate({ result }: { result: SessionResult })
       <h2 className="font-medium">Your typing certificate</h2>
       <label className="mt-4 block text-sm">
         Name on the certificate
-        <input ref={input} className="forge-input mt-2 block max-w-md" value={name} maxLength={60} autoComplete="name" onChange={(event) => setName(event.target.value)} />
+        <input ref={input} className="forge-input mt-2 block max-w-md" value={name} maxLength={NAME_LIMIT} autoComplete="name" onChange={(event) => setName(event.target.value)} />
       </label>
+      {name.length >= NAME_LIMIT && <p role="status" className="mt-2 text-sm text-muted-foreground">There is room for {NAME_LIMIT} letters. Shorten the name if the end is missing.</p>}
       <canvas ref={canvas} className="mt-5 w-full max-w-3xl rounded-md border border-border" style={{ aspectRatio: "1754 / 1240", height: "auto" }} role="img" aria-label="Certificate preview" />
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" className="forge-button" disabled={!ready} onClick={() => save(downloadCertificatePdf)}>

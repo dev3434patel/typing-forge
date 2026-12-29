@@ -99,10 +99,14 @@ export async function replaceResults(records: readonly HindiResultRecord[]): Pro
   db.close();
 }
 
+/** The speed of a few seconds says nothing, so a shorter test never becomes a personal best. */
+export const canBeBest = (record: Pick<HindiResultRecord, 'typedWords' | 'durationSeconds'>) => record.typedWords >= 10 && record.durationSeconds >= 30;
+
 /** Best net speed per preset and layout. */
 export function personalBests(records: readonly HindiResultRecord[]): Map<string, HindiResultRecord> {
   const best = new Map<string, HindiResultRecord>();
   for (const record of records) {
+    if (!canBeBest(record)) continue;
     const key = `${record.presetId}|${record.layoutId}`;
     const known = best.get(key);
     if (!known || record.netWpm > known.netWpm) best.set(key, record);

@@ -194,7 +194,7 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
     .boundingBox();
   expect(speed!.y + speed!.height).toBeLessThanOrEqual(accuracy!.y);
   await page
-    .getByRole("button", { name: "Inspect session evidence", exact: true })
+    .getByRole("button", { name: "Check this test key by key", exact: true })
     .click();
   const table = page.getByRole("region", {
     name: "Word credit table",
@@ -211,7 +211,7 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
   await page
     .getByRole("slider", { name: "Replay position", exact: true })
     .press("End");
-  await page.getByText("Recorded edit events", { exact: true }).click();
+  await page.getByText("Every step", { exact: true }).click();
   const events = page.getByRole("region", {
     name: "Recorded edit event table",
     exact: true,

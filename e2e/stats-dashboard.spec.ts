@@ -5,11 +5,11 @@ test('actual guest history survives reload without duplicate completion', async 
   await completeCorrectedCat(page);
   await expect(page.getByRole('status').filter({ hasText: /saved.*device|saved.*locally|local.*saved/i })).toBeVisible();
   await page.goto('/stats');
-  const table = page.getByRole('table', { name: 'Completed sessions, most recent first', exact: true });
+  const table = page.getByRole('table', { name: 'Finished tests, newest first', exact: true });
   await expect(table.getByRole('row')).toHaveCount(2); await expect(table.getByRole('row').nth(1)).toContainText('75.0%');
   await page.reload();
   await expect(table.getByRole('row')).toHaveCount(2); await expect(table.getByRole('row').nth(1)).toContainText('custom');
-  await expect(page.getByText('Completed sessions', { exact: true }).locator('..').getByText('1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Finished tests', { exact: true }).locator('..').getByText('1', { exact: true })).toBeVisible();
 });
 
 test('empty history gives an actionable state without invented scores', async ({ page }) => {

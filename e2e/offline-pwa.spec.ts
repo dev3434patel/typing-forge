@@ -185,7 +185,7 @@ test("public app download supports a real server outage and clearing preserves r
   ).toBe(false);
   await page.goto("/stats");
   const table = page.getByRole("table", {
-    name: "Completed sessions, most recent first",
+    name: "Finished tests, newest first",
     exact: true,
   });
   await expect(table.getByRole("row")).toHaveCount(4);

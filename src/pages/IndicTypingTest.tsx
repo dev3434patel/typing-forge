@@ -170,7 +170,8 @@ export default function IndicTypingTest() {
           ) : null}
           {touchOnly ? (
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              Typing tests need a physical keyboard. Use a laptop or desktop, or connect a keyboard to your phone with an OTG cable.
+              Typing tests need a physical keyboard. Use a laptop or desktop, or connect a keyboard to your phone with an OTG cable.{' '}
+              {languageId === 'hi' ? <Link className="underline underline-offset-4" to="/hindi-typing-test">For Hindi there is also practice with the phone’s own keyboard</Link> : null}
             </p>
           ) : null}
 

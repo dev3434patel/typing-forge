@@ -12,7 +12,7 @@ checks a preset, then lets an admin download or copy the JSON to commit here.
 | `ssc-deo` | 15 | 8,000 KDPH | 5% | on | InScript, Remington GAIL, Remington CBI |
 | `cpct-hindi` | 15 | 20 net WPM | none | on | Remington GAIL, InScript |
 | `rrb-ntpc-hindi` | 10 | 25 net WPM | none | off | Remington GAIL, Kruti Dev, InScript |
-| `upsssc-hindi` | 10 | 25 net WPM | none | off | Kruti Dev, Remington GAIL |
+| `upsssc-hindi` | 5 | 25 net WPM | none | off | Kruti Dev, InScript |
 | `high-court-hindi` | 10 | 30 net WPM | none | on | Remington GAIL, InScript, Kruti Dev, DevLys |
 
 Numbers change between notifications. Every preset carries `source`, `source_url` and `last_verified`, and the

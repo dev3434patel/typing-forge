@@ -71,7 +71,7 @@ export default function TouchTyping() {
             Backspace can repair the text without erasing that history.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Input accuracy describes insertion attempts. Final text accuracy
+            Input accuracy counts every key you pressed. Final text accuracy
             describes what remains. A corrected passage can therefore have
             perfect final text and lower input accuracy.
           </p>

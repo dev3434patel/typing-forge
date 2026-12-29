@@ -154,7 +154,7 @@ export function TestSettings() {
         {!(settings.mode === "zen" && settings.zenStyle === "free") && (
           <label
             className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground"
-            title="Wrong insertion attempts count toward accuracy but do not advance the caret. Compared separately from normal practice."
+            title="A wrong key counts in your accuracy, but the text only moves on with the right one. These tests are compared separately."
           >
             <input
               type="checkbox"

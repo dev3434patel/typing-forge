@@ -28,8 +28,8 @@ test('optional placement can start and be left without creating a result or bloc
 test('dashboard presents accessible empty evidence without inventing PBs or stars', async ({ page }) => {
   await page.goto('/stats');
   await expect(page.getByRole('heading', { name: 'Learning dashboard', exact: true })).toBeVisible();
-  await page.getByText('Course stars and comparison bests', { exact: true }).click();
-  await expect(page.getByText('A qualifying course attempt starts your star record.', { exact: true })).toBeVisible();
+  await page.getByText('Course stars and personal bests', { exact: true }).click();
+  await expect(page.getByText('Your first finished lesson brings your first star.', { exact: true })).toBeVisible();
   await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => (window as typeof window & { axe: typeof axe }).axe.run(document).then(result => result.violations));
   expect(violations).toEqual([]);

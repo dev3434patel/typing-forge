@@ -78,7 +78,7 @@ describe("course result target presentation", () => {
     expect(assessment.metrics.insertionAttempts).toBe(49);
     expect(assessment.checks.accuracy).toBe(false);
     const html = renderToStaticMarkup(<OutcomeChecks assessment={assessment} lesson={getCourseLesson("speed-15")!} paused={false} />);
-    expect(html).toContain("97.96% recorded");
+    expect(html).toContain("97.96% · corrected");
     expect(html).not.toContain("98.0% recorded");
     expect(html).toMatch(/data-passed="false"[^>]*>.*?<p>98% input accuracy<\/p>/);
   });
@@ -99,10 +99,9 @@ describe("course result target presentation", () => {
     expect(assessment.metrics.elapsedMs).toBe(30_000);
     expect(assessment.checks.completed).toBe(false);
     const html = renderToStaticMarkup(<OutcomeChecks assessment={assessment} lesson={getCourseLesson("speed-15")!} paused />);
-    expect(html).toContain("30.0 seconds of active time · this run was paused.");
-    expect(html).toContain("Paused speed practice cannot earn a checkpoint.");
-    expect(html).toContain("uninterrupted required");
-    expect(html).not.toContain("seconds · uninterrupted</span>");
+    expect(html).toContain("30.0 seconds · you paused, so this run does not count");
+    expect(html).toContain("without a pause");
+    expect(html).not.toContain("seconds · without a pause</span>");
   });
 });
 

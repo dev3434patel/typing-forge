@@ -57,7 +57,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
   const tr = (id: HindiStringId) => t(id, locale);
   const exam = useHindiExam(layout, preset, passage.text, backspaceAllowed);
   const [view, setView] = useState<ConsoleView>(loadView);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'submit' | 'leave' | null>(null);
   const typingRef = useRef<HTMLDivElement>(null);
   const passageRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
@@ -137,7 +137,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
           <span className="hx-timer-value" role="timer" aria-live="off" data-low={exam.phase === 'running' && exam.remainingMs < 60_000}>
             {clock(exam.remainingMs)}
           </span>
-          <button type="button" className="forge-button" onClick={() => setConfirming(true)} disabled={exam.phase !== 'running'}>
+          <button type="button" className="forge-button" onClick={() => setConfirming('submit')} disabled={exam.phase !== 'running'}>
             {tr('submit')}
           </button>
         </div>
@@ -284,7 +284,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
       ) : null}
 
       <div className="hx-console-foot">
-        <button type="button" className="forge-button-secondary" onClick={onQuit}>
+        <button type="button" className="forge-button-secondary" onClick={() => (exam.phase === 'running' && typedText ? setConfirming('leave') : onQuit())}>
           {tr('quit')}
         </button>
         <p className="hx-note">{exam.phase === 'ready' ? tr('startHint') : tr('typingPaneLabel')}</p>
@@ -294,7 +294,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
         <div className="hx-confirm" role="dialog" aria-modal="true" aria-labelledby="hx-confirm-title">
           <div>
             <h2 id="hx-confirm-title" className="text-lg font-semibold">
-              {tr('submitConfirm')}
+              {tr(confirming === 'leave' ? 'quitConfirm' : 'submitConfirm')}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {tr('timeLeft')}: <span className="font-mono">{clock(exam.remainingMs)}</span>
@@ -305,7 +305,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
                 className="forge-button-secondary"
                 autoFocus
                 onClick={() => {
-                  setConfirming(false);
+                  setConfirming(null);
                   typingRef.current?.focus({ preventScroll: true });
                 }}
               >
@@ -315,11 +315,12 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
                 type="button"
                 className="forge-button"
                 onClick={() => {
-                  setConfirming(false);
-                  exam.finish();
+                  setConfirming(null);
+                  if (confirming === 'leave') onQuit();
+                  else exam.finish();
                 }}
               >
-                {tr('yesSubmit')}
+                {tr(confirming === 'leave' ? 'quit' : 'yesSubmit')}
               </button>
             </div>
           </div>

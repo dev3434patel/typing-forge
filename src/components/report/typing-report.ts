@@ -1,5 +1,5 @@
 import type { HindiResultRecord } from '@/components/hindi/history-store';
-import { localDateKey, sessionView } from '@/services/history-model';
+import { accuracyMetricLabel, localDateKey, sessionView } from '@/services/history-model';
 import type { SessionRecord } from '@/services/session-repository';
 import type { Metric, Row } from './periods';
 
@@ -34,7 +34,7 @@ export function typingMetrics(lang: 'en' | 'hi'): { metrics: Metric[]; note: str
       { id: 'tests', label: w.tests, how: 'sum', show: count },
       { id: 'wpm', label: w.wpm, how: 'mean', weight: 'time', show: wpm },
       { id: 'best', label: w.best, how: 'max', of: 'wpm', show: wpm },
-      { id: 'accuracy', label: w.accuracy, how: 'mean', weight: 'time', gap: n => `${n.toFixed(1)} ${w.points}`, show: n => `${(Math.floor(n * 10) / 10).toFixed(1)}%` },
+      { id: 'accuracy', label: w.accuracy, how: 'mean', weight: 'time', gap: n => `${n.toFixed(1)} ${w.points}`, show: n => `${accuracyMetricLabel(n)}%` },
       { id: 'days', label: w.days, how: 'days', show: count },
       { id: 'characters', label: w.characters, how: 'sum', show: count },
       { id: 'errors', label: w.errors, how: 'sum', show: count },

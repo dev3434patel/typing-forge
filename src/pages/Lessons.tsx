@@ -40,17 +40,17 @@ function LessonTargets({ lesson }: { lesson: CourseLesson }) {
 }
 
 function CheckpointDots({ count }: { count: number }) {
-  return <span className="course-checkpoints" role="img" aria-label={`${Math.min(2, count)} of 2 qualifying passages`}>
+  return <span className="course-checkpoints" role="img" aria-label={`${Math.min(2, count)} of 2 passages done`}>
     {[0, 1].map(index => <span className={cn(index < count && "is-earned")} key={index} aria-hidden="true">{index < count ? <Check size={12} /> : null}</span>)}
   </span>;
 }
 
 export function OutcomeChecks({ assessment, lesson, paused }: { assessment: CourseAssessment; lesson: CourseLesson; paused: boolean }) {
   const checks = [
-    { passed: assessment.checks.completed, title: lesson.durationMs ? "Full 30-second assessment" : "Whole passage completed correctly", description: lesson.durationMs ? `${format(assessment.metrics.elapsedMs / 1000, 1)} seconds of active time${paused ? " · this run was paused. Paused speed practice cannot earn a checkpoint." : " · uninterrupted required"}` : assessment.checks.completed ? "No remaining wrong, missed or extra characters" : "Complete the whole passage with no wrong, missed or extra characters" },
-    { passed: assessment.checks.accuracy, title: `${lesson.minAccuracy}% input accuracy`, description: <><CourseMetricValue value={assessment.metrics.inputAccuracy} decimals={2} minimum={lesson.minAccuracy} meetsTarget={assessment.checks.accuracy} />% recorded · corrections retain their original accuracy cost</> },
-    { passed: assessment.checks.speed, title: lesson.targetWpm ? `${lesson.targetWpm} WPM target` : "Accuracy before speed", description: lesson.targetWpm ? <><CourseMetricValue value={assessment.metrics.wpm} minimum={lesson.targetWpm} meetsTarget={assessment.checks.speed} /> WPM recorded</> : "There is no speed requirement for this lesson" },
-    { passed: assessment.checks.evidence && assessment.checks.unassisted && assessment.checks.configuration, title: assessment.checks.unassisted ? "A measured keyboard attempt" : "Individual keyboard input required", description: !assessment.checks.unassisted ? "Use individual keyboard input for a checkpoint. Composed or bulk input remains a practice attempt." : `${assessment.metrics.insertionAttempts} / ${lesson.minAttempts} required attempts · ${format(assessment.metrics.elapsedMs / 1000, 1)} seconds${lesson.durationMs ? " · uninterrupted required" : ""}` },
+    { passed: assessment.checks.completed, title: lesson.durationMs ? "The full 30 seconds" : "Whole passage completed correctly", description: lesson.durationMs ? `${format(assessment.metrics.elapsedMs / 1000, 1)} seconds${paused ? " · you paused, so this run does not count" : " · must be without a pause"}` : assessment.checks.completed ? "No wrong, missing or extra letters" : "Type the whole passage with no wrong, missing or extra letters" },
+    { passed: assessment.checks.accuracy, title: `${lesson.minAccuracy}% input accuracy`, description: <><CourseMetricValue value={assessment.metrics.inputAccuracy} decimals={2} minimum={lesson.minAccuracy} meetsTarget={assessment.checks.accuracy} />% · corrected mistakes count too</> },
+    { passed: assessment.checks.speed, title: lesson.targetWpm ? `${lesson.targetWpm} WPM target` : "Accuracy before speed", description: lesson.targetWpm ? <><CourseMetricValue value={assessment.metrics.wpm} minimum={lesson.targetWpm} meetsTarget={assessment.checks.speed} /> WPM reached</> : "There is no speed requirement for this lesson" },
+    { passed: assessment.checks.evidence && assessment.checks.unassisted && assessment.checks.configuration, title: assessment.checks.unassisted ? "Typed key by key" : "Type every key yourself", description: !assessment.checks.unassisted ? "Whole words from a suggestion or an input method do not count here." : `${assessment.metrics.insertionAttempts} / ${lesson.minAttempts} letters · ${format(assessment.metrics.elapsedMs / 1000, 1)} seconds${lesson.durationMs ? " · must be without a pause" : ""}` },
   ];
   return <ul className="course-outcome-checks" aria-label="Lesson assessment checks">
     {checks.map(check => <li key={check.title} data-passed={check.passed}>
@@ -199,7 +199,7 @@ export default function Lessons() {
             <div className="course-next-top"><span>Keep your skills sharp</span><CheckCircle2 size={18} aria-hidden="true" /></div>
             <p className="course-next-number">36<span> / 36</span></p>
             <h2>All lessons complete.</h2>
-            <p>Every lesson has two different qualifying passages. Choose any lesson in the map to revisit a skill or reinforce your speed.</p>
+            <p>Every lesson has two different passages to pass. Choose any lesson in the map to revisit a skill or reinforce your speed.</p>
             <div className="course-next-bottom"><span>Choose your review</span><button onClick={reviewCourse} aria-label="Review completed lessons"><ArrowRight size={20} aria-hidden="true" /></button></div>
           </aside> : <aside className="course-next" aria-label="Your next lesson">
             <div className="course-next-top"><span>Your next step</span><BookOpen size={18} aria-hidden="true" /></div>
@@ -219,7 +219,7 @@ export default function Lessons() {
         </section>
 
         <section className="course-map" aria-labelledby="course-map-title">
-          <div className="course-section-heading"><div><p className="eyebrow">Lesson</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>Two different qualifying passages complete a lesson.</span></div>
+          <div className="course-section-heading"><div><p className="eyebrow">Lesson</p><h2 id="course-map-title" ref={courseMapHeading} tabIndex={-1}>Your learning path</h2></div><span>A lesson is done when you pass two different passages.</span></div>
           <div className="course-chapters">
             {COURSE_CHAPTERS.map((chapter, chapterIndex) => {
               const lessons = COURSE_LESSONS.filter(lesson => lesson.chapterId === chapter.id);
@@ -238,7 +238,7 @@ export default function Lessons() {
                       return <li key={lesson.id}><button className="course-lesson" data-status={state.status} onClick={() => choose(lesson.id)} aria-labelledby={`lesson-number-${lesson.id} lesson-label-${lesson.id}`} aria-describedby={`lesson-status-${lesson.id}`}>
                         <span className="course-lesson-state" id={`lesson-number-${lesson.id}`}>{state.completed ? <Check size={17} aria-hidden="true" /> : !state.unlocked ? <LockKeyhole size={14} aria-hidden="true" /> : <span>{String(COURSE_LESSONS.indexOf(lesson) + 1).padStart(2, "0")}</span>}</span>{" "}
                         <span className="course-lesson-name" id={`lesson-label-${lesson.id}`}>{lesson.title}{" "}<small>{lesson.targetWpm ? `${lesson.targetWpm} WPM · ` : ""}{lesson.minAccuracy}% accuracy{lesson.durationMs ? " · 30 seconds" : ""}</small></span>
-                        <span className="sr-only" id={`lesson-status-${lesson.id}`}>{state.status.replace("-", " ")}, {state.qualificationCount} of 2 qualifying passages</span>
+                        <span className="sr-only" id={`lesson-status-${lesson.id}`}>{state.status.replace("-", " ")}, {state.qualificationCount} of 2 passages done</span>
                         <CheckpointDots count={state.qualificationCount} /><ArrowRight size={15} aria-hidden="true" />
                       </button></li>;
                     })}
@@ -251,7 +251,7 @@ export default function Lessons() {
         <TrainingStudio key={`${ownerId}:studio`} owner={ownerId} />
         <section className="course-principles" aria-label="How to make progress">
           <div><Keyboard size={19} aria-hidden="true" /><h3>Feel the keys</h3><p>Use the live guide, settle your hands on F and J, and keep your attention on the passage. Finger hints are a reference, not a sensor.</p></div>
-          <div><Target size={19} aria-hidden="true" /><h3>Accuracy leads</h3><p>Correct words lock after Space. If you leave a mistake, empty the next word and use Backspace to return. Editing keeps the original accuracy cost.</p></div>
+          <div><Target size={19} aria-hidden="true" /><h3>Accuracy leads</h3><p>Correct words lock after Space. If you leave a mistake, empty the next word and use Backspace to return. A corrected mistake still counts in your accuracy.</p></div>
           <div><Gauge size={19} aria-hidden="true" /><h3>Earn steady speed</h3><p>Two different passages build a more useful checkpoint than one lucky run. The speed path is available from the start.</p></div>
         </section>
       </>}
@@ -265,10 +265,10 @@ export default function Lessons() {
         {(preferences.language !== "en" || preferences.layout !== "qwerty") && <p className="course-notice">This course teaches English and US QWERTY. <Link to="/learn">Use adaptive practice</Link> for another language or layout.</p>}
 
         {!currentActive && !result && <section className="course-preview" aria-labelledby="lesson-preview-title">
-          <div className="course-preview-copy"><p className="eyebrow">Before you begin</p><h2 id="lesson-preview-title">Small movements. Clear targets.</h2><p>{selected.durationMs ? "Find a comfortable rhythm for the full 30 seconds. Idle time counts, and pausing or ending early cannot earn a speed checkpoint." : "Finish the assigned passage with every character correct. Keep your hands relaxed; Backspace can reopen a previous incorrect word when the current word is empty."}</p><p>You need at least {selected.minAttempts} insertion attempts and {selected.minDurationMs / 1000} seconds of measured practice. Only individual keyboard input qualifies for this keyboard course.</p><div className="course-focus-keys" aria-label="Keys introduced or practised">{selected.focusKeys.map(key => <kbd key={key}>{key === " " ? "space" : key}</kbd>)}</div>
+          <div className="course-preview-copy"><p className="eyebrow">Before you begin</p><h2 id="lesson-preview-title">Small movements. Clear targets.</h2><p>{selected.durationMs ? "Find a comfortable rhythm for the full 30 seconds. Waiting counts as time, and a run that you pause or stop early does not count." : "Type the whole passage with every letter right. Keep your hands relaxed; with Backspace you can go back to a wrong word while the next one is still empty."}</p><p>You need at least {selected.minAttempts} letters and {selected.minDurationMs / 1000} seconds. Every key must be typed by yourself.</p><div className="course-focus-keys" aria-label="Keys introduced or practised">{selected.focusKeys.map(key => <kbd key={key}>{key === " " ? "space" : key}</kbd>)}</div>
             {!selectedProgress?.unlocked ? <div className="course-locked" role="status"><LockKeyhole size={18} aria-hidden="true" /><div><strong>Build the previous skill first.</strong><p>Complete {getCourseLesson(selected.prerequisiteId ?? "")?.title ?? "the preceding lesson"} to unlock this lesson.</p><button className="forge-button-secondary" onClick={() => choose(selected.prerequisiteId ?? undefined)}>Open the previous lesson <ArrowRight size={15} aria-hidden="true" /></button></div></div> : <button className="forge-button" disabled={history.loading} onClick={() => begin()}>{selectedProgress.completed ? "Practise this lesson" : "Start lesson"}<ArrowRight size={17} aria-hidden="true" /></button>}
           </div>
-          <div className="course-passage-preview"><div><span>YOUR NEXT PASSAGE</span><span>Variant {selectedProgress?.nextVariantId.toUpperCase()}</span></div><p aria-label="Lesson passage preview">{selected.variants.find(variant => variant.id === selectedProgress?.nextVariantId)?.text}</p><span>Guided keyboard below the passage · correct words lock; previous mistakes can be reopened</span></div>
+          <div className="course-passage-preview"><div><span>YOUR NEXT PASSAGE</span><span>Variant {selectedProgress?.nextVariantId.toUpperCase()}</span></div><p aria-label="Lesson passage preview">{selected.variants.find(variant => variant.id === selectedProgress?.nextVariantId)?.text}</p><span>Guided keyboard below the passage · correct words lock; you can go back to a wrong word</span></div>
         </section>}
 
         {!currentActive && <TrainingStudio key={`${ownerId}:${selected.id}`} owner={ownerId} lessonId={selected.id} focusKeys={selected.focusKeys} />}
@@ -286,11 +286,11 @@ export default function Lessons() {
             {selectedProgress?.completed && nextLesson ? <button className="forge-button" onClick={() => choose(nextLesson.id)}>Next lesson<ArrowRight size={17} aria-hidden="true" /></button> : selectedProgress?.completed ? <button className="forge-button" onClick={() => choose()}>Back to your path<ArrowRight size={17} aria-hidden="true" /></button> : <button className="forge-button" disabled={saving} onClick={() => begin()}>{assessment.qualifies ? "Start the next passage" : "Try the next passage"}<ArrowRight size={17} aria-hidden="true" /></button>}
             <button className="forge-button-secondary" disabled={saving} onClick={() => begin(currentActive?.variantId)}><RotateCcw size={16} aria-hidden="true" /> Repeat this passage</button>
           </div>
-          <details className="course-full-result" onToggle={event => setDetailsOpen(event.currentTarget.open)}><summary>View full session results</summary>{detailsOpen && <Suspense fallback={<p role="status" className="p-5 text-muted-foreground">Loading session details…</p>}><DetailedResults result={result} onRestart={() => begin()} onRepeat={() => begin(currentActive?.variantId)} saveStatus={displayedSaveStatus} onRetrySave={retrySync} /></Suspense>}</details>
+          <details className="course-full-result" onToggle={event => setDetailsOpen(event.currentTarget.open)}><summary>Show all results of this run</summary>{detailsOpen && <Suspense fallback={<p role="status" className="p-5 text-muted-foreground">Loading session details…</p>}><DetailedResults result={result} onRestart={() => begin()} onRepeat={() => begin(currentActive?.variantId)} saveStatus={displayedSaveStatus} onRetrySave={retrySync} /></Suspense>}</details>
         </section>}
       </>}
 
-      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "Temporary browser storage: export important results before closing this visit. " : ""}{user ? "Course progress follows this account’s saved sessions." : WEB_ACCOUNT ? "Course progress is kept on this device. While you are signed in to your Sparow account, a copy goes there too." : "Guest course progress is kept on this device. Sign in to enable account sync."} Practice milestones are personal and are not ranked certificates. <Link to="/profile">Manage your data</Link>.</p>
+      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "This browser keeps nothing: results are gone when you close the page. " : ""}{user ? "Course progress follows this account’s saved sessions." : WEB_ACCOUNT ? "Course progress is kept on this device. While you are signed in to your Sparow account, a copy goes there too." : "Guest course progress is kept on this device. Sign in to enable account sync."} Practice milestones are personal and are not ranked certificates. <Link to="/profile">Manage your data</Link>.</p>
     </main>
     <Footer />
   </div>;

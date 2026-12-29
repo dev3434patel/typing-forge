@@ -13,17 +13,17 @@ test("results explain both accuracy denominators and replay corrections without 
   await openResultDetails(page);
   const proof = page.getByRole("region", { name: "Score explanation" });
   await expect(
-    proof.getByText(/3 correct ÷ 4 insertion attempts × 100 = 75.0%/),
+    proof.getByText(/3 correct ÷ 4 letters typed × 100 = 75.0%/),
   ).toBeVisible();
   await expect(
-    proof.getByText(/3 correct ÷ 3 processed positions × 100 = 100%/),
+    proof.getByText(/3 correct ÷ 3 letters reached × 100 = 100%/),
   ).toBeVisible();
-  await proof.getByRole("button", { name: "Inspect session evidence" }).click();
+  await proof.getByRole("button", { name: "Check this test key by key" }).click();
   await expect(
-    proof.getByText("Recorded edits reproduce this result", { exact: true }),
+    proof.getByText("Counted again: the result is the same", { exact: true }),
   ).toBeVisible();
   const table = proof.getByRole("table", {
-    name: "Word by word credited characters",
+    name: "Letters counted, word by word",
   });
   await expect(
     table.getByRole("cell", { name: "cat", exact: true }),
@@ -35,7 +35,7 @@ test("results explain both accuracy denominators and replay corrections without 
   ).toHaveText("cat");
   await expect(
     proof.getByText(
-      /4 insertion attempts · 1 deletion actions · 75.0% input accuracy/,
+      /4 letters typed · 1 deletions · 75.0% input accuracy/,
     ),
   ).toBeVisible();
   await proof.getByRole("button", { name: "Play replay" }).click();
@@ -67,9 +67,9 @@ test("score explanations and replay fit a narrow viewport", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await proof.getByRole("button", { name: "Inspect session evidence" }).click();
+  await proof.getByRole("button", { name: "Check this test key by key" }).click();
   await expect(
-    proof.getByRole("table", { name: "Word by word credited characters" }),
+    proof.getByRole("table", { name: "Letters counted, word by word" }),
   ).toBeVisible();
   expect(
     await page.evaluate(

@@ -135,7 +135,7 @@ test("an older successful course save cannot finish a newer pending save or supp
   await expect(page.locator(".course-save-status")).toHaveAttribute("data-session-id", newerId);
   await expect(page.getByRole("button", { name: "Repeat this passage", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Start the next passage", exact: true })).toBeDisabled();
-  await page.getByText("View full session results", { exact: true }).click();
+  await page.getByText("Show all results of this run", { exact: true }).click();
   await expect(page.locator(".course-full-result")).toContainText("Saving this attempt on this device…");
   await expect(page.locator(".course-full-result")).not.toContainText("Saved on this device. Sign in to enable account sync.");
   await page.evaluate(() => (window as unknown as CourseSaveWindow).courseSaveGate.release(1));

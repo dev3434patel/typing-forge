@@ -67,15 +67,14 @@ function Inspection({ result }: { result: SessionResult }) {
       <div role="status" className="text-sm">
         <p className="font-medium">
           {proof.status === "matches"
-            ? "Recorded edits reproduce this result"
+            ? "Counted again: the result is the same"
             : proof.status === "mismatch"
-              ? "Saved result and replay differ"
+              ? "Counted again: the numbers differ"
               : "Replay unavailable"}
         </p>
         <p className="text-muted-foreground text-xs mt-2">
-          This checks reproducibility with Forge’s scoring engine on this
-          device. It does not prove human input, independent calibration or
-          server acceptance.
+          Your keys were counted a second time on this device, and the numbers
+          were compared. This does not prove who typed.
         </p>
         {proof.differences.length > 0 && (
           <ul className="mt-3 list-disc pl-5 text-destructive">
@@ -112,9 +111,9 @@ function Inspection({ result }: { result: SessionResult }) {
         (words.length ? (
           <>
             <p className="text-xs text-muted-foreground">
-              Credit comes from the canonical scoring trace. A completed
-              incorrect word can contain correct characters and still earn no
-              word credit. Untouched future words are omitted.
+              The speed counts only words that are right. A word with a mistake
+              counts nothing, even when most of its letters are right. Words you
+              did not reach are not shown.
             </p>
             <div
               className="max-w-full overflow-x-auto"
@@ -124,15 +123,15 @@ function Inspection({ result }: { result: SessionResult }) {
             >
               <table className="w-full text-left text-xs min-w-[560px]">
                 <caption className="sr-only">
-                  Word by word credited characters
+                  Letters counted, word by word
                 </caption>
                 <thead>
                   <tr>
                     {[
-                      "Target",
-                      "Retained input",
-                      "Word credit",
-                      "Separator credit",
+                      "Word",
+                      "You typed",
+                      "Letters counted",
+                      "Space counted",
                       "Reason",
                     ].map((label) => (
                       <th key={label} scope="col" className="p-2 border-b">
@@ -179,21 +178,20 @@ function Inspection({ result }: { result: SessionResult }) {
                 Next words
               </button>
               <span>
-                Recorded total: {result.metrics.creditedUnits} credited
-                characters
+                Together: {result.metrics.creditedUnits} letters
               </span>
             </div>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Word credit is unavailable for free writing, code or an untouched
+            There is no list of words for free writing, code or an untouched
             passage.
           </p>
         ))}
       {tab === "replay" && (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            Local replay of committed edits, not a recording of physical keys.
+            The text as it grew, not a film of your keys.
             The slider uses active time; explicit pauses are excluded. Replay
             runs locally and sends no additional data.
           </p>
@@ -262,7 +260,7 @@ function Inspection({ result }: { result: SessionResult }) {
                   </span>
                 )}
                 {replay.finalText.length > 1000 &&
-                  "… (preview limited to 1,000 UTF-16 units)"}
+                  "… (preview limited to 1,000 letters)"}
               </>
             ) : (
               "This position could not be replayed."
@@ -270,14 +268,13 @@ function Inspection({ result }: { result: SessionResult }) {
           </div>
           {replay && (
             <p className="text-xs text-muted-foreground">
-              At this point: {replay.metrics.insertionAttempts} insertion
-              attempts · {replay.metrics.deletionActions} deletion actions ·{" "}
+              At this point: {replay.metrics.insertionAttempts} letters typed · {replay.metrics.deletionActions} deletions ·{" "}
               {value(replay.metrics.inputAccuracy, "%")} input accuracy.
             </p>
           )}
           <details className="text-xs">
             <summary className="cursor-pointer min-h-9">
-              Recorded edit events
+              Every step
             </summary>
             <p className="text-muted-foreground my-2">
               Showing the first 100 events through this position. JSON export
@@ -355,34 +352,34 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
     [
       "Input accuracy",
       ledger.isTargeted && m.insertionAttempts
-        ? `${m.correctAttempts} correct ÷ ${m.insertionAttempts} insertion attempts × 100 = ${formattedInputAccuracy}`
-        : "No target accuracy is available.",
+        ? `${m.correctAttempts} correct ÷ ${m.insertionAttempts} letters typed × 100 = ${formattedInputAccuracy}`
+        : "This kind of practice has no accuracy.",
     ],
     [
       "Final text accuracy",
       ledger.isTargeted && ledger.finalDenominator
-        ? `${m.correct} correct ÷ ${ledger.finalDenominator} processed positions × 100 = ${formattedFinalAccuracy}`
-        : "No processed target positions.",
+        ? `${m.correct} correct ÷ ${ledger.finalDenominator} letters reached × 100 = ${formattedFinalAccuracy}`
+        : "No letters were reached.",
     ],
     [
-      "Credited WPM",
+      "WPM",
       m.wpm === null
-        ? "No target speed is available."
-        : `${m.creditedUnits} credited characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedNetWpm === "—" ? "— (< 2.0s)" : `${formattedNetWpm} WPM`}`,
+        ? "This kind of practice has no speed."
+        : `${m.creditedUnits} letters of correct words ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedNetWpm === "—" ? "— (< 2.0s)" : `${formattedNetWpm} WPM`}`,
     ],
     [
       "Raw WPM",
-      `${m.retainedUnits} retained characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedRawWpm === "—" ? "— (< 2.0s)" : `${formattedRawWpm} WPM`}`,
+      `${m.retainedUnits} letters in the final text ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${formattedRawWpm === "—" ? "— (< 2.0s)" : `${formattedRawWpm} WPM`}`,
     ],
     [
-      "Attempt rate",
-      `${m.insertionAttempts} inserted characters ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.attemptRate)} WPM`,
+      "Speed with corrected letters",
+      `${m.insertionAttempts} letters typed ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.attemptRate)} WPM`,
     ],
     [
       "KSPC (keystrokes per character)",
       canonical.KSPC !== null
-        ? `(${canonical.charKeystrokes} character keystrokes + ${canonical.F} fixes) ÷ ${m.retainedUnits} retained characters = ${canonical.KSPC.toFixed(2)}`
-        : "No retained characters.",
+        ? `(${canonical.charKeystrokes} letter keys + ${canonical.F} corrections) ÷ ${m.retainedUnits} letters in the final text = ${canonical.KSPC.toFixed(2)}`
+        : "No letters in the final text.",
     ],
   ];
   return (
@@ -391,9 +388,9 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
         <div>
           <h2 className="text-sm font-medium">Every number, explained</h2>
           <p className="text-xs text-muted-foreground mt-2">
-            Accuracy of your attempts and correctness of the final text answer
-            different questions. Displayed values are rounded; exports retain
-            precision.
+            Input accuracy counts every key you pressed. Final text accuracy looks
+            only at the text that was left. The numbers here are rounded; an
+            exported file has them exactly.
           </p>
         </div>
         <Link
@@ -416,25 +413,25 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
       <p className="text-xs text-muted-foreground leading-relaxed mt-5">
         {ledger.isTargeted ? (
           <>
-            {m.incorrectAttempts} incorrect insertion attempts remain in input
-            accuracy even after corrections. Final text has {m.incorrect}{" "}
-            incorrect, {m.extra} extra and {m.missed} missed positions.{" "}
-            {m.untyped} untouched future positions are excluded.
+            {m.incorrectAttempts} wrong keys stay in the input accuracy, even when
+            you corrected them. The final text has {m.incorrect}{" "}
+            incorrect, {m.extra} extra and {m.missed} missed letters.{" "}
+            {m.untyped} letters you did not reach are left out.
           </>
         ) : (
           <>
-            Free writing has no expected passage, so it has no correct/incorrect
-            target positions or accuracy score.
+            Free writing has no given text, so there is nothing to be right or
+            wrong about and no accuracy.
           </>
         )}{" "}
-        Deletions are separate actions.
+        Deleting is not counted as typing.
       </p>
       <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-        WPM credits eligible words, not raw speed multiplied by accuracy.
-        Character totals and insertion attempts can differ after edits or word
-        skips. Consistency describes your rhythm under Forge’s formula; it is
-        not an accuracy score or directly interchangeable with another site’s
-        consistency.
+        WPM counts the letters of correct words, not all your speed times
+        accuracy. The number of letters can differ from the number of keys
+        after corrections or skipped words. Consistency tells how even your
+        rhythm was, by SparowTyping’s own formula. Other sites work it out
+        differently, so do not compare it with theirs.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <button
@@ -451,7 +448,7 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Hide session evidence" : "Inspect session evidence"}
+          {expanded ? "Hide the check of this test" : "Check this test key by key"}
         </button>
       </div>
       {howMeasuredOpen && (
