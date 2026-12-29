@@ -323,12 +323,12 @@ export default function Settings() {
         <section className="panel p-6 mt-6">
           <h2 className="text-lg font-medium">Your data</h2>
           <p className="text-sm text-muted-foreground mt-2 mb-5">
-            {records.length} sessions in {WEB_ACCOUNT ? "this device" : "this account"}’s local history.{" "}
+            {records.length} {records.length === 1 ? "test" : "tests"} in {WEB_ACCOUNT ? "this device" : "this account"}’s local history.{" "}
             {storageMode === "indexeddb"
               ? "Browser storage is available."
               : "Memory storage only; export before closing."}{" "}
             {WEB_ACCOUNT ? "Private custom text stays on this device." : "Private custom text stays on this device unless you choose account storage."}{" "}
-            Event evidence expires after 90 days; summaries remain.
+            The single keys of a test are kept for 90 days, its result stays.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

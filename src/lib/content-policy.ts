@@ -44,6 +44,20 @@ export function sanitizeCustomPassage(source: string): { text: string; removedCo
   // HTML/code is retained as literal text. Rendering never uses innerHTML.
   return { text, removedControls };
 }
+/**
+ * Word and phones write curly quotes, long dashes and one-character dots, which no keyboard has a key for.
+ * A passage of one's own gets the signs that can be typed. Scoring stays as it is: only the text to type changes.
+ */
+export function typeablePunctuation(text: string): { text: string; changed: boolean } {
+  const plain = text
+    .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ')
+    .replace(/\uFEFF/g, '');
+  return { text: plain, changed: plain !== text };
+}
 export function passageDifficulty(text: string) {
   const words = text.trim().split(/\s+/u).filter(Boolean), units = graphemes(text);
   const letters = units.filter(unit => /\p{L}/u.test(unit));

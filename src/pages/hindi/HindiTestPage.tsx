@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { usePreferences } from '@/contexts/PreferencesContext';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { ExamConsole } from '@/components/hindi/ExamConsole';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
-import { addResult, listResults, newRecordId, personalBests, streakDays, type HindiResultRecord } from '@/components/hindi/history-store';
+import { addResult, canBeBest, listResults, newRecordId, personalBests, streakDays, type HindiResultRecord } from '@/components/hindi/history-store';
 import { alternatePath, basePath, formatNumber, localeFromPath, t } from '@/components/hindi/i18n';
 import { HINDI_TEST_ROUTES, landingCopy } from '@/components/hindi/landing';
 import { layoutName, presetName } from '@/components/hindi/labels';
@@ -79,6 +80,8 @@ export default function HindiTestPage() {
   const { user } = useAuth();
   const { pro, signedIn } = useHindiPro();
   const touchOnly = useTouchOnly();
+  const navigate = useNavigate();
+  const { updatePreferences } = usePreferences();
   const fontStack = getLanguage('hi').fontStack;
 
   const [setup, setSetup] = useState<HindiTestSetup>(() => defaultSetup({ presetId: route.preset, layoutId: route.layout }));
@@ -190,7 +193,7 @@ export default function HindiTestPage() {
         passed: outcome.verdict.passed,
       };
       const previousBest = personalBests(history).get(`${preset.id}|${layout.id}`);
-      const best = outcome.score.typedWords >= 10 && (!previousBest || entry.netWpm > previousBest.netWpm);
+      const best = canBeBest(entry) && (!previousBest || entry.netWpm > previousBest.netWpm);
       void addResult(entry).then(() => setRecord({ id, best }));
     },
     [history, layout.id, passage?.id, preset.id, preset.name],
@@ -233,6 +236,7 @@ export default function HindiTestPage() {
             signedIn={signedIn}
             onChange={change}
             onStart={start}
+            onTouchPractice={touchOnly ? () => { updatePreferences({ language: 'hi' }); navigate('/'); } : undefined}
           />
         ) : null}
 

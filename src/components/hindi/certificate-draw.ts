@@ -30,6 +30,19 @@ export function verifyUrl(id: string): string {
   return new URL(appPath(`/verify/${id}`), origin).href;
 }
 
+/** The letters of the longest name a certificate takes. */
+export const NAME_LIMIT = 60;
+/** A long name gets smaller letters, and then two lines, but is never pressed together. */
+export function nameLines(name: string, width: (text: string, size: number) => number, room: number): { lines: string[]; size: number } {
+  for (const size of [76, 68, 60, 52]) if (width(name, size) <= room) return { lines: [name], size };
+  const words = name.split(/\s+/u);
+  const cut = (at: number) => [words.slice(0, at).join(' '), words.slice(at).join(' ')];
+  const size = 46;
+  const wide = (lines: string[]) => Math.max(...lines.map((line) => width(line, size)));
+  const best = words.slice(1).map((_, index) => cut(index + 1)).sort((a, b) => wide(a) - wide(b))[0] ?? [name];
+  return { lines: best, size: Math.min(size, Math.floor((size * room) / wide(best))) };
+}
+
 /** Draws the certificate (A4 landscape at 150 dpi) on a canvas. Text only, no logo mark. */
 export async function drawCertificate(canvas: HTMLCanvasElement, data: CertificateDrawing): Promise<void> {
   canvas.width = CERT_WIDTH;
@@ -80,9 +93,13 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   ctx.font = `400 30px ${UI}`;
   ctx.fillStyle = '#475569';
   ctx.fillText('This certifies that', W / 2, 500);
-  ctx.font = `600 76px ${SERIF}`;
   ctx.fillStyle = '#141824';
-  ctx.fillText(data.holderName, W / 2, 600, W - 400);
+  const name = nameLines(data.holderName, (text, size) => {
+    ctx.font = `600 ${size}px ${SERIF}`;
+    return ctx.measureText(text).width;
+  }, W - 400);
+  ctx.font = `600 ${name.size}px ${SERIF}`;
+  name.lines.forEach((line, index) => ctx.fillText(line, W / 2, 600 - (name.lines.length - 1 - index) * (name.size + 4), W - 400));
   ctx.strokeStyle = '#94A3B8';
   ctx.lineWidth = 1.5;
   ctx.beginPath();

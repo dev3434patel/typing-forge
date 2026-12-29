@@ -73,7 +73,8 @@ describe("shared live keyboard rendering", () => {
     ({ props, sha256 }) => {
       const html = render(
         props as Partial<React.ComponentProps<typeof LiveKeyboard>>,
-      );
+        // One label was reworded on 29 December 2026. The markup around it is still the baseline's.
+      ).replaceAll("The letters of this text, not their places on a keyboard", "Character reference · physical layout is not mapped");
       expect(createHash("sha256").update(html).digest("hex")).toBe(sha256);
     },
   );

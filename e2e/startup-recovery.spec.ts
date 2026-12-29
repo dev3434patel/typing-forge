@@ -151,7 +151,7 @@ test("startup recovers from real workspace script and stylesheet failures at 320
       await fresh.goto("/stats", { waitUntil: "domcontentloaded" });
       const rows = fresh
         .getByRole("table", {
-          name: "Completed sessions, most recent first",
+          name: "Finished tests, newest first",
           exact: true,
         })
         .getByRole("row");

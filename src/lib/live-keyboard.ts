@@ -363,7 +363,7 @@ export function liveKeyboardLayout(
     const native: LiveLayout = {
       id: "native",
       label: getLayout("native").label,
-      reference: "Character reference · physical layout is not mapped",
+      reference: "The letters of this text, not their places on a keyboard",
       mapped: false,
       geometry: "ansi",
       rows: [],

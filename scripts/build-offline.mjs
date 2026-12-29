@@ -30,6 +30,8 @@ const landingContent = JSON.parse(
 );
 /** The source file behind the public addresses. Every page with landing copy and no line here is a Hindi test. */
 const ROUTE_PAGES = {
+  "/": "src/pages/Index.tsx",
+  "/typing-test": "src/pages/Index.tsx",
   "/1-minute-typing-test": "src/pages/TimedTest.tsx",
   "/3-minute-typing-test": "src/pages/TimedTest.tsx",
   "/average-typing-speed": "src/pages/AverageTypingSpeed.tsx",
@@ -49,8 +51,8 @@ const ROUTE_PAGES = {
 };
 /**
  * Asks for the app and the page's own code together with the document. Without this the browser
- * finds them one after the other, each a round trip later. The home page and the typing test are
- * left out: their opening film paints first and warms the page itself.
+ * finds them one after the other, each a round trip later. The home page and the typing test may show
+ * the opening film first, so there the page's code is fetched at a low priority behind it.
  */
 export function preloadLinks(manifest, route, base = "/") {
   const landing = seoRoutes[route]?.landing;
@@ -71,9 +73,10 @@ export function preloadLinks(manifest, route, base = "/") {
   };
   visit(application);
   visit(page);
+  const later = page === "src/pages/Index.tsx" ? ' fetchpriority="low"' : "";
   return [
-    ...[...styles].map((file) => `<link rel="preload" as="style" crossorigin href="${text(base + file)}">`),
-    ...[...scripts].map((file) => `<link rel="modulepreload" crossorigin href="${text(base + file)}">`),
+    ...[...styles].map((file) => `<link rel="preload" as="style" crossorigin${later} href="${text(base + file)}">`),
+    ...[...scripts].map((file) => `<link rel="modulepreload" crossorigin${later} href="${text(base + file)}">`),
   ].join("");
 }
 async function filesWithin(directory, prefix = "") {
@@ -254,7 +257,10 @@ export async function buildOffline(
       "</head>",
       `<link rel="canonical" href="${text(siteUrl.href)}"><meta property="og:url" content="${text(siteUrl.href)}"></head>`,
     );
-  await writeFile(path.join(output, "index.html"), html);
+  const built = await readFile(path.join(output, ".vite", "manifest.json"), "utf8").then(JSON.parse, () => null);
+  // The other pages are made from `html` and name their own code. With the PHP server this file also answers for
+  // /auth, /stats and other addresses without a document of their own, and those must not ask for the home page.
+  await writeFile(path.join(output, "index.html"), built && deployment.frontendOnly ? html.replace("</head>", `${preloadLinks(built, "/", base)}</head>`) : html);
   const manifestPath = path.join(output, "site.webmanifest");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.id = base;
@@ -407,7 +413,6 @@ ${cssLinks}${inlineFonts}<style data-offline-recovery>${recoveryStyles}</style><
         ? Object.keys(privatePages)
         : []),
     ];
-    const built = await readFile(path.join(output, ".vite", "manifest.json"), "utf8").then(JSON.parse, () => null);
     for (const route of routes.filter((route) => route !== "/")) {
       const directory = path.join(output, route.slice(1));
       await mkdir(directory, { recursive: true });

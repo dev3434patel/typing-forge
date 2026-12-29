@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { preloadLinks } from "../../../scripts/build-offline.mjs";
 import seo from "../seo-routes.json";
 
-const files = ["TimedTest", "AverageTypingSpeed", "Learn", "Lessons", "TouchTyping", "IndicTypingTest", "hindi/HindiTestPage", "hindi/HindiTutorPage", "hindi/HindiChartPage", "hindi/HindiCertificatePage"].map((name) => `src/pages/${name}.tsx`);
+const files = ["Index", "TimedTest", "AverageTypingSpeed", "Learn", "Lessons", "TouchTyping", "IndicTypingTest", "hindi/HindiTestPage", "hindi/HindiTutorPage", "hindi/HindiChartPage", "hindi/HindiCertificatePage"].map((name) => `src/pages/${name}.tsx`);
 const manifest = {
   "index.html": { file: "assets/index.js", css: ["assets/index.css"] },
   _App: { file: "assets/App.js", name: "App", css: ["assets/App.css"], imports: ["index.html", "_shared"] },
@@ -23,9 +23,12 @@ describe("page code asked for together with the document", () => {
     expect(preloadLinks(manifest, "/hi/mangal-typing-test")).toBe(preloadLinks(manifest, "/mangal-typing-test"));
     expect(scripts(preloadLinks(manifest, "/mangal-typing-test"))).toContain("/assets/HindiTestPage.js");
   });
-  it("leaves the pages with the opening film alone", () => {
-    expect(preloadLinks(manifest, "/")).toBe("");
-    expect(preloadLinks(manifest, "/typing-test")).toBe("");
+  it("asks for the typing page too, behind the opening film", () => {
+    const html = preloadLinks(manifest, "/");
+    expect(html).toContain('rel="modulepreload" crossorigin fetchpriority="low" href="/assets/Index.js"');
+    expect(html).toContain('as="style" crossorigin fetchpriority="low" href="/assets/App.css"');
+    expect(preloadLinks(manifest, "/typing-test")).toBe(html);
+    expect(preloadLinks(manifest, "/learn")).not.toContain("fetchpriority");
   });
   it("stops the build when a page has moved", () => {
     expect(() => preloadLinks({ "index.html": manifest["index.html"], _App: manifest._App, _shared: manifest._shared }, "/learn")).toThrow("/learn");

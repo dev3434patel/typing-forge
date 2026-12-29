@@ -97,7 +97,7 @@ export default function GamesHub() {
         <section className="sg-about" aria-labelledby="sg-about-title">
           <h2 id="sg-about-title">Why these games make you faster</h2>
           <div className="sg-about-grid">
-            <p><strong>Every letter counts.</strong> Speed is measured from correct characters only, the same way as the typing test: (correct characters &minus; 1) &divide; seconds &times; 12.</p>
+            <p><strong>Every letter counts.</strong> A game counts each correct letter, five letters make a word, and the clock runs from the first letter to the last. The typing test is stricter: there only whole correct words count, so its number is often a little lower.</p>
             <p><strong>Your weak keys come back.</strong> Words are picked to include the letters your lessons flagged as slow or error-prone.</p>
             <p><strong>One skill per game.</strong> Sky Strike trains reaction, Word Stack fast choices, High Wire accuracy and Ghost Sprint sustained speed.</p>
             <p><strong>Your data stays here.</strong> Scores and bests are saved on this device. Clear them any time in Preferences &amp; data.</p>

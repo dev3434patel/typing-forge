@@ -10,7 +10,7 @@ export interface StatsSpeedPoint {
 
 /** Loaded after the user selects a comparison with actual speed observations. */
 export default function StatsSpeedChart({ chart }: { chart: StatsSpeedPoint[] }) {
-  return <div className="h-64 mt-7" role="img" aria-label={`Typing speed for ${chart.length} matched sessions. Exact values are available in the history table.`}>
+  return <div className="h-64 mt-7" role="img" aria-label={`Typing speed for ${chart.length} ${chart.length === 1 ? 'test' : 'tests'}. The exact numbers are in the table below.`}>
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={chart}>
         <defs>

@@ -3,7 +3,7 @@ import { CONTENT_PACKS, graphemes } from '../content-packs';
 import { quotes } from '../quotes';
 import { hardWords } from '../hard-words';
 import { SessionController } from '../typing-core';
-import { classicWords, generateClassicText, generateConfiguredWords, HARD_CONTENT_VERSION, isSafeGeneratedWord, loadHardWords, passageDifficulty, sanitizeCustomPassage } from '../content-policy';
+import { classicWords, generateClassicText, generateConfiguredWords, HARD_CONTENT_VERSION, isSafeGeneratedWord, loadHardWords, passageDifficulty, sanitizeCustomPassage, typeablePunctuation } from '../content-policy';
 describe('original content inventory QA', () => {
   it.each(CONTENT_PACKS)('$id has unique normalized bounded safe words and original attribution', pack => {
     expect(new Set(pack.words).size).toBe(pack.words.length);
@@ -45,5 +45,9 @@ describe('original content inventory QA', () => {
   it('reports named difficulty descriptors and finite empty values', () => {
     expect(passageDifficulty('quiz, box!')).toMatchObject({ words: 2, graphemes: 10 });
     for (const value of Object.values(passageDifficulty(''))) if (typeof value === 'number') expect(Number.isFinite(value)).toBe(true);
+  });
+  it('gives a passage pasted from Word the signs that a keyboard can type', () => {
+    expect(typeablePunctuation('It’s Ravi’s “best” shop — 10–12…')).toEqual({ text: 'It\'s Ravi\'s "best" shop - 10-12...', changed: true });
+    expect(typeablePunctuation('मेरा नाम "राजू" है।')).toEqual({ text: 'मेरा नाम "राजू" है।', changed: false });
   });
 });

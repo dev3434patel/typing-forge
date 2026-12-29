@@ -46,6 +46,16 @@ describe('canonical analytics and retained learning projections', () => {
     const result = run({ ...custom(), mode: 'time', durationMs: 30000, initialTarget: 'a '.repeat(100) });
     expect(sessionInsights(result)?.errors.omission).toBe(0);
   });
+  it('finds no edit in a perfect timed test, wherever its last word stops', () => {
+    for (const length of [55, 56, 57, 58, 59, 60, 61]) {
+      const target = 'keep moving with light quick hands '.repeat(12);
+      let now = 0;
+      const controller = new SessionController({ ...custom(), mode: 'time', durationMs: 30000, initialTarget: target }, { now: () => now, wallNow: () => 1700000000000 + now });
+      for (const key of target.slice(0, length)) { controller.input({ type: 'insert', text: key }); now += 100; }
+      now = 30000; controller.tick();
+      expect(Object.values(sessionInsights(structuredClone(controller.result!))!.errors), `${length}`).toEqual([0, 0, 0, 0, 0]);
+    }
+  });
   it('rejects malformed replay instead of making up diagnostic counts', () => {
     const result = run(custom()); result.events[0].sequence = -1;
     expect(sessionInsights(result)).toBeNull();
@@ -62,8 +72,8 @@ describe('canonical analytics and retained learning projections', () => {
     const a = run(custom('a')), b = run({ ...custom('b'), correctionPolicy: 'current-word' });
     const rows = [record(a, { personalBestEligible: true }), record(b, { personalBestEligible: true })];
     expect(analyticsDashboard(rows, 'alice').personalBests).toHaveLength(2);
-    expect(cohortLabel(a.comparisonKey)).toContain('correct-words-locked');
-    expect(cohortLabel(b.comparisonKey)).toContain('current-word');
+    expect(cohortLabel(b.comparisonKey)).toContain('only the current word can be corrected');
+    expect(cohortLabel(a.comparisonKey) + cohortLabel(b.comparisonKey)).not.toMatch(/correct-words-locked|prose|current-word/);
     expect(cohortLabel(a.comparisonKey)).not.toBe(cohortLabel(b.comparisonKey));
   });
   it('never mixes another owner into dashboard counts, keys or stars', () => {

@@ -23,15 +23,15 @@ export default function About() {
             {[
               [
                 "WPM",
-                "Credited characters ÷ 5 ÷ elapsed minutes. Prose credits correct completed words and their actual separators; a timed test also credits the correct leading prefix of its final partial word. Code uses correct characters and is compared separately.",
+                "The letters of correct words ÷ 5 ÷ minutes, spaces included. In a timed test the right letters of the last, unfinished word count too. Code counts correct letters and is compared separately.",
               ],
               [
                 "Input accuracy",
-                "Correct insertion attempts ÷ all insertion attempts × 100. Correcting a mistake improves the final text, while the original mistake stays in your practice record. Deleting is not an insertion attempt.",
+                "Right keys ÷ all keys typed × 100. Correcting a mistake improves the final text, but the mistake still counts here. Deleting is not counted as typing.",
               ],
               [
-                "Raw WPM & attempt rate",
-                "Raw WPM measures the text still present, including errors. Attempt rate counts every inserted character, including characters you later delete. Both use the whole active duration.",
+                "Raw WPM and speed with corrected letters",
+                "Raw WPM counts the letters left in the text, also wrong ones. The other number counts every letter you typed, also those you deleted later. Both use the whole active duration.",
               ],
               [
                 "Final text accuracy",
@@ -59,9 +59,7 @@ export default function About() {
             Guest practice works locally. Signed-in public-corpus sessions can
             enter a retryable account queue. Custom text and free writing require
             explicit consent to upload. Public ranking requires validated session
-            evidence and a configured backend. Validation checks consistency; it
-            cannot establish who or what produced a keystroke. Event evidence
-            expires after 90 days. Use Preferences to export your local history
+            evidence and a configured backend. The check finds numbers that do not fit; it cannot tell who typed. The single keys of a test are kept for 90 days. Use Preferences to export your local history
             and Account to manage account data.
           </p>
         </section>
@@ -71,8 +69,7 @@ export default function About() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             Monkeytype, Keybr and SparowTyping use different scoring rules. Keybr’s
             lesson accuracy marks errors at accepted target positions; SparowTyping’s
-            input accuracy counts insertion attempts, including repeated and
-            corrected errors. SparowTyping’s consistency formula also differs from
+            input accuracy counts every key, also repeated and corrected mistakes. SparowTyping’s consistency formula also differs from
             Monkeytype’s. Compare the same duration, language, passage and
             correction policy, and keep repeated practice separate from
             unseen-text benchmarks.

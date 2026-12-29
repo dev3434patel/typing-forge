@@ -63,8 +63,8 @@ function workOf({ configuration: c, metrics }: SessionResult): Work {
   const seconds = c.durationMs ? `${Math.round(c.durationMs / 1000)} seconds` : null;
   const lesson = c.mode === "learn" || c.mode === "learning";
   const name = lesson ? "Lesson"
-    : c.mode === "custom" || c.privacy === "private-custom" ? "Your own text"
-    : { time: seconds ?? "Timed test", words: c.wordCount ? `${c.wordCount} words` : "Words", quote: "Quote", code: `Code${c.codeLanguage ? `: ${c.codeLanguage}` : ""}`, zen: "Free writing", race: "Race" }[c.mode];
+    : c.mode === "custom" ? "Your own text"
+    : { time: seconds ?? "Timed test", words: c.wordCount ? `${c.wordCount} words` : "Words", quote: "Quote", code: `Code${c.codeLanguage ? `: ${c.codeLanguage}` : ""}`, zen: c.scoringPolicy === "free" ? "Free writing" : "Prompted practice", race: "Race" }[c.mode];
   return { kind: lesson ? "lesson" : "test", name, wpm: metrics.wpm, accuracy: metrics.inputAccuracy };
 }
 export interface SessionResultsProps {
@@ -165,10 +165,10 @@ export function SessionResults({
       .reduce((total, point) => total + point.bucketDurationMs, 0) / 1000;
   const insight =
     m.incorrectAttempts > 0
-      ? `${m.incorrectAttempts} incorrect insertion ${m.incorrectAttempts === 1 ? "attempt remains" : "attempts remain"} in your input accuracy. ${m.deletedUnits} ${m.deletedUnits === 1 ? "character was" : "characters were"} removed while editing.`
+      ? `${m.incorrectAttempts} wrong ${m.incorrectAttempts === 1 ? "key counts" : "keys count"} in your accuracy. You deleted ${m.deletedUnits} ${m.deletedUnits === 1 ? "letter" : "letters"}.`
       : m.insertionAttempts > 0
-        ? "Every insertion attempt matched its expected character. Keep that deliberate rhythm in your next session."
-        : "There are no insertion attempts in this session yet.";
+        ? "Every key was right. Keep this rhythm in your next test."
+        : "Nothing was typed in this test.";
   const canCertify = certificateOf(result, "") !== null;
   const share = async () => {
     try {
@@ -206,33 +206,33 @@ export function SessionResults({
     [
       "Correct WPM",
       m.correctCharacterWpm,
-      "Correct-character WPM: correct retained characters ÷ 5 ÷ elapsed minutes. Word-credit WPM remains the comparable headline metric.",
+      "All correct letters ÷ 5 ÷ minutes, also those in words with a mistake. The large number above counts correct words only.",
     ],
-    ["Raw WPM", m.rawWpm, "Retained characters ÷ 5 ÷ elapsed minutes."],
+    ["Raw WPM", m.rawWpm, "All letters left in the text ÷ 5 ÷ minutes, right or wrong."],
     [
       "Attempt rate",
       m.attemptRate,
-      "All inserted units ÷ 5 ÷ elapsed minutes.",
+      "All letters you typed ÷ 5 ÷ minutes, also those you deleted.",
     ],
     [
       "Consistency",
       m.consistency,
-      "Variation of duration-weighted attempt buckets. Requires five seconds and five attempts.",
+      "How even your speed was. Needs at least five seconds and five letters.",
     ],
     [
       "5s burst",
       m.peakFiveSecondWpm,
-      "Highest complete five-second attempt window.",
+      "Your fastest five seconds.",
     ],
     [
       "Final accuracy",
       m.finalTextAccuracy,
-      "Final text correctness. Corrected mistakes remain in input accuracy.",
+      "How correct the text was at the end, after your corrections.",
     ],
     [
       "Duration",
       result.elapsedMs / 1000,
-      "Actual active duration including idle time. Paused intervals are excluded.",
+      "The time of the test, without pauses you took with the pause button.",
     ],
   ] as const;
   return (
@@ -534,7 +534,7 @@ export function SessionResults({
               <div className="max-h-48 overflow-auto">
                 <table className="w-full text-left">
                   <caption className="sr-only">
-                    Cumulative speed and bucket errors by elapsed seconds
+                    Speed and mistakes, second by second
                   </caption>
                   <thead>
                     <tr>
@@ -560,7 +560,7 @@ export function SessionResults({
           </>
         ) : (
           <p className="text-sm text-muted-foreground py-10">
-            Type for at least one second to build a timeline.
+            Type for at least one second to see the chart.
           </p>
         )}
       </section>
@@ -688,8 +688,8 @@ export function SessionResults({
             ))}
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed mt-5">
-            {m.untyped} untyped · {m.deletionActions} deletion actions ·{" "}
-            {m.deletedUnits} deleted characters
+            {m.untyped} not reached · {m.deletionActions} deletions ·{" "}
+            {m.deletedUnits} letters deleted
           </p>
         </section>
         <section className="panel p-6">
@@ -717,7 +717,7 @@ export function SessionResults({
           <summary className="text-sm cursor-pointer font-medium">
             Final-text keyboard map
             <span className="block text-xs text-muted-foreground mt-1 font-normal">
-              Measured final characters only. Untyped keys have no color.
+              The letters left in your text. Keys you did not type have no colour.
             </span>
           </summary>
           <div className="flex flex-col items-center gap-2 mt-5">
@@ -730,7 +730,7 @@ export function SessionResults({
                       key={key}
                       title={
                         stats
-                          ? `${key}: ${stats.correct}/${stats.total} correct final characters`
+                          ? `${key}: ${stats.correct}/${stats.total} right`
                           : `${key}: no observations`
                       }
                       className={cn(
@@ -761,7 +761,7 @@ export function SessionResults({
         </summary>
         <p className="mt-2 leading-relaxed">
           {result.eligibility.eligible
-            ? "Available for comparable personal bests. Local evidence is unverified until accepted by the server."
+            ? "This test can become a personal best."
             : result.eligibility.reasons.join(" · ")}
           {config.repeatedContent ? " · Repeated passage" : ""}
         </p>

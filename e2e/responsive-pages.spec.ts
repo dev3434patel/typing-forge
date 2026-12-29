@@ -30,7 +30,7 @@ test("populated history, comparison chart and account controls fit narrow and ta
     await page.goto("/stats", { waitUntil: "domcontentloaded" });
     await page.locator("#main-content").waitFor();
     const history = page.getByRole("table", {
-      name: "Completed sessions, most recent first",
+      name: "Finished tests, newest first",
       exact: true,
     });
     await expect(history.getByRole("row")).toHaveCount(2);
@@ -39,7 +39,7 @@ test("populated history, comparison chart and account controls fit narrow and ta
       .getByRole("combobox", { name: "Comparison", exact: true })
       .selectOption({ index: 1 });
     const chart = page.getByRole("img", {
-      name: /Typing speed for 1 matched sessions/,
+      name: /Typing speed for 1 test/,
     });
     await expect(chart).toBeVisible();
     await expect(chart.locator("svg").first()).toBeVisible();
@@ -65,7 +65,7 @@ test("populated history, comparison chart and account controls fit narrow and ta
       element.scrollLeft = element.scrollWidth;
     });
     await expect(
-      history.getByRole("columnheader", { name: "Save state", exact: true }),
+      history.getByRole("columnheader", { name: "Saved", exact: true }),
     ).toBeInViewport();
     if (width === 320)
       await page.screenshot({

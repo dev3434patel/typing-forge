@@ -52,7 +52,9 @@ export function sessionInsights(result: SessionResult): SessionInsights | null {
       if (word.reason === 'untyped') continue;
       // Untyped suffixes of an unfinished active word are not omitted keystrokes.
       const units = graphemes(word.targetWord);
-      const target = word.untyped ? units.slice(0, units.length - word.untyped).join('') : word.targetWord;
+      // The space after the word is counted in `untyped` too.
+      const untyped = word.untyped - (word.expectedSeparator !== null && word.typedSeparator === null ? 1 : 0);
+      const target = untyped > 0 ? units.slice(0, units.length - untyped).join('') : word.targetWord;
       const classified = classifyTypingErrors(target, word.typedWord, result.configuration.keyboardLayout);
       if (classified.truncated) truncatedWords++;
       for (const error of classified.errors) errors[error.kind]++;

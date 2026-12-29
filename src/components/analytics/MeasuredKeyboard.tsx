@@ -14,7 +14,7 @@ export function MeasuredKeyboard({ keys, layout, language }: { keys: readonly Me
       <button className="forge-button-secondary" aria-pressed={metric === 'accuracy'} onClick={() => setMetric('accuracy')}>Attempt accuracy</button>
       <button className="forge-button-secondary" aria-pressed={metric === 'latency'} onClick={() => setMetric('latency')}>Attributable latency</button>
     </div>
-    <p className="text-xs text-muted-foreground mt-3">{reference.label} reference · {metric === 'accuracy' ? 'Every insertion attempt counts, including corrected mistakes.' : 'Mean measured correct-key latency. Lower values indicate a faster observed transition.'} Base and Shift forms share a physical-key cell and are weighted by their measured counts. A dash means no measurement. The key table lists each character separately.</p>
+    <p className="text-xs text-muted-foreground mt-3">{reference.label} reference · {metric === 'accuracy' ? 'Every key counts, also corrected mistakes.' : 'The usual time from one right key to the next. Lower is faster.'} Small and capital letters share one key. A dash means you did not type it. The table lists each letter by itself.</p>
     {reference.mapped ? <div className="overflow-x-auto mt-3" role="img" aria-label={`${metric === 'accuracy' ? 'Insertion accuracy' : 'Mean attributable latency'} by measured key on the ${reference.label} reference keyboard. The key table provides exact accessible values.`}>
       <div className="min-w-[590px] space-y-1" aria-hidden="true">{reference.rows.slice(0, 4).map((row, index) => <div className="flex gap-1" key={index}>{row.map(key => {
         const sample = referenceKeyMeasurement(keys, key.base, key.shifted, language);
@@ -23,6 +23,6 @@ export function MeasuredKeyboard({ keys, layout, language }: { keys: readonly Me
           <span className="block text-[10px] truncate">{key.label}</span><span className="block font-mono text-[10px] mt-1">{label(sample)}</span>
         </div>;
       })}</div>)}</div>
-    </div> : <p className="text-sm text-muted-foreground mt-3">This script has no supported physical reference map. Its measured characters remain available in the key table.</p>}
+    </div> : <p className="text-sm text-muted-foreground mt-3">There is no keyboard picture for this script. Its letters are in the table.</p>}
   </div>;
 }

@@ -178,7 +178,7 @@ test("idle practice has no 100ms interval and the active deadline still persists
   expect(result.metrics.insertionAttempts).toBe(1);
   await expect(page.getByRole("status").filter({ hasText: /saved.*device|saved.*locally|local.*saved/i })).toBeVisible();
   await page.goto("/stats", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("table", { name: "Completed sessions, most recent first", exact: true }).getByRole("row").nth(1)).toContainText("15.0s");
+  await expect(page.getByRole("table", { name: "Finished tests, newest first", exact: true }).getByRole("row").nth(1)).toContainText("15.0s");
 });
 
 test("ordinary-clock cold startup and reload reach editable practice without timer instrumentation", async ({ page }, info) => {
