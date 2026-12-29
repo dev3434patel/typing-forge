@@ -41,7 +41,7 @@ async function fixture() {
   );
   await writeFile(
     path.join(directory, "index.html"),
-    '<html><head><link rel="stylesheet" href="/assets/style-123.css"></head><body>Public app shell</body></html>',
+    '<html><head><title>Home</title><link rel="stylesheet" href="/assets/style-123.css"></head><body>Public app shell</body></html>',
   );
   await writeFile(
     path.join(directory, "assets", "main-123.js"),
@@ -124,6 +124,11 @@ describe("offline build artifacts", () => {
       expect(await readFile(path.join(directory, route, "index.html"), "utf8"), route).toContain(
         '<meta name="robots" content="noindex,nofollow">',
       );
+    // Each says what it is, not what the home page is.
+    const titleOf = async (file: string) => /<title>([^<]*)/.exec(await readFile(path.join(directory, file), "utf8"))?.[1];
+    expect(await titleOf("race/index.html")).toBe("Typing race · SparowTyping");
+    const titles = await Promise.all([...PRIVATE_ROUTES, "/verify"].map((route) => titleOf(path.join(route, "index.html"))));
+    expect(new Set([...titles, await titleOf("404.html"), await titleOf("index.html")]).size).toBe(titles.length + 2);
   });
   it("injects a deterministic public file list without private files or invented sitemap origin", async () => {
     delete process.env.SPAROWTYPE_SITE_URL;

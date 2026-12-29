@@ -8,6 +8,7 @@ import type { IndicLayout } from '@/domain/indic/types';
 import { formatNumber, localPath, t, type HindiStringId, type HindiUiLocale } from './i18n';
 import { KeyboardView } from './KeyboardView';
 import { LeaderboardPanel } from './LeaderboardPanel';
+import { isBackendConfigured } from '@/services/php-api';
 import { KIND_LABEL, layoutName, PATTERN_SHORT, presetName, verdictReason } from './labels';
 import { downloadResultImage } from './result-image';
 import type { ResolvedPassage } from './setup-model';
@@ -229,7 +230,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
         </section>
       ) : null}
 
-      {preset.id !== 'custom' ? <LeaderboardPanel locale={locale} preset={preset} layout={layout} result={result} /> : null}
+      {isBackendConfigured && preset.id !== 'custom' ? <LeaderboardPanel locale={locale} preset={preset} layout={layout} result={result} /> : null}
 
       <section className="hx-card" aria-labelledby="hx-cert-title">
         <header>
@@ -239,8 +240,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           <>
             <p className="mt-2 text-sm text-muted-foreground">
               {locale === 'hi'
-                ? 'यह परिणाम प्रमाणपत्र के योग्य है। प्रमाणपत्र पर क्यूआर कोड होगा, जिससे कोई भी इसे जाँच सकता है।'
-                : 'This result qualifies. The certificate carries a QR code anyone can scan to check it.'}
+                ? `यह परिणाम प्रमाणपत्र के योग्य है।${isBackendConfigured ? ' प्रमाणपत्र पर क्यूआर कोड होगा, जिससे कोई भी इसे जाँच सकता है।' : ' अपना नाम लिखिए और इसे पीडीएफ या चित्र के रूप में डाउनलोड कीजिए।'}`
+                : `This result qualifies.${isBackendConfigured ? ' The certificate carries a QR code anyone can scan to check it.' : ' Add your name and download it as a PDF or a picture.'}`}
             </p>
             <Link className="forge-button mt-4" to={`${localPath('/hindi-typing-certificate', locale)}?result=${encodeURIComponent(recordId)}`}>
               {tr('certificate')}

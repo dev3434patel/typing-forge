@@ -22,14 +22,16 @@ import { SHARED_ACCOUNT } from '@/lib/shared-account';
 import { AccountHeaderButton } from './AccountHeaderButton';
 import { useTranslation } from '@/i18n';
 import type { MessageId } from '@/i18n/messages';
-const items = [
+import { isBackendConfigured } from '@/services/php-api';
+const items: { href: string; label: string; icon: typeof Keyboard; aliases?: string[] }[] = [
   { href: "/", label: "Test", icon: Keyboard, aliases: ["/typing-test", "/1-minute-typing-test", "/3-minute-typing-test"] },
   { href: "/learn", label: "Learn", icon: GraduationCap, aliases: ["/typing-practice", "/practice"] },
   { href: "/lessons", label: "Lessons", icon: BookOpen },
   { href: "/race", label: "Race", icon: Swords },
   { href: "/games", label: "Games", icon: Gamepad2, aliases: ["/arcade", "/typing-games"] },
   { href: "/stats", label: "Stats", icon: BarChart3 },
-  { href: "/leaderboard", label: "Rankings", icon: Trophy },
+  // Rankings compare accounts, which needs the server.
+  ...(isBackendConfigured ? [{ href: "/leaderboard", label: "Rankings", icon: Trophy }] : []),
   { href: "/keyboard-lab", label: "Keyboard Lab", icon: Keyboard },
 ];
 export const Header = forwardRef<

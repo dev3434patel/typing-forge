@@ -213,8 +213,9 @@ export default function Index() {
     },
     [saveSession],
   );
-  // The results page is long and its reader may be far down it. The next test opens at the top.
-  useStartAtTop(result ? `result:${result.clientSessionId}` : `test:${nonce}`);
+  // The results page is long and its reader may be far down it. The next test opens at the top. So does a passage
+  // of one's own: on a phone its form ends lower than the words begin.
+  useStartAtTop(result ? `result:${result.clientSessionId}` : `test:${nonce}:${settings.mode === "custom" && customReady}`);
   const next = () => {
     setResult(null);
     setRepeat(null);
@@ -333,6 +334,7 @@ export default function Index() {
             />
             <button
               className="forge-button mt-4"
+              data-starts-typing
               disabled={!custom.trim()}
               onClick={() => {
                 try { const clean = sanitizeCustomPassage(custom); setCustom(clean.text); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }

@@ -50,7 +50,7 @@ test("a guest can finish clearly labelled local bot practice", async ({
   await input.pressSequentially("hello", { delay: 100 });
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Bot practice complete", exact: true }),
+    page.getByRole("heading", { name: /^(You won against the bot|The bot won this time|A tie with the bot)$/ }),
   ).toBeVisible();
   const result = await exportedResult(page);
   expect(result.configuration.mode).toBe("race");

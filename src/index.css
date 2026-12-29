@@ -573,6 +573,109 @@ html[data-theme="paper"] {
 .typing-controls {
   transition: opacity 150ms ease;
 }
+.test-toolbar-toggle,
+.test-toolbar-mode {
+  display: none;
+}
+/* Phones, upright and sideways: the words to type come first. The length of the test stays one tap away in
+   large buttons, and every other choice opens from one button. */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  .test-toolbar {
+    width: 100%;
+    max-width: 36rem;
+    margin-bottom: 1rem;
+  }
+  .test-toolbar > div:first-child {
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .test-toolbar .forge-chip {
+    min-height: 3rem;
+    justify-content: center;
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .test-toolbar .forge-chip[aria-pressed="true"] {
+    background: hsl(var(--secondary));
+  }
+  .test-toolbar-lengths {
+    flex: 1;
+    min-width: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .test-toolbar-lengths .forge-chip {
+    flex: 1 1 0;
+    min-width: 2.75rem;
+  }
+  .test-toolbar-lengths .forge-chip.font-mono {
+    font-size: 1.0625rem;
+  }
+  .test-toolbar .test-toolbar-toggle {
+    display: inline-flex;
+    flex: none;
+    border-inline-start: 1px solid hsl(var(--ui-border));
+    border-radius: 0;
+    font-size: 0.875rem;
+  }
+  .test-toolbar-mode {
+    display: block;
+    flex: 1;
+    padding-inline: 0.75rem;
+    font-weight: 500;
+  }
+  .test-toolbar-modes {
+    display: none;
+    order: 1;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid hsl(var(--ui-border));
+    padding-top: 0.25rem;
+  }
+  .test-toolbar-options {
+    display: none;
+    column-gap: 0.5rem;
+  }
+  .test-toolbar[data-open="true"] .test-toolbar-modes {
+    display: grid;
+  }
+  .test-toolbar[data-open="true"] .test-toolbar-options {
+    display: flex;
+  }
+  .test-toolbar-options label {
+    font-size: 0.9375rem;
+  }
+  .test-toolbar-options .forge-chip {
+    font-size: 0.875rem !important;
+  }
+  .test-toolbar-options input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .test-toolbar-options .test-toolbar-select-label {
+    flex-basis: 100%;
+  }
+  /* 16px, or an iPhone zooms the page when the list opens. */
+  .test-toolbar-select {
+    font-size: 1rem;
+  }
+}
+/* Hints about keys that a touch keyboard does not have. */
+@media (pointer: coarse) {
+  .keyboard-hint {
+    display: none;
+  }
+}
+/* The notes at the bottom of the screen step aside while somebody types, and come back afterwards. A phone has its keyboard there. */
+html:has(.typing-workspace[data-status="running"]) :is(.spc-bar, .tour-card) {
+  display: none;
+}
+@media (pointer: coarse) {
+  html:has(.typing-input:focus) :is(.spc-bar, .tour-card) {
+    display: none;
+  }
+}
 /* Keep the desktop passage and its live guide together in the available window.
    Large text and very short/mobile windows retain ordinary document scrolling. */
 @media (min-width: 1024px) {
@@ -631,44 +734,9 @@ html[data-theme="paper"] {
 @media (max-width: 640px) {
   .practice-main {
     justify-content: flex-start;
-    padding-top: 1.5rem;
+    padding-top: 0.75rem;
     padding-bottom: 3rem;
     min-height: 0;
-  }
-  .test-toolbar {
-    margin-bottom: 2rem;
-  }
-  .test-toolbar > div:first-child {
-    gap: 0.1rem;
-    padding-inline: 0.1rem;
-  }
-  .test-toolbar [aria-label="Test mode"] {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    justify-content: center;
-  }
-  .test-toolbar [aria-label="Test mode"] .forge-chip {
-    justify-content: center;
-  }
-  .test-toolbar [aria-label="Test duration"],
-  .test-toolbar [aria-label="Word count"] {
-    width: 100%;
-    justify-content: center;
-    border-inline-start: 0;
-    border-top: 1px solid hsl(var(--ui-border));
-    padding-inline-start: 0;
-    padding-top: 0.15rem;
-  }
-  .test-toolbar-options .test-toolbar-select-label {
-    flex-basis: 100%;
-  }
-  .test-toolbar .forge-chip {
-    padding-inline: 0.5rem;
-    font-size: 0.65rem;
-  }
-  .test-toolbar-options {
-    column-gap: 0.5rem;
   }
   .typing-feedback > div {
     gap: 0.5rem 0.75rem;

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Award,
   RotateCcw,
   Download,
   Trophy,
@@ -27,10 +28,13 @@ import { useSessionHistory } from "@/hooks/useTestResults";
 import { LAYOUTS, getContentPack, type LayoutId } from "@/lib/content-packs";
 import { HARD_CONTENT_VERSION } from "@/lib/content-policy";
 import { finished, type Work } from "@/lib/finished";
+import { openAccount, SHARED_ACCOUNT } from "@/lib/shared-account";
+import { signedInAs } from "@/account/memory";
 import { cn } from "@/lib/utils";
 import { learningEvidenceFromResult } from "@/lib/learning-evidence";
 import { sessionView } from "@/services/history-model";
 import { ResultEvidence } from "./ResultEvidence";
+import { CERTIFICATE_SECONDS, certificateOf } from "./result-certificate";
 import { SessionInsightsPanel } from "@/components/analytics/SessionInsightsPanel";
 import { privateShareProjection } from "@/domain/analytics/dashboard";
 import { renderShareCard } from "@/domain/analytics/share-card";
@@ -38,6 +42,9 @@ import {
   formatAccuracyDisplay,
   formatWpmDisplay,
 } from "@/domain/metrics/canonical";
+const ResultCertificate = lazy(() => import("./ResultCertificate"));
+/** Somebody who reads the details wants them after the next test too. Until the page is closed. */
+let detailsWereOpen = false;
 const display = (value: number | null, digits = 0) =>
   value === null ? "—" : value.toFixed(digits);
 function exportResult(result: SessionResult) {
@@ -90,7 +97,9 @@ export function SessionResults({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result.clientSessionId]);
   const { records } = useSessionHistory();
-  const [showRaw, setShowRaw] = useState(true),
+  const [details, setDetails] = useState(detailsWereOpen),
+    [certificate, setCertificate] = useState(false);
+  const [showRaw, setShowRaw] = useState(false),
     [showErrors, setShowErrors] = useState(true),
     [notice, setNotice] = useState("");
   const m = result.metrics,
@@ -130,7 +139,7 @@ export function SessionResults({
   const keyboardColumns = Math.max(1, ...layout.rows.map((row) => row.length));
   const attemptStats = new Map<string, { correct: number; total: number }>();
   learningEvidenceFromResult(result).attempts.forEach((attempt) => {
-    if (!attempt.expected.trim()) return;
+    if (!attempt.expected) return;
     const key = attempt.expected.toLocaleLowerCase();
     const stats = attemptStats.get(key) ?? { correct: 0, total: 0 };
     stats.total++;
@@ -138,12 +147,11 @@ export function SessionResults({
     attemptStats.set(key, stats);
   });
   const weakest = Array.from(attemptStats)
-    .filter(([key, stats]) => key.trim() && stats.correct < stats.total)
+    .filter(([, stats]) => stats.correct < stats.total)
     .sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total)
-    .slice(0, 5)
-    .map(([key]) => key)
-    .join("");
-  const lessonUrl = `/learn?${new URLSearchParams({ keys: weakest, source: result.clientSessionId, language: config.language || "en", layout: config.keyboardLayout || "qwerty", retest: `/?retest=${result.clientSessionId}` }).toString()}`;
+    .slice(0, 5);
+  const weakKeys = weakest.map(([key]) => key.trim()).join("");
+  const lessonUrl = `/learn?${new URLSearchParams({ keys: weakKeys, source: result.clientSessionId, language: config.language || "en", layout: config.keyboardLayout || "qwerty", retest: `/?retest=${result.clientSessionId}` }).toString()}`;
   const sourceRecord =
     typeof config.settings?.sourceResultId === "string"
       ? records.find(
@@ -161,6 +169,7 @@ export function SessionResults({
       : m.insertionAttempts > 0
         ? "Every insertion attempt matched its expected character. Keep that deliberate rhythm in your next session."
         : "There are no insertion attempts in this session yet.";
+  const canCertify = certificateOf(result, "") !== null;
   const share = async () => {
     try {
       const shareProjection = privateShareProjection(result);
@@ -253,9 +262,8 @@ export function SessionResults({
         <div>
           <p className="eyebrow">Session complete</p>
           <p className="text-sm text-muted-foreground mt-2">
-            {config.mode} · {getContentPack(config.language || "en").label} ·{" "}
-            {config.contentRevision === HARD_CONTENT_VERSION && "hard words · "}
-            {config.keyboardLayout || "qwerty"} · forge-v3
+            {workOf(result).name} · {getContentPack(config.language || "en").label}
+            {config.contentRevision === HARD_CONTENT_VERSION && " · hard words"}
           </p>
         </div>
         {personalBest && (
@@ -277,27 +285,27 @@ export function SessionResults({
           </button>
         )}
         {quickRestart && (
-          <p id="results-restart-hint" className="text-xs text-muted-foreground">
+          <p id="results-restart-hint" className="keyboard-hint text-xs text-muted-foreground">
             Tab → Enter starts the next test.
           </p>
         )}
       </div>
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-6 py-5 sm:py-7">
         <div>
-          <p className="eyebrow">Words per minute</p>
+          <p className="eyebrow">Speed</p>
           <div className="font-mono font-medium text-primary tracking-tighter text-6xl sm:text-8xl mt-3">
             {formatWpmDisplay(m.wpm, result.elapsedMs)}
           </div>
           <p className="text-xs text-muted-foreground mt-3">
             {config.scoringPolicy === "code"
-              ? "correct-character code speed"
+              ? "words per minute, counted in correct characters"
               : config.scoringPolicy === "free"
-                ? "free writing speed"
-                : "credited word speed"}
+                ? "words per minute"
+                : "words per minute, correct words only"}
           </p>
         </div>
         <div>
-          <p className="eyebrow">Input accuracy</p>
+          <p className="eyebrow">Accuracy</p>
           <div className="font-mono font-medium tracking-tighter text-5xl sm:text-7xl mt-5">
             {m.inputAccuracy === null
               ? "—"
@@ -310,7 +318,9 @@ export function SessionResults({
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-4">
-            {m.correctAttempts} / {m.insertionAttempts} insertion attempts
+            {m.inputAccuracy === null
+              ? "not measured in free writing"
+              : `${m.correctAttempts} of ${m.insertionAttempts} typed characters correct`}
           </p>
         </div>
       </div>
@@ -342,12 +352,77 @@ export function SessionResults({
           </p>
         </div>
       )}
+      {m.insertionAttempts > 0 && m.inputAccuracy !== null && (
+        <section className="panel p-5 sm:p-6" aria-label="Keys to practise">
+          <h2 className="font-medium">
+            {weakest.length
+              ? "Keys to practise"
+              : m.incorrectAttempts > 0
+                ? "Your mistakes were extra letters, not wrong keys"
+                : "No mistakes in this test"}
+          </h2>
+          {weakest.length > 0 && (
+            <>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {weakest.map(([key, stats]) => (
+                  <li key={key} className="flex min-w-16 flex-col items-center rounded-lg border px-3 py-2">
+                    <span className="font-mono text-xl">{key === " " ? "Space" : key === "\n" ? "Enter" : key === "\t" ? "Tab" : key}</span>
+                    <span className="mt-1 text-xs text-muted-foreground">
+                      {stats.total - stats.correct} of {stats.total} wrong
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {weakKeys && (
+                <Link className="forge-button-secondary mt-4" to={lessonUrl}>
+                  Practise these keys
+                  <ArrowRight size={14} />
+                </Link>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="forge-button-secondary" onClick={() => void share()}>
+          <Download size={15} />
+          Share image
+        </button>
+        {canCertify && (
+          <button
+            className="forge-button-secondary"
+            aria-expanded={certificate}
+            onClick={() => setCertificate(!certificate)}
+          >
+            <Award size={15} />
+            Get certificate
+          </button>
+        )}
+        {config.mode === "time" && (config.durationMs ?? 0) < CERTIFICATE_SECONDS * 1000 && (
+          <p className="text-xs text-muted-foreground">
+            A test of 60 seconds or more also gives you a certificate.
+          </p>
+        )}
+        {!canCertify && config.mode === "time" && (config.durationMs ?? 0) >= CERTIFICATE_SECONDS * 1000 && (
+          <p className="text-xs text-muted-foreground">
+            No certificate for this one: it needs a full test on new text, without pauses, pasted or autocorrected words.
+          </p>
+        )}
+      </div>
+      <p role="status" className="text-xs text-muted-foreground empty:hidden">
+        {notice}
+      </p>
+      {certificate && (
+        <Suspense fallback={<p role="status" className="panel p-5 text-sm text-muted-foreground">Preparing the certificate…</p>}>
+          <ResultCertificate key={result.clientSessionId} result={result} />
+        </Suspense>
+      )}
       <section
         className="panel p-4 sm:p-6"
         aria-label="Speed and error timeline"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <h2 className="text-sm font-medium">Your rhythm</h2>
+          <h2 className="text-sm font-medium">Speed during the test</h2>
           <div className="flex gap-3 text-xs">
             <span className="text-primary py-2">● WPM</span>
             <button
@@ -355,14 +430,14 @@ export function SessionResults({
               aria-pressed={showRaw}
               onClick={() => setShowRaw(!showRaw)}
             >
-              {showRaw ? "●" : "○"} Raw
+              {showRaw ? "●" : "○"} With mistakes
             </button>
             <button
               className="min-h-9 text-destructive"
               aria-pressed={showErrors}
               onClick={() => setShowErrors(!showErrors)}
             >
-              {showErrors ? "●" : "○"} Errors
+              {showErrors ? "●" : "○"} Mistakes
             </button>
           </div>
         </div>
@@ -422,7 +497,7 @@ export function SessionResults({
                     <Bar
                       yAxisId="errors"
                       dataKey="errors"
-                      name="Errors"
+                      name="Mistakes"
                       fill="var(--forge-error)"
                       opacity={0.45}
                       barSize={5}
@@ -441,7 +516,7 @@ export function SessionResults({
                     <Line
                       yAxisId="speed"
                       dataKey="rawWpm"
-                      name="Raw WPM"
+                      name="WPM with mistakes"
                       stroke="var(--forge-muted)"
                       strokeWidth={1.5}
                       dot={false}
@@ -454,7 +529,7 @@ export function SessionResults({
             </div>
             <details className="mt-3 text-xs text-muted-foreground">
               <summary className="cursor-pointer py-2">
-                View accessible chart data
+                Show these numbers as a table
               </summary>
               <div className="max-h-48 overflow-auto">
                 <table className="w-full text-left">
@@ -489,6 +564,69 @@ export function SessionResults({
           </p>
         )}
       </section>
+      {saveStatus && (
+        <div
+          role="status"
+          className="flex flex-wrap gap-3 items-center panel px-5 py-4 text-xs text-muted-foreground"
+        >
+          {saveStatus.state === "synced" ? (
+            <CheckCircle2 size={17} className="text-success" />
+          ) : ["rejected", "retryable-error"].includes(saveStatus.state) ? (
+            <AlertCircle size={17} className="text-destructive" />
+          ) : (
+            <Cloud size={17} />
+          )}
+          <span className="min-w-0 flex-1 break-words">
+            {saveStatus.storageMode === "memory"
+              ? "Memory only. Export before closing. "
+              : ""}
+            {saveStatus.message}
+          </span>
+          {["retryable-error", "auth-required", "queued"].includes(
+            saveStatus.state,
+          ) &&
+            onRetrySave && (
+              <button
+                className="forge-button-secondary !min-h-9 !text-xs"
+                onClick={onRetrySave}
+              >
+                Retry sync
+              </button>
+            )}
+          {SHARED_ACCOUNT && saveStatus.state === "local-only" && result.ownerScope === "guest" && !signedInAs() && (
+            <button className="forge-button-secondary !text-xs" onClick={openAccount}>
+              Sign in
+            </button>
+          )}
+          {config.privacy === "private-custom" &&
+            onCloudConsent &&
+            saveStatus.state === "local-only" &&
+            result.ownerScope !== "guest" && (
+              <button
+                className="forge-button-secondary !text-xs"
+                onClick={onCloudConsent}
+              >
+                <Lock size={13} />
+                Allow this text in account storage
+              </button>
+            )}
+        </div>
+      )}
+      <button
+        type="button"
+        className="forge-button-secondary"
+        aria-expanded={details}
+        aria-controls="result-details"
+        onClick={() => {
+          detailsWereOpen = !details;
+          setDetails(!details);
+        }}
+      >
+        {details ? "Hide details" : "More details"}
+        <ChevronDown size={15} className={details ? "rotate-180" : ""} aria-hidden="true" />
+      </button>
+      {details && (
+        <div id="result-details" className="space-y-6">
       {/* Labels never wrap; the grid puts all seven on one row on desktop (see .result-metrics). */}
       <div className="result-metrics">
         {grid.map(([label, value, formula]) => (
@@ -628,78 +766,17 @@ export function SessionResults({
           {config.repeatedContent ? " · Repeated passage" : ""}
         </p>
         <p className="mt-2">
+          {config.keyboardLayout || "qwerty"} ·{" "}
           {new Date(result.finishedAtWall).toLocaleString()} ·{" "}
           {result.finishReason} · metrics {result.metricsVersion}
         </p>
       </details>
       <SessionInsightsPanel result={result} />
-      {saveStatus && (
-        <div
-          role="status"
-          className="flex flex-wrap gap-3 items-center panel px-5 py-4 text-xs text-muted-foreground"
-        >
-          {saveStatus.state === "synced" ? (
-            <CheckCircle2 size={17} className="text-success" />
-          ) : ["rejected", "retryable-error"].includes(saveStatus.state) ? (
-            <AlertCircle size={17} className="text-destructive" />
-          ) : (
-            <Cloud size={17} />
-          )}
-          <span className="min-w-0 flex-1 break-words">
-            {saveStatus.storageMode === "memory"
-              ? "Memory only. Export before closing. "
-              : ""}
-            {saveStatus.message}
-          </span>
-          {["retryable-error", "auth-required", "queued"].includes(
-            saveStatus.state,
-          ) &&
-            onRetrySave && (
-              <button
-                className="forge-button-secondary !min-h-9 !text-xs"
-                onClick={onRetrySave}
-              >
-                Retry sync
-              </button>
-            )}
-          {config.privacy === "private-custom" &&
-            onCloudConsent &&
-            saveStatus.state === "local-only" &&
-            result.ownerScope !== "guest" && (
-              <button
-                className="forge-button-secondary !text-xs"
-                onClick={onCloudConsent}
-              >
-                <Lock size={13} />
-                Allow this text in account storage
-              </button>
-            )}
-        </div>
-      )}
-      <div className="flex flex-wrap justify-between gap-3 pt-3">
-        <button className="forge-button" onClick={onRestart}>
-          <RotateCcw size={16} />
-          Start another test
-        </button>
-        <div className="flex flex-wrap gap-2">
-          <button
-            className="forge-button-secondary"
-            onClick={() => void share()}
-          >
-            <Download size={15} />
-            Share image
-          </button>
-          <button
-            className="forge-button-secondary"
-            onClick={() => exportResult(result)}
-          >
+          <button className="forge-button-secondary" onClick={() => exportResult(result)}>
             Export JSON
           </button>
         </div>
-      </div>
-      <p role="status" className="text-xs text-muted-foreground">
-        {notice}
-      </p>
+      )}
     </section>
   );
 }

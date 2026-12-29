@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeCorrectedCat, focusTyping } from "./helpers";
+import { completeCorrectedCat, focusTyping, openResultDetails, openTestSettings } from "./helpers";
 import { waitForLayoutFonts } from "./layout-fonts";
 
 test.beforeEach(async ({ page }) => {
@@ -128,6 +128,7 @@ test("small-screen test controls wrap in all six modes and keep select targets u
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await openTestSettings(page);
   for (const mode of ["Time", "Words", "Quote", "Code", "Custom", "Zen"]) {
     await page
       .getByRole("group", { name: "Test mode", exact: true })
@@ -165,6 +166,8 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
   await page.setViewportSize({ width: 320, height: 760 });
   await completeCorrectedCat(page);
   await expectPageFits(page);
+  await openResultDetails(page);
+  await expectPageFits(page);
   const map = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Final-text keyboard map" }),
   });
@@ -180,11 +183,12 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
   });
   expect(keysFit).toBe(true);
   const speed = await page
-    .getByText("Words per minute", { exact: true })
+    .getByText("Speed", { exact: true })
+    .first()
     .locator("..")
     .boundingBox();
   const accuracy = await page
-    .getByText("Input accuracy", { exact: true })
+    .getByText("Accuracy", { exact: true })
     .first()
     .locator("..")
     .boundingBox();

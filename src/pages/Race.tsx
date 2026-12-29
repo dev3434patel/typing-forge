@@ -87,6 +87,11 @@ function Track({
     </div>
   );
 }
+/** Who typed more correct characters, by the same rounded numbers that both tracks show. */
+const botVerdict = (own: number, bot: number) => {
+  const lead = Math.round(own) - Math.round(bot);
+  return lead > 0 ? "You won against the bot" : lead < 0 ? "The bot won this time" : "A tie with the bot";
+};
 function RaceSession({
   room,
   serverOffsetMs = 0,
@@ -388,7 +393,7 @@ function RaceSession({
           <div className="panel p-5">
             <h2 className="font-medium">
               {botLevel
-                ? "Bot practice complete"
+                ? botVerdict(own.progress, botStats.progress)
                 : room?.status === "completed"
                   ? room.winner_id === null
                     ? "Race tied"
@@ -401,7 +406,9 @@ function RaceSession({
             </h2>
             <p className="text-xs text-muted-foreground mt-2">
               {botLevel
-                ? "Local bot practice stays separate from human rankings."
+                ? isBackendConfigured
+                  ? "Local bot practice stays separate from human rankings."
+                  : "The lines above show how far each of you typed."
                 : "The server confirms the finish order and shared race timing."}
             </p>
           </div>
@@ -522,12 +529,14 @@ export default function Race() {
       <main id="main-content" className="forge-main">
         <div className="flex flex-wrap justify-between gap-4 mb-9">
           <div>
-            <p className="eyebrow">Multiplayer</p>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-3">
-              Live race
+            {isBackendConfigured && <p className="eyebrow">Multiplayer</p>}
+            <h1 className={`text-3xl sm:text-4xl font-semibold tracking-tight ${isBackendConfigured ? "mt-3" : ""}`}>
+              {isBackendConfigured ? "Live race" : "Typing race"}
             </h1>
             <p className="text-sm text-muted-foreground mt-3">
-              Share a track with a friend, or warm up against a local bot.
+              {isBackendConfigured
+                ? "Share a track with a friend, or warm up against a local bot."
+                : "Race a bot for 30 seconds. Pick a level, then try to finish ahead."}
             </p>
           </div>
           {(bot || room) && (
@@ -644,7 +653,7 @@ export default function Race() {
             )}
           </section>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className={isBackendConfigured ? "grid md:grid-cols-2 gap-6" : "max-w-xl"}>
             <section className="panel min-w-0 p-5 sm:p-7">
               <Bot size={24} className="text-primary mb-5" />
               <h2 className="text-xl font-medium">
@@ -699,18 +708,16 @@ export default function Race() {
                 <ArrowRight size={16} />
               </button>
               <p className="text-xs text-muted-foreground mt-4 text-center">
-                30 seconds from your first typed character · local practice · clearly labelled bot
+                30 seconds, starting with your first letter
               </p>
             </section>
-            <section className="panel min-w-0 p-5 sm:p-7">
+            {isBackendConfigured && <section className="panel min-w-0 p-5 sm:p-7">
               <Users size={24} className="text-primary mb-5" />
               <h2 className="text-xl font-medium">One room. Two racers.</h2>
               <p className="text-sm text-muted-foreground leading-relaxed mt-3 mb-6">
-                {isBackendConfigured
-                  ? "A shared passage, server countdown and validated finish. Sign in to create or join a human room."
-                  : "Human races require a server. This frontend-only installation supports local bot practice and on-device results."}
+                A shared passage, server countdown and validated finish. Sign in to create or join a human room.
               </p>
-              {isBackendConfigured && (user ? (
+              {user ? (
                 <>
                   <label className="text-sm block">
                     Duration
@@ -777,8 +784,8 @@ export default function Race() {
                   Sign in for human races
                   <ArrowRight size={16} />
                 </Link>
-              ))}
-            </section>
+              )}
+            </section>}
           </div>
         )}
       </main>

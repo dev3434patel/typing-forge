@@ -1,5 +1,6 @@
 import { appPath, DEPLOYMENT_TARGET, PUBLIC_SITE_URL } from "./deployment";
 import seoRoutes from "./seo-routes.json";
+import privateRoutes from "./private-routes.json";
 import { routes as blogRoutes } from "virtual:blog";
 import { getUiLocale, intlLocale } from "@/i18n";
 
@@ -50,59 +51,9 @@ export const SEO_ROUTE_DATA: Readonly<Record<string, SeoRouteData>> = { ...seoRo
 export const PUBLIC_SEO_ROUTES: Readonly<Record<string, PageSeo>> = Object.fromEntries(
   Object.entries(SEO_ROUTE_DATA).map(([path, data]) => [path, page(data.title, data.description, !data.draft, data.canonicalPath)]),
 );
-const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = {
-  "/hindi-admin": page("Hindi typing admin", "Pro access and exam preset tools for administrators.", false),
-  "/studio": page("Practice studio", "Local themes, passage fonts and interface-language choices for your practice workspace.", false),
-  "/progression": page("Your practice journey", "Owner-scoped quests, progression receipts, cosmetic rewards and practice goals.", false),
-  "/classroom": page("Private classroom", "Manage private class codes and aggregate practice summaries without sharing keystroke content.", false),
-  "/friends": page("Friends and private duels", "Account-only friend requests and server-replayed asynchronous typing duels.", false),
-  "/arena": page("Human typing arena", "Create a private authenticated typing room with up to eight participants and server-replayed results.", false),
-  "/stats": page(
-    "Your typing progress",
-    "Your owner-scoped typing history, measured key evidence and comparable practice results.",
-    false,
-  ),
-  "/profile": page(
-    "Your account and data",
-    "Manage your account identity, local history, exports and deletion controls.",
-    false,
-  ),
-  "/settings": page(
-    "Practice preferences",
-    "Choose your typing preferences, theme, language, keyboard reference and data controls.",
-    false,
-  ),
-  "/auth": page(
-    "Sign in or create an account",
-    "Sign in to use optional account sync. Guest typing practice is available without an account.",
-    false,
-  ),
-  "/ranked": page(
-    "Server-issued typing challenge",
-    "Request an authenticated typing challenge. Results remain provisional until the configured server accepts their replay.",
-    false,
-  ),
-  "/race": page(
-    "Typing races",
-    "Practice with a labelled local opponent or use authenticated human rooms when the backend is available.",
-    false,
-  ),
-  "/leaderboard": page(
-    "Verified comparison rankings",
-    "Browse results accepted by the configured server within matching typing rules and settings.",
-    false,
-  ),
-  "/feedback": page(
-    "Problems and ideas",
-    "Tell us what does not work in SparowTyping, or what we could do better. You can add up to three pictures.",
-    false,
-  ),
-  "/offline": page(
-    "Offline practice",
-    "See what works without a connection and manage this device’s public app download.",
-    false,
-  ),
-};
+const PRIVATE_PAGES: Readonly<Record<string, PageSeo>> = Object.fromEntries(
+  Object.entries(privateRoutes.pages).map(([path, data]) => [path, page(data.title, data.description, false)]),
+);
 /** Pages of the app that stay out of search engines. */
 export const PRIVATE_ROUTES: readonly string[] = Object.keys(PRIVATE_PAGES);
 const DYNAMIC_ROUTES = [/^\/verify\/[^/]+$/, /^\/race\/[^/]+$/, /^\/arena\/[^/]+$/, /^\/arcade(?:\/[^/]+)?$/];
@@ -116,7 +67,7 @@ export function getRouteSeo(pathname: string): PageSeo {
   if (Object.hasOwn(PUBLIC_SEO_ROUTES, path)) return PUBLIC_SEO_ROUTES[path];
   if (Object.hasOwn(PRIVATE_PAGES, path)) return PRIVATE_PAGES[path];
   if (/^\/verify\/[^/]+$/.test(path))
-    return page("Certificate check", "Check a SparowTyping Hindi typing certificate by its ID.", false);
+    return page(privateRoutes.verify.title, privateRoutes.verify.description, false);
   if (/^\/race\/[^/]+$/.test(path))
     return page(
       "Private race room",

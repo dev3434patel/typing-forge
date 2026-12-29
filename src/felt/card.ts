@@ -19,8 +19,8 @@ export function show() {
   root.className = 'spc-root'
   root.lang = lang in all ? lang : 'en'
   bar.className = 'spc-bar'
-  bar.ariaLabel = w.ask
-  text.role = 'status'
+  bar.setAttribute('aria-label', w.ask)
+  text.setAttribute('role', 'status')
   bar.append(text, row)
   root.append(bar)
   // A click in here is not one of the page's.
@@ -41,7 +41,7 @@ export function show() {
   const button = (label: string, run: () => void) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = run; return b }
   const cross = button('', leave)
   cross.className = 'spc-x'
-  cross.ariaLabel = w.close
+  cross.setAttribute('aria-label', w.close)
   cross.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>'
   const answer = (how: How) => {
     send(how)

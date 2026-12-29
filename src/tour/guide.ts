@@ -26,32 +26,34 @@ let place: HTMLElement | null = null
 /** Goes back there, so a typing page is ready at once. Not on a phone, where the keyboard would jump up. */
 const goBack = () => { if (place?.isConnected && matchMedia('(pointer: fine)').matches) place.focus({ preventScroll: true }); place = null }
 
-/** The small card of the first visit. It covers no more than a corner and takes no focus. False when the tool is not on the page. */
+/** The small line of the first visit: one sentence and one button in the corner. It takes no focus, and leaves at the first touch of the page. False when the tool is not on the page. */
 export function offer(): boolean {
   if (card || running) return true
-  if (document.querySelector('dialog[open]') || !find(steps[0]?.on)) return false
-  const lang = speak(), w = words[lang], [title, text] = hello[lang] ?? hello.en
+  if (document.querySelector('dialog[open], [aria-modal="true"]') || !find(steps[0]?.on)) return false
+  const lang = speak(), w = words[lang], [title] = hello[lang] ?? hello.en
   const make = <T extends keyof HTMLElementTagNameMap>(tag: T, name: string, say = '') => { const el = document.createElement(tag); el.className = name; el.textContent = say; return el }
   const box = make('aside', 'tour tour-card no-print')
   box.setAttribute('aria-label', title)
-  const go = make('button', 'tour-go', w.go), no = make('button', 'tour-no', w.no), acts = make('div', 'tour-acts')
-  acts.append(go, no)
-  box.append(make('p', 'tour-title', title), make('p', 'tour-text', text), acts)
+  const go = make('button', 'tour-go', w.go), no = make('button', 'tour-no')
+  no.setAttribute('aria-label', w.no)
+  no.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>'
+  box.append(make('p', 'tour-title', title), go, no)
   const lift = () => {
     const low = bar ? find(bar)?.getBoundingClientRect() : null
     box.style.setProperty('--tour-lift', `${low && low.top > innerHeight * 0.6 && low.top < innerHeight ? innerHeight - low.top : 0}px`)
   }
-  // Somebody who starts to write needs no introduction now. It comes again on the next visit.
-  const typing = (e: Event) => { if (!box.contains(e.target as Node) && (e.type === 'input' || (e as KeyboardEvent).key?.length === 1)) close() }
-  const close = () => { box.remove(); card = null; removeEventListener('resize', lift); document.removeEventListener('input', typing, true); document.removeEventListener('keydown', typing, true) }
+  // Somebody who starts to work needs no introduction now. It comes again on the next visit.
+  const work = (e: Event) => { if (!box.contains(e.target as Node) && (e.type !== 'keydown' || (e as KeyboardEvent).key.length === 1)) close() }
+  const signs = ['input', 'keydown', 'pointerdown']
+  const close = () => { box.remove(); card = null; removeEventListener('resize', lift); for (const sign of signs) document.removeEventListener(sign, work, true) }
   go.addEventListener('click', () => { close(); void start() })
   no.addEventListener('click', () => { close(); remember('done'); if (!running) goBack() })
   box.addEventListener('pointerdown', () => { const now = document.activeElement; if (now instanceof HTMLElement && now !== document.body && !box.contains(now)) place = now }, true)
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') no.click() })
   addEventListener('resize', lift)
-  document.addEventListener('input', typing, true)
-  document.addEventListener('keydown', typing, true)
+  for (const sign of signs) document.addEventListener(sign, work, true)
   lift()
+  document.documentElement.dataset.said = String(Date.now())
   document.body.append(card = box)
   remember(String(Number(remember()) + 1 || 1))
   return true

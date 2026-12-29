@@ -35,6 +35,8 @@ test("the layout check confirms Remington GAIL and the console types in typewrit
   await expect(page.getByText("Your keys match this layout.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to the test" }).click();
   const box = typingArea(page);
+  // The area takes the focus once it is on screen; keys before that go nowhere.
+  await expect(box).toBeFocused();
   await press(page, ["KeyF", "KeyD", "KeyR", "KeyK", "KeyC", "Space"]);
   await expect(box).toContainText("किताब");
   // d e Shift+Z = कर्म: the reph is typed after its consonant.

@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { isBackendConfigured } from "@/services/php-api";
 import {
   checkPwaDownload,
   clearPwaDownload,
@@ -98,8 +99,12 @@ export default function Offline() {
             <h2 className="text-lg font-medium">A connection is needed</h2>
             <ul className="mt-4 list-disc pl-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
               <li>Sign in, account changes and cloud data operations.</li>
-              <li>Server-issued ranked challenges and live rankings.</li>
-              <li>Human race rooms and server-confirmed opponent progress.</li>
+              {isBackendConfigured && (
+                <>
+                  <li>Server-issued ranked challenges and live rankings.</li>
+                  <li>Human race rooms and server-confirmed opponent progress.</li>
+                </>
+              )}
               <li>
                 Preparing a new app version or restoring an evicted download.
               </li>

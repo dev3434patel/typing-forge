@@ -418,7 +418,7 @@ test.describe("touch activation", () => {
     await expect(input).toBeVisible();
     await expect(input).not.toBeFocused();
     await page
-      .getByRole("button", { name: /^Click here or tab to start typing/ })
+      .getByRole("button", { name: /^(Tap here|Click here or press Tab) to start typing/ })
       .click();
     await expect(input).toBeFocused();
     expect(

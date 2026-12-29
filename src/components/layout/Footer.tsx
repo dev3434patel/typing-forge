@@ -6,6 +6,8 @@ import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 import { CookieLink } from "@/cookies/CookieLink";
 import { articles } from "virtual:blog";
 import { tourLink } from "@/tour";
+import { AllTools } from "@/common/AllTools";
+import { SHARED_ACCOUNT } from "@/lib/shared-account";
 import "./sparow-account.css";
 export const Footer = forwardRef<
   HTMLElement,
@@ -42,6 +44,8 @@ export const Footer = forwardRef<
         <Link to="/offline" className="inline-flex min-h-11 items-center hover:text-foreground">Offline</Link>
         <Link to="/progression" className="inline-flex min-h-11 items-center hover:text-foreground">Your journey</Link>
         <Link to="/classroom" className="inline-flex min-h-11 items-center hover:text-foreground">Classroom</Link>
+        {/* The other Sparow sites share the account, so an installation without it does not list them. */}
+        {SHARED_ACCOUNT && <AllTools here="typing" className="w-full" />}
         <span className="py-3">SparowTyping © {new Date().getFullYear()}</span>
       </div>
     </div>

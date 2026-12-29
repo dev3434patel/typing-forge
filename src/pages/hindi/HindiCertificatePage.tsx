@@ -14,6 +14,7 @@ import { getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { finished } from '@/lib/finished';
 import { useAuth } from '@/hooks/useAuth';
+import { isBackendConfigured } from '@/services/php-api';
 import { certificatePassageId, createCertificate, type HindiFailure, type HindiFailureReason } from '@/services/hindi-api';
 import '@/components/hindi/hindi.css';
 
@@ -87,6 +88,11 @@ export default function HindiCertificatePage() {
 
   const issue = async () => {
     if (!record || name.trim().length < 2) return;
+    // Without the server there is no ID to ask for, so the certificate is made here at once.
+    if (!isBackendConfigured) {
+      setDrawing(base(null));
+      return;
+    }
     setBusy(true);
     setError(null);
     const result = await createCertificate(
@@ -122,7 +128,7 @@ export default function HindiCertificatePage() {
         {drawing ? (
           <section className="hx-card space-y-4" aria-labelledby="hx-cert-ready">
             <header>
-              <h2 id="hx-cert-ready">{drawing.id ? (hi ? 'आपका प्रमाणपत्र तैयार है' : 'Your certificate is ready') : hi ? 'बिना जाँच वाली प्रति' : 'Unverified copy'}</h2>
+              <h2 id="hx-cert-ready">{drawing.id || !isBackendConfigured ? (hi ? 'आपका प्रमाणपत्र तैयार है' : 'Your certificate is ready') : hi ? 'बिना जाँच वाली प्रति' : 'Unverified copy'}</h2>
               {drawing.id ? (
                 <Link className="text-sm underline" to={`/verify/${drawing.id}`}>
                   {verifyUrl(drawing.id)}
@@ -140,8 +146,12 @@ export default function HindiCertificatePage() {
             </div>
             <p className="hx-note">
               {hi
-                ? 'प्रमाणपत्र आपके ब्राउज़र में बनता है। सर्वर पर केवल नाम, परिणाम का सारांश और आईडी रहती है, ताकि क्यूआर कोड से जाँच हो सके।'
-                : 'The certificate is drawn in your browser. The server keeps only the name, the result summary and the ID, so the QR code can be checked.'}
+                ? isBackendConfigured
+                  ? 'प्रमाणपत्र आपके ब्राउज़र में बनता है। सर्वर पर केवल नाम, परिणाम का सारांश और आईडी रहती है, ताकि क्यूआर कोड से जाँच हो सके।'
+                  : 'प्रमाणपत्र आपके ब्राउज़र में बनता है। आपका नाम कहीं नहीं भेजा जाता। यह अभ्यास का प्रमाणपत्र है, इसकी ऑनलाइन जाँच नहीं हो सकती।'
+                : isBackendConfigured
+                  ? 'The certificate is drawn in your browser. The server keeps only the name, the result summary and the ID, so the QR code can be checked.'
+                  : 'The certificate is made in your browser and your name is sent nowhere. It is a practice certificate and cannot be checked online.'}
             </p>
           </section>
         ) : record ? (
@@ -156,7 +166,7 @@ export default function HindiCertificatePage() {
             <input className="forge-input max-w-xl" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} placeholder={hi ? 'पूरा नाम' : 'Full name'} aria-label={hi ? 'पूरा नाम' : 'Full name'} />
             <div className="flex flex-wrap gap-3">
               <button type="button" className="forge-button" disabled={busy || name.trim().length < 2} onClick={() => void issue()}>
-                {busy ? (hi ? 'बन रहा है…' : 'Issuing…') : hi ? 'जाँच योग्य प्रमाणपत्र बनाएँ' : 'Issue a verifiable certificate'}
+                {busy ? (hi ? 'बन रहा है…' : 'Issuing…') : isBackendConfigured ? (hi ? 'जाँच योग्य प्रमाणपत्र बनाएँ' : 'Issue a verifiable certificate') : hi ? 'मेरा प्रमाणपत्र बनाएँ' : 'Make my certificate'}
               </button>
               {error ? (
                 <button type="button" className="forge-button-secondary" disabled={name.trim().length < 2} onClick={() => setDrawing(base(null))}>

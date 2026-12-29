@@ -17,7 +17,9 @@ import { getUiLocale, setUiLocale } from '@/i18n';
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 import { articles as BLOG_ARTICLES } from "virtual:blog";
 import { SHARED_ACCOUNT } from "@/lib/shared-account";
+import { isBackendConfigured } from "@/services/php-api";
 import { watchTour } from "@/tour";
+import { startCommon } from "@/common/start";
 const PwaStatus = lazy(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
     default: module.PwaStatus,
@@ -155,7 +157,7 @@ function Notifications() {
 function RouteEffects() {
   const { pathname } = useLocation();
   // From here on the opening film is over, so a key that skipped it does not count as typing.
-  useEffect(() => watchTour(), []);
+  useEffect(() => { watchTour(); startCommon(); }, []);
   useEffect(() => {
     setUiLocale(getUiLocale());
   }, []);
@@ -190,6 +192,7 @@ export default function App() {
               }
             >
               <AccountWorkspace>
+                {/* Pages for people playing each other need the PHP server. Without it, old links open the page that does the nearest thing. */}
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/typing-test" element={<Index />} />
@@ -236,7 +239,7 @@ export default function App() {
                   <Route path="/feedback" element={<Feedback />} />
                   <Route path="/offline" element={<Offline />} />
                   <Route path="/stats" element={<Stats />} />
-                  <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/leaderboard" element={isBackendConfigured ? <Leaderboard /> : <Navigate to="/stats" replace />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/race" element={<Race />} />
@@ -248,11 +251,11 @@ export default function App() {
                   <Route path="/progression" element={<Progression />} />
                   <Route path="/studio" element={<Studio />} />
                   <Route path="/classroom" element={<Classroom />} />
-                  <Route path="/friends" element={<Friends />} />
-                  <Route path="/arena" element={<Arena />} />
-                  <Route path="/arena/:roomCode" element={<Arena />} />
-                  <Route path="/race/:roomCode" element={<Race />} />
-                  <Route path="/ranked" element={<Ranked />} />
+                  <Route path="/friends" element={isBackendConfigured ? <Friends /> : <Navigate to="/race" replace />} />
+                  <Route path="/arena" element={isBackendConfigured ? <Arena /> : <Navigate to="/race" replace />} />
+                  <Route path="/arena/:roomCode" element={isBackendConfigured ? <Arena /> : <Navigate to="/race" replace />} />
+                  <Route path="/race/:roomCode" element={isBackendConfigured ? <Race /> : <Navigate to="/race" replace />} />
+                  <Route path="/ranked" element={isBackendConfigured ? <Ranked /> : <Navigate to="/race" replace />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/keyboard-lab" element={<KeyboardLab />} />

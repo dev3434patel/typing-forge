@@ -8,8 +8,10 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useBack } from "@/common/useBack";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { THEMES } from "@/lib/themes";
+import { isBackendConfigured } from "@/services/php-api";
 export function CommandPalette({
   open,
   onOpenChange,
@@ -20,6 +22,7 @@ export function CommandPalette({
   onCloseAutoFocus?: (event: Event) => void;
 }) {
   const navigate = useNavigate();
+  useBack(open, () => onOpenChange(false));
   const { updatePreferences } = usePreferences();
   const go = (href: string) => {
     onOpenChange(false);
@@ -46,11 +49,15 @@ export function CommandPalette({
             ["1 minute typing test", "/1-minute-typing-test"],
             ["Daily quests and progression", "/progression"],
             ["Practice studio · themes and language", "/studio"],
-            ["Classroom · private aggregate practice", "/classroom"],
-            ["Friends · private typing duels", "/friends"],
-            ["Arena · up to eight human racers", "/arena"],
+            ["Classroom · class practice summaries", "/classroom"],
+            ...(isBackendConfigured
+              ? [
+                  ["Friends · private typing duels", "/friends"],
+                  ["Arena · up to eight human racers", "/arena"],
+                  ["Rankings", "/leaderboard"],
+                ]
+              : []),
             ["Progress and history", "/stats"],
-            ["Rankings", "/leaderboard"],
             ["Preferences", "/settings"],
             ["About & metrics", "/about"],
             ["Keyboard Lab", "/keyboard-lab"],
