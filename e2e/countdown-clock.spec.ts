@@ -43,17 +43,12 @@ for (const routePath of ["/race", "/ranked"]) {
     });
     if (deployment.frontendOnly) {
       await expect(signIn).toHaveCount(0);
+      // Without a server /ranked leads to the bot race, and neither page speaks of what is missing.
+      await expect(page).toHaveURL(new URL("race", baseURL!).href);
+      await expect(page.getByText(/require a server/i)).toHaveCount(0);
       await expect(
-        page.getByText(
-          routePath === "/race"
-            ? /Human races require a server\./
-            : /Ranked challenges require a server\./,
-        ),
-      ).toBeVisible();
-      if (routePath === "/race")
-        await expect(
-          page.getByRole("button", { name: "Start bot practice", exact: true }),
-        ).toBeEnabled();
+        page.getByRole("button", { name: "Start bot practice", exact: true }),
+      ).toBeEnabled();
     } else await expect(signIn).toBeVisible();
     expect(
       await page.evaluate(() =>

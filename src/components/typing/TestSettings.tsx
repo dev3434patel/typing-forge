@@ -17,6 +17,7 @@ import {
 import { CODE_LANGUAGES } from "@/lib/content-library";
 import { CONTENT_PACKS } from "@/lib/content-packs";
 import { loadHardWords } from "@/lib/content-policy";
+import { useBack } from "@/common/useBack";
 import { usePreferences } from "@/contexts/PreferencesContext";
 const modes = [
   { value: "time", label: "Time", icon: Clock3 },
@@ -32,6 +33,7 @@ export function TestSettings() {
     [hardUnavailable, setHardUnavailable] = useState(false),
     // On a phone the words come first, and everything but the length of the test waits behind one button.
     [open, setOpen] = useState(false);
+  useBack(open, () => setOpen(false));
   const hardAsked = useRef(0);
   useEffect(() => {
     if (!open) return;

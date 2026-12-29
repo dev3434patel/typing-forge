@@ -36,3 +36,30 @@ test("Back after choosing a page in the window shows the earlier page again", as
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page).toHaveURL("/about");
 });
+
+test.describe("phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("Back closes the open settings, and closing them leaves no step behind", async ({ page }) => {
+    await page.goto("/about");
+    await page.goto("/");
+    const settings = page.locator(".test-toolbar-toggle");
+    const modes = page.getByRole("group", { name: "Test mode", exact: true });
+    const steps = () => page.evaluate(() => (history.state as { sparowOpen?: number } | null)?.sparowOpen ?? 0);
+    await settings.click();
+    await expect(modes).toBeVisible();
+    await expect.poll(steps).toBe(1);
+    await page.evaluate(() => history.back());
+    await expect(modes).toBeHidden();
+    await expect(page).toHaveURL("/");
+    // Starting to type closes them too. Then one Back leaves the page, as if they had never been open.
+    await settings.click();
+    await expect.poll(steps).toBe(1);
+    await page.getByRole("button", { name: "Tap here to start typing", exact: true }).tap();
+    await expect(modes).toBeHidden();
+    await expect.poll(steps).toBe(0);
+    await expect(page.getByRole("textbox", { name: "Typing input", exact: true })).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL("/about");
+  });
+});
