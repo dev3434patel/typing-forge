@@ -31,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - The answers about typing speed no longer describe a formula the test does not use.
 - A passage of one's own starts with its words on screen, also on a phone.
 - A quick tap on Normal while the Hard words still load no longer ends on Hard.
-- The Back button of the phone closes an open window, search or the settings instead of leaving the page.
+- The Back button of the phone closes an open window, search or the settings instead of leaving the page. The Forward button leads on to the next page again after a window was used.
 - With a phone held sideways, the touch keyboard no longer hides the words to type. The current line stays above the keyboard after the phone is turned and while typing, in the tests and in the lessons.
 - The "An app update is ready" message no longer comes back on every reload. A new version installs by itself and is used from the next page load, without interrupting an open test.
 - Screen readers can tell several ads on one page apart, the games have a main region, and the exam table on the Indian languages page scrolls with the keyboard.
