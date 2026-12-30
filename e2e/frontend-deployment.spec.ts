@@ -301,6 +301,24 @@ for (const directory of outputs)
       await info.attach("static-new-tool-boundaries", { contentType: "application/json", body: JSON.stringify({ deployment: server.deployment, mockedApis: false, studioOutlinePersisted: true, progressionOwner: progression.ownerId, progressionVerification: progression.verification, classroomSource: aggregate.source, manualRows: aggregate.members.length, friendsAndArena: "Backend unavailable; these addresses open the bot race." }, null, 2) });
     });
 
+    test("a page whose connection is closed while it loads comes back by itself", async ({ page, browser }) => {
+      test.setTimeout(60_000);
+      await goto(page, "learn");
+      await expect(page.locator("#main-content")).toBeVisible();
+      // Every new script is refused for a moment, as when a server closes the connection after a quick change of pages.
+      let refuse = true, refused = 0;
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      try {
+        const other = await context.newPage();
+        await other.addInitScript(() => localStorage.setItem("sparowtype.opening-animation.enabled", "false"));
+        await other.route("**/assets/*.js", (route) => { if (!refuse) return route.continue(); refused++; return route.abort("connectionclosed"); });
+        setTimeout(() => { refuse = false; }, 1500);
+        await other.goto(new URL("learn", server.baseURL).href);
+        await expect(other.locator("#main-content")).toBeVisible({ timeout: 20_000 });
+        expect(refused).toBeGreaterThan(0);
+      } finally { await context.close(); }
+    });
+
     test("a completed public download reopens the game and local pages during a real origin outage", async ({
       page,
       context,

@@ -91,14 +91,14 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
     ctx.fillText('हिंदी टाइपिंग प्रमाणपत्र', W / 2, 410);
   }
 
-  ctx.font = `400 30px ${UI}`;
-  ctx.fillStyle = '#475569';
-  ctx.fillText('This certifies that', W / 2, 500);
-  ctx.fillStyle = '#141824';
   const name = nameLines(data.holderName, (text, size) => {
     ctx.font = `600 ${size}px ${SERIF}`;
     return ctx.measureText(text).width;
   }, W - 400);
+  ctx.font = `400 30px ${UI}`;
+  ctx.fillStyle = '#475569';
+  ctx.fillText('This certifies that', W / 2, name.lines.length > 1 ? 474 : 500);
+  ctx.fillStyle = '#141824';
   ctx.font = `600 ${name.size}px ${SERIF}`;
   name.lines.forEach((line, index) => ctx.fillText(line, W / 2, 600 - (name.lines.length - 1 - index) * (name.size + 4), W - 400));
   ctx.strokeStyle = '#94A3B8';
