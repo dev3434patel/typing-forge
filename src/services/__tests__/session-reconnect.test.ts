@@ -72,7 +72,7 @@ describe('history after the browser closes its database connection', () => {
     await repository.save(record('two'));
     expect(stored(state)).toEqual(['one']);
     expect(repository.storageMode).toBe('memory');
-    expect(repository.storageError).toContain('export it before closing');
+    expect(repository.storageError).toContain('Save it as a file');
     expect(await repository.get('guest', 'two')).not.toBeNull();
     state.offline = false;
     await repository.save(record('three'));
@@ -87,7 +87,7 @@ describe('history after the browser closes its database connection', () => {
     state.full = true;
     await repository.save(record('one')); await repository.save(record('two'));
     expect(state.opened).toBe(1);
-    await expect(repository.remove('guest', 'one')).rejects.toThrow('could not be confirmed');
+    await expect(repository.remove('guest', 'one')).rejects.toThrow('did not delete its copy');
     state.full = false;
     await repository.save(record('three'));
     expect(stored(state).sort()).toEqual(['three', 'two']);

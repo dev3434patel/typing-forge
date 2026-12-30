@@ -219,7 +219,7 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
   await events.focus();
   await expect(events).toBeFocused();
   await page
-    .getByText("Session details & comparison eligibility", { exact: false })
+    .getByText("About this test", { exact: false })
     .click();
   await expectPageFits(page);
   await page.screenshot({
@@ -251,7 +251,7 @@ test("race and learning remain usable after landscape and narrow resize", async 
   await page.goto("/learn?language=en&layout=qwertz", {
     waitUntil: "domcontentloaded",
   });
-  const keyboard = page.getByRole("img", { name: /^QWERTZ logical keyboard/ });
+  const keyboard = page.getByRole("img", { name: /^QWERTZ keyboard/ });
   await expect(keyboard).toBeVisible();
   expect(
     await keyboard.evaluate((element) => {
@@ -282,7 +282,7 @@ test("race and learning remain usable after landscape and narrow resize", async 
     .getByRole("combobox", { name: "Correction policy", exact: true })
     .selectOption("stop");
   await page
-    .getByText("Learning progress & evidence", { exact: false })
+    .getByText("Your progress in detail", { exact: false })
     .click();
   await expectPageFits(page);
 });

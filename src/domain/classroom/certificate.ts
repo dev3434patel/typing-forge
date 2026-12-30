@@ -11,7 +11,7 @@ export async function downloadCertificate(member: ClassAggregate, includeAlias =
   await document.fonts.ready;
   const facts = certificateFacts(member, includeAlias);
   const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 800;
-  const context = canvas.getContext('2d'); if (!context) throw new Error('Image export is unavailable. Use Print / Save PDF.');
+  const context = canvas.getContext('2d'); if (!context) throw new Error('This browser cannot make the picture. Use Print / Save PDF.');
   context.fillStyle = '#F4F6FA'; context.fillRect(0, 0, 1200, 800); context.strokeStyle = '#283895'; context.lineWidth = 4; context.strokeRect(35, 35, 1130, 730);
   context.fillStyle = '#141824'; context.font = '700 32px "Chakra Petch",sans-serif'; context.fillText('SparowTyping', 80, 110); context.font = '600 38px Inter,sans-serif'; context.fillText(facts.title, 80, 200);
   context.font = '24px Inter,sans-serif'; if (facts.alias) context.fillText(facts.alias, 80, 255);

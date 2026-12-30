@@ -32,7 +32,7 @@ const Auth = () => {
     }
     const passwordBytes = new TextEncoder().encode(password).length;
     if (passwordBytes > 128 || !isLogin && passwordBytes < 10) {
-      setErrors({ password: 'Use a password between 10 and 128 UTF-8 bytes.' });
+      setErrors({ password: 'Use a password of 10 to 128 letters or signs.' });
       return false;
     }
     setErrors({});
@@ -42,7 +42,7 @@ const Auth = () => {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
-    if (!isBackendConfigured) { toast({ title: 'Guest practice is ready', description: 'Account services are disabled in this installation.', variant: 'destructive' }); return; }
+    if (!isBackendConfigured) { toast({ title: 'Guest practice is ready', description: 'There are no accounts on this site. Practice works without one.', variant: 'destructive' }); return; }
     
     if (!validateForm()) return;
     
@@ -54,18 +54,18 @@ const Auth = () => {
 
         toast({
           title: 'Welcome back!',
-          description: 'Successfully signed in.',
+          description: 'You are signed in.',
         });
       } else {
         await authService.signUp(email.trim(), password);
 
         toast({
           title: 'Account created!',
-          description: 'Your account is ready. Your practice will now sync to this account.',
+          description: 'Your account is ready. Your results are saved there from now on.',
         });
       }
     } catch (error: unknown) {
-      let message = error instanceof Error ? error.message : 'Could not complete the account request. Try again.';
+      let message = error instanceof Error ? error.message : 'That did not work. Please try again.';
       
       if (message.includes('User already registered')) {
         message = 'This email is already registered. Please sign in instead.';
@@ -102,7 +102,7 @@ const Auth = () => {
 
         <div className="stat-card p-6">
           <form onSubmit={handleAuth} className="space-y-4">
-            {!isLogin && <p className="text-sm text-muted-foreground">Choose your public handle in Profile after signing in. Your email stays private.</p>}
+            {!isLogin && <p className="text-sm text-muted-foreground">Choose your public name in Profile after you sign in. Your email stays private.</p>}
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -148,7 +148,7 @@ const Auth = () => {
               )}
             </div>
 
-            {!isBackendConfigured && <p role="status" className="text-sm text-muted-foreground">Account services are unavailable. Guest practice and local history are ready.</p>}
+            {!isBackendConfigured && <p role="status" className="text-sm text-muted-foreground">There are no accounts here. You can practise without one, and your results stay on this device.</p>}
             <Button type="submit" className="w-full" disabled={loading || !isBackendConfigured}>
               {loading ? (
                 <>

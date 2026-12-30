@@ -14,16 +14,16 @@ test('placement stays optional and a locked skill remains freely explorable with
   const input = page.getByRole('textbox', { name: 'Typing input', exact: true });
   await input.focus(); await input.pressSequentially('abc', { delay: 100 });
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(page.getByText('Personal practice; no course checkpoint awarded.', { exact: false })).toBeVisible();
+  await expect(page.getByText('This was practice, it does not count for the lesson.', { exact: false })).toBeVisible();
   await expect(page.getByText('0 of 2 checkpoints', { exact: true })).toBeVisible();
 });
 test('optional placement can start and be left without creating a result or blocking the course', async ({ page }) => {
   await page.goto('/lessons');
-  await page.getByRole('button', { name: 'Try optional placement', exact: true }).click();
-  await expect(page.getByText('Placement part 1 of 3', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Find my first lesson', exact: true }).click();
+  await expect(page.getByText('Short test 1 of 3', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Leave practice', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Start learning', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your placementV1 guidance', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Your first lesson', exact: true })).toHaveCount(0);
 });
 test('dashboard presents accessible empty evidence without inventing PBs or stars', async ({ page }) => {
   await page.goto('/stats');

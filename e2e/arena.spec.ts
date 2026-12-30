@@ -35,11 +35,11 @@ test('arena guest entry offers real authentication and labelled bot practice wit
   await arenaFixture(page, baseURL!, { guest: true }); await page.goto('/arena');
   await expect(page.getByRole('heading', { name: 'Eight-seat arena', exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Create eight-seat room', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open a room for eight', exact: true })).toHaveCount(0);
 });
 test('eight-member UI uses actual native canonical typing after the issued countdown and preserves strict rules', async ({ page, baseURL }, info) => {
   const fixture = await arenaFixture(page, baseURL!); await page.goto('/arena');
-  await page.getByRole('button', { name: 'Create eight-seat room', exact: true }).click();
+  await page.getByRole('button', { name: 'Open a room for eight', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Arena room', exact: true })).toContainText('8/8');
   await expect(page.getByLabel('Human racer progress').locator('strong')).toHaveCount(8);
   await page.getByRole('button', { name: 'Ready to race', exact: true }).click();
@@ -54,21 +54,21 @@ test('eight-member UI uses actual native canonical typing after the issued count
   expect(candidate.configuration.correctionPolicy).toBe('current-word'); expect(candidate.configuration.challengeId).toBe(`arena:${fixture.room.id}`); expect(candidate.ownerScope).toBe(owner);
   expect(candidate.events.map(event => event.text).join('')).toBe('calm c'); expect(candidate.metrics.insertionAttempts).toBe(6);
   await expect(page.getByText('Session complete', { exact: true })).toBeVisible({ timeout: 20000 });
-  await expect(page.getByLabel('Human racer progress')).toContainText('Place1');
+  await expect(page.getByLabel('Human racer progress')).toContainText('Place 1');
   await info.attach('arena-ui-fixture-scope', { contentType: 'application/json', body: JSON.stringify({ actualNativeInput: true, realSharedClock: true, backend: 'mocked contract; independent PHP/DB/load acceptance separate', events: candidate.events.length }) });
 });
 test('quarantined own result stays visible outside placements and a bounded review request persists', async ({ page, baseURL }) => {
-  await arenaFixture(page, baseURL!, { quarantine: true }); await page.goto('/arena'); await page.getByRole('button', { name: 'Create eight-seat room', exact: true }).click();
+  await arenaFixture(page, baseURL!, { quarantine: true }); await page.goto('/arena'); await page.getByRole('button', { name: 'Open a room for eight', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Arena room', exact: true })).toContainText('Under review');
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Request review', exact: true }).click(); await expect(page.getByRole('button', { name: 'Review request recorded', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Request review', exact: true }).click(); await expect(page.getByRole('button', { name: 'Your request is noted', exact: true })).toBeDisabled();
 });
 test('failed leave retains room recovery and spectator view exposes public progress', async ({ page, baseURL }) => {
   await arenaFixture(page, baseURL!, { leaveFailure: true }); await page.goto('/arena');
   await page.getByLabel('Eight-character room code').fill('ABCD1234'); await page.getByRole('button', { name: 'Spectate arena', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Arena room', exact: true })).toContainText('Spectating');
   await expect(page.getByRole('region', { name: 'Arena room', exact: true })).not.toContainText('@example.test');
-  await page.getByRole('button', { name: 'Leave arena', exact: true }).click(); await page.getByRole('button', { name: 'Create eight-seat room', exact: true }).click();
+  await page.getByRole('button', { name: 'Leave arena', exact: true }).click(); await page.getByRole('button', { name: 'Open a room for eight', exact: true }).click();
   await page.getByRole('button', { name: 'Leave arena', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('Arena server offline fixture.');
   await expect(page.getByRole('region', { name: 'Arena room', exact: true })).toBeVisible();
 });
@@ -80,7 +80,7 @@ for (const width of [390, 1440]) for (const state of ['waiting', 'quarantine', '
     if (state === 'spectator') {
       await page.getByRole('textbox', { name: 'Eight-character room code', exact: true }).fill('ABCD1234');
       await page.getByRole('button', { name: 'Spectate arena', exact: true }).click();
-    } else await page.getByRole('button', { name: 'Create eight-seat room', exact: true }).click();
+    } else await page.getByRole('button', { name: 'Open a room for eight', exact: true }).click();
     const room = page.getByRole('region', { name: 'Arena room', exact: true });
     await expect(room).toContainText('8/8');
     await expect(room.getByLabel('Human racer progress').locator('strong')).toHaveCount(8);

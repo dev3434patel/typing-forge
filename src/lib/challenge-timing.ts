@@ -12,7 +12,7 @@ export interface IssuedChallengeTiming {
 /** Midpoint calibration is captured once on receipt, never from later Date.now(). */
 export function challengeResponseClock(serverNow: string, beforeMono: number, afterMono: number, now: () => number = () => performance.now()): SessionClock {
   const server = Date.parse(serverNow);
-  if (![server, beforeMono, afterMono].every(Number.isFinite) || afterMono < beforeMono) throw new Error('The challenge clock calibration is invalid');
+  if (![server, beforeMono, afterMono].every(Number.isFinite) || afterMono < beforeMono) throw new Error('The clock could not be set. Please try again.');
   const midpoint = (beforeMono + afterMono) / 2;
   return { now, wallNow: () => server + now() - midpoint };
 }
@@ -23,10 +23,10 @@ export function challengeUsesFirstInput(configuration: Partial<SessionConfig>): 
   const revision = configuration.contentRevision;
   const firstRevision = revision === 'forge-ranked-en-v2' || revision === 'forge-social-duel-en-v2';
   if (!Object.prototype.hasOwnProperty.call(configuration.settings ?? {}, 'timingPolicy')) {
-    if (firstRevision) throw new Error('The issued timing revision is missing its policy');
+    if (firstRevision) throw new Error('This test cannot be opened with this version of the page. Load the page again.');
     return false;
   }
-  if (marker !== FIRST_INPUT_TIMING || !firstRevision) throw new Error('Unknown issued challenge timing policy');
+  if (marker !== FIRST_INPUT_TIMING || !firstRevision) throw new Error('This test cannot be opened with this version of the page. Load the page again.');
   return true;
 }
 
@@ -35,7 +35,7 @@ export function issuedChallengeWindow(challenge: IssuedChallengeTiming) {
   const start = Date.parse(challenge.starts_at), deadline = Date.parse(challenge.deadline_at), expires = Date.parse(challenge.expires_at);
   const duration = challenge.configuration.durationMs;
   if (![start, deadline, expires].every(Number.isFinite) || !Number.isFinite(duration) || !duration || duration <= 0 || deadline - start !== duration || expires < deadline)
-    throw new Error('The issued challenge has an invalid preparation window');
+    throw new Error('This test could not be opened. Please start a new one.');
   return { firstInput, start, deadline, expires, duration, latestStart: firstInput ? expires - duration : start };
 }
 
@@ -59,8 +59,8 @@ class FirstInputChallengeController extends SessionController {
 export function createIssuedChallengeController(configuration: SessionConfig, challenge: IssuedChallengeTiming, serverOffsetMs: number, sourceClock: SessionClock = { now: () => performance.now(), wallNow: () => Date.now() }) {
   const window = issuedChallengeWindow(challenge);
   const mono = sourceClock.now(), wall = sourceClock.wallNow() + serverOffsetMs;
-  if (![mono, wall].every(Number.isFinite) || wall < window.start) throw new Error('The issued preparation countdown has not finished');
-  if (window.firstInput && wall > window.latestStart) throw new Error('This preparation window has expired. Request a new challenge.');
+  if (![mono, wall].every(Number.isFinite) || wall < window.start) throw new Error('The countdown has not finished yet.');
+  if (window.firstInput && wall > window.latestStart) throw new Error('You did not begin in time. Please start a new test.');
   // One synchronized anchor keeps later device clock changes out of the run.
   const clock = { now: () => sourceClock.now(), wallNow: () => wall + sourceClock.now() - mono, wallAt: (at: number) => wall + at - mono };
   const controller = window.firstInput

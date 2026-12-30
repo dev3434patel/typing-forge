@@ -6,7 +6,7 @@ describe('owner scoped session repository',()=>{
   it('keeps an immutable completed result in memory when IndexedDB is unavailable',async()=>{
     const repo=new SessionRepository();await repo.save(record());
     expect(repo.storageMode).toBe('memory');expect((await repo.get('alice','one'))?.summary.wpm).toBe(12);
-    await expect(repo.save({...record(),payloadHash:'changed'})).rejects.toThrow('different immutable evidence');
+    await expect(repo.save({...record(),payloadHash:'changed'})).rejects.toThrow('saved before with other numbers');
   });
   it('isolates account history, deletion and guest import',async()=>{
     const repo=new SessionRepository();await repo.save(record('alice'));await repo.save(record('bob'));await repo.save({...record('guest'),state:'local-only'});
@@ -17,7 +17,7 @@ describe('owner scoped session repository',()=>{
     const repo = new SessionRepository();
     const revision = repo.ownerRevision('alice');
     const clearing = repo.clear('alice');
-    await expect(repo.save(record('alice', 'not-in-the-snapshot'), revision)).rejects.toThrow('reset');
+    await expect(repo.save(record('alice', 'not-in-the-snapshot'), revision)).rejects.toThrow('deleted meanwhile');
     await clearing;
     expect(await repo.list('alice')).toEqual([]);
     await repo.save(record('alice', 'new-attempt'));
@@ -27,12 +27,12 @@ describe('owner scoped session repository',()=>{
     const repo = new SessionRepository();
     const at = Date.now();
     localStorage.setItem('sparowtype.workspace-reset.v1:alice', JSON.stringify({ ownerId: 'alice', id: 'other-tab-reset', at }));
-    await expect(repo.save({ ...record(), createdAt: at + 1000, candidate: { startedAtWall: at - 5000 } })).rejects.toThrow('reset');
+    await expect(repo.save({ ...record(), createdAt: at + 1000, candidate: { startedAtWall: at - 5000 } })).rejects.toThrow('deleted meanwhile');
     await repo.save({ ...record('alice', 'fresh'), createdAt: at + 2000, candidate: { startedAtWall: at + 1000 } });
     expect((await repo.list('alice')).map(row => row.clientSessionId)).toEqual(['fresh']);
   });
   it('enforces private content storage consent at the repository boundary',async()=>{
-    const repo=new SessionRepository();await expect(repo.save({...record(),privateContent:true})).rejects.toThrow('consent');
+    const repo=new SessionRepository();await expect(repo.save({...record(),privateContent:true})).rejects.toThrow('only if you allow it');
     await repo.save({...record(),privateContent:true,state:'local-only'});expect((await repo.list('alice'))[0].state).toBe('local-only');
   });
   it('expires unsynced replay and private text while retaining useful summaries',async()=>{

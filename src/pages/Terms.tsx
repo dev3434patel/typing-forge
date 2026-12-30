@@ -5,15 +5,15 @@ export default function Terms() {
   const sections = [
     [
       "Personal practice",
-      "SparowTyping is a tool for typing practice and performance feedback. Results depend on the selected duration, content, language, input method, correction policy and metric version. A result is not a professional qualification, employment certificate or medical assessment.",
+      "SparowTyping is a tool for typing practice and performance feedback. A result depends on the length, text, language, keyboard and rules of the test. A result is not a professional qualification, employment certificate or medical assessment.",
     ],
     [
       "Accounts and fair use",
-      "Use an account you are authorized to access. Do not submit another person’s identity, interfere with other users, attack the service or attempt to bypass access controls. Keep credentials private and use the account controls to sign out on shared devices.",
+      "Use an account you are authorized to access. Do not submit another person’s identity, interfere with other users, attack the service or attempt to bypass access controls. Keep your password to yourself, and sign out on devices you share.",
     ],
     [
       "Your text and exports",
-      "Only enter text you are entitled to use. Keep sensitive or confidential material out of custom practice. You decide when to download exports or give explicit consent for private session uploads. A saved file can hold what you typed and every key, so look at it before you share it.",
+      "Only enter text you are entitled to use. Keep sensitive or confidential material out of custom practice. You decide when to save a file and whether a text of your own may go to your account. A saved file can hold what you typed and every key, so look at it before you share it.",
     ],
     [
       "Rankings and competitions",
@@ -21,7 +21,7 @@ export default function Terms() {
     ],
     [
       "Availability and changes",
-      "Local practice can work without an account. Account synchronization, ranked challenges and human races depend on the host’s server and database. Offline practice requires a completed app download and can be affected by browser storage eviction. Save important history with the export controls.",
+      "Local practice can work without an account. Accounts, ranked tests and races with people need our server. Practice without internet works once the site is loaded on your device, and a browser that runs out of room may delete it. Save important results as a file.",
     ],
     [
       "Learning and accessibility",

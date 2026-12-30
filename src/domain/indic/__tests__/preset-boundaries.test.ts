@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyNumerals, EXAM_PRESETS, judge, PRESET_FILES, presetProblems, scoreBand } from '../presets';
+import { applyNumerals, EXAM_PRESETS, getPreset, judge, PRESET_FILES, presetProblems, railwaySpeed, scoreBand } from '../presets';
 import { INDIC_LAYOUTS } from '../layouts';
 import { RULE_SETS } from '../scoring';
 import landing from '../landing/content.json';
@@ -11,7 +11,7 @@ const score = (fields: Partial<ScoreResult>): ScoreResult => ({
 });
 
 describe('every exam preset: pass/fail exactly at, just below and just above its mark', () => {
-  for (const preset of EXAM_PRESETS.filter((candidate) => candidate.exam)) {
+  for (const preset of EXAM_PRESETS.filter((candidate) => candidate.exam && candidate.passMetric !== 'rrb')) {
     const metric = preset.passMetric as 'netWpm' | 'kdph' | 'grossWpm';
     const step = metric === 'kdph' ? 1 : 0.01;
     it(`${preset.id}: at ${preset.passThreshold} passes`, () => expect(judge(preset, score({ [metric]: preset.passThreshold })).passed).toBe(true));
@@ -25,6 +25,36 @@ describe('every exam preset: pass/fail exactly at, just below and just above its
       });
     }
   }
+});
+
+describe('RRB NTPC: the railway rule decides pass or fail, and nothing else', () => {
+  const rrb = getPreset('rrb-ntpc-hindi');
+  const run = (typedWords: number, mistakes: number, minutes = 10) => judge(rrb, score({ typedWords, mistakes, minutes, netWpm: (typedWords - mistakes) / minutes }));
+  it.each([
+    [256, 10, 25.6, true],
+    [300, 30, 15, false],
+    [300, 20, 25, true],
+    [300, 20.5, 24.5, false],
+    [300, 15, 30, true], // exactly 5%
+    [300, 15.5, 29.5, true],
+    [250, 12.5, 25, true], // exactly 5% and exactly the mark
+    [250, 13, 24.5, false],
+    [250, 0, 25, true],
+    [249, 0, 24.9, false],
+    [100, 60, 0, false], // never below nothing
+    [0, 0, 0, false],
+  ])('%s words, %s mistakes: %s, pass %s', (words, mistakes, speed, passed) => {
+    expect(run(words, mistakes)).toMatchObject({ measured: speed, threshold: 25, passed });
+  });
+  it('divides by the minutes of the run, and by nothing when there are none', () => {
+    expect(railwaySpeed({ typedWords: 60, mistakes: 0, minutes: 2 })).toBe(30);
+    expect(railwaySpeed({ typedWords: 60, mistakes: 0, minutes: 0 })).toBe(0);
+  });
+  it('no other exam uses it', () => expect(EXAM_PRESETS.filter((preset) => preset.passMetric === 'rrb').map((preset) => preset.id)).toEqual(['rrb-ntpc-hindi']));
+  it('the page gives the same two examples in both languages', () => {
+    const page = landing['/rrb-ntpc-hindi-typing-test'];
+    for (const text of [page.en, page.hi].map((one) => one.sections[2].bullets.join(' '))) for (const part of ['256', '25.6', '300', '30', '150', '15 ']) expect(text).toContain(part);
+  });
 });
 
 describe('preset data', () => {

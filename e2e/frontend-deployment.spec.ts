@@ -121,7 +121,7 @@ for (const directory of outputs)
       await goto(page, "auth");
       await expect(
         page.getByText(
-          "Account services are unavailable. Guest practice and local history are ready.",
+          "There are no accounts here. You can practise without one, and your results stay on this device.",
           { exact: true },
         ),
       ).toBeVisible();
@@ -323,7 +323,7 @@ for (const directory of outputs)
     }) => {
       test.setTimeout(60_000);
       await goto(page, "offline");
-      await expect(page.getByText(/Public download: available/)).toBeVisible({
+      await expect(page.getByText(/Loaded: available/)).toBeVisible({
         timeout: 30_000,
       });
       await page.evaluate(async () => {

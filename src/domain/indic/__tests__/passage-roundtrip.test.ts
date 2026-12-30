@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { committedText, replay } from '../engine';
-import { planKeystrokes, planStrokes } from '../inverse';
+import { backspace, committedText, press, replay } from '../engine';
+import { planKeystrokes, planStrokes, submittedKeys } from '../inverse';
 import { getLayout } from '../layouts';
 import { HINDI_PASSAGE_BANK } from '../passages/bank';
 
@@ -26,6 +26,21 @@ describe('passage round trip', () => {
       }
     });
   }
+  it.each(['remington-gail', 'remington-cbi', 'inscript-hindi', 'krutidev', 'devlys'])('%s: key depressions are the keys pressed, and deleting adds none', (id) => {
+    const layout = getLayout(id);
+    const space = { code: 'Space', shift: false, altGraph: false };
+    for (const passage of sample.slice(0, 20)) {
+      const strokes = planStrokes(planKeystrokes(layout, passage.text));
+      const state = replay(layout, strokes);
+      expect(state.keyDepressions, passage.id).toBe(strokes.length);
+      expect(submittedKeys(layout, state), passage.id).toBe(strokes.length);
+      const spaced = press(layout, press(layout, state, space).state, space).state;
+      expect(submittedKeys(layout, spaced), passage.id).toBe(strokes.length + 1);
+      const deleted = backspace(press(layout, state, space).state, layout);
+      expect(deleted.keyDepressions, passage.id).toBe(strokes.length + 2);
+      expect(submittedKeys(layout, deleted), passage.id).toBe(strokes.length);
+    }
+  }, 20_000);
   // One test per layout: planning all 300 passages takes over a second per layout on CI runners.
   it.each(['remington-gail', 'remington-cbi', 'inscript-hindi', 'krutidev', 'devlys'])(
     'every passage in the bank is typeable on %s',

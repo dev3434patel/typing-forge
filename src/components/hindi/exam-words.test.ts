@@ -11,14 +11,15 @@ import { localDate } from '@/lib/local-date';
 describe('words on the result page', () => {
   it('never rounds a speed up to the one that is needed, for any exam in both languages', () => {
     expect([24.6, 24.94, 24.96, 24.99, 25, 25.04, 29.99, 0].map(formatSpeed)).toEqual(['24.6', '24.9', '24.9', '24.9', '25.0', '25.0', '29.9', '0.0']);
-    for (const preset of EXAM_PRESETS.filter((one) => one.passMetric === 'netWpm' || one.passMetric === 'grossWpm')) {
+    for (const preset of EXAM_PRESETS.filter((one) => ['netWpm', 'grossWpm', 'rrb'].includes(one.passMetric))) {
       for (const locale of ['en', 'hi'] as const) {
         const said = verdictReason(preset, preset.passThreshold - 0.04, 3, false, locale);
         expect(said, `${preset.id} ${locale}`).toContain(`${preset.passThreshold - 1}.9`);
       }
     }
     const rrb = EXAM_PRESETS.find((one) => one.id === 'rrb-ntpc-hindi')!;
-    expect(verdictReason(rrb, 24.6, 3.9, false, 'en')).toBe('You reached 24.6 net WPM; the exam needs 25 net WPM.');
+    expect(verdictReason(rrb, 24.6, 3.9, false, 'en')).toBe('You reached 24.6 WPM by the railway rule; the exam needs 25 WPM.');
+    expect(verdictReason(EXAM_PRESETS.find((one) => one.id === 'cpct-hindi')!, 19.6, 3.9, false, 'en')).toBe('You reached 19.6 net WPM; the exam needs 20 net WPM.');
   });
   it('counts one mistake as one', () => {
     expect([countMistakes(1, 'full', 'en'), countMistakes(0, 'half', 'en'), countMistakes(2, 'half', 'en')]).toEqual(['1 full mistake', '0 half mistakes', '2 half mistakes']);

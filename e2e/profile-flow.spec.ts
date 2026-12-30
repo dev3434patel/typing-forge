@@ -54,7 +54,7 @@ test("the keyboard command palette changes theme and navigates using concrete co
   await page.goto("/");
   // Keyboard events do not auto-wait for React's lazy workspace to mount.
   await expect(
-    page.getByRole("button", { name: "Open command palette", exact: true }),
+    page.getByRole("button", { name: "Search pages and settings", exact: true }),
   ).toBeVisible();
   const dialog = page.getByRole("dialog", {
     name: "SparowTyping commands",

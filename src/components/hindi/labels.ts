@@ -1,4 +1,4 @@
-import type { ExamPreset } from '@/domain/indic/presets';
+import type { ExamPreset, PassMetric } from '@/domain/indic/presets';
 import type { MistakeKind } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
 import { formatNumber, formatSpeed, type HindiUiLocale } from './i18n';
@@ -28,13 +28,17 @@ export function presetSummary(preset: ExamPreset, locale: HindiUiLocale): string
   return locale === 'hi' && preset.summaryHi ? preset.summaryHi : preset.summary;
 }
 
+const UNIT: Record<Exclude<PassMetric, 'none'>, Record<HindiUiLocale, string>> = {
+  kdph: { en: 'KDPH', hi: 'KDPH' },
+  netWpm: { en: 'net WPM', hi: 'शुद्ध WPM' },
+  grossWpm: { en: 'gross WPM', hi: 'सकल WPM' },
+  rrb: { en: 'WPM by the railway rule', hi: 'WPM (रेलवे के नियम से)' },
+};
+
 /** "9,000 KDPH", "25 net WPM", or "No pass mark". */
 export function passMark(preset: ExamPreset, locale: HindiUiLocale): string {
   if (preset.passMetric === 'none') return locale === 'hi' ? 'कोई पास अंक नहीं' : 'No pass mark';
-  const value = formatNumber(preset.passThreshold);
-  if (preset.passMetric === 'kdph') return `${value} KDPH`;
-  if (preset.passMetric === 'netWpm') return locale === 'hi' ? `${value} शुद्ध WPM` : `${value} net WPM`;
-  return locale === 'hi' ? `${value} सकल WPM` : `${value} gross WPM`;
+  return `${formatNumber(preset.passThreshold)} ${UNIT[preset.passMetric][locale]}`;
 }
 
 export const KIND_LABEL: Record<MistakeKind, Record<HindiUiLocale, string>> = {
@@ -56,9 +60,10 @@ export function countMistakes(count: number, kind: 'full' | 'half', locale: Hind
 
 /** Verdict line in the interface language (the domain's reason is English). */
 export function verdictReason(preset: ExamPreset, measured: number, errorPercent: number, passed: boolean | null, locale: HindiUiLocale): string {
-  if (passed === null) return locale === 'hi' ? 'अभ्यास टेस्ट: कोई पास अंक नहीं।' : 'Practice test: no pass mark.';
-  const mark = passMark(preset, locale);
-  const got = preset.passMetric === 'kdph' ? `${formatNumber(measured)} KDPH` : `${formatSpeed(measured)} ${preset.passMetric === 'netWpm' ? (locale === 'hi' ? 'शुद्ध WPM' : 'net WPM') : locale === 'hi' ? 'सकल WPM' : 'gross WPM'}`;
+  if (passed === null || preset.passMetric === 'none') return locale === 'hi' ? 'अभ्यास टेस्ट: कोई पास अंक नहीं।' : 'Practice test: no pass mark.';
+  // The railway rule is named once in a sentence, the mark beside it is the bare number.
+  const mark = preset.passMetric === 'rrb' ? `${formatNumber(preset.passThreshold)} WPM` : passMark(preset, locale);
+  const got = `${preset.passMetric === 'kdph' ? formatNumber(measured) : formatSpeed(measured)} ${UNIT[preset.passMetric][locale]}`;
   if (measured < preset.passThreshold) return locale === 'hi' ? `आपकी गति ${got} रही; आवश्यक ${mark} है।` : `You reached ${got}; the exam needs ${mark}.`;
   if (!passed && preset.maxErrorPercent !== undefined) {
     return locale === 'hi'

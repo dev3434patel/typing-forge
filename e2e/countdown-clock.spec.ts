@@ -38,7 +38,7 @@ for (const routePath of ["/race", "/ranked"]) {
     await page.goto(new URL(routePath.slice(1), baseURL!).href);
     const signIn = page.getByRole("link", {
       name:
-        routePath === "/race" ? "Sign in for human races" : "Sign in to start",
+        routePath === "/race" ? "Sign in to race with people" : "Sign in to start",
       exact: true,
     });
     if (deployment.frontendOnly) {
@@ -145,17 +145,17 @@ test("a server-issued ranked countdown enters the already-running session withou
   });
   await page.goto(new URL("ranked", baseURL!).href);
   const start = page.getByRole("button", {
-    name: "Start ranked challenge",
+    name: "Start the ranked test",
     exact: true,
   });
   await expect(start).toBeEnabled();
   await page.clock.install();
   await page
-    .getByRole("combobox", { name: "Challenge duration", exact: true })
+    .getByRole("combobox", { name: "Length", exact: true })
     .selectOption("15");
   await start.click();
   await expect(
-    page.getByText("Your 15 second challenge starts on the server countdown.", {
+    page.getByText("Your 15 second test starts when the countdown ends.", {
       exact: true,
     }),
   ).toBeVisible();

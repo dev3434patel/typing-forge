@@ -3,7 +3,7 @@ import { workspaceExportData } from './game-data';
 
 /** New features load only for an explicit export/reset, outside the keystroke path. */
 export async function completeWorkspaceExport(ownerId: string, records: readonly SessionRecord[]) {
-  if (!ownerId?.trim()) throw new Error('Choose a workspace before exporting its data.');
+  if (!ownerId?.trim()) throw new Error('Open your results first, then save them.');
   const [arcade, progression, studio, classroom, reminders, season] = await Promise.all([
     import('@/arcade/core/records'), import('./progression-storage'), import('./practice-style'),
     import('@/domain/classroom/local-adapter'), import('./reminders'),
@@ -12,7 +12,7 @@ export async function completeWorkspaceExport(ownerId: string, records: readonly
   return { ...workspaceExportData(ownerId, records), arcade: arcade.exportGames(ownerId), progression: await progression.exportProgression(ownerId), studio: studio.readPracticeStyle(ownerId), classrooms: classroom.exportLocalClassrooms(ownerId), reminders: reminders.readReminderPreferences(ownerId), seasonBanners: season.exportSeasonBanners(ownerId) };
 }
 export async function clearWorkspaceExtras(ownerId: string): Promise<void> {
-  if (!ownerId?.trim()) throw new Error('Choose a workspace before clearing its data.');
+  if (!ownerId?.trim()) throw new Error('Open your results first, then delete them.');
   const [arcade, progression, studio, classroom, reminders, season, learning] = await Promise.all([
     import('@/arcade/core/records'), import('./progression-storage'), import('./practice-style'),
     import('@/domain/classroom/local-adapter'), import('./reminders'),
@@ -27,5 +27,5 @@ export async function clearWorkspaceExtras(ownerId: string): Promise<void> {
   ];
   const results = await Promise.allSettled(actions.map(action => Promise.resolve().then(action)));
   const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
-  if (failures.length) throw new Error(`${failures.length} device data stores could not be fully cleared. ${failures.map(result => result.reason instanceof Error ? result.reason.message : 'Storage is unavailable.').join(' ')}`);
+  if (failures.length) throw new Error(`${failures.length} parts of your data could not be deleted. ${failures.map(result => result.reason instanceof Error ? result.reason.message : 'Storage is unavailable.').join(' ')}`);
 }

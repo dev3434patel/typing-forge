@@ -18,14 +18,14 @@ export function HandMotionPanel({ result }: { result: SessionResult }) {
     language: result.configuration.language ?? 'en',
   }), [result]);
   if (!dynamics || dynamics.presses < 10) {
-    return <div><h3 className="font-medium">Hand motion</h3><p className="text-sm text-muted-foreground mt-2">Key press and release timing is recorded from your next run on a physical keyboard.</p></div>;
+    return <div><h3 className="font-medium">Hand motion</h3><p className="text-sm text-muted-foreground mt-2">From your next test on a real keyboard you see here how your keys go down and up.</p></div>;
   }
   const fit = dynamics.iki?.fit ?? null;
   const hesitationHeavy = fit !== null && fit.tau > 0.5 * fit.mu;
   const tiles: Array<{ label: string; value: string; note: string }> = [];
-  if (dynamics.rollover) tiles.push({ label: 'Rollover', value: `${Math.round(dynamics.rollover.ratio * 100)}%`, note: 'Next key pressed before the last one is released. In a 136M-keystroke study, the fastest 10% averaged about 50%, the slowest about 8%.' });
-  if (dynamics.dwell) tiles.push({ label: 'Key hold', value: ms(dynamics.dwell.median), note: 'Median time each key stays down.' });
-  if (dynamics.flight) tiles.push({ label: 'Gap between keys', value: ms(dynamics.flight.median), note: 'Median time from releasing one key to pressing the next. Below zero means overlap.' });
+  if (dynamics.rollover) tiles.push({ label: 'Rollover', value: `${Math.round(dynamics.rollover.ratio * 100)}%`, note: 'Next key pressed before the last one is released. In a study of 136 million key presses, the fastest 10% averaged about 50%, the slowest about 8%.' });
+  if (dynamics.dwell) tiles.push({ label: 'Key hold', value: ms(dynamics.dwell.median), note: 'The usual time that a key stays down.' });
+  if (dynamics.flight) tiles.push({ label: 'Gap between keys', value: ms(dynamics.flight.median), note: 'The usual time from letting one key go to pressing the next. Below zero means that the next key went down first.' });
   if (dynamics.iki) tiles.push({ label: 'Key to key', value: ms(dynamics.iki.median), note: `Median of ${dynamics.iki.n} intervals; 90% were under ${ms(dynamics.iki.p90)}.` });
   const transitions = (Object.keys(TRANSITION_LABELS) as Transition[]).filter(name => dynamics.transitions[name]);
   return <div className="space-y-4">

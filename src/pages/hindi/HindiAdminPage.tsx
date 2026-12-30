@@ -223,6 +223,7 @@ function PresetEditor() {
               <option value="netWpm">Net WPM</option>
               <option value="grossWpm">Gross WPM</option>
               <option value="kdph">Key depressions per hour</option>
+              <option value="rrb">WPM by the railway rule</option>
               <option value="none">No pass mark</option>
             </select>
           </label>

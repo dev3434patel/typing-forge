@@ -73,9 +73,12 @@ describe("shared live keyboard rendering", () => {
     ({ props, sha256 }) => {
       const html = render(
         props as Partial<React.ComponentProps<typeof LiveKeyboard>>,
-        // Two labels were reworded in December 2026. The markup around it is still the baseline's.
+        // A few labels were reworded in December 2026. The markup around it is still the baseline's.
       ).replaceAll("The letters of this text, not their places on a keyboard", "Character reference · physical layout is not mapped")
-        .replaceAll("Your own keyboard", "Native / unmapped");
+        .replaceAll("Your own keyboard", "Native / unmapped")
+        .replaceAll(" keyboard. ", " logical keyboard. ")
+        .replaceAll("The letter is being put together and will appear above", "Composing · your committed text will appear above")
+        .replaceAll("These are the letters, not their places on your keyboard.", "Committed characters are shown; physical keys are not inferred.");
       expect(createHash("sha256").update(html).digest("hex")).toBe(sha256);
     },
   );
@@ -192,7 +195,7 @@ describe("shared live keyboard rendering", () => {
     const native = render({ language: "ar", expectedCharacter: "ا" });
     expect(native).toContain('data-mapped="false"');
     expect(native).not.toContain("data-key-code=");
-    expect(native).toContain("physical keys are not inferred");
+    expect(native).toContain("not their places on your keyboard");
   });
 
   it("retains adaptive mastery and visibility controls without labelling last input as held", () => {

@@ -48,7 +48,7 @@ describe('versioned independent challenge timing', () => {
     const expired = setup(latest); expired.advance(1);
     expect(() => expired.controller.input({ type: 'insert', text: 'c' })).not.toThrow();
     expect(expired.controller.snapshot()).toMatchObject({ status: 'ready', finalText: '', events: [], elapsedMs: 0 });
-    expect(() => setup(latest + 1)).toThrow(/expired/);
+    expect(() => setup(latest + 1)).toThrow(/did not begin in time/);
   });
   it('cannot discard an active attempt when its preparation window later expires', () => {
     const test = setup(issuedChallengeWindow(issued).latestStart); test.controller.input({ type: 'insert', text: 'c' }); test.advance(1000);

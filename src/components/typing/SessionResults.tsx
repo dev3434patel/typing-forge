@@ -46,6 +46,27 @@ import {
 const ResultCertificate = lazy(() => import("./ResultCertificate"));
 /** Somebody who reads the details wants them after the next test too. Until the page is closed. */
 let detailsWereOpen = false;
+/** The saved reasons and ends are names for the program; a visitor reads these. */
+const WHY_NOT_BEST: Record<string, string> = {
+  "Unstandardized or private practice content": "Your own text or free writing cannot be a personal best.",
+  "Fixed passage has no stable public content identity": "This text cannot be compared with other tests.",
+  "Explicitly paused practice": "You took a pause, so this is not a personal best.",
+  "Monotonic clock anomaly": "The clock of this device jumped during the test, so the time is not certain.",
+  "Wall clock ordering anomaly": "The clock of this device was changed during the test, so the time is not certain.",
+  "Target extension followed out-of-target attempts": "You typed past the end of the text.",
+  "Assisted input": "Words came from pasting, autocorrect or suggestions, so this is not a personal best.",
+  "Repeated target": "You knew this text already, so this is not a personal best.",
+  "Incomplete timed session": "You stopped before the time was up.",
+  "Free writing practice": "Free writing has no speed for correct words.",
+  "Partial target": "You did not finish the text.",
+  "Grapheme segmentation unavailable": "This browser cannot separate the letters of every script, so the count may differ.",
+};
+const ENDED: Record<string, string> = {
+  timeout: "The time was up",
+  completed: "The text was finished",
+  manual: "You ended the test",
+  abandoned: "Left before the end",
+};
 const display = (value: number | null, digits = 0) =>
   value === null ? "—" : value.toFixed(digits);
 function exportResult(result: SessionResult) {
@@ -191,14 +212,14 @@ export function SessionResults({
       canvas.width = 1200;
       canvas.height = 630;
       const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Image export is unavailable.");
+      if (!ctx) throw new Error("This browser cannot make the picture.");
       const styles = getComputedStyle(document.documentElement);
       const color = (name: string, fallback: string) =>
         styles.getPropertyValue(`--forge-${name}`).trim() || fallback;
       renderShareCard(ctx, shareProjection, color);
       canvas.toBlob((blob) => {
         if (!blob) {
-          setNotice("Image export failed. Try JSON export.");
+          setNotice("The picture could not be made. Save the data as a file instead.");
           return;
         }
         const url = URL.createObjectURL(blob),
@@ -207,7 +228,7 @@ export function SessionResults({
         a.download = "sparowtyping-result.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setNotice("Share image downloaded. It contains statistics only.");
+        setNotice("The picture is in your downloads. It shows only numbers, not your text.");
       });
     } catch (error) {
       setNotice(
@@ -339,7 +360,7 @@ export function SessionResults({
       </div>
       {sourceResult && (
         <div className="panel p-5 text-sm">
-          <h2 className="font-medium">Matched practice retest</h2>
+          <h2 className="font-medium">The same text once more</h2>
           <p className="text-muted-foreground mt-2">
             Same passage and settings. WPM:{" "}
             {formatWpmDisplay(
@@ -360,8 +381,7 @@ export function SessionResults({
             .
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            This is a repeated passage. A change here does not establish an
-            improvement on unseen text.
+            You knew this text already, so a better number here does not yet mean that you are faster on a new one.
           </p>
         </div>
       )}
@@ -434,7 +454,7 @@ export function SessionResults({
       )}
       <section
         className="panel p-4 sm:p-6"
-        aria-label="Speed and error timeline"
+        aria-label="Speed and mistakes over time"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <h2 className="text-sm font-medium">Speed during the test</h2>
@@ -595,7 +615,7 @@ export function SessionResults({
           )}
           <span className="min-w-0 flex-1 break-words">
             {saveStatus.storageMode === "memory"
-              ? "Memory only. Export before closing. "
+              ? "Not saved. Save it as a file before you close the page. "
               : ""}
             {saveStatus.message}
           </span>
@@ -607,7 +627,7 @@ export function SessionResults({
                 className="forge-button-secondary !min-h-9 !text-xs"
                 onClick={onRetrySave}
               >
-                Retry sync
+                Try to save again
               </button>
             )}
           {SHARED_ACCOUNT && saveStatus.state === "local-only" && result.ownerScope === "guest" && !signedInAs() && (
@@ -624,7 +644,7 @@ export function SessionResults({
                 onClick={onCloudConsent}
               >
                 <Lock size={13} />
-                Allow this text in account storage
+                Save this text in my account too
               </button>
             )}
         </div>
@@ -680,7 +700,7 @@ export function SessionResults({
       <div className={cn("grid gap-5", !free && "md:grid-cols-2")}>
         {!free && <section className="panel p-6">
           <h2 className="text-sm font-medium mb-4">
-            Characters, accounted for
+            What happened to the letters
           </h2>
           <div className="flex flex-wrap gap-5 font-mono text-lg">
             {[
@@ -772,19 +792,19 @@ export function SessionResults({
       )}
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer py-3">
-          Session details & comparison eligibility{" "}
+          About this test{" "}
           <ChevronDown className="inline ml-1" size={12} />
         </summary>
         <p className="mt-2 leading-relaxed">
           {result.eligibility.eligible
             ? "This test can become a personal best."
-            : result.eligibility.reasons.join(" · ")}
-          {config.repeatedContent ? " · Repeated passage" : ""}
+            : result.eligibility.reasons.map((reason) => WHY_NOT_BEST[reason] ?? reason).join(" · ")}
+          
         </p>
         <p className="mt-2">
           {config.keyboardLayout || "qwerty"} ·{" "}
           {new Date(result.finishedAtWall).toLocaleString()} ·{" "}
-          {result.finishReason} · metrics {result.metricsVersion}
+          {ENDED[result.finishReason] ?? result.finishReason}
         </p>
       </details>
       {!free && <SessionInsightsPanel result={result} />}

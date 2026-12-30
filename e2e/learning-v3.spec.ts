@@ -5,7 +5,7 @@ test('learning shows the pressed wrong letter and advances by default, with corr
   await page.goto('/learn');
   await expect(page.getByLabel('Correction policy')).toHaveValue('correct');
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
-  const target = page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text');
+  const target = page.locator('[aria-label="Typing lesson"] .learn-stream-text');
   const text = await target.textContent();
   expect(text).toBeTruthy();
   const wrong = text![0] === 'x' ? 'z' : 'x';
@@ -37,7 +37,7 @@ test('learning records rejected attempts and saves exactly one immutable result'
   await page.getByLabel('Correction policy').selectOption('stop');
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
   await expect(input).toBeVisible();
-  const text = await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent();
+  const text = await page.locator('[aria-label="Typing lesson"] .learn-stream-text').textContent();
   expect(text).toBeTruthy();
   const wrong = text![0] === 'x' ? 'z' : 'x';
   await input.focus();
@@ -45,9 +45,9 @@ test('learning records rejected attempts and saves exactly one immutable result'
   await expect(page.getByTestId('typing-feedback')).toBeVisible();
   await expect(page.getByTestId('typing-feedback')).toContainText('Expected');
   await expect(page.getByTestId('typing-feedback')).toContainText(wrong);
-  await expect(page.getByTestId('typing-feedback')).toContainText('Not inserted');
-  await expect(page.locator('[aria-label="Adaptive typing lesson"] [data-current="true"]')).toHaveAttribute('data-expected', text![0]);
-  await expect(page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text')).toHaveText(text!);
+  await expect(page.getByTestId('typing-feedback')).toContainText('not written');
+  await expect(page.locator('[aria-label="Typing lesson"] [data-current="true"]')).toHaveAttribute('data-expected', text![0]);
+  await expect(page.locator('[aria-label="Typing lesson"] .learn-stream-text')).toHaveText(text!);
   await expect(input).toHaveValue('');
   await input.pressSequentially(text!, { delay: 3 });
   await expect(page.getByRole('region', { name: 'Session results' })).toBeVisible();
@@ -66,7 +66,7 @@ test('learning records rejected attempts and saves exactly one immutable result'
 test('learning preserves wrong-key feedback when one stop-mode input batch ends correctly', async ({ page }) => {
   await page.goto('/learn?language=en');
   await page.getByLabel('Correction policy').selectOption('stop');
-  const target = page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text');
+  const target = page.locator('[aria-label="Typing lesson"] .learn-stream-text');
   const first = await target.locator('[data-slot-index="0"]').getAttribute('data-expected');
   const second = await target.locator('[data-slot-index="1"]').getAttribute('data-expected');
   expect(first).toBeTruthy();
@@ -79,8 +79,8 @@ test('learning preserves wrong-key feedback when one stop-mode input batch ends 
   const feedback = page.getByTestId('typing-feedback');
   await expect(feedback).toContainText(`You typed ${wrong}`);
   await expect(feedback).toContainText(`Expected ${second}`);
-  await expect(feedback).toContainText('Not inserted');
-  await expect(feedback).toContainText('2 incorrect units in this input');
+  await expect(feedback).toContainText('not written');
+  await expect(feedback).toContainText('2 wrong letters came at once');
   await expect(target.locator('[data-slot-index="0"]')).toHaveAttribute('data-typed', first!);
   await expect(target.locator('[data-slot-index="1"]')).toHaveAttribute('data-typed', second!);
   await expect(target.locator('[data-current="true"]')).toHaveAttribute('data-slot-index', '2');
@@ -96,7 +96,7 @@ test('learning preserves wrong-key feedback when one stop-mode input batch ends 
 
 test('Tab leaves the learning input without generating another lesson', async ({ page }) => {
   await page.goto('/learn');
-  const target = page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text');
+  const target = page.locator('[aria-label="Typing lesson"] .learn-stream-text');
   const before = await target.textContent();
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
   await input.focus();
@@ -112,10 +112,10 @@ test('Tab leaves the learning input without generating another lesson', async ({
 
 test('Arabic lesson uses RTL native characters and composition has no invented key timing', async ({ page }) => {
   await page.goto('/learn?language=ar&layout=native');
-  await expect(page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text[dir="rtl"]')).toBeVisible();
+  await expect(page.locator('[aria-label="Typing lesson"] .learn-stream-text[dir="rtl"]')).toBeVisible();
   await page.getByLabel('Input method', { exact: true }).selectOption('composition');
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
-  const text = await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent();
+  const text = await page.locator('[aria-label="Typing lesson"] .learn-stream-text').textContent();
   await input.evaluate((element, content) => {
     element.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
     element.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: content }));
@@ -132,7 +132,7 @@ for (const language of ['en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'hi', 'ar', 'g
     await page.goto(`/learn?language=${language}`);
     const input = page.getByRole('textbox', { name: 'Type the practice text' });
     await expect(input).toBeVisible();
-    const text = await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent();
+    const text = await page.locator('[aria-label="Typing lesson"] .learn-stream-text').textContent();
     expect(text?.length).toBeGreaterThan(0);
     if (language === 'hi' || language === 'ar') {
       await input.evaluate((element, content) => {
@@ -158,7 +158,7 @@ for (const policy of ['correct', 'stop']) {
     await page.goto(`/learn?${new URLSearchParams({ language: 'hi', source: 'earlier-result', keys: 'दिका' })}`);
     await page.getByLabel('Correction policy').selectOption(policy);
     const input = page.getByRole('textbox', { name: 'Type the practice text' });
-    const text = (await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent())!;
+    const text = (await page.locator('[aria-label="Typing lesson"] .learn-stream-text').textContent())!;
     const at = [...text].findIndex(point => /\p{M}/u.test(point));
     expect(at).toBeGreaterThan(0);
     await input.focus();
@@ -182,7 +182,7 @@ for (const policy of ['correct', 'stop']) {
 test('a vowel sign committed by an input method counts its letter once', async ({ page }) => {
   await page.goto(`/learn?${new URLSearchParams({ language: 'hi', source: 'earlier-result', keys: 'दिका' })}`);
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
-  const text = (await page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text').textContent())!;
+  const text = (await page.locator('[aria-label="Typing lesson"] .learn-stream-text').textContent())!;
   await input.focus();
   for (const point of [...text]) {
     // Firefox can report the text only after compositionend, and that input carries the whole field.
@@ -217,7 +217,7 @@ for (const viewport of [
     await page.goto('/learn?language=en&layout=qwerty');
     const input = page.getByRole('textbox', { name: 'Type the practice text', exact: true });
     await expect(input).toBeVisible();
-    const target = page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text');
+    const target = page.locator('[aria-label="Typing lesson"] .learn-stream-text');
     const text = await target.textContent();
     expect(text?.length).toBeGreaterThan(1);
     await input.focus();
@@ -262,7 +262,7 @@ for (const viewport of [
 test('learning reuses saved key evidence during live input and refreshes it when the input model changes', async ({ page }) => {
   await page.goto('/learn?language=en&layout=qwerty');
   const input = page.getByRole('textbox', { name: 'Type the practice text' });
-  const target = page.locator('[aria-label="Adaptive typing lesson"] .learn-stream-text');
+  const target = page.locator('[aria-label="Typing lesson"] .learn-stream-text');
   const firstText = await target.textContent();
   expect(firstText).toBeTruthy();
   const sampledKey = firstText!.match(/[a-z]/u)?.[0];

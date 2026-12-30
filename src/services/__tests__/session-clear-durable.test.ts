@@ -58,7 +58,7 @@ describe('durable owner deletion before history hydration', () => {
   it('reports a durable deletion failure and still clears this visit instead of announcing success', async () => {
     const { data, factory } = durableDatabase([{ ...record(), key: 'v3:alice:one' }], true); vi.stubGlobal('indexedDB', factory);
     const repository = new SessionRepository();
-    await expect(repository.clear('alice')).rejects.toThrow('Persistent history deletion could not be confirmed');
+    await expect(repository.clear('alice')).rejects.toThrow('did not delete its copy');
     expect(data.get('v3:alice:one')).toHaveProperty('candidate');
     expect(await repository.list('alice')).toEqual([]);
     repository.dispose();

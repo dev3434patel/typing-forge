@@ -52,7 +52,7 @@ export function AccuracyChallenge({
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {state.completed
-              ? "25 correct characters in a row. Goal complete."
+              ? "25 right letters in a row. Goal reached."
               : finished
                 ? `Best chain: ${state.best} of ${ACCURACY_CHALLENGE_GOAL} correct characters.`
                 : "25 correct characters in a row, including spaces."}
@@ -72,8 +72,8 @@ export function AccuracyChallenge({
           state.completed
             ? "Completed accuracy challenge"
             : finished
-              ? "Best chain of correct characters"
-              : "Consecutive correct characters"
+              ? "Most right letters in a row"
+              : "Right letters in a row"
         }
         aria-valuenow={count}
         aria-valuemin={0}
@@ -88,7 +88,7 @@ export function AccuracyChallenge({
       <p className="mt-2 text-xs text-muted-foreground">
         {state.completed || finished
           ? "Your accuracy and your race result still count every key you pressed."
-          : "Errors restart the chain. Deleting does not undo an attempt."}
+          : "After a mistake you begin again at 0. Deleting does not undo it."}
       </p>
 
       {summary && (
@@ -126,7 +126,7 @@ export function AccuracyChallenge({
           {summary.errors.length > 0 && (
             <div className="mt-3" data-testid="accuracy-challenge-errors">
               <h3 className="text-xs font-medium text-foreground">
-                Recorded errors (typed vs expected)
+                Your mistakes (typed and right letter)
               </h3>
               <ul className="mt-2 space-y-1 text-xs">
                 {summary.errors.map((err, idx) => (
@@ -160,10 +160,10 @@ export function AccuracyChallenge({
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <h3 className="text-xs font-medium text-foreground">
-                  Per-key error table
+                  Mistakes for each key
                 </h3>
                 <table
-                  aria-label="Per-key error table"
+                  aria-label="Mistakes for each key"
                   data-testid="accuracy-challenge-key-table"
                   className="mt-2 w-full text-left text-xs tabular-nums"
                 >
@@ -195,10 +195,10 @@ export function AccuracyChallenge({
               {summary.perBigram.length > 0 && (
                 <div>
                   <h3 className="text-xs font-medium text-foreground">
-                    Per-bigram error table
+                    Mistakes for each pair of letters
                   </h3>
                   <table
-                    aria-label="Per-bigram error table"
+                    aria-label="Mistakes for each pair of letters"
                     data-testid="accuracy-challenge-bigram-table"
                     className="mt-2 w-full text-left text-xs tabular-nums"
                   >

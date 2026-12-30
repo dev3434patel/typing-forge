@@ -10,7 +10,7 @@ async function openPalette(page: Page) {
   // Coming back to a page can end on the step of a window that is closed by now. It is walked over a moment later, and
   // must not be taken for the step of the window opened here.
   await expect.poll(() => openSteps(page)).toBe(0);
-  await page.getByRole("button", { name: "Open command palette", exact: true }).click();
+  await page.getByRole("button", { name: "Search pages and settings", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "SparowTyping commands", exact: true })).toBeVisible();
   // The step for Back is added a moment after the window opens.
   await expect.poll(() => openSteps(page)).toBe(1);

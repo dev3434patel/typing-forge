@@ -95,8 +95,8 @@ export default function Settings() {
         </h1>
         <p className="text-muted-foreground mt-3 mb-10">
           {WEB_ACCOUNT
-            ? "Preferences are saved on this device, and in your Sparow account while you are signed in."
-            : "Preferences are saved separately for each account and this device’s guest."}
+            ? "Your settings are saved on this device, and in your Sparow account while you are signed in."
+            : "Each account has its own settings, and so has this device without an account."}
         </p>
         <p role="status" className="text-xs text-muted-foreground -mt-6 mb-8">
           {preferenceSyncStatus}
@@ -104,7 +104,7 @@ export default function Settings() {
         <Link className="forge-button-secondary mb-8" to="/studio">Open practice studio · themes, fonts and interface language</Link>
         {!storageAvailable && (
           <p role="status" className="text-destructive mb-4">
-            Preference storage is unavailable. Changes apply for this visit.
+            This browser saves nothing. Your changes last until you close the page.
           </p>
         )}
         <section className="mb-10">
@@ -123,7 +123,7 @@ export default function Settings() {
               <span>
                 <span id="opening-animation-title" className="block text-sm font-medium">Opening animation</span>
                 <span id="opening-animation-help" className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                    The full 3D keyboard plays once per browser session. Replay it anytime; reduced motion is respected.
+                    The 3D keyboard is shown once when you open the site. Here you can see it again. It does not move if your device asks for less motion.
                 </span>
               </span>
               <input
@@ -260,18 +260,18 @@ export default function Settings() {
             )}
             {toggle(
               "focusMode",
-              "Adaptive focus mode",
-              "Hide supporting progress while an adaptive practice lesson is running.",
+              "Quiet lessons",
+              "Hide the progress while you type a lesson in Learn.",
             )}
             {toggle(
               "smoothCaret",
               "Smooth caret",
-              "Animate the caret when reduced motion is off.",
+              "The cursor glides from letter to letter.",
             )}
             {toggle(
               "reducedMotion",
               "Reduced motion",
-              "Keep animation still. Your device’s reduced-motion setting always applies.",
+              "Nothing moves. If your device asks for less motion, this is always so.",
             )}
             {toggle(
               "paceCaret",
@@ -281,12 +281,12 @@ export default function Settings() {
             {toggle(
               "showKeyboard",
               "Live keyboard",
-              "Show the keyboard below practice, including held keys, the next character and your actual input.",
+              "Show the keyboard under the text, with the next key and the keys you press.",
             )}
             {toggle(
               "showFingerGuide",
               "Finger guide",
-              "Suggest a finger and opposite Shift from your selected reference layout. Finger placement is not detected.",
+              "Show which finger to use for the next key. The page cannot see your hands.",
             )}
             {toggle("sound", "Typing sound", "A subtle click. Off by default.")}
             {typeof AudioContext !== "function" && (
@@ -303,7 +303,7 @@ export default function Settings() {
                 <option value="arcade">Arcade</option>
                 <option value="minimal">Minimal</option>
               </select>
-              <span id="sound-pack-help" className="block mt-2 text-xs text-muted-foreground">Five synthesized styles. Sound starts only while you type.</span>
+              <span id="sound-pack-help" className="block mt-2 text-xs text-muted-foreground">Five sounds. You hear them only while you type.</span>
             </label>
             <label className="block mt-5 text-sm">
               Volume{" "}
@@ -358,7 +358,7 @@ export default function Settings() {
               className="forge-button-secondary"
               onClick={() => {
                 resetPreferences();
-                setNotice("Preferences reset. Your results are still here.");
+                setNotice("Your settings are back to normal. Your results are still here.");
               }}
             >
               <RotateCcw size={16} />

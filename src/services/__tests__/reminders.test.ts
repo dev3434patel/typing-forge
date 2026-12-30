@@ -12,7 +12,7 @@ describe('opt-in reminder delivery journal', () => {
   it('disables delivery immediately even when persistent removal is blocked', async () => {
     const send = vi.fn(async () => undefined);
     const remove = vi.spyOn(localStorage, 'removeItem').mockImplementation(() => { throw new Error('Blocked storage'); });
-    try { expect(() => clearReminders('alice')).toThrow('persistent'); await checkReminder('alice', false, { send }, at); expect(readReminderPreferences('alice').enabled).toBe(false); expect(send).not.toHaveBeenCalled(); }
+    try { expect(() => clearReminders('alice')).toThrow('did not delete the saved choice'); await checkReminder('alice', false, { send }, at); expect(readReminderPreferences('alice').enabled).toBe(false); expect(send).not.toHaveBeenCalled(); }
     finally { remove.mockRestore(); clearReminders('alice'); }
   });
   it('serializes two open-tab checks into one delivery and preserves owner separation', async () => {

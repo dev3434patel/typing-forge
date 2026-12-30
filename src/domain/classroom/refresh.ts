@@ -9,7 +9,7 @@ export async function refreshTeacherProgress(options: {
 }): Promise<boolean> {
   const value = await options.load();
   if (!options.isCurrent()) return false;
-  if (value.ownerId !== options.ownerId) throw new Error('Classroom owner changed. Reopen the teacher workspace before refreshing.');
+  if (value.ownerId !== options.ownerId) throw new Error('Another teacher is signed in now. Open this page again.');
   options.publish(value.classes);
   return true;
 }

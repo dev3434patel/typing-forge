@@ -83,7 +83,7 @@ export const RaceLobby = ({ user, onCreateRace, onJoinRace, onCreateBotRace }: R
           <h2 className="text-lg font-semibold">Race vs Bot</h2>
         </div>
         <p className="text-muted-foreground mb-4">
-          Practice against AI opponents
+          Practise against bots
         </p>
         
         {!showBotOptions ? (

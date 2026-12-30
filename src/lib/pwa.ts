@@ -18,7 +18,7 @@ let state: PwaState = {
   offline: false,
   installed: false,
   installAvailable: false,
-  message: "Offline availability has not been checked.",
+  message: "Not checked yet.",
 };
 const listeners = new Set<() => void>();
 let registration: ServiceWorkerRegistration | null = null;
@@ -190,15 +190,15 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
       supported: false,
       phase: "unavailable",
       message: enabled
-        ? "This browser or connection does not support the public offline download. Local results can still be saved while this page is open."
-        : "Offline downloads are prepared in a production build. Local practice remains available in this open page.",
+        ? "This browser cannot keep the site for use without internet. Your results are still saved here."
+        : "This copy of the site cannot be used without internet.",
     });
     return cleanup;
   }
   update({
     supported: true,
     phase: "preparing",
-    message: "Preparing public app files for offline practice…",
+    message: "Loading the site for use without internet…",
   });
   const generation = ++registerGeneration;
   let requested: Promise<ServiceWorkerRegistration>;
@@ -211,7 +211,7 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
     update({
       phase: "error",
       message:
-        "Offline files could not be prepared. Your local results are unchanged. Reconnect and try the offline controls again.",
+        "The site could not be loaded for use without internet. Your results are safe. Connect to the internet and try again.",
     });
     return cleanup;
   }
@@ -238,8 +238,8 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
         update({
           phase: ready ? "ready" : "preparing",
           message: ready
-            ? "Public app files are available on this device. Account requests and live competitions still need a connection."
-            : "The public app download has not finished. Keep this page open while connected.",
+            ? "Ready: you can type here without internet. Your account and races with people still need it."
+            : "Not finished yet. Keep this page open while you are connected.",
         });
       };
       const observe = () => {
@@ -251,7 +251,7 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
             update({
               phase: "error",
               message:
-                "The offline download could not complete. Your typing history is unchanged; retry when connected.",
+                "The download did not finish. Your results are safe; try again when you are connected.",
             });
           else if (worker.state === "installed" || worker.state === "activated")
             void refresh();
@@ -278,7 +278,7 @@ export function startPwa(enabled = import.meta.env.PROD): () => void {
         update({
           phase: "error",
           message:
-            "Offline files could not be prepared. Your local results are unchanged. Reconnect and try the offline controls again.",
+            "The site could not be loaded for use without internet. Your results are safe. Connect to the internet and try again.",
         });
     })
     .finally(() => {
@@ -310,14 +310,14 @@ export async function checkPwaDownload(): Promise<void> {
     update({
       phase: ready ? "ready" : "preparing",
       message: ready
-        ? "Public app files are available on this device."
-        : "The download is still being prepared. Keep this page open while connected.",
+        ? "Ready: you can type here without internet."
+        : "Not finished yet. Keep this page open while you are connected.",
     });
   } catch {
     if (isCurrent())
       update({
         message:
-          "Could not check for a new download. Reconnect and try again; existing local history is unchanged.",
+          "Could not look for a new version. Connect to the internet and try again. Your results are safe.",
       });
   }
 }
@@ -332,12 +332,12 @@ export async function installPwa(): Promise<void> {
     if (choice.outcome === "accepted")
       update({
         message:
-          "Installation was requested. Your browser completes the installation.",
+          "Your browser is installing the app.",
       });
   } catch {
     update({
       message:
-        "Installation was not completed. Your browser may offer its own install menu.",
+        "The app was not installed. Your browser may have its own menu for that.",
     });
   }
 }
@@ -356,7 +356,7 @@ function waitForInstaller(worker: ServiceWorker | null): Promise<void> {
     };
     const timer = setTimeout(() => {
       stop();
-      reject(new Error("The offline installer is still running."));
+      reject(new Error("The download is still running."));
     }, 10_000);
     worker.addEventListener("statechange", changed);
     changed();
@@ -366,7 +366,7 @@ function boundedRemovalWait<T>(pending: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      reject(new Error("The browser did not finish the offline operation."));
+      reject(new Error("The browser did not finish. Please try again."));
     }, 10_000);
   });
   return Promise.race([pending, deadline]).finally(() => clearTimeout(timer));
@@ -400,13 +400,13 @@ export async function clearPwaDownload(): Promise<void> {
     update({
       phase: "idle",
       message:
-        "Public offline files removed. Your typing history and preferences are unchanged. This open tab may keep its current worker until it closes.",
+        "The copy for use without internet is removed. Your results and settings are still here.",
     });
   } catch {
     update({
       phase: "error",
       message:
-        "Some public offline files could not be removed. Retry removal when the browser finishes its download, or use your browser’s site controls; typing history was not reset.",
+        "Some files could not be removed. Try again in a moment, or delete the site data in your browser. Your results were not touched.",
     });
   }
 }

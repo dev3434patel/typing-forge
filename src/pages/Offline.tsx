@@ -26,14 +26,12 @@ export default function Offline() {
       <Header />
       <main id="main-content" className="forge-main max-w-4xl space-y-8">
         <div>
-          <p className="eyebrow">Offline mode</p>
+          <p className="eyebrow">Offline</p>
           <h1 className="mt-3 text-3xl sm:text-4xl font-semibold">
-            Your offline workspace
+            Typing without internet
           </h1>
           <p className="mt-4 max-w-2xl text-muted-foreground leading-relaxed">
-            After the public app download completes, this browser can reopen
-            guest tests, adaptive lessons and the typing guide without a
-            connection. Local history uses the same storage and scoring rules.
+            Once the site is loaded on this device, you can open the tests, the lessons and the typing guide without internet. Your results are counted and saved as always.
           </p>
         </div>
         <section className="panel p-5 sm:p-7" aria-labelledby="offline-status">
@@ -44,15 +42,14 @@ export default function Offline() {
             {state.message}
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
-            Connection: {state.offline ? "offline" : "online"} · Public
-            download:{" "}
+            Connection: {state.offline ? "offline" : "online"} · Loaded:{" "}
             {state.phase === "ready"
-              ? "available"
+              ? "yes"
               : state.phase === "preparing"
-                ? "preparing"
+                ? "on its way"
                 : state.phase === "error"
-                  ? "needs attention"
-                  : "not confirmed"}
+                  ? "did not work"
+                  : "not yet"}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button
@@ -60,7 +57,7 @@ export default function Offline() {
               disabled={busy || state.offline}
               onClick={() => void checkPwaDownload()}
             >
-              Check offline download
+              Check again
             </button>
             {state.installAvailable && (
               <button
@@ -75,62 +72,52 @@ export default function Offline() {
               disabled={busy}
               onClick={() => void clear()}
             >
-              {busy ? "Removing public files…" : "Remove offline download"}
+              {busy ? "Removing…" : "Remove the copy"}
             </button>
           </div>
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            Removing public files does not delete typing history, preferences or
-            account data. This open tab can remain controlled until it closes.
-            Reopen online and use “Check offline download” to prepare the files
-            again.
+            Removing the copy does not delete your results, settings or account. To load it again, open this page with internet and press “Check again”.
           </p>
         </section>
         <section className="grid gap-4 sm:grid-cols-2">
           <div className="panel p-5 sm:p-7">
-            <h2 className="text-lg font-medium">Ready for local practice</h2>
+            <h2 className="text-lg font-medium">Works without internet</h2>
             <ul className="mt-4 list-disc pl-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <li>Timed and finite tests using bundled public content.</li>
-              <li>Adaptive lessons, layout references and local results.</li>
-              <li>Private custom practice while the workspace is open.</li>
-              <li>JSON and image exports supported by your browser.</li>
+              <li>Tests by time and by number of words.</li>
+              <li>Lessons, keyboard pictures and your results.</li>
+              <li>Your own text, as long as the page is open.</li>
+              <li>Saving results as a file or a picture.</li>
             </ul>
           </div>
           <div className="panel p-5 sm:p-7">
-            <h2 className="text-lg font-medium">A connection is needed</h2>
+            <h2 className="text-lg font-medium">Needs internet</h2>
             <ul className="mt-4 list-disc pl-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
-              <li>Sign in, account changes and cloud data operations.</li>
+              <li>Signing in and everything in your account.</li>
               {isBackendConfigured && (
                 <>
-                  <li>Server-issued ranked challenges and live rankings.</li>
-                  <li>Human race rooms and server-confirmed opponent progress.</li>
+                  <li>Ranked tests and the rankings.</li>
+                  <li>Races with other people.</li>
                 </>
               )}
               <li>
-                Preparing a new app version or restoring an evicted download.
+                Getting a new version of the site.
               </li>
             </ul>
           </div>
         </section>
         <section className="panel p-5 sm:p-7">
-          <h2 className="text-lg font-medium">A download is not a backup</h2>
+          <h2 className="text-lg font-medium">This is not a backup</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Your browser can evict app files or local history to recover
-            storage. Private browsing can be temporary. Use exports for records
-            you want to keep. Cloud uploads wait for a working connection and
-            remain provisional until accepted; offline mode does not create
-            verified scores.
+            When a device runs out of room, the browser may delete the site and your results. A private window forgets everything when you close it. Save results you want to keep as a file. What you type without internet goes to your account when you are connected again.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            The worker downloads public program files and a generic shell. It
-            does not cache authentication or personalized API responses.
-            Browser support and installation menus vary; using a normal browser
-            tab remains supported.
+            Only the public files of the site are loaded, never your sign-in or personal data. You do not have to install anything; a normal browser tab is enough.
           </p>
           <Link
             className="text-primary underline underline-offset-4 mt-3 min-h-11 inline-flex items-center"
             to="/privacy"
           >
-            Read the data details
+            What is stored where
           </Link>
         </section>
         <div className="flex flex-wrap gap-4">
@@ -138,10 +125,10 @@ export default function Offline() {
             Open typing practice
           </Link>
           <Link className="forge-button-secondary" to="/learn">
-            Open adaptive lessons
+            Open the lessons
           </Link>
           <Link className="forge-button-secondary" to="/settings">
-            Export your history
+            Save your results as a file
           </Link>
         </div>
       </main>

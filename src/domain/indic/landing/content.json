@@ -1033,7 +1033,7 @@
     {
      "h2": "How KDPH is counted",
      "paragraphs": [
-      "KDPH is counted from the text you submit, the way an examiner counts a typed script: characters plus one space between words. Typing something and deleting it does not raise it. SparowTyping also shows your total physical key presses, Backspace included, but never uses that figure to pass you.",
+      "KDPH is counted from the keys that the text you submit takes on your layout, spaces included. A key with Shift counts once, and a conjunct counts as many keys as you press for it. If you never use Backspace, it matches the key counter beside your text. Typing something and deleting it does not raise it. SparowTyping also shows your total physical key presses, Backspace included, but never uses that figure to pass you.",
       "Error percentage is your mistakes times 100, divided by the number of passage words you reached. To pass the preset you need both the KDPH mark and an error percentage within the cut-off."
      ],
      "bullets": []
@@ -1106,7 +1106,7 @@
     {
      "h2": "कुंजी दबाव कैसे गिने जाते हैं",
      "paragraphs": [
-      "प्रति घंटा कुंजी दबाव आपके जमा किए पाठ से गिने जाते हैं, उसी तरह जैसे परीक्षक टाइप की गई उत्तर-लिपि गिनता है: वर्ण और शब्दों के बीच एक खाली जगह। कुछ टाइप करके मिटा देने से यह संख्या नहीं बढ़ती। SparowTyping मिटाने सहित कुल भौतिक कुंजी दबाव भी दिखाता है, पर उत्तीर्ण करने के लिए उस संख्या का उपयोग कभी नहीं करता।",
+      "प्रति घंटा कुंजी दबाव में वे कुंजियाँ गिनी जाती हैं जो आपके कुंजीपटल पर जमा किए पाठ को टाइप करने में लगती हैं, खाली जगह सहित। शिफ़्ट के साथ दबाई कुंजी एक ही गिनी जाती है, और संयुक्ताक्षर में उतनी जितनी आप उसके लिए दबाते हैं। मिटाने की कुंजी न दबाएँ तो यह गिनती टाइप करते समय दिखने वाले कुंजी गणक से मेल खाती है। कुछ टाइप करके मिटा देने से यह संख्या नहीं बढ़ती। SparowTyping मिटाने सहित कुल भौतिक कुंजी दबाव भी दिखाता है, पर उत्तीर्ण करने के लिए उस संख्या का उपयोग कभी नहीं करता।",
       "त्रुटि प्रतिशत आपकी गलतियों को 100 से गुणा करके, अनुच्छेद के उन शब्दों की संख्या से भाग देने पर मिलता है जहाँ तक आप पहुँचे। इस व्यवस्था में उत्तीर्ण होने के लिए कुंजी दबाव का मानक और सीमा के भीतर त्रुटि प्रतिशत, दोनों चाहिए।"
      ],
      "bullets": []
@@ -1182,10 +1182,14 @@
     {
      "h2": "How SparowTyping scores the RRB NTPC preset",
      "paragraphs": [
-      "SparowTyping applies the same full and half mistake rules it uses for SSC: wrong, missing, extra, repeated and incomplete words are full mistakes; spacing, punctuation and word-order slips are half mistakes. RRB's own evaluation method is set in its notice.",
-      "Your result shows gross and net WPM, accuracy and error percentage, with each mistake explained word by word."
+      "The railway notice has its own rule for pass or fail, and SparowTyping follows it. Mistakes up to 5% of the words you typed are ignored. Each mistake beyond that takes off 10 words. What is left, divided by the minutes, is your speed by the railway rule, and it must reach 25.",
+      "Mistakes are counted as for SSC: wrong, missing, extra, repeated and incomplete words are full mistakes; spacing, punctuation and word-order slips are half mistakes. Two half mistakes make one.",
+      "Your result shows the speed by the railway rule next to pass or fail. Net speed, accuracy and error percentage are counted as in every other test here, so your net speed can be above 25 and the result still a fail."
      ],
-     "bullets": []
+     "bullets": [
+      "10 minutes, 256 words, 10 mistakes: 5% is 12.8, so nothing is taken off. 25.6 WPM, a pass",
+      "10 minutes, 300 words, 30 mistakes: 15 are ignored, the other 15 take off 150 words. 15 WPM, a fail"
+     ]
     }
    ],
    "faq": [
@@ -1203,7 +1207,7 @@
     },
     {
      "q": "What should I do after a wrong key when Backspace is off?",
-     "a": "Keep typing from the next word. Each word can carry at most one full mistake, and stopping usually costs more than the error."
+     "a": "Keep typing from the next word. A wrong word is at most one full mistake, and the railway notice ignores mistakes up to 5% of your words. Beyond that each one costs 10 words, so type a little slower rather than stop."
     }
    ],
    "breadcrumb": "RRB NTPC Hindi test"
@@ -1242,10 +1246,14 @@
     {
      "h2": "SparowTyping आरआरबी एनटीपीसी व्यवस्था के अंक कैसे देता है",
      "paragraphs": [
-      "SparowTyping यहाँ वही पूरी और आधी गलतियों के नियम लगाता है जो एसएससी के लिए लगाता है: गलत, छूटा, अतिरिक्त, दोहराया और अधूरा शब्द पूरी गलती; खाली जगह, विराम चिह्न और शब्द-क्रम की चूक आधी गलती। आरआरबी की अपनी मूल्यांकन पद्धति उसकी अधिसूचना में तय होती है।",
-      "परिणाम में सकल और शुद्ध शब्द प्रति मिनट, शुद्धता और त्रुटि प्रतिशत दिखते हैं, और हर गलती शब्द-दर-शब्द समझाई जाती है।"
+      "पास या फेल तय करने का रेलवे का अपना नियम है, और SparowTyping वही लगाता है। टाइप किए गए शब्दों के 5% तक की गलतियाँ नहीं गिनी जातीं। उसके बाद हर गलती पर 10 शब्द घटते हैं। बचे हुए शब्दों को मिनटों से भाग देने पर रेलवे के नियम से आपकी गति निकलती है, जो कम से कम 25 होनी चाहिए।",
+      "गलतियाँ एसएससी की तरह ही गिनी जाती हैं: गलत, छूटा, अतिरिक्त, दोहराया और अधूरा शब्द पूरी गलती; खाली जगह, विराम चिह्न और शब्द-क्रम की चूक आधी गलती। दो आधी गलतियाँ मिलकर एक पूरी गलती बनती हैं।",
+      "परिणाम में पास या फेल के साथ रेलवे के नियम से निकली गति दिखती है। शुद्ध गति, शुद्धता और त्रुटि प्रतिशत यहाँ की बाकी परीक्षाओं की तरह ही गिने जाते हैं, इसलिए हो सकता है कि शुद्ध गति 25 से ऊपर हो और परिणाम फिर भी फेल रहे।"
      ],
-     "bullets": []
+     "bullets": [
+      "10 मिनट, 256 शब्द, 10 गलतियाँ: 5% यानी 12.8 गलतियाँ माफ़ हैं, इसलिए कुछ नहीं घटता। गति 25.6 शब्द प्रति मिनट, पास",
+      "10 मिनट, 300 शब्द, 30 गलतियाँ: 15 माफ़ हैं, बाकी 15 पर 150 शब्द घटते हैं। गति 15 शब्द प्रति मिनट, फेल"
+     ]
     }
    ],
    "faq": [
@@ -1263,7 +1271,7 @@
     },
     {
      "q": "मिटाने की कुंजी बंद हो तो गलत कुंजी दबने पर क्या करें?",
-     "a": "अगले शब्द से टाइप करते रहें। एक शब्द पर अधिकतम एक पूरी गलती लगती है, और रुकने से आमतौर पर उस गलती से ज़्यादा नुकसान होता है।"
+     "a": "अगले शब्द से टाइप करते रहें। एक गलत शब्द की अधिकतम एक पूरी गलती लगती है, और रेलवे की सूचना में 5% तक की गलतियाँ माफ़ हैं। उसके बाद हर गलती पर 10 शब्द घटते हैं, इसलिए रुकने से अच्छा है थोड़ा धीमे टाइप करना।"
     }
    ],
    "breadcrumb": "आरआरबी एनटीपीसी हिंदी परीक्षा"

@@ -11,7 +11,8 @@ import highCourt from '../../../presets/high-court-hindi.json';
  * Exam presets. Values are defaults from published notices and recruitment guides; every preset
  * shows a "check your official notification" note because rules change between recruitments.
  */
-export type PassMetric = 'netWpm' | 'grossWpm' | 'kdph' | 'none';
+/** `rrb` is the railway rule and decides pass or fail only: see railwaySpeed. */
+export type PassMetric = 'netWpm' | 'grossWpm' | 'kdph' | 'rrb' | 'none';
 /** How the passage pane follows the typist: none (fixed), one line at a time, or smooth. */
 export type ScrollMode = 'none' | 'auto-line' | 'smooth';
 export type Numerals = 'latin' | 'devanagari';
@@ -182,10 +183,21 @@ export interface PassVerdict {
   reason: string;
 }
 
+/**
+ * Railway notice (RRB NTPC): mistakes up to 5% of the words typed are ignored, each one beyond takes off 10 words.
+ * Only the verdict uses it; the saved speed and accuracy stay as they are.
+ */
+export function railwaySpeed({ typedWords, mistakes, minutes }: Pick<ScoreResult, 'typedWords' | 'mistakes' | 'minutes'>): number {
+  if (!(minutes > 0)) return 0;
+  return Math.max(0, Math.round(((typedWords - Math.max(0, mistakes - typedWords * 0.05) * 10) / minutes) * 100) / 100);
+}
+
+const METRIC_LABEL: Record<Exclude<PassMetric, 'none'>, string> = { kdph: 'key depressions an hour', netWpm: 'net WPM', grossWpm: 'gross WPM', rrb: 'WPM by the railway rule' };
+
 export function judge(preset: ExamPreset, score: ScoreResult): PassVerdict {
   if (preset.passMetric === 'none') return { passed: null, measured: score.netWpm, threshold: 0, reason: 'Practice: no pass mark.' };
-  const measured = score[preset.passMetric];
-  const label = preset.passMetric === 'kdph' ? 'key depressions an hour' : preset.passMetric === 'netWpm' ? 'net WPM' : 'gross WPM';
+  const measured = preset.passMetric === 'rrb' ? railwaySpeed(score) : score[preset.passMetric];
+  const label = METRIC_LABEL[preset.passMetric];
   if (measured < preset.passThreshold) {
     return { passed: false, measured, threshold: preset.passThreshold, reason: `${measured} ${label}; you need ${preset.passThreshold}.` };
   }
@@ -206,7 +218,7 @@ export function presetProblems(json: Partial<PresetJson>, knownLayouts: readonly
   if (!json.layouts?.length) problems.push('layouts must list at least one layout.');
   for (const layout of json.layouts ?? []) if (!knownLayouts.includes(layout)) problems.push(`Unknown layout: ${layout}.`);
   if (!Number.isInteger(json.duration_minutes) || (json.duration_minutes ?? 0) < 1 || (json.duration_minutes ?? 0) > 60) problems.push('duration_minutes must be a whole number from 1 to 60.');
-  if (!['netWpm', 'grossWpm', 'kdph', 'none'].includes(json.pass_metric ?? '')) problems.push('pass_metric must be netWpm, grossWpm, kdph or none.');
+  if (!['netWpm', 'grossWpm', 'kdph', 'rrb', 'none'].includes(json.pass_metric ?? '')) problems.push('pass_metric must be netWpm, grossWpm, kdph, rrb or none.');
   if (typeof json.pass_threshold !== 'number' || json.pass_threshold < 0) problems.push('pass_threshold must be a number of 0 or more.');
   if (json.max_error_percent !== undefined && (json.max_error_percent < 0 || json.max_error_percent > 100)) problems.push('max_error_percent must be from 0 to 100.');
   if (!knownRuleSets.includes(json.rule_set ?? '')) problems.push(`rule_set must be one of ${knownRuleSets.join(', ')}.`);

@@ -32,11 +32,11 @@ export function CommandPalette({
     <CommandDialog open={open} onOpenChange={onOpenChange} onCloseAutoFocus={onCloseAutoFocus}>
       <DialogTitle className="sr-only">SparowTyping commands</DialogTitle>
       <DialogDescription className="sr-only">
-        Search pages and themes. Use arrow keys and Enter to select.
+        Search pages and themes. Use the arrow keys and Enter to choose.
       </DialogDescription>
       <CommandInput placeholder="Where would you like to go?" />
       <CommandList>
-        <CommandEmpty>No matching commands.</CommandEmpty>
+        <CommandEmpty>Nothing found.</CommandEmpty>
         <CommandGroup heading="Go to">
           {[
             ["Practice", "/"],

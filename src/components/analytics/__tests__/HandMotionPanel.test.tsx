@@ -14,7 +14,7 @@ describe('HandMotionPanel', () => {
   it('explains that older runs have no key timing', () => {
     const controller = new SessionController({ clientSessionId: 'hand-0', mode: 'words', initialTarget: 'a' }, { now: () => 0, wallNow: () => 1 });
     controller.input({ type: 'insert', text: 'a' }, 0);
-    expect(renderToStaticMarkup(<HandMotionPanel result={controller.result!} />)).toContain('recorded from your next run');
+    expect(renderToStaticMarkup(<HandMotionPanel result={controller.result!} />)).toContain('From your next test on a real keyboard');
   });
   it('shows rollover, hold time and slow pairs in plain language', () => {
     const timings: KeyTiming[] = [];

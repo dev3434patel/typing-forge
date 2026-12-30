@@ -12,8 +12,7 @@ export default function About() {
             A clearer way to improve.
           </h1>
           <p className="text-muted-foreground leading-relaxed mt-4">
-            SparowTyping brings focused tests, adaptive lessons, coding practice
-            and races into one workspace. Your progress comes from the
+            SparowTyping has tests, lessons that adapt to you, practice with code, and races. Your progress comes from the
             characters you actually type.
           </p>
         </div>
@@ -31,7 +30,7 @@ export default function About() {
               ],
               [
                 "Raw WPM and speed with corrected letters",
-                "Raw WPM counts the letters left in the text, also wrong ones. The other number counts every letter you typed, also those you deleted later. Both use the whole active duration.",
+                "Raw WPM counts the letters left in the text, also wrong ones. The other number counts every letter you typed, also those you deleted later. Both use the whole time of the test.",
               ],
               [
                 "Final text accuracy",
@@ -77,7 +76,7 @@ export default function About() {
             have practised with one you see for the first time.
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground mt-3">
-            In precision mode the test waits until you press the right key; the
+            With “Stop on error” the test waits until you press the right key; the
             mistake still counts. The result page can show the full sum, each
             word and a replay of your typing. Keyboard Lab shows which keys reach
             the browser. It cannot find a broken switch or name your keyboard

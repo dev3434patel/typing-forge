@@ -71,7 +71,7 @@ test("human rooms require authentication while bot practice remains available", 
 }) => {
   await page.goto("/race");
   await expect(
-    page.getByRole("link", { name: "Sign in for human races", exact: true }),
+    page.getByRole("link", { name: "Sign in to race with people", exact: true }),
   ).toHaveAttribute("href", "/auth");
   await expect(
     page.getByRole("button", { name: "Create room", exact: true }),

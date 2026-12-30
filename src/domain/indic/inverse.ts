@@ -1,4 +1,4 @@
-import { committedText, parseSpec, replay } from './engine';
+import { committedText, parseSpec, replay, type EngineState } from './engine';
 import { textToKeystrokes as directPlan } from './keystrokes';
 import { altCodeFor, LEGACY_ENCODINGS } from './legacy';
 import { US_QWERTY_KEYS } from './layouts/remington-gail';
@@ -231,6 +231,21 @@ export function planKeystrokes(layout: IndicLayout, text: string): KeyPlan {
   if (layout.typewriter) return typewriterPlan(layout, text);
   const plan = directPlan(layout, text);
   return finish(plan.keys, plan.untypeable);
+}
+
+/**
+ * Keys the submitted text took on this layout. Without Backspace these are the keys that were pressed, the number the
+ * counter shows. After Backspace the text is counted again: legacy fonts hold one character for each key, other layouts
+ * take the plan above, never more than was pressed. Doubled spaces, and spaces before the first word, count for nothing.
+ */
+export function submittedKeys(layout: IndicLayout, state: EngineState): number {
+  const typed = committedText(state);
+  const tidy = (text: string) => text.replace(/\s+/gu, ' ').trimStart();
+  const idle = (text: string) => [...text].length - [...tidy(text)].length;
+  if (!state.deleted) return Math.max(0, state.keyDepressions - idle(typed));
+  if (layout.legacy) return [...(state.legacy ?? '')].length - idle(state.legacy ?? '');
+  const plan = planKeystrokes(layout, tidy(NFC(typed)));
+  return Math.min(state.keyDepressions, plan.keyDepressions + plan.untypeable.reduce((sum, word) => sum + [...word].length, 0));
 }
 
 /** Strokes for a plan, ready for `replay`. */

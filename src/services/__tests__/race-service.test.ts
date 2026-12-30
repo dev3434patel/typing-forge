@@ -38,7 +38,7 @@ describe('PHP race transport', () => {
     expect(php.request).not.toHaveBeenCalled();
     php.owner = 'account-a';
     php.request.mockResolvedValue({ room: null });
-    await expect(raceService.create()).rejects.toThrow('valid room');
+    await expect(raceService.create()).rejects.toThrow('room could not be opened');
   });
 
   it('does not overlap polls or replace a newer room with an older snapshot', async () => {

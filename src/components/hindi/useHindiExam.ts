@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { calmKeys } from '@/lib/calm-keys';
 import { backspace, committedText, displayText, emptyState, press, type EngineState } from '@/domain/indic/engine';
+import { submittedKeys } from '@/domain/indic/inverse';
 import { judge, type ExamPreset, type PassVerdict } from '@/domain/indic/presets';
 import { scoreTyping, type ScoreResult } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
@@ -84,7 +85,7 @@ export function useHindiExam(layout: IndicLayout, preset: ExamPreset, passage: s
     const elapsed = Math.min(durationMs, performance.now() - startedAt.current);
     const state = engineRef.current;
     const typed = committedText(state);
-    const score = scoreTyping({ passage, typed, elapsedMs: elapsed, keyDepressions: state.keyDepressions, rules: preset.rules });
+    const score = scoreTyping({ passage, typed, elapsedMs: elapsed, keyDepressions: state.keyDepressions, textKeys: submittedKeys(layout, state), rules: preset.rules });
     const verdict = judge(preset, score);
     startedAt.current = null;
     setElapsedMs(elapsed);
@@ -102,7 +103,7 @@ export function useHindiExam(layout: IndicLayout, preset: ExamPreset, passage: s
     });
     calmKeys();
     setPhase('finished');
-  }, [durationMs, passage, preset]);
+  }, [durationMs, layout, passage, preset]);
 
   // Auto-submit when time runs out.
   useEffect(() => {

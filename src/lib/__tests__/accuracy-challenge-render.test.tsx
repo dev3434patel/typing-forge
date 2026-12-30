@@ -45,7 +45,7 @@ describe("accuracy challenge presentation", () => {
         }}
       />,
     );
-    expect(html).toContain("25 correct characters in a row. Goal complete.");
+    expect(html).toContain("25 right letters in a row. Goal reached.");
     expect(html).toContain('aria-valuenow="25"');
     expect(html).toContain("Accuracy goal complete.");
     expect(html).toContain("still count every key you pressed");

@@ -418,14 +418,14 @@ export const LiveKeyboard = memo(function LiveKeyboard({
   const actualRow = rowForCode.get(actualKey?.code ?? "");
   const shiftGuideRow = rowForCode.get(shift ?? "");
   const inputMode = input.composing
-    ? "Composing · your committed text will appear above"
+    ? "The letter is being put together and will appear above"
     : input.deadKey
-      ? "Dead key · waiting for the completed character"
+      ? "Accent key pressed · now press the letter"
       : null;
   const heatmapDescription = heatmapSummary
-    ? ` Heatmap showing ${heatmapSummary.measuredKeys} measured keys, ${heatmapSummary.totalErrors} errors across ${heatmapSummary.totalAttempts} attempts.`
+    ? ` Colours for ${heatmapSummary.measuredKeys} keys, ${heatmapSummary.totalErrors} errors across ${heatmapSummary.totalAttempts} attempts.`
     : "";
-  const description = `${mapping.label} logical keyboard. ${mapping.reference}. ${expectedCharacter == null ? "No next character is prescribed." : `Expected ${expectedLabel}.`}${lastAttempt ? ` Last input ${inputUnitLabel(lastAttempt.typed)}${lastAttempt.correct ? "" : ", incorrect"}.` : ""}${heatmapDescription}`;
+  const description = `${mapping.label} keyboard. ${mapping.reference}. ${expectedCharacter == null ? "Free writing: no next key." : `Expected ${expectedLabel}.`}${lastAttempt ? ` Last input ${inputUnitLabel(lastAttempt.typed)}${lastAttempt.correct ? "" : ", incorrect"}.` : ""}${heatmapDescription}`;
   return (
     <section
       className="live-keyboard"
@@ -592,7 +592,7 @@ export const LiveKeyboard = memo(function LiveKeyboard({
             <span>
               {inputMode ?? mapping.reference}
               {!mapping.mapped &&
-                ". Committed characters are shown; physical keys are not inferred."}
+                ". These are the letters, not their places on your keyboard."}
             </span>
             {heatmapSummary ? (
               <div

@@ -101,6 +101,7 @@ const STRINGS = {
   practiceDone: { en: 'Practice complete', hi: 'अभ्यास पूरा' },
   grossWpm: { en: 'Gross speed', hi: 'सकल गति' },
   netWpm: { en: 'Net speed', hi: 'शुद्ध गति' },
+  rrbSpeed: { en: 'Speed by the railway rule', hi: 'रेलवे के नियम से गति' },
   accuracy: { en: 'Accuracy', hi: 'शुद्धता' },
   errorPercent: { en: 'Error', hi: 'त्रुटि' },
   kdph: { en: 'KDPH', hi: 'KDPH' },

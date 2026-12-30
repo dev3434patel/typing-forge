@@ -12,7 +12,7 @@ export function isSafeGeneratedWord(word: string): boolean { return !blocked.has
 export function generateClassicText(count: number, seed: string): string { return pickWords(classicWords, count, seed); }
 /** Longer and more awkward words of the same language, for people who are already fast. */
 export function generateHardText(language: string, count: number, seed: string): string {
-  if (!hardWords) throw new Error('Load the hard words before generating a hard passage.');
+  if (!hardWords) throw new Error('The hard words are not loaded yet. Please try again.');
   return pickWords(hardWords[getContentPack(language).id], count, seed);
 }
 function pickWords(pool: readonly string[], count: number, seed: string): string {
@@ -32,7 +32,7 @@ export function generateConfiguredWords(language: string, count: number, seed: s
   return text.split(' ').map(word => options.numbers && random() < .1 ? String(Math.floor(random() * 1000)) : word + (options.punctuation && random() < .15 ? ['.', ',', '!', '?'][Math.floor(random() * 4)] : '')).join(' ');
 }
 export function sanitizeCustomPassage(source: string): { text: string; removedControls: number } {
-  if (source.length > 10000) throw new Error('Custom passages must be10,000 characters or shorter.');
+  if (source.length > 10000) throw new Error('Your text can have up to 10,000 letters.');
   const normalized = source.replace(/\r\n?/g, '\n').normalize('NFC');
   let removedControls = 0;
   const text = [...normalized].filter(character => {
@@ -40,7 +40,7 @@ export function sanitizeCustomPassage(source: string): { text: string; removedCo
     if (code < 32 && code !== 9 && code !== 10 || code === 127) { removedControls++; return false; }
     return true;
   }).join('').trim();
-  if (!text) throw new Error('Add a nonempty practice passage.');
+  if (!text) throw new Error('Please add a text first.');
   // HTML/code is retained as literal text. Rendering never uses innerHTML.
   return { text, removedControls };
 }

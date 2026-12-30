@@ -16,10 +16,10 @@ export function levelThreshold(level: number): number { if (!Number.isInteger(le
 export function levelForXp(xp: number): number { if (!Number.isSafeInteger(xp) || xp < 0) throw new Error('Invalid XP'); let level = Math.min(100000, Math.floor((xp / 100) ** (1 / 1.35)) + 1); while (level < 100000 && levelThreshold(level + 1) <= xp) level++; while (level > 1 && levelThreshold(level) > xp) level--; return level; }
 export function titleForLevel(level: number): string { return [...TITLE_THRESHOLDS].reverse().find(([threshold]) => level >= threshold)?.[1] ?? 'Hunter'; }
 export function badgeCatalog(): Badge[] { return [
-  { id: 'characters-bronze', title: 'First thousand', tier: 'bronze', instruction: 'Complete 1,000 correctly committed characters.', earnedBy: null },
-  { id: 'characters-silver', title: 'Steady hands', tier: 'silver', instruction: 'Complete 10,000 correctly committed characters.', earnedBy: null },
-  { id: 'characters-gold', title: 'Built by practice', tier: 'gold', instruction: 'Complete 100,000 correctly committed characters.', earnedBy: null },
-  { id: 'accuracy-bronze', title: 'Careful start', tier: 'bronze', instruction: 'Complete 100 characters with at least 98% input accuracy in one session.', earnedBy: null },
-  { id: 'streak-silver', title: 'A week of practice', tier: 'silver', instruction: 'Practice on seven consecutive calendar days.', earnedBy: null },
+  { id: 'characters-bronze', title: 'First thousand', tier: 'bronze', instruction: 'Type 1,000 letters right.', earnedBy: null },
+  { id: 'characters-silver', title: 'Steady hands', tier: 'silver', instruction: 'Type 10,000 letters right.', earnedBy: null },
+  { id: 'characters-gold', title: 'Built by practice', tier: 'gold', instruction: 'Type 100,000 letters right.', earnedBy: null },
+  { id: 'accuracy-bronze', title: 'Careful start', tier: 'bronze', instruction: 'Type 100 letters in one test, at least 98% of them right.', earnedBy: null },
+  { id: 'streak-silver', title: 'A week of practice', tier: 'silver', instruction: 'Practise on seven days in a row.', earnedBy: null },
   { id: 'streak-gold', title: 'A month of practice', tier: 'gold', instruction: 'Reach a 30-day practice streak.', earnedBy: null },
 ]; }

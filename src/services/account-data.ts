@@ -6,9 +6,9 @@ import { localDate } from '@/lib/local-date';
 import { completeWorkspaceExport } from './workspace-extras';
 
 async function authenticatedOwner(ownerId: string) {
-  if (!isBackendConfigured) throw new Error('Account operations are unavailable in this installation.');
+  if (!isBackendConfigured) throw new Error('There are no accounts on this site.');
   const session = await authService.getSession();
-  if (session.user?.id !== ownerId) throw new Error('The signed-in account changed. Reopen this workspace before changing account data.');
+  if (session.user?.id !== ownerId) throw new Error('Another account is signed in now. Open this page again.');
   return session;
 }
 
@@ -16,7 +16,7 @@ export async function downloadAccountHistory(ownerId: string, attempt = 0): Prom
   if (!isBackendConfigured || ownerId === 'guest') return;
   const revision = sessionRepository.ownerRevision(ownerId);
   await authenticatedOwner(ownerId);
-  if (revision !== sessionRepository.ownerRevision(ownerId)) throw new Error('The workspace was reset while history was downloading. Reopen it to refresh account history.');
+  if (revision !== sessionRepository.ownerRevision(ownerId)) throw new Error('Your results were deleted while they were loading. Open this page again.');
   // Only rows accepted before this snapshot are eligible for deletion. A new
   // upload can legitimately be absent from the pages already being downloaded.
   const previouslySynced = (await sessionRepository.list(ownerId)).filter(row => row.state === 'synced');
@@ -39,7 +39,7 @@ export async function downloadAccountHistory(ownerId: string, attempt = 0): Prom
         privateContent: false, cloudConsent: false,
         provenance: item.metricsVersion === 'forge-v3' ? 'observed' : 'legacy',
         state: 'synced', attempts: 0, nextAttemptAt: 0, createdAt: item.createdAt,
-        evidenceExpiresAt: 0, message: 'Account summary downloaded. Raw replay remains on its originating device.',
+        evidenceExpiresAt: 0, message: 'From your account. The single keys are on the device where you typed.',
       });
     }
     for (const evidence of page.learningEvidence) learning.set(evidence.sessionId, evidence);
@@ -47,10 +47,10 @@ export async function downloadAccountHistory(ownerId: string, attempt = 0): Prom
   }
   const { version: finalVersion } = await accountApi.dataVersion(ownerId);
   await authenticatedOwner(ownerId);
-  if (revision !== sessionRepository.ownerRevision(ownerId)) throw new Error('The workspace was reset while history was downloading. Reopen it to refresh account history.');
+  if (revision !== sessionRepository.ownerRevision(ownerId)) throw new Error('Your results were deleted while they were loading. Open this page again.');
   if (changed || finalVersion !== initialVersion) {
     if (attempt < 2) return downloadAccountHistory(ownerId, attempt + 1);
-    throw new Error('Account history changed during download. Reopen this page to reconcile the latest version.');
+    throw new Error('Your results changed while they were loading. Open this page again.');
   }
   for (const row of pending) {
     if (await sessionRepository.get(ownerId, row.clientSessionId) || await sessionRepository.isDeleted(ownerId, row.clientSessionId)) continue;
@@ -66,7 +66,7 @@ export async function deleteSession(ownerId: string, sessionId: string): Promise
   if (!row) return;
   if (ownerId !== 'guest' && row.state !== 'local-only') {
     const response = await accountApi.deleteSession(ownerId, sessionId);
-    if (!response.deleted) throw new Error('Account deletion was not acknowledged; local history is retained.');
+    if (!response.deleted) throw new Error('Your account could not be deleted. Your results on this device are still here. Please try again.');
     await authenticatedOwner(ownerId);
   }
   await sessionRepository.remove(ownerId, sessionId);
@@ -76,9 +76,9 @@ export async function deleteAccount(ownerId: string): Promise<void> {
   if (ownerId === 'guest') { await sessionRepository.clear('guest'); return; }
   await authenticatedOwner(ownerId);
   const response = await accountApi.deleteAccount(ownerId);
-  if (!response.deleted) throw new Error('Account deletion was not acknowledged.');
+  if (!response.deleted) throw new Error('Your account could not be deleted. Please try again.');
   const current = await authService.getSession();
-  if (current.user && current.user.id !== ownerId) throw new Error('Account changed after deletion was acknowledged. The new workspace was not cleared or signed out.');
+  if (current.user && current.user.id !== ownerId) throw new Error('The account is deleted. Another account was signed in meanwhile; it was not touched.');
   await sessionRepository.clear(ownerId);
   if (current.user?.id === ownerId) await authService.signOut(ownerId);
   else await authService.refresh();

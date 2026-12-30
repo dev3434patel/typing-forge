@@ -35,8 +35,8 @@ export function AccountWorkspace({ children }: { children: ReactNode }) {
   // an interactive controller under a provisional guest owner and discard it
   // on hydration. Static/offline installations bypass account preparation.
   if (isBackendConfigured && loading && isOwnerScopedWorkspace(pathname)) {
-    return <main id="workspace-preparation" className="forge-main py-24 text-muted-foreground" role="status" aria-label="Preparing account workspace" aria-live="polite" aria-busy="true">
-      Checking your account and preparing this workspace…
+    return <main id="workspace-preparation" className="forge-main py-24 text-muted-foreground" role="status" aria-label="Opening your account" aria-live="polite" aria-busy="true">
+      One moment, your account is being opened…
     </main>;
   }
   const ownerId = user?.id ?? "guest";

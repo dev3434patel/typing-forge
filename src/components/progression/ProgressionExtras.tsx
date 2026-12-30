@@ -16,7 +16,7 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
   const selected = track.tiers.find(tier => tier.tier === banner && tier.unlocked);
   const share = async (kind: 'progress' | 'streak' | 'league') => {
     const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 630;
-    const context = canvas.getContext('2d'); if (!context) { setNotice('Image export is unavailable in this browser. You can still save your rewards as a file.'); return; }
+    const context = canvas.getContext('2d'); if (!context) { setNotice('This browser cannot make the picture. You can still save your rewards as a file.'); return; }
     await document.fonts.ready;
     context.fillStyle = '#0F1218'; context.fillRect(0, 0, 1200, 630);
     drawLogo(context, 64, 88, 36, 'dark');
@@ -28,7 +28,7 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
     context.fillText(headline, 64, 318);
     context.font = '500 30px Inter, sans-serif'; context.fillStyle = '#A3ABB9'; context.fillText(kind === 'league' && league ? `${league.tier} · ${league.week}` : `Level ${profile.level} · ${profile.title}`, 64, 390);
     context.font = '400 22px Inter, sans-serif'; context.fillText('A little practice. Lasting progress. · sparowtyping.com', 64, 536);
-    canvas.toBlob(blob => { if (!blob) { setNotice('Image export could not be prepared.'); return; } const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `sparowtyping-${kind}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
+    canvas.toBlob(blob => { if (!blob) { setNotice('The picture could not be made.'); return; } const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `sparowtyping-${kind}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
   };
   return <>
     <section className="panel p-5 sm:p-7" aria-labelledby="season-title"><h2 id="season-title" className="text-lg font-medium">Your four-week collection</h2><p className="text-sm text-muted-foreground mt-2">{track.start} to {track.end} · {track.xp.toLocaleString()} XP. Every 500 XP opens a free banner for your profile; there are 30. They never change your typing results.</p>

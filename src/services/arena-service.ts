@@ -2,11 +2,11 @@ import { apiRequest, authService, isBackendConfigured } from './php-api';
 import { arenaCodeValid, arenaEvidencePayload, normalizeArenaCode, type ArenaRoom } from '@/domain/arena';
 import type { SessionResult } from '@/lib/typing-core';
 async function operation(action: string, body: Record<string, unknown>, signal?: AbortSignal, expectedOwner = authService.currentSession()?.user?.id): Promise<ArenaRoom> {
-  if (!isBackendConfigured) throw new Error('Arena needs the PHP server. Local bot practice remains available.');
-  if (!expectedOwner) throw new Error('Sign in to join a real human arena.');
+  if (!isBackendConfigured) throw new Error('Races with people are not open here yet. You can race a bot.');
+  if (!expectedOwner) throw new Error('Sign in to race with people.');
   if (body.code !== undefined && !arenaCodeValid(String(body.code))) throw new Error('Enter the eight-character arena code.');
   const response = await apiRequest<{ arena: ArenaRoom }>(`/arena/${action}`, { method: 'POST', body, expectedOwner, signal });
-  if (!response.arena || !arenaCodeValid(response.arena.code) || !Array.isArray(response.arena.members) || response.arena.members.length > 8 || !Number.isFinite(response.arena.version) || !Number.isFinite(response.arena.serverNow)) throw new Error('The server returned an invalid arena snapshot.');
+  if (!response.arena || !arenaCodeValid(response.arena.code) || !Array.isArray(response.arena.members) || response.arena.members.length > 8 || !Number.isFinite(response.arena.version) || !Number.isFinite(response.arena.serverNow)) throw new Error('The room could not be loaded. Please try again.');
   return response.arena;
 }
 export const arenaService = {
@@ -29,7 +29,7 @@ export function subscribeArena(code: string, spectator: boolean, onRoom: (room: 
     if (authService.currentSession()?.user?.id !== owner) { stop(); return; }
     pending = true; controller = new AbortController();
     try { const room = await arenaService.get(code, spectator, controller.signal); if (alive && room.version >= version) { version = room.version; delay = room.status === 'active' || room.status === 'countdown' ? 1000 : 2000; onRoom(room); } }
-    catch (cause) { if (alive && !controller.signal.aborted) onError(cause instanceof Error ? cause : new Error('Arena server offline — practise with bots?')); delay = Math.min(5000, delay * 2); }
+    catch (cause) { if (alive && !controller.signal.aborted) onError(cause instanceof Error ? cause : new Error('The arena cannot be reached. Practise with bots?')); delay = Math.min(5000, delay * 2); }
     finally { pending = false; if (alive) timer = setTimeout(() => void refresh(), typeof document !== 'undefined' && document.hidden ? 5000 : delay); }
   };
   const unsubscribe = authService.subscribe(() => { if (authService.currentSession()?.user?.id !== owner) stop(); });

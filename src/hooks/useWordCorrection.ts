@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent, type MutableRefObject, type RefObject } from "react";
 import { graphemes, utf16ToGraphemeOffset, type SessionController, type SessionSnapshot } from "@/lib/typing-core";
 
-export const WORD_CORRECTION_NOTICE = "Previous words are locked. You can correct only the current word.";
-export const CORRECT_WORD_CORRECTION_NOTICE = "Correctly submitted words stay locked. Backspace can reopen only the previous incorrect word.";
+export const WORD_CORRECTION_NOTICE = "Earlier words are fixed. You can correct only the word you are typing.";
+export const CORRECT_WORD_CORRECTION_NOTICE = "Right words stay fixed. Backspace can go back only to the wrong word before this one.";
 export function wordCorrectionNotice(controller: SessionController) {
   return controller.configuration.correctionPolicy === "correct-words-locked" ? CORRECT_WORD_CORRECTION_NOTICE : WORD_CORRECTION_NOTICE;
 }
