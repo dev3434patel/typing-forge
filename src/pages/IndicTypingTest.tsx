@@ -67,7 +67,7 @@ export default function IndicTypingTest() {
   useEffect(() => {
     if (test.phase !== 'finished') return;
     const score = test.result?.score;
-    finished('make', score && { kind: 'indic', name: `${language.name}, ${preset.name}`, wpm: score.netWpm, accuracy: score.accuracy, passed: test.result?.verdict?.passed });
+    finished('make', score && { kind: 'indic', name: `${language.name}, ${preset.name}`, nameHi: `${language.name}, ${preset.nameHi ?? preset.name}`, wpm: score.netWpm, accuracy: score.accuracy, passed: test.result?.verdict?.passed });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [test.phase]);
 

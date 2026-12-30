@@ -77,7 +77,8 @@ for (const [route, name, caret] of [
       await expect.poll(() => sameRow(page, name, caret)).toBe(true);
     }
 
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // At once: the site scrolls smoothly, and a key in the middle of that would still find its line on the screen.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.keyboard.type(" a");
     await expect.poll(() => lineShown(page, caret)).toBe(true);
 

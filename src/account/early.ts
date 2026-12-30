@@ -1,3 +1,4 @@
+import './touched'
 import type { Done } from './history'
 
 /** Work that is finished before the account's own files are here, such as a payment that the page opens with. */

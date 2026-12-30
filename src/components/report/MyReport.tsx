@@ -95,7 +95,10 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
     a.download = `${id}-${period}-${span.from}.csv`
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    done('download')
   }
+  /** For the history of the account: which stretch it was. */
+  const done = (how: 'download' | 'print') => dispatchEvent(new CustomEvent('sparow:work-done', { detail: { how, more: { report: name } } }))
   const toggle = (list: 'numbers' | 'charts', x: string) => change({ [list]: board[list].includes(x) ? board[list].filter((y) => y !== x) : [...board[list], x] })
 
   return (
@@ -105,7 +108,7 @@ export function MyReport({ id, lang = 'en', rows, metrics, start, today: ask, ye
         <div className="rp-acts">
           <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? w.done : w.edit}</button>
           <button type="button" disabled={!view.rows.length || !all.length} onClick={save}>{w.csv}</button>
-          <button type="button" onClick={() => { if (box.current) printOnly(box.current) }}>{w.print}</button>
+          <button type="button" onClick={() => { if (box.current) { printOnly(box.current); if (view.rows.length) done('print') } }}>{w.print}</button>
         </div>
       </div>
       {editing && (

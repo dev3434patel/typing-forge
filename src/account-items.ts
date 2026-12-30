@@ -43,14 +43,19 @@ export const product: Product = {
     {
       name: 'sparowtype-hindi.results',
       merge: togetherRecords,
+      what: { en: 'Your Hindi results', hi: 'आपके हिंदी के नतीजे' },
       read: async () => { const all = await listResults(); return all.length ? JSON.stringify(all) : null; },
       write: async (raw) => {
         await replaceResults(raw === null ? [] : JSON.parse(raw) as HindiResultRecord[]);
       },
     },
-    { name: 'sparowtype.hindi.tutor.v1', merge: togetherTutor },
-    { name: 'sparowtype.indic-results.v1', merge: togetherResults },
+    { name: 'sparowtype.hindi.tutor.v1', merge: togetherTutor, what: { en: 'Your Hindi lessons', hi: 'आपके हिंदी के पाठ' } },
+    { name: 'sparowtype.indic-results.v1', merge: togetherResults, what: { en: 'Your results in other Indian languages', hi: 'दूसरी भारतीय भाषाओं के आपके नतीजे' } },
     { name: 'sparowtype.hindi.setup.v1', minor: true },
     { name: 'sparowtype.hindi.tutor.layout', minor: true },
+    // Every page begins in English, so only another language was chosen by somebody.
+    { name: 'sparowtype.ui-locale.v1', minor: true, mine: (raw) => raw !== 'en' },
   ],
+  // Kept on this device only: records from before the present games, and the reminder.
+  local: /^sparowtype\.(arcade|reminders)\.v1:/,
 };

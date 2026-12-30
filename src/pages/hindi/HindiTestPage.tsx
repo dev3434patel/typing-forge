@@ -174,7 +174,7 @@ export default function HindiTestPage() {
       setResult(outcome);
       setStage('result');
       // The ads that left during the test may come back (lib/ads/work-time.ts).
-      workDone('make', { kind: 'exam', name: preset.name, wpm: outcome.score.netWpm, accuracy: outcome.score.accuracy, passed: outcome.verdict.passed });
+      workDone('make', { kind: 'exam', name: preset.name, nameHi: preset.nameHi, wpm: outcome.score.netWpm, accuracy: outcome.score.accuracy, passed: outcome.verdict.passed });
       scrollTop();
       const id = newRecordId();
       const entry: HindiResultRecord = {
@@ -198,7 +198,7 @@ export default function HindiTestPage() {
       const best = canBeBest(entry) && (!previousBest || entry.netWpm > previousBest.netWpm);
       void addResult(entry).then(() => setRecord({ id, best }));
     },
-    [history, layout.id, passage?.id, preset.id, preset.name],
+    [history, layout.id, passage?.id, preset.id, preset.name, preset.nameHi],
   );
 
   const facts = [

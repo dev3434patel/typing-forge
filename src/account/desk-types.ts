@@ -33,6 +33,9 @@ export interface Desk {
   /** What the history keeps of a finished piece of work, or null for what is not worth it, such as a safety copy. */
   note: (done: Done, path: string) => Note | null
   look: (lang: Lang) => Look | Promise<Look>
-  /** For tools that read their work from localStorage: what has to stand there, by name, before the page opens. `null` when it is gone. */
-  again?: (data: unknown) => Record<string, string> | null
+  /**
+   * For tools that read their work from localStorage: what has to stand there, by name, before the page opens, and `null` for
+   * what has to go. `null` in place of all when the page opens the work by itself, and false when that work is no longer kept.
+   */
+  again?: (data: unknown) => Record<string, string | null> | null | false
 }
