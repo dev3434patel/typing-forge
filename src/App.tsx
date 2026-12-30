@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy as part } from "@/common/part";
 import { useToast } from "@/hooks/use-toast";
-const Toaster = lazy(() =>
+const Toaster = part(() =>
   import("@/components/ui/toaster").then((module) => ({
     default: module.Toaster,
   })),
@@ -20,16 +21,17 @@ import { SHARED_ACCOUNT } from "@/lib/shared-account";
 import { isBackendConfigured } from "@/services/php-api";
 import { watchTour } from "@/tour";
 import { startCommon } from "@/common/start";
-const PwaStatus = lazy(() =>
+const PwaStatus = part(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
     default: module.PwaStatus,
   })),
 );
-const CommandPalette = lazy(() =>
+const CommandPalette = part(() =>
   import("@/components/layout/CommandPalette").then((module) => ({
     default: module.CommandPalette,
   })),
 );
+// A page that cannot be fetched is ErrorBoundary's: it says so and offers the way back.
 const Learn = lazy(() => import("./pages/Learn"));
 const Lessons = lazy(() => import("./pages/Lessons"));
 const Index = lazy(() => import("./pages/Index"));
@@ -67,9 +69,9 @@ const HindiChartPage = lazy(() => import("./pages/hindi/HindiChartPage"));
 const HindiCertificatePage = lazy(() => import("./pages/hindi/HindiCertificatePage"));
 const VerifyCertificatePage = lazy(() => import("./pages/hindi/VerifyCertificatePage"));
 const HindiAdminPage = lazy(() => import("./pages/hindi/HindiAdminPage"));
-const AdLayer = ADS_BUILD_ENABLED ? lazy(() => import("./components/ads/AdLayer")) : null;
-const SparowAccount = SHARED_ACCOUNT ? lazy(() => import('./components/layout/SparowAccount')) : null;
-const LocalReminderRuntime = lazy(() => import('./components/progression/LocalReminderRuntime'));
+const AdLayer = ADS_BUILD_ENABLED ? part(() => import("./components/ads/AdLayer")) : null;
+const SparowAccount = SHARED_ACCOUNT ? part(() => import('./components/layout/SparowAccount')) : null;
+const LocalReminderRuntime = part(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
   const owner = useAuth().user?.id ?? 'guest';
   const [loaded, setLoaded] = useState(false);

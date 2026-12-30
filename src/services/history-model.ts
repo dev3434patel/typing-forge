@@ -13,8 +13,10 @@ export function cohortLabel(key:string) {
   try {const c=JSON.parse(key);return [c.mode,c.durationMs?`${c.durationMs/1000}s`:c.words?`${c.words} words`:null,c.language,c.layout,c.method==='keyboard'?null:c.method,c.policy==='free'?'free writing':null,c.correctionPolicy==='correct-words-locked'?null:c.correctionPolicy?'only the current word can be corrected':null,c.punctuation?'punctuation':null,c.numbers?'numbers':null,c.repeated?'repeated':null].filter(Boolean).join(' · ');} catch{return key;}
 }
 export const metricLabel=(value:number|null|undefined,digits=1)=>value===null||value===undefined||!Number.isFinite(value)?'—':value.toFixed(digits);
-export const accuracyMetricLabel=(value:number|null|undefined,allCorrect=value!==null&&value!==undefined&&value>=100)=>{
+export const accuracyMetricLabel=(value:number|null|undefined,allCorrect=value!==null&&value!==undefined&&value>=100):string=>{
   if(value===null||value===undefined||!Number.isFinite(value))return '—';
+  // An average of tests that were all 100 can come out as 99.99999999999999.
+  if(value>=100-1e-9&&value<100)return accuracyMetricLabel(100);
   const formatted=formatAccuracyDisplay(value,{allCorrect});
   return formatted==='100%'?'100.0':formatted.replace(/%$/,'');
 };

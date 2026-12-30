@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { formatNumber } from '@/components/hindi/i18n';
+import { formatNumber, formatSpeed } from '@/components/hindi/i18n';
 import { getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { getCertificate, type HindiCertificate, type HindiFailure } from '@/services/hindi-api';
@@ -60,7 +60,7 @@ export default function VerifyCertificatePage() {
                 <div>
                   <dt className="text-muted-foreground">Net speed · Accuracy</dt>
                   <dd className="font-mono">
-                    {formatNumber(certificate.netWpm, 1)} WPM · {formatNumber(certificate.accuracy, 1)}%
+                    {formatSpeed(certificate.netWpm)} WPM · {formatNumber(certificate.accuracy, 1)}%
                   </dd>
                 </div>
                 <div>

@@ -1,5 +1,6 @@
 import { drawLogo } from '@/domain/brand/logo';
-import type { HindiUiLocale } from './i18n';
+import { formatSpeed, type HindiUiLocale } from './i18n';
+import { localDate } from '@/lib/local-date';
 
 export interface ResultImageInput {
   locale: HindiUiLocale;
@@ -59,7 +60,7 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   ctx.fillText(input.title, 70, 245);
 
   const stats: [string, string][] = [
-    [input.locale === 'hi' ? 'शुद्ध गति' : 'Net speed', `${input.netWpm.toFixed(1)} WPM`],
+    [input.locale === 'hi' ? 'शुद्ध गति' : 'Net speed', `${formatSpeed(input.netWpm)} WPM`],
     [input.locale === 'hi' ? 'शुद्धता' : 'Accuracy', `${input.accuracy.toFixed(1)}%`],
     ['KDPH', Math.round(input.kdph).toLocaleString('en-IN')],
     [input.locale === 'hi' ? 'समय' : 'Time', `${input.minutes.toFixed(1)} min`],
@@ -92,7 +93,7 @@ export function downloadResultImage(input: ResultImageInput): void {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `sparowtyping-hindi-result-${new Date().toISOString().slice(0, 10)}.png`;
+    link.download = `sparowtyping-hindi-result-${localDate()}.png`;
     document.body.appendChild(link);
     link.click();
     link.remove();

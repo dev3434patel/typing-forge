@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef } from "react";
+import { Suspense, useRef } from "react";
+import { lazy } from "@/common/part";
 import { useLocation } from "react-router-dom";
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 import { ADS_CONFIG, type AdPlacement } from "@/lib/ads/config";

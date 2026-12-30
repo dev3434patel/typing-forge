@@ -171,7 +171,7 @@ for (const directory of outputs)
       await goto(page, "settings");
       const pending = page.waitForEvent("download");
       await page
-        .getByRole("button", { name: "Export my local data", exact: true })
+        .getByRole("button", { name: "Save all my data as a file", exact: true })
         .click();
       const download = await pending;
       const data = JSON.parse(await readFile((await download.path())!, "utf8"));

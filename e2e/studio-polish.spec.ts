@@ -20,30 +20,30 @@ test('studio themes, local JSON and Hindi navigation survive reload without netw
   await page.goto('/studio');
   await page.getByRole('button', { name: 'Skyline', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'skyline');
-  await page.getByLabel('Local theme JSON', { exact: true }).fill(JSON.stringify(THEMES[0]));
-  await page.getByRole('button', { name: 'Validate and apply theme', exact: true }).click();
+  await page.getByLabel('Paste a saved theme', { exact: true }).fill(JSON.stringify(THEMES[0]));
+  await page.getByRole('button', { name: 'Use this theme', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'local-custom');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'local-custom');
-  await page.getByRole('combobox', { name: 'Interface language', exact: true }).selectOption('hi');
+  await page.getByRole('combobox', { name: 'Language of the menus', exact: true }).selectOption('hi');
   await expect(page.getByRole('heading', { name: 'अभ्यास स्टूडियो', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
-  await page.getByRole('combobox', { name: 'इंटरफ़ेस की भाषा', exact: true }).selectOption('en');
-  await page.getByRole('button', { name: 'Reset local studio choices', exact: true }).click();
+  await page.getByRole('combobox', { name: 'मेन्यू की भाषा', exact: true }).selectOption('en');
+  await page.getByRole('button', { name: 'Undo all choices on this page', exact: true }).click();
   expect(foreign).toEqual([]);
 });
 test('font validation rejects foreign files, accepts local WOFF2 and restores defaults', async ({ page }) => {
   await page.goto('/studio');
-  const upload = page.locator('input[type="file"][aria-label="Local passage font"]');
+  const upload = page.locator('input[type="file"][aria-label="Your own font for the text"]');
   await upload.setInputFiles({ name: 'bad.woff2', mimeType: 'font/woff2', buffer: Buffer.from('not a font') });
   await expect(page.locator('main').getByRole('status')).toContainText('WOFF2');
   const font = await readFile('public/fonts/jetbrains-mono-latin-wght-normal.woff2');
   await upload.setInputFiles({ name: 'local.woff2', mimeType: 'font/woff2', buffer: font });
-  await expect(page.getByRole('button', { name: 'Use default passage font', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Use the normal font again', exact: true })).toBeEnabled();
   await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--practice-font'))).toBe('SparowLocalPractice');
-  await page.getByRole('button', { name: 'Use default passage font', exact: true }).click();
+  await page.getByRole('button', { name: 'Use the normal font again', exact: true }).click();
   await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--practice-font'))).toBe('');
 });
 test('classic preset keeps its content pool and input after rotation', async ({ page }) => {
@@ -60,8 +60,10 @@ test('classic preset keeps its content pool and input after rotation', async ({ 
 });
 for (const width of [390, 1440]) test(`studio accessibility at${width}px including RTL pseudo-locale`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
+  // Not offered to visitors any more; still here to try the page from right to left.
+  await page.addInitScript(() => localStorage.setItem('sparowtype.ui-locale.v1', 'ar-XB'));
   await page.goto('/studio');
-  await page.getByRole('combobox', { name: 'Interface language', exact: true }).selectOption('ar-XB');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await settlePageVisuals(page);
   await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {

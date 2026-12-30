@@ -86,7 +86,7 @@ export default function TouchTyping() {
           <h2 className="text-xl font-medium">4. Make a short practice loop</h2>
           <ol className="mt-4 list-decimal pl-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
             <li>Take a comfortable baseline test on fresh text.</li>
-            <li>Choose one repeated error or weak transition to practice.</li>
+            <li>Choose one repeated error or weak pair of letters to practise.</li>
             <li>Complete a focused lesson, with breaks when needed.</li>
             <li>
               Retest with the same rules. Keep repeated-text results separate

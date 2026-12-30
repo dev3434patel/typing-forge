@@ -100,7 +100,7 @@ export default function GamesHub() {
             <p><strong>Every letter counts.</strong> A game counts each correct letter, five letters make a word, and the clock runs from the first letter to the last. The typing test is stricter: there only whole correct words count, so its number is often a little lower.</p>
             <p><strong>Your weak keys come back.</strong> Words are picked to include the letters your lessons flagged as slow or error-prone.</p>
             <p><strong>One skill per game.</strong> Sky Strike trains reaction, Word Stack fast choices, High Wire accuracy and Ghost Sprint sustained speed.</p>
-            <p><strong>Your data stays here.</strong> Scores and bests are saved on this device. Clear them any time in Preferences &amp; data.</p>
+            <p><strong>Your data stays here.</strong> Scores and bests are saved on this device. You can <Link to="/profile#delete">delete them any time</Link>.</p>
           </div>
         </section>
         <div className="mt-10"><PageGuide heading="Questions about typing games" /></div>

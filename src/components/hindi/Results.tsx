@@ -5,11 +5,11 @@ import { checkCertificateEligibility } from '@/domain/indic/certificate-rules';
 import { scoreBand, type ExamPreset } from '@/domain/indic/presets';
 import type { WordDiff } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
-import { formatNumber, localPath, t, type HindiStringId, type HindiUiLocale } from './i18n';
+import { formatNumber, formatSpeed, localPath, t, type HindiStringId, type HindiUiLocale } from './i18n';
 import { KeyboardView } from './KeyboardView';
 import { LeaderboardPanel } from './LeaderboardPanel';
 import { isBackendConfigured } from '@/services/php-api';
-import { KIND_LABEL, layoutName, PATTERN_SHORT, presetName, verdictReason } from './labels';
+import { countMistakes, KIND_LABEL, layoutName, PATTERN_SHORT, presetName, verdictReason } from './labels';
 import { downloadResultImage } from './result-image';
 import type { ResolvedPassage } from './setup-model';
 import type { HindiExamResult } from './useHindiExam';
@@ -50,8 +50,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
   const title = verdict.passed === null ? tr('practiceDone') : verdict.passed ? tr('passed') : tr('failed');
 
   const metrics: Metric[] = [
-    { id: 'netWpm', value: formatNumber(score.netWpm, 1), formula: 'netWpm' },
-    { id: 'grossWpm', value: formatNumber(score.grossWpm, 1), formula: 'grossWpm' },
+    { id: 'netWpm', value: formatSpeed(score.netWpm), formula: 'netWpm' },
+    { id: 'grossWpm', value: formatSpeed(score.grossWpm), formula: 'grossWpm' },
     { id: 'accuracy', value: `${formatNumber(score.accuracy, 1)}%`, formula: 'accuracy' },
     { id: 'errorPercent', value: `${formatNumber(score.errorPercent, 2)}%`, formula: 'errorPercent' },
     { id: 'kdph', value: formatNumber(score.kdph), formula: 'kdph' },
@@ -99,7 +99,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           </div>
         </div>
         <div className="hx-hero-metric">
-          <strong>{kdphMetric ? formatNumber(score.kdph) : formatNumber(score.netWpm, 1)}</strong>
+          <strong>{kdphMetric ? formatNumber(score.kdph) : formatSpeed(score.netWpm)}</strong>
           <span>{kdphMetric ? 'KDPH' : `${tr('netWpm')} (WPM)`}</span>
         </div>
       </section>
@@ -166,7 +166,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           <div className="hk-scroll mt-4" tabIndex={0} role="region" aria-label={tr('heatmapTitle')}>
             <KeyboardView layout={layout} heat={analysis.keys} compact label={tr('heatmapTitle')} fontStack={fontStack} />
           </div>
-          {!heatKeys ? <p className="mt-3 text-sm text-muted-foreground">{tr('noMistakes')}</p> : null}
+          {!heatKeys ? <p className="mt-3 text-sm text-muted-foreground">{tr(mistakes.length ? 'noKeyMistakes' : 'noMistakes')}</p> : null}
         </section>
         <section className="hx-card" aria-labelledby="hx-patterns-title">
           <h2 id="hx-patterns-title">{tr('patternsTitle')}</h2>
@@ -209,7 +209,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           <header>
             <h2 id="hx-list-title">{tr('mistakesList')}</h2>
             <span className="text-xs text-muted-foreground">
-              {formatNumber(score.fullMistakes)} {tr('fullMistakes').toLowerCase()} · {formatNumber(score.halfMistakes)} {tr('halfMistakes').toLowerCase()}
+              {countMistakes(score.fullMistakes, 'full', locale)} · {countMistakes(score.halfMistakes, 'half', locale)}
             </span>
           </header>
           <ol className="hx-mistakes">

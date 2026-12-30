@@ -49,7 +49,7 @@ export default function PracticePackPicker({ text, language, onPick }: {
       link.download = "practice-pack.json";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      tell("Saved practice-pack.json. Anyone can open it here to practice the same passage.");
+      tell("Saved practice-pack.json. Anyone can open it here to practise the same passage.");
     } catch (cause) {
       tell(cause instanceof Error ? cause.message : "This passage could not be saved.", true);
     }

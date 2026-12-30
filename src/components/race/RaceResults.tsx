@@ -68,7 +68,7 @@ export const RaceResults = ({
       >
         {isWinner 
           ? 'Congratulations! You outpaced your opponent!' 
-          : 'Great effort! Keep practicing to improve.'}
+          : 'Great effort! Keep practising to improve.'}
       </motion.p>
       
       <motion.div 

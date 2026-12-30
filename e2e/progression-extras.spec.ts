@@ -30,12 +30,12 @@ test('earned theme and frame apply, persist on the real profile and return to de
     return stored?.commands?.filter(command => command.kind === 'equip').at(-1)?.value ?? null;
   })).toBe('frame-orbit');
   await page.goto('/profile');
-  await expect(page.getByRole('region', { name: 'Your practice identity', exact: true })).toContainText('Orbit profile frame');
+  await expect(page.getByRole('region', { name: 'Your level and look', exact: true })).toContainText('Orbit profile frame');
   await page.goto('/progression');
   await page.getByRole('button', { name: 'Use default appearance', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'sparow-light');
   await page.goto('/profile');
-  await expect(page.getByRole('region', { name: 'Your practice identity', exact: true })).toContainText('A clear space for your next practice.');
+  await expect(page.getByRole('region', { name: 'Your level and look', exact: true })).toContainText('A clear space for your next practice.');
 });
 test('progress image is a real1200×630 PNG and reminders require an explicit persisted choice', async ({ page }) => {
   await page.goto('/progression');

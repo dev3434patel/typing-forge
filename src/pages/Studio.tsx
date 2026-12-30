@@ -39,8 +39,8 @@ export default function Studio() {
     <div role="status" aria-live="polite" className="mt-4 min-h-6 text-sm">{notice}</div>
     <section className="studio-card" aria-labelledby="studio-language"><h2 id="studio-language">{t('language')}</h2>
       <select className="forge-input max-w-sm" value={locale} aria-label={t('language')} onChange={event => setUiLocale(event.target.value as UiLocale)}>
-        <option value="en">English</option><option value="hi">हिन्दी</option><option value="ar-XB">RTL pseudo-locale · testing</option>
-      </select><p className="text-sm text-muted-foreground">Navigation and this studio support English and Hindi. Practice passage language is a separate setting. Other existing pages currently use English.</p>
+        <option value="en">English</option><option value="hi">हिन्दी</option>{/* Only for tests, and for whoever chose it while it was offered. */}{locale === "ar-XB" && <option value="ar-XB">Test language</option>}
+      </select><p className="text-sm text-muted-foreground">This changes the menu and this page. The Hindi typing pages have a language switch of their own; the other pages are in English. The language of the practice text is in Settings.</p>
     </section>
     <section className="studio-card" aria-labelledby="studio-themes"><h2 id="studio-themes">{t('themes')}</h2>
       <p className="text-sm text-muted-foreground">{t('count', { count: THEMES.length })}</p>
@@ -49,8 +49,8 @@ export default function Studio() {
         <span style={{ color: theme.colors.accent }} aria-hidden="true">Aa</span><span>{theme.name}</span></button>)}</div>
       <label htmlFor="theme-json">{t('localTheme')}</label>
       <textarea id="theme-json" className="forge-input font-mono" rows={5} maxLength={12000} value={json} onChange={event => setJson(event.target.value)} spellCheck={false} />
-      <p className="text-sm text-muted-foreground">Import/export stays local. Only semantic hexadecimal colors are accepted; contrast must pass before applying.</p>
-      <div className="flex flex-wrap gap-2"><button className="forge-button" onClick={() => { try { save({ theme: parseLocalTheme(json) }); } catch (error) { setNotice(error instanceof Error ? error.message : 'Theme could not be read.'); } }}>{t('importTheme')}</button>
+      <p className="text-sm text-muted-foreground">Paste the text of a theme file that you or a friend saved here. Colours must be written like #1A2B3C, and the text must stay easy to read. Nothing is uploaded.</p>
+      <div className="flex flex-wrap gap-2"><button className="forge-button" onClick={() => { try { save({ theme: parseLocalTheme(json) }); } catch (error) { setNotice(error instanceof Error ? error.message : 'This is not a theme file.'); } }}>{t('importTheme')}</button>
         <button className="forge-button-secondary" onClick={exportTheme}>{t('exportTheme')}</button></div>
     </section>
     <section className="studio-card" aria-labelledby="studio-font"><h2 id="studio-font">{t('font')}</h2><p id="font-help" className="text-sm text-muted-foreground">{t('fontHelp')}</p>
@@ -66,8 +66,8 @@ export default function Studio() {
     <section className="studio-card" aria-labelledby="studio-keycaps"><h2 id="studio-keycaps">{t('keycaps')}</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('keycaps')}>{(['classic', 'flat', 'outline'] as const).map(value => <button key={value} className="forge-chip" aria-pressed={(choice.keycaps || 'classic') === value} onClick={() => save({ keycaps: value })}>{t(value)}</button>)}</div>
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={choice.ripple === true} onChange={event => save({ ripple: event.target.checked })} />{t('ripple')}</label>
-      <p className="text-sm text-muted-foreground">Feedback lasts 240 ms. Reduced-motion and focus preferences take priority. Keyboard appearance never changes measured input.</p>
+      <p className="text-sm text-muted-foreground">A pressed key lights up for a moment. With “Reduced motion” switched on it does not. The look of the keys never changes your results.</p>
     </section>
-    <button className="forge-button-secondary" onClick={() => { try { clearPracticeStyle(owner); setNotice(t('saved')); } catch (error) { setNotice(error instanceof Error ? error.message : 'Persistent removal could not be confirmed.'); } finally { setChoice(readPracticeStyle(owner)); } }}>{t('clear')}</button>
+    <button className="forge-button-secondary" onClick={() => { try { clearPracticeStyle(owner); setNotice(t('saved')); } catch (error) { setNotice(error instanceof Error ? error.message : 'The choices could not be removed. Please try again.'); } finally { setChoice(readPracticeStyle(owner)); } }}>{t('clear')}</button>
   </main><Footer /></div>;
 }

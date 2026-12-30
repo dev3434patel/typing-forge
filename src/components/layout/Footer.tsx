@@ -43,6 +43,7 @@ export const Footer = forwardRef<
         <CookieLink ads={ADS_BUILD_ENABLED} className="inline-flex min-h-11 items-center hover:text-foreground" />
         <Link to="/offline" className="inline-flex min-h-11 items-center hover:text-foreground">Offline</Link>
         <Link to="/progression" className="inline-flex min-h-11 items-center hover:text-foreground">Your journey</Link>
+        <Link to="/keyboard-lab" className="inline-flex min-h-11 items-center hover:text-foreground">Keyboard Lab</Link>
         <Link to="/classroom" className="inline-flex min-h-11 items-center hover:text-foreground">Classroom</Link>
         {/* The other Sparow sites share the account, so an installation without it does not list them. */}
         {SHARED_ACCOUNT && <AllTools here="typing" className="w-full" />}

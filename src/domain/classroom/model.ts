@@ -25,7 +25,7 @@ export function classroomReport(item: Classroom) {
   return { format: 'sparowtype-classroom-report-v1', title: item.title, source: 'device-only-manual-unverified', members: item.members.map(({ alias, sessions, activeMs, insertionAttempts, correctAttempts, bestWpm }) => ({ alias, sessions, activeMs, insertionAttempts, correctAttempts, bestWpm, verification: 'manual-unverified' as const })) };
 }
 export function importClassroomReport(text: string): ClassAggregate[] {
-  if (text.length > 64000) throw new Error('Class reports are limited to64KB.');
+  if (text.length > 64000) throw new Error('Class reports are limited to 64 KB.');
   const data = JSON.parse(text) as { format?: string; members?: unknown[] };
   if (data.format !== 'sparowtype-classroom-report-v1' || !Array.isArray(data.members) || data.members.length > 100) throw new Error('Use a bounded SparowTyping classroom report with at most100 aliases.');
   const aliases = new Set<string>();

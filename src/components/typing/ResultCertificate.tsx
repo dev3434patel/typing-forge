@@ -30,7 +30,7 @@ export default function ResultCertificate({ result }: { result: SessionResult })
         Name on the certificate
         <input ref={input} className="forge-input mt-2 block max-w-md" value={name} maxLength={NAME_LIMIT} autoComplete="name" onChange={(event) => setName(event.target.value)} />
       </label>
-      {name.length >= NAME_LIMIT && <p role="status" className="mt-2 text-sm text-muted-foreground">There is room for {NAME_LIMIT} letters. Shorten the name if the end is missing.</p>}
+      <p role="status" className="mt-2 text-sm text-muted-foreground">{name.length >= NAME_LIMIT ? `All ${NAME_LIMIT} letters are used. Shorten the name if its end is missing.` : `Up to ${NAME_LIMIT} letters.`}</p>
       <canvas ref={canvas} className="mt-5 w-full max-w-3xl rounded-md border border-border" style={{ aspectRatio: "1754 / 1240", height: "auto" }} role="img" aria-label="Certificate preview" />
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" className="forge-button" disabled={!ready} onClick={() => save(downloadCertificatePdf)}>

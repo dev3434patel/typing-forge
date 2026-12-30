@@ -75,7 +75,7 @@ export default function KeyboardLab() {
   const [focused, setFocused] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState(preferences.layout);
   const [notice, setNotice] = useState("");
-  const [lastSignal, setLastSignal] = useState("No key events observed yet.");
+  const [lastSignal, setLastSignal] = useState("No key pressed yet.");
   const [surveyText, setSurveyText] = useState("");
   const [drillText, setDrillText] = useState("");
   const [chosenPair, setChosenPair] = useState<[string, string] | null>(null);
@@ -95,7 +95,7 @@ export default function KeyboardLab() {
     setDrillText("");
     setChosenPair(null);
     setNotice("");
-    setLastSignal("No key events observed yet.");
+    setLastSignal("No key pressed yet.");
     return () => {
       requestState.generation++;
     };
@@ -169,7 +169,7 @@ export default function KeyboardLab() {
       }),
     );
     setLastSignal(
-      `${event.code || "Unidentified physical code"} → ${keyName(event.key)}${event.repeat ? " · repeat event" : ""}${native.isComposing || composition.current ? " · composition; excluded from transitions" : ""}. Last event reported Caps Lock ${event.getModifierState("CapsLock") ? "on" : "off"}.`,
+      `${event.code || "Unknown key"} → ${keyName(event.key)}${event.repeat ? " · held down" : ""}${native.isComposing || composition.current ? " · part of a combined letter, not timed" : ""}. Caps Lock is ${event.getModifierState("CapsLock") ? "on" : "off"}.`,
     );
   }
   function reset() {
@@ -180,8 +180,8 @@ export default function KeyboardLab() {
     setSurveyText("");
     setDrillText("");
     setChosenPair(null);
-    setNotice("Session observations cleared.");
-    setLastSignal("No key events observed yet.");
+    setNotice("Everything is cleared.");
+    setLastSignal("No key pressed yet.");
   }
   const inputProps = {
     onKeyDown: keyDown,
@@ -232,36 +232,30 @@ export default function KeyboardLab() {
               Know your input. Find your rhythm.
             </h1>
             <p className="mt-4 text-muted-foreground leading-relaxed">
-              See the physical key codes and characters your browser reports,
-              then explore the transitions that deserve a little practice.
-              Nothing here changes your typing scores.
+              See which keys reach the browser and which letters they write. Then find the pairs of letters that slow you down. Nothing here changes your typing results.
             </p>
           </div>
           <Button variant="outline" onClick={reset}>
-            <RotateCcw className="size-4" aria-hidden="true" /> Clear
-            observations
+            <RotateCcw className="size-4" aria-hidden="true" /> Clear everything
           </Button>
         </div>
 
         <div
           className="grid gap-4 sm:grid-cols-3"
-          aria-label="Observation summary"
+          aria-label="What was seen"
         >
           {[
             [
-              "Keys observed",
-              String(Object.keys(state.keys).length),
-              "Physical codes received in a focused lab input.",
+              "Keys seen", String(Object.keys(state.keys).length),
+              "Different keys you pressed in a box of this page.",
             ],
             [
-              "Transition samples",
+              "Pairs timed",
               String(measuredCount),
-              "Keydown intervals up to two seconds apart.",
+              "Two keys pressed within two seconds.",
             ],
             [
-              "Data location",
-              "This session",
-              "No lab recordings are saved or uploaded.",
+              "What is kept", "Nothing", "Your keys are forgotten when you leave this page.",
             ],
           ].map(([title, value, detail]) => (
             <section key={title} className="panel p-5">
@@ -269,7 +263,7 @@ export default function KeyboardLab() {
               <p
                 className="mt-3 text-2xl font-semibold tracking-tight"
                 data-testid={
-                  title === "Keys observed" ? "lab-key-count" : undefined
+                  title === "Keys seen" ? "lab-key-count" : undefined
                 }
               >
                 {value}
@@ -292,9 +286,7 @@ export default function KeyboardLab() {
                 Check your layout
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Optionally ask the browser for its key-to-character map. Support
-                varies. This identifies mappings; it cannot identify your
-                keyboard’s brand, switch type or finger placement.
+                The browser can tell which letter each key writes. Not every browser does this. It does not say which keyboard you own or which fingers you use.
               </p>
             </div>
             <Button
@@ -302,13 +294,13 @@ export default function KeyboardLab() {
               disabled={reading}
               onClick={() => void requestLayout()}
             >
-              {reading ? "Reading layout…" : "Read browser layout"}
+              {reading ? "Asking…" : "Ask the browser"}
             </Button>
           </div>
           {browserLayout && (
             <p className="mt-4 text-sm" role="status">
               {browserLayout.status === "available"
-                ? `Browser map available: ${Object.keys(browserLayout.mapping).length} mappings. This is a snapshot, not a hardware identity. Later unmodified manual input takes precedence; re-read after changing your operating system layout.`
+                ? `The browser named ${Object.keys(browserLayout.mapping).length} keys. Ask again if you change the layout of your computer.`
                 : browserLayout.message}
             </p>
           )}
@@ -318,7 +310,7 @@ export default function KeyboardLab() {
                 htmlFor="lab-reference-layout"
                 className="block text-muted-foreground"
               >
-                Reference layout
+                Compare with
               </label>
               <select
                 id="lab-reference-layout"
@@ -341,7 +333,7 @@ export default function KeyboardLab() {
               onClick={() => {
                 updatePreferences({ layout: selectedLayout });
                 setNotice(
-                  `Practice layout set to ${LAB_LAYOUT_LABELS[selectedLayout]}. This does not change your operating system layout.`,
+                  `Practice layout set to ${LAB_LAYOUT_LABELS[selectedLayout]}. The layout of your computer stays as it is.`,
                 );
               }}
             >
@@ -354,19 +346,18 @@ export default function KeyboardLab() {
             data-testid="layout-agreement"
           >
             {selectedLayout === "native"
-              ? "Native / custom keeps the virtual reference unmapped. Your actual characters still work."
+              ? "No comparison for your own layout. Your letters still work."
               : !selectedComparison?.checked
-                ? "No comparable letter mappings yet. Type several letters without Shift, or read the browser map."
-                : `${selectedComparison.matched} of ${selectedComparison.checked} observed letter mappings agree with this reference.${selectedComparison.mismatches.length ? " Differences may come from a locale variant, remapping or another layout. Confirm your choice manually." : " Agreement is a hint, not proof of a particular layout."}`}
+                ? "Nothing to compare yet. Type some letters without Shift, or ask the browser."
+                : `${selectedComparison.matched} of ${selectedComparison.checked} letters are where this layout has them.${selectedComparison.mismatches.length ? "  You may be using another layout, or a variant of this one." : "  It looks like this layout."}`}
           </p>
           {matchingLayouts.length > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Matching partial references:{" "}
+              Layouts that fit so far:{" "}
               {matchingLayouts
                 .map((item) => LAB_LAYOUT_LABELS[item.layout])
                 .join(", ")}
-              . Preferences change only when you select “Use this practice
-              layout”.
+              . Nothing changes until you press “Use this practice layout”.
             </p>
           )}
           {notice && (
@@ -383,16 +374,16 @@ export default function KeyboardLab() {
               className="flex items-center gap-2 text-xl font-medium"
             >
               <Keyboard className="size-5 text-primary" aria-hidden="true" />{" "}
-              Your key signals
+              Your keys
             </h2>
             <span className="text-xs text-muted-foreground" role="status">
               {focused
-                ? "Listening inside the focused lab input"
-                : "Paused · focus a lab input to observe"}
+                ? "Watching this box"
+                : "Click a box to begin"}
             </span>
           </div>
           <label htmlFor="keyboard-survey" className="block text-sm mt-5 mb-2">
-            Keyboard signal check
+            Try your keys
           </label>
           <textarea
             ref={survey}
@@ -401,7 +392,7 @@ export default function KeyboardLab() {
             value={surveyText}
             onChange={(event) => setSurveyText(event.target.value.slice(-4000))}
             rows={2}
-            placeholder="Click here, then try your usual letters, punctuation and modifiers."
+            placeholder="Click here and press the keys you want to check."
             aria-describedby="lab-input-help lab-last-signal"
             className="w-full rounded-xl border bg-background p-4 font-mono text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
@@ -409,9 +400,7 @@ export default function KeyboardLab() {
             id="lab-input-help"
             className="mt-2 text-xs text-muted-foreground leading-relaxed"
           >
-            Only these two lab inputs observe key events. Tab moves to the next
-            control, Shift + Tab moves back, and Escape ends capture. Do not
-            enter passwords or sensitive text.
+            Only the two boxes of this page watch your keys. Tab goes on, Shift + Tab goes back, Escape leaves the box. Do not type passwords here.
           </p>
           <p
             id="lab-last-signal"
@@ -424,7 +413,7 @@ export default function KeyboardLab() {
             className="mt-4 space-y-1.5 overflow-x-auto pb-3"
             role="region"
             tabIndex={0}
-            aria-label="Physical key observations"
+            aria-label="Keys pressed so far"
             aria-describedby="keyboard-observation-help"
           >
             <div className="min-w-[640px] space-y-1.5">
@@ -438,13 +427,13 @@ export default function KeyboardLab() {
                     const status = observed?.pressed
                       ? "pressed"
                       : observed
-                        ? "release state cleared or keyup received"
-                        : "not observed";
+                        ? "released"
+                        : "not pressed yet";
                     return (
                       <li
                         key={code}
                         data-key-code={code}
-                        title={`${code}: ${status}${observed ? `; ${observed.presses} presses, ${observed.releases} keyup events, ${observed.repeats} repeats; characters: ${observed.logicalKeys.map(keyName).join(", ")}` : ""}`}
+                        title={`${code}: ${status}${observed ? `; pressed ${observed.presses} times, released ${observed.releases} times, ${observed.repeats} repeats; letters: ${observed.logicalKeys.map(keyName).join(", ")}` : ""}`}
                         className={cn(
                           "relative grid h-10 min-w-9 flex-1 place-items-center rounded-md border px-1 font-mono text-xs",
                           code === "Space" && "flex-[5]",
@@ -469,20 +458,17 @@ export default function KeyboardLab() {
             </div>
           </div>
           <p id="keyboard-observation-help" className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Neutral = not observed · tinted = observed · solid = currently down.
-            The diagram uses a common desktop arrangement; compact, ISO, split
-            and mobile keyboards may differ. An unseen key or missed keyup does
-            not indicate a hardware fault.
+            Grey: not pressed yet. Light: pressed before. Full colour: down now. Your keyboard may be arranged differently. A key that does not light up is not always broken: the computer or the browser may keep it for itself.
           </p>
           <dl className="mt-5 grid gap-3 text-xs sm:grid-cols-4">
             {[
-              ["Repeat events excluded", state.repeats],
+              ["Repeats of a held key, not timed", state.repeats],
               [
-                "Composition / dead-key events excluded",
+                "Combined letters, not timed",
                 state.compositionEvents,
               ],
-              ["Shortcut events excluded", state.shortcutEvents],
-              ["Unknown physical codes", state.unidentifiedEvents],
+              ["Shortcuts, not timed", state.shortcutEvents],
+              ["Unknown keys", state.unidentifiedEvents],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-muted-foreground">{label}</dt>
@@ -493,23 +479,20 @@ export default function KeyboardLab() {
         </section>
 
         <section className="panel p-5 sm:p-7" aria-labelledby="rhythm-title">
-          <p className="eyebrow">Transition studio</p>
+          <p className="eyebrow">Pairs of letters</p>
           <h2 id="rhythm-title" className="mt-3 text-xl font-medium">
             Practice the space between two keys.
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            A single reading can be a hesitation. Three or more observations let
-            you inspect a pair’s median interval. These browser keydown timings
-            describe this session’s rhythm; they do not measure keyboard latency
-            or diagnose your technique.
+            How long do you take from one letter to the next? Once may be chance, so a pair counts after three times. The time shown is the middle one.
           </p>
           <div className="mt-6 rounded-xl border bg-background p-5">
             <p className="text-xs text-muted-foreground">
               {chosenPair
-                ? "Your selected transition"
+                ? "The pair you chose"
                 : measuredPairs.length
-                  ? "A repeatedly observed transition"
-                  : `Starter pair from ${pack.label} · not a personal recommendation yet`}
+                  ? "A pair that slows you down"
+                  : `A pair to begin with (${pack.label})`}
             </p>
             <p
               className="mt-3 font-mono text-xl leading-loose tracking-wider break-words"
@@ -520,7 +503,7 @@ export default function KeyboardLab() {
             </p>
           </div>
           <label htmlFor="transition-input" className="block mt-5 mb-2 text-sm">
-            Transition practice input
+            Type the pairs here
           </label>
           <textarea
             id="transition-input"
@@ -536,31 +519,28 @@ export default function KeyboardLab() {
             id="transition-help"
             className="mt-2 text-xs leading-relaxed text-muted-foreground"
           >
-            Copy the pair pattern at a comfortable pace. Repeat events,
-            composition, shortcuts, spaces, zero or negative intervals, focus
-            changes and gaps over two seconds are excluded. Readings below
-            include both lab inputs.
+            Type the line above at a pace that suits you. Held keys, combined letters, shortcuts, spaces and pauses of more than two seconds are left out. The table counts both boxes of this page.
           </p>
           <div
             className="mt-6 overflow-x-auto"
             role="region"
             tabIndex={0}
-            aria-label="Observed transition intervals"
+            aria-label="Times of your letter pairs"
           >
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
-                Observed transition intervals in this lab session
+                Pairs of letters and how long they took
               </caption>
               <thead className="text-xs text-muted-foreground">
                 <tr>
                   <th className="pb-3 pr-4 font-normal" scope="col">
-                    Transition
+                    Pair
                   </th>
                   <th className="pb-3 pr-4 font-normal" scope="col">
-                    Samples
+                    Times
                   </th>
                   <th className="pb-3 pr-4 font-normal" scope="col">
-                    Median interval
+                    Time between
                   </th>
                   <th className="pb-3 font-normal" scope="col">
                     Practice
@@ -591,7 +571,7 @@ export default function KeyboardLab() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        aria-label={`Practice ${pair.from} to ${pair.to}`}
+                        aria-label={`Practise ${pair.from} to ${pair.to}`}
                         onClick={() => {
                           setChosenPair([pair.from, pair.to]);
                           setDrillText("");
@@ -606,16 +586,15 @@ export default function KeyboardLab() {
             </table>
             {pairs.length === 0 && (
               <p className="py-5 text-sm text-muted-foreground">
-                No eligible transitions yet. Type a few letters in either lab
-                input.
+                No pairs yet. Type a few letters in one of the boxes.
               </p>
             )}
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
             <p className="max-w-xl text-xs text-muted-foreground">
               {targetKeys
-                ? `Practice these observed characters in Learn: ${targetKeys.split("").join(", ")}. This short survey does not award mastery or change learning history.`
-                : "Continue with an adaptive lesson. This survey does not award mastery or change learning history."}
+                ? `Practise these letters in Learn: ${targetKeys.split("").join(", ")}.`
+                : "Go on with a lesson that fits you."}
             </p>
             <Button asChild variant="outline">
               <Link to={learnLink}>

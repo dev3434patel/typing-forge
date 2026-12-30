@@ -35,15 +35,15 @@ export default function About() {
               ],
               [
                 "Final text accuracy",
-                "Correct retained characters as a percentage of processed target characters and extra characters. This is separate from input accuracy.",
+                "How much of the finished text is right, after your corrections. Extra letters count as wrong.",
               ],
               [
                 "Consistency & burst",
-                "Consistency summarizes the variation in one-second attempt-rate buckets, including idle time. It needs at least five seconds and five attempts. Burst is the highest complete five-second window. A dash means insufficient evidence.",
+                "Consistency says how even your speed was from second to second, pauses included. It needs at least five seconds and five keys. Burst is your fastest five seconds. A dash means the test was too short to say.",
               ],
               [
                 "Fair comparisons",
-                "Personal bests compare the same metrics version, mode, duration, language, layout, scoring policy and assistance settings. Paused, repeated and assisted practice is identified. Legacy results keep their original definitions.",
+                "A personal best is only compared with tests of the same kind: same length, language, keyboard layout, rules and help. Tests with a pause, a repeated text or help are marked. Older tests keep the way they were counted then.",
               ],
             ].map(([term, meaning]) => (
               <div key={term}>
@@ -56,41 +56,42 @@ export default function About() {
         <section>
           <h2 className="text-xl font-medium mb-3">Privacy & account features</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Guest practice works locally. Signed-in public-corpus sessions can
-            enter a retryable account queue. Custom text and free writing require
-            explicit consent to upload. Public ranking requires validated session
-            evidence and a configured backend. The check finds numbers that do not fit; it cannot tell who typed. The single keys of a test are kept for 90 days. Use Preferences to export your local history
-            and Account to manage account data.
+            Without an account, everything stays in this browser. With an account,
+            your results are copied to it, and sent again later if the
+            connection fails. Your own texts and free writing are not copied without
+            your consent. A result enters the public ranking only after the
+            server has checked it. The check finds numbers that do not fit; it cannot
+            tell who typed. The single keys of a test are kept for 90 days. You can save
+            your results as a file in Settings and delete them in your profile.
           </p>
         </section>
         <LazyAdSlot placement="inContent" />
         <section>
           <h2 className="text-xl font-medium mb-3">Comparing typing tools</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Monkeytype, Keybr and SparowTyping use different scoring rules. Keybr’s
-            lesson accuracy marks errors at accepted target positions; SparowTyping’s
-            input accuracy counts every key, also repeated and corrected mistakes. SparowTyping’s consistency formula also differs from
-            Monkeytype’s. Compare the same duration, language, passage and
-            correction policy, and keep repeated practice separate from
-            unseen-text benchmarks.
+            Monkeytype, Keybr and SparowTyping use different scoring rules. Keybr
+            counts one mistake for each letter of the text; SparowTyping counts
+            every wrong key, also repeated and corrected ones. Consistency is
+            worked out differently from Monkeytype too. To compare fairly, use the
+            same length, language, text and rules, and do not compare a text you
+            have practised with one you see for the first time.
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground mt-3">
-            Use precision mode to wait at a wrong character without removing its
-            accuracy cost. Results can show the exact arithmetic, word credits
-            and recorded edit replay. Keyboard Lab checks observed browser input
-            and optional layout information; it cannot diagnose switches,
-            identify your keyboard model or prove typing skill.
+            In precision mode the test waits until you press the right key; the
+            mistake still counts. The result page can show the full sum, each
+            word and a replay of your typing. Keyboard Lab shows which keys reach
+            the browser. It cannot find a broken switch or name your keyboard
+            model.
           </p>
         </section>
         <section>
           <h2 className="text-xl font-medium mb-3">Content & accessibility</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Curated language packs include source and revision metadata. The
-            virtual keyboard is a visual reference; physical input follows your
-            operating system’s layout. Native scripts support composed input and
-            right-to-left text. Display quality depends on available script
-            fonts. Reduced motion follows your device setting. All navigation
-            and test controls are accessible with a keyboard.
+            The keyboard on the screen is only a picture to look at: what you type
+            depends on the layout set on your computer. Other scripts, input
+            methods and right-to-left text work too; how they look depends on the
+            fonts of your device. Animations stay off if your device asks for
+            less motion. Every menu and test can be used with the keyboard alone.
           </p>
         </section>
         <section>

@@ -48,17 +48,17 @@ test("a delayed initial profile response keeps the handle unavailable until its 
   try {
     await page.goto("/profile");
     await expect.poll(() => calls.profiles).toBe(1);
-    const handle = page.getByRole("textbox", { name: "Handle", exact: true });
-    const save = page.getByRole("button", { name: "Save handle", exact: true });
+    const handle = page.getByRole("textbox", { name: "Public name", exact: true });
+    const save = page.getByRole("button", { name: "Save name", exact: true });
     await expect(handle).toBeDisabled();
     await expect(save).toBeDisabled();
-    await expect(page.getByRole("status").filter({ hasText: "Loading public identity…" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Loading your public name…" })).toBeVisible();
     releaseProfile();
     await expect(handle).toBeEnabled();
     await expect(handle).toHaveValue(initialHandle);
     await handle.fill("delayed_identity_draft");
     await save.click();
-    await expect(page.getByRole("status").filter({ hasText: "Your public handle is saved." })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Your public name is saved." })).toBeVisible();
     expect(calls.savedHandles).toEqual(["delayed_identity_draft"]);
     expect(calls.profiles).toBe(1);
   } finally {
@@ -69,7 +69,7 @@ test("a delayed initial profile response keeps the handle unavailable until its 
 test("same-account auth refresh preserves the unsaved handle without requesting the profile again", async ({ page, baseURL }) => {
   const { api, calls } = await installIdentityFixture(page, baseURL!, route => route.fulfill({ json: { id: owner, handle: initialHandle } }));
   await page.goto("/profile");
-  const handle = page.getByRole("textbox", { name: "Handle", exact: true });
+  const handle = page.getByRole("textbox", { name: "Public name", exact: true });
   await expect(handle).toHaveValue(initialHandle);
   await handle.fill("same_account_draft");
   const beforeRefresh = calls.sessions;
@@ -80,8 +80,8 @@ test("same-account auth refresh preserves the unsaved handle without requesting 
   // Cross the rendering/effect boundary after the auth response has published.
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(handle).toHaveValue("same_account_draft");
-  await page.getByRole("button", { name: "Save handle", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Your public handle is saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Save name", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Your public name is saved." })).toBeVisible();
   expect(calls.savedHandles).toEqual(["same_account_draft"]);
   expect(calls.profiles).toBe(1);
 });
@@ -90,11 +90,11 @@ test("an initial profile fetch error remains visible and releases handle editing
   const { calls } = await installIdentityFixture(page, baseURL!, route => route.fulfill({ status: 503, json: { error: { code: "identity-unavailable", message: "Public identity unavailable in this fixture." } } }));
   await page.goto("/profile");
   await expect(page.getByRole("status").filter({ hasText: "Public identity unavailable in this fixture." })).toBeVisible();
-  const handle = page.getByRole("textbox", { name: "Handle", exact: true });
+  const handle = page.getByRole("textbox", { name: "Public name", exact: true });
   await expect(handle).toBeEnabled();
-  await expect(page.getByRole("status").filter({ hasText: "Loading public identity…" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Loading your public name…" })).toHaveCount(0);
   await handle.fill("recovered_identity");
-  await page.getByRole("button", { name: "Save handle", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Your public handle is saved." })).toBeVisible();
+  await page.getByRole("button", { name: "Save name", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Your public name is saved." })).toBeVisible();
   expect(calls.savedHandles).toEqual(["recovered_identity"]);
 });

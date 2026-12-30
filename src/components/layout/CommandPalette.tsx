@@ -47,8 +47,16 @@ export function CommandPalette({
             ["Sky Strike · typing shooter", "/games/sky-strike"],
             ["Daily run · same waves for everyone", "/games/sky-strike?mode=daily"],
             ["1 minute typing test", "/1-minute-typing-test"],
+            ["Hindi typing test · हिंदी टाइपिंग टेस्ट", "/hindi-typing-test"],
+            ["Hindi typing lessons · हिंदी के पाठ", "/hindi-typing"],
+            ["Hindi keyboard charts to print · कीबोर्ड चार्ट", "/hindi-keyboard-chart"],
+            ["Hindi typing certificate · प्रमाणपत्र", "/hindi-typing-certificate"],
+            ["Kruti Dev typing test", "/krutidev-typing-test"],
+            ["InScript Hindi typing test", "/inscript-hindi-typing-test"],
+            ["Gujarati typing test", "/gujarati-typing-test"],
+            ["Typing tests in Indian languages", "/indian-language-typing-test"],
             ["Daily quests and progression", "/progression"],
-            ["Practice studio · themes and language", "/studio"],
+            ["Practice studio · themes, fonts and language", "/studio"],
             ["Classroom · class practice summaries", "/classroom"],
             ...(isBackendConfigured
               ? [
@@ -58,9 +66,11 @@ export function CommandPalette({
                 ]
               : []),
             ["Progress and history", "/stats"],
-            ["Preferences", "/settings"],
+            ["Settings and preferences", "/settings"],
             ["About & metrics", "/about"],
             ["Keyboard Lab", "/keyboard-lab"],
+            ["Privacy", "/privacy"],
+            ["Delete my results", "/profile#delete"],
           ].map(([label, href]) => (
             <CommandItem key={href} onSelect={() => go(href)}>
               {label}

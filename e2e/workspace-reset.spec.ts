@@ -12,11 +12,11 @@ for (const complete of [false, true]) test(`another tab reset closes the ${compl
   else await expect(input).toHaveValue('cat ');
   const other = await context.newPage(); await other.goto('/profile');
   await other.getByLabel('Type DELETE to enable this action').fill('DELETE');
-  await other.getByRole('button', { name: 'Reset guest workspace', exact: true }).click();
+  await other.getByRole('button', { name: 'Delete my results', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Custom practice passage', exact: true })).toHaveValue('');
   await expect(page.getByText('Session complete', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
-  await expect(other.getByText('No sessions saved in this workspace yet.', { exact: true })).toBeVisible();
+  await expect(other.getByText('No tests saved yet.', { exact: true })).toBeVisible();
   // A hidden empty UI is insufficient: completed raw evidence must be gone from IndexedDB.
   const persisted = await other.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open('typingforge-sessions', 3); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });

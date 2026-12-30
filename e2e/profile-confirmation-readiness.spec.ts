@@ -34,11 +34,11 @@ test('Profile retains early native confirmation after course history and paint, 
   const confirmation = page.getByLabel('Type DELETE to enable this action', { exact: true });
   await confirmation.fill('DELETE');
   await expect(confirmation).toHaveValue('DELETE');
-  await expect(page.getByText(/3 saved sessions ·/)).toBeVisible();
+  await expect(page.getByText(/3 saved tests ·/)).toBeVisible();
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(confirmation).toHaveValue('DELETE');
-  await page.getByRole('button', { name: 'Reset guest workspace', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'This device workspace has been reset.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete my results', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Your saved tests and progress on this device were deleted.' })).toBeVisible();
   await page.goto(`/lessons?lesson=${second.id}`);
   await expect(page.getByText('Build the previous skill first.', { exact: true })).toBeVisible();
 });

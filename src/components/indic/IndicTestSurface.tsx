@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { displayText, type EngineState } from '@/domain/indic/engine';
+import { followPassage } from '@/domain/indic/follow';
 import { tokenize } from '@/domain/indic/scoring';
 import type { TestPhase } from './useIndicTest';
 
@@ -31,7 +32,9 @@ export function IndicTestSurface({ passage, engine, phase, fontStack, lang, high
   const passageWords = useMemo(() => tokenize(passage), [passage]);
   const shown = displayText(engine);
   const typedWords = useMemo(() => tokenize(shown), [shown]);
-  const currentIndex = shown === '' || /\s$/u.test(shown) ? typedWords.length : Math.max(0, typedWords.length - 1);
+  const finishedWords = shown === '' || /\s$/u.test(shown) ? typedWords.length : Math.max(0, typedWords.length - 1);
+  const finishedText = typedWords.slice(0, finishedWords).join(' ');
+  const { states, at: currentIndex } = useMemo(() => followPassage(passageWords, tokenize(finishedText)), [passageWords, finishedText]);
 
   useEffect(() => {
     currentWordRef.current?.scrollIntoView({ block: 'nearest' });
@@ -73,12 +76,11 @@ export function IndicTestSurface({ passage, engine, phase, fontStack, lang, high
       >
         {passageWords.map((word, index) => {
           const isCurrent = index === currentIndex && phase !== 'finished';
-          const typed = typedWords[index];
-          const done = colourTypedWords && typed !== undefined && index < currentIndex;
+          const state = colourTypedWords ? states[index] : undefined;
           const className = [
             'rounded px-0.5',
             isCurrent && highlightCurrentWord ? 'bg-primary/15 text-foreground' : '',
-            done ? (typed === word ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive underline decoration-dotted') : '',
+            state === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : state ? 'text-destructive underline decoration-dotted' : '',
           ].join(' ');
           return (
             <span key={index} ref={isCurrent ? currentWordRef : undefined} className={className}>

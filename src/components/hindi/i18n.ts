@@ -92,7 +92,7 @@ const STRINGS = {
   focusLost: { en: 'You left the test window. The test continues, but this attempt cannot enter the leaderboard.', hi: 'आपने टेस्ट की विंडो छोड़ी। टेस्ट जारी है, पर यह प्रयास लीडरबोर्ड में नहीं जाएगा।' },
   touchNotice: { en: 'Typing tests need a physical keyboard. Use a laptop, desktop, or connect a keyboard with an OTG cable.', hi: 'टाइपिंग टेस्ट के लिए असली कीबोर्ड चाहिए। लैपटॉप या डेस्कटॉप का उपयोग करें, या ओटीजी केबल से कीबोर्ड जोड़ें।' },
   touchLessons: { en: 'Lessons and keyboard charts work on this phone.', hi: 'पाठ और कीबोर्ड चार्ट इस फ़ोन पर चलते हैं।' },
-  touchPractice: { en: 'Practise with this phone’s keyboard', hi: 'इसी फ़ोन के कीबोर्ड से अभ्यास करें' },
+  touchPractice: { en: '30-second word practice on this phone', hi: 'इसी फ़ोन पर 30 सेकंड का शब्द अभ्यास' },
   touchLearn: { en: 'Open the Hindi lessons', hi: 'हिंदी के पाठ खोलें' },
   touchStart: { en: 'A real keyboard is connected: start', hi: 'असली कीबोर्ड जुड़ा है: शुरू करें' },
   result: { en: 'Result', hi: 'परिणाम' },
@@ -112,6 +112,7 @@ const STRINGS = {
   diffTitle: { en: 'Word-by-word check', hi: 'शब्दवार जाँच' },
   diffLegend: { en: 'Red: full mistake. Amber: half mistake. Select a word to see why.', hi: 'लाल: पूर्ण गलती। पीला: आधी गलती। कारण देखने के लिए शब्द चुनें।' },
   noMistakes: { en: 'No mistakes. Every word matches the passage.', hi: 'कोई गलती नहीं। हर शब्द अनुच्छेद से मेल खाता है।' },
+  noKeyMistakes: { en: 'No single key was missed. Your mistakes were extra letters, spaces or words left out.', hi: 'किसी एक कुंजी पर गलती नहीं हुई। गलतियाँ अतिरिक्त अक्षर, स्पेस या छूटे शब्दों की हैं।' },
   mistakesList: { en: 'Every mistake, explained', hi: 'हर गलती की व्याख्या' },
   heatmapTitle: { en: 'Keys that cost you', hi: 'जिन कुंजियों पर गलती हुई' },
   patternsTitle: { en: 'Your Devanagari slips', hi: 'देवनागरी की आपकी चूकें' },
@@ -151,6 +152,12 @@ export function useHindiLocale(): { locale: HindiUiLocale; tr: (id: HindiStringI
 
 /** Numbers in the interface: Latin digits in both languages (as exam result sheets print them). */
 const NUMBER_FORMATS = new Map<number, Intl.NumberFormat>();
+
+/** Speed with one decimal. 24.96 is "24.9", never "25.0": every pass mark is a whole number, and it was not reached. */
+export function formatSpeed(value: number): string {
+  const text = value.toFixed(1);
+  return formatNumber(text.endsWith('.0') && Number(text) > value ? Number(text) - 0.1 : value, 1);
+}
 
 /** Indian digit grouping; formatters are cached because toLocaleString builds a new one on every call. */
 export function formatNumber(value: number, digits = 0): string {

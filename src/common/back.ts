@@ -1,3 +1,4 @@
+import './offline'
 /**
  * On a phone, Back closes what is open before it leaves the page. Every `showModal()` is covered by itself; a sheet made of
  * plain elements says so with `useBack` or `hold`. The same file is in every Sparow product: change it in

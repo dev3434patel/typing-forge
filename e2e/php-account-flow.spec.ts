@@ -138,15 +138,15 @@ test("real PHP account signup, replay upload, independent-device history/prefere
     stage("first.profile.goto");
     await page.goto("/profile");
     stage("first.profile.fill-handle");
-    await page.getByRole("textbox", { name: "Handle", exact: true }).fill(`qa_${randomUUID().replaceAll("-", "").slice(0, 16)}`);
+    await page.getByRole("textbox", { name: "Public name", exact: true }).fill(`qa_${randomUUID().replaceAll("-", "").slice(0, 16)}`);
     stage("first.profile.save-handle");
-    await page.getByRole("button", { name: "Save handle", exact: true }).click();
+    await page.getByRole("button", { name: "Save name", exact: true }).click();
     stage("first.profile.expect-handle-saved");
-    await expect(page.getByRole("status")).toContainText("Your public handle is saved.");
+    await expect(page.getByRole("status")).toContainText("Your public name is saved.");
     stage("first.profile.sign-out");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     stage("first.profile.expect-guest");
-    await expect(page.getByRole("heading", { name: "Guest workspace", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your practice", exact: true })).toBeVisible();
 
     // A new context has no originating IndexedDB, preference storage or cookies.
     stage("second.create-context");
@@ -160,7 +160,7 @@ test("real PHP account signup, replay upload, independent-device history/prefere
     stage("second.profile-history.goto");
     await current.goto("/profile");
     stage("second.profile-history.expect-two-sessions");
-    await expect(current.getByText("2 saved sessions", { exact: false })).toBeVisible({ timeout: 10000 });
+    await expect(current.getByText("2 saved tests", { exact: false })).toBeVisible({ timeout: 10000 });
     stage("second.lesson.goto");
     await current.goto("/lessons?lesson=home-anchors");
     stage("second.lesson.expect-progress");
@@ -182,7 +182,7 @@ test("real PHP account signup, replay upload, independent-device history/prefere
     stage("second.profile-deletion.click-delete");
     await current.getByRole("button", { name: "Permanently delete account", exact: true }).click();
     stage("second.profile-deletion.expect-guest");
-    await expect(current.getByRole("heading", { name: "Guest workspace", exact: true })).toBeVisible();
+    await expect(current.getByRole("heading", { name: "Your practice", exact: true })).toBeVisible();
     stage("second.profile-deletion.expect-empty-session");
     expect((await session(current)).user).toBeNull();
     owner = null;
