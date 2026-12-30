@@ -83,7 +83,7 @@ export default function HindiCertificatePage() {
   const save = (draw: typeof downloadCertificatePdf | typeof downloadCertificatePng) => {
     if (!canvasRef.current || !drawing) return;
     void draw(canvasRef.current, drawing);
-    finished('download', { kind: 'certificate', name: drawing.exam, wpm: drawing.netWpm, accuracy: drawing.accuracy, ...(drawing.id ? { open: `/verify/${drawing.id}` } : {}) });
+    finished('download', { kind: 'certificate', name: drawing.exam, nameHi: record ? safe(() => presetName(getPreset(record.presetId), 'hi'), 'कस्टम टेस्ट') : undefined, wpm: drawing.netWpm, accuracy: drawing.accuracy, ...(drawing.id ? { open: `/verify/${drawing.id}` } : {}) });
   };
 
   const issue = async () => {

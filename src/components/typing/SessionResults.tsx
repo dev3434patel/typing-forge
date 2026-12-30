@@ -27,7 +27,7 @@ import type { SaveStatus } from "@/hooks/useTestResults";
 import { useSessionHistory } from "@/hooks/useTestResults";
 import { LAYOUTS, getContentPack, type LayoutId } from "@/lib/content-packs";
 import { HARD_CONTENT_VERSION } from "@/lib/content-policy";
-import { finished, type Work } from "@/lib/finished";
+import { finishedSession, type Work } from "@/lib/finished";
 import { openAccount, SHARED_ACCOUNT } from "@/lib/shared-account";
 import { signedInAs } from "@/account/memory";
 import { cn } from "@/lib/utils";
@@ -57,15 +57,21 @@ function exportResult(result: SessionResult) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-/** Results that the history has already: the page can open them again. */
-const told = new Set<string>();
 function workOf({ configuration: c, metrics }: SessionResult): Work {
-  const seconds = c.durationMs ? `${Math.round(c.durationMs / 1000)} seconds` : null;
+  const seconds = c.durationMs ? Math.round(c.durationMs / 1000) : null;
   const lesson = c.mode === "learn" || c.mode === "learning";
-  const name = lesson ? "Lesson"
-    : c.mode === "custom" ? "Your own text"
-    : { time: seconds ?? "Timed test", words: c.wordCount ? `${c.wordCount} words` : "Words", quote: "Quote", code: `Code${c.codeLanguage ? `: ${c.codeLanguage}` : ""}`, zen: c.scoringPolicy === "free" ? "Free writing" : "Prompted practice", race: "Race" }[c.mode];
-  return { kind: lesson ? "lesson" : "test", name, wpm: metrics.wpm, accuracy: metrics.inputAccuracy };
+  const coding = c.codeLanguage ? `: ${c.codeLanguage}` : "";
+  const [name, nameHi] = lesson ? ["Lesson", "पाठ"]
+    : c.mode === "custom" ? ["Your own text", "आपका अपना टेक्स्ट"]
+    : {
+        time: seconds ? [`${seconds} seconds`, `${seconds} सेकंड`] : ["Timed test", "समय वाला टेस्ट"],
+        words: c.wordCount ? [`${c.wordCount} words`, `${c.wordCount} शब्द`] : ["Words", "शब्द"],
+        quote: ["Quote", "उद्धरण"],
+        code: [`Code${coding}`, `कोड${coding}`],
+        zen: c.scoringPolicy === "free" ? ["Free writing", "मुक्त लेखन"] : ["Prompted practice", "दिए गए शब्दों का अभ्यास"],
+        race: ["Race", "रेस"],
+      }[c.mode];
+  return { kind: lesson ? "lesson" : "test", name, nameHi, wpm: metrics.wpm, accuracy: metrics.inputAccuracy };
 }
 export interface SessionResultsProps {
   result: SessionResult;
@@ -92,8 +98,7 @@ export function SessionResults({
   }, [quickRestart, result.clientSessionId]);
   // The ads that left during the test may come back (lib/ads/work-time.ts).
   useEffect(() => {
-    finished("make", told.has(result.clientSessionId) ? undefined : workOf(result));
-    told.add(result.clientSessionId);
+    finishedSession(result.clientSessionId, workOf(result));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result.clientSessionId]);
   const { records } = useSessionHistory();

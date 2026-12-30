@@ -123,6 +123,8 @@ export function togetherProgression(here: string, there: string): string {
 let progressionSeen: { mark: string; raw: string | null } | undefined;
 const progression: Item = {
   name: 'typing.progression',
+  // Every finished test is in here, so this one speaks for the sessions and the keys as well.
+  what: { en: 'Your typing results and lessons', hi: 'आपके टाइपिंग के नतीजे और पाठ' },
   mine: (raw) => { const p = JSON.parse(raw) as PackedProgression; return p.receipts.length + p.commands.length > 0; },
   merge: togetherProgression,
   read: async () => {
@@ -169,8 +171,8 @@ export const webProduct: Product = {
   ...product,
   items: [
     ...sessions, keys, progression,
-    { name: `sparowtype.games.v2:${OWNER}`, merge: togetherGames, base: true },
-    { name: `sparowtype.signal-run.v1:${OWNER}`, merge: togetherRuns },
+    { name: `sparowtype.games.v2:${OWNER}`, merge: togetherGames, base: true, what: { en: 'Your game records', hi: 'गेम में आपके रिकॉर्ड' } },
+    { name: `sparowtype.signal-run.v1:${OWNER}`, merge: togetherRuns, what: { en: 'Your older game records', hi: 'गेम में आपके पुराने रिकॉर्ड' } },
     { name: `typingforge:v3:${OWNER}:preferences`, minor: true },
     { name: 'sparow-report:typing', minor: true },
     ...product.items,

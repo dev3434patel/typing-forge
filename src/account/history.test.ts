@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Refused, type User } from './api'
 import { add, HISTORY, parse, together, type History } from './history'
+import { bare, lean, refill } from './desk-help'
 import { MEMORY } from './memory'
 import { Sync, type World } from './sync'
 
@@ -169,5 +170,29 @@ describe('the list and the account', () => {
     expect(two.sync.status).toBe('saved')
     expect(await two.sync.leave(true)).toBe(true)
     expect(far('dev')).toEqual(['a'])
+  })
+})
+
+describe('work that is put away', () => {
+  it('has one line only when the history cannot open it already', () => {
+    const s = new Memo(), note = { kind: 'file', name: 'a', data: { n: 1 } }
+    add(note, 'download', T, s); add(note, 'make', T + 9e6, s, true); expect(parse(s.getItem(HISTORY)).list).toHaveLength(1)
+    add({ ...note, data: { n: 2 } }, 'make', T + 9e6, s, true); expect(parse(s.getItem(HISTORY)).list.map((e) => e.aside)).toEqual([true, undefined])
+  })
+  it('keeps a line for each way in which it was finished', () => {
+    const s = new Memo(), note = { kind: 'file', name: 'a' }
+    add(note, 'download', T, s); add(note, 'print', T + 5, s); add(note, 'download', T + 9, s)
+    expect(parse(s.getItem(HISTORY)).list.map((e) => [e.how, e.times])).toEqual([['download', 2], ['print', undefined]])
+  })
+})
+
+describe('pictures that the history leaves out', () => {
+  const pic = (x: string) => `data:image/png;base64,${x.repeat(50_000)}`
+  it('come back from the page, but never those of somebody else', () => {
+    const kept = lean({ name: 'Asha', photo: pic('a'), more: { logo: pic('l') } })
+    expect(JSON.stringify(kept).length).toBeLessThan(300)
+    expect(refill(kept, { name: 'x', photo: pic('a'), more: { logo: pic('l') } })).toEqual({ name: 'Asha', photo: pic('a'), more: { logo: pic('l') } })
+    const other = refill(kept, { name: 'Ravi', photo: pic('r') }); expect(other).toEqual({ name: 'Asha', photo: '', more: { logo: '' } }); expect(bare(kept, other)).toBe(true)
+    expect(refill({ name: 'old', photo: '' }, { photo: pic('r') })).toEqual({ name: 'old', photo: '' })
   })
 })

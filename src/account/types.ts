@@ -1,5 +1,7 @@
 import type { Desk } from './desk-types'
 
+/** Which copy stays: that of this device, or that of the account. */
+export type Side = 'here' | 'account'
 export type Lang = 'en' | 'hi' | 'gu'
 /** Gujarati is spoken by SparowHR only. Where it is missing, English stands in. */
 export type Text = { en: string; hi: string; gu?: string }
@@ -16,10 +18,19 @@ export interface Item {
   /**
    * Puts both copies together, or says null where the visitor has to choose. Lists that only grow need no more than the two.
    * With `base` the text that both began with is kept as well, so that an edit can be told from old work, and a removal from
-   * something new. It is null when there is none.
+   * something new. It is null when there is none. Large pictures in it are only fingerprints: see `mix` in merge.ts.
+   * After the visitor chose, `side` says whose version counts where both changed the same thing. Everything else of both stays.
    */
-  merge?: (here: string, there: string, base: string | null) => string | null
+  merge?: (here: string, there: string, base: string | null, side?: Side) => string | null
   base?: boolean
+  /** `merge` never mixes two versions, such as two wedding cards: the one that is not chosen goes into the history. */
+  one?: boolean
+  /** What it is, for the question which copy stays: "Your bills". */
+  what?: Text
+  /** Names on this device that belong to this version of the work alone, such as its photo. They go when another version takes its place. */
+  drops?: (here: string | null, next: string | null) => string[]
+  /** The text as this tool's own "Restore backup" reads it. Without it, as it lies in the browser. */
+  file?: (raw: string) => string
   /**
    * The text is a key to work that lies on the product's own server. Without a key this device only does not know the work,
    * and where device and account have two, the work behind both becomes one: `write` is then called with `join`.
@@ -37,6 +48,10 @@ export interface Product {
   items: Item[]
   /** Fits the names of further things in localStorage, such as one draft for each card. All of them are the visitor's own work. */
   many?: RegExp
+  /** What the names that fit `many` have in common, such as `what`. */
+  manyAs?: Omit<Item, 'name'>
+  /** Fits further names, in localStorage and sessionStorage, that the account does not keep but that belong to the person: they go when somebody signs out and removes the work. */
+  local?: RegExp
   /** What is kept, in the middle of a sentence: "your bills and customers". Empty when the product keeps nothing. */
   keeps: Text
   /** One more line before somebody signs in, where other people's data is saved. */
