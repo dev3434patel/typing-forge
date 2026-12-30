@@ -7,7 +7,7 @@ import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { ExamConsole } from '@/components/hindi/ExamConsole';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { addResult, canBeBest, listResults, newRecordId, personalBests, streakDays, type HindiResultRecord } from '@/components/hindi/history-store';
-import { alternatePath, basePath, formatNumber, localeFromPath, t } from '@/components/hindi/i18n';
+import { alternatePath, basePath, formatNumber, formatSpeed, localeFromPath, t } from '@/components/hindi/i18n';
 import { HINDI_TEST_ROUTES, landingCopy } from '@/components/hindi/landing';
 import { layoutName, presetName } from '@/components/hindi/labels';
 import { LayoutCheck } from '@/components/hindi/LayoutCheck';
@@ -33,6 +33,7 @@ import { PASSAGE_COUNT } from '@/domain/indic/passages/bank/model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
 import { finished as workDone } from '@/lib/finished';
+import { useTestStore } from '@/stores/test-store';
 import { useAuth } from '@/hooks/useAuth';
 import { useHindiPro } from '@/components/hindi/useEntitlement';
 import { FREE_HISTORY_LIMIT } from '@/domain/indic/plans';
@@ -82,6 +83,7 @@ export default function HindiTestPage() {
   const touchOnly = useTouchOnly();
   const navigate = useNavigate();
   const { updatePreferences } = usePreferences();
+  const setSettings = useTestStore((state) => state.setSettings);
   const fontStack = getLanguage('hi').fontStack;
 
   const [setup, setSetup] = useState<HindiTestSetup>(() => defaultSetup({ presetId: route.preset, layoutId: route.layout }));
@@ -150,7 +152,8 @@ export default function HindiTestPage() {
     });
   }, [route.remember]);
 
-  const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  // At once: with "auto" the page would glide (index.css), and a click could miss the button that is still moving.
+  const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
 
   const start = () => {
     setResult(null);
@@ -236,7 +239,7 @@ export default function HindiTestPage() {
             signedIn={signedIn}
             onChange={change}
             onStart={start}
-            onTouchPractice={touchOnly ? () => { updatePreferences({ language: 'hi' }); navigate('/'); } : undefined}
+            onTouchPractice={touchOnly ? () => { updatePreferences({ language: 'hi' }); setSettings({ mode: 'time', duration: 30 }); navigate('/'); } : undefined}
           />
         ) : null}
 
@@ -314,7 +317,7 @@ export default function HindiTestPage() {
                           <td>{new Date(entry.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                           <td>{safePresetName(entry.presetId, locale)}</td>
                           <td>{safeLayoutName(entry.layoutId, locale)}</td>
-                          <td className="font-mono">{formatNumber(entry.netWpm, 1)}</td>
+                          <td className="font-mono">{formatSpeed(entry.netWpm)}</td>
                           <td className="font-mono">{formatNumber(entry.accuracy, 1)}%</td>
                           <td>{entry.passed === null ? t('practice', locale) : entry.passed ? t('passed', locale) : t('failed', locale)}</td>
                         </tr>

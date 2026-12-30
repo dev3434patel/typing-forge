@@ -44,7 +44,7 @@ test("the Workman preference persists and feeds both reference keyboard views", 
   await page.goto("/learn", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("img", { name: /^Workman logical keyboard\./ })).toBeVisible();
   await page.goto("/keyboard-lab", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("combobox", { name: "Reference layout", exact: true })).toHaveValue("workman");
+  await expect(page.getByRole("combobox", { name: "Compare with", exact: true })).toHaveValue("workman");
   await expect(page.locator('[data-key-code="KeyW"] > [aria-hidden="true"]')).toHaveText("d");
   await expect(page.locator('[data-key-code="KeyC"] > [aria-hidden="true"]')).toHaveText("m");
 });

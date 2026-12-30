@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazy } from '@/common/part';
 import { isInputDebugEnabled } from './intents';
 import type { TypingInputController } from './TypingInputController';
 

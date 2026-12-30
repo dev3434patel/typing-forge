@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("manual signals are focus-scoped; Tab, Shift+Tab and Escape leave normally", async ({ page }, testInfo) => {
   await page.goto("/keyboard-lab");
   const input = page.getByRole("textbox", {
-    name: "Keyboard signal check",
+    name: "Try your keys",
     exact: true,
   });
   await expect(
@@ -13,18 +13,18 @@ test("manual signals are focus-scoped; Tab, Shift+Tab and Escape leave normally"
   await page.keyboard.down("a");
   await expect(page.locator('[data-key-code="KeyA"]')).toHaveAttribute(
     "title",
-    /pressed; 1 presses, 0 keyup events/,
+    /pressed; pressed 1 times, released 0 times/,
   );
   await page.keyboard.up("a");
   await expect(page.locator('[data-key-code="KeyA"]')).toHaveAttribute(
     "title",
-    /1 presses, 1 keyup events/,
+    /pressed 1 times, released 1 times/,
   );
   await input.press("Tab");
   await expect(input).not.toBeFocused();
   // Native tab order may also include a scroll region; either is a valid exit.
   await page
-    .getByRole("heading", { name: "Your key signals", exact: true })
+    .getByRole("heading", { name: "Your keys", exact: true })
     .click();
   const observedAfterTab = await page
     .getByTestId("lab-key-count")
@@ -38,7 +38,7 @@ test("manual signals are focus-scoped; Tab, Shift+Tab and Escape leave normally"
   await input.press("Escape");
   await expect(input).not.toBeFocused();
   await expect(
-    page.getByRole("status").filter({ hasText: "Paused · focus" }),
+    page.getByRole("status").filter({ hasText: "Click a box to begin" }),
   ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath(`keyboard-lab-${testInfo.project.name}.png`), fullPage: true });
 });
@@ -67,7 +67,7 @@ test("browser layout access happens only after an explicit request and never cha
     });
   });
   await page.goto("/keyboard-lab");
-  const layout = page.getByLabel("Reference layout", { exact: true });
+  const layout = page.getByLabel("Compare with", { exact: true });
   await expect(layout).toHaveValue("qwerty");
   expect(
     await page.evaluate(
@@ -76,12 +76,12 @@ test("browser layout access happens only after an explicit request and never cha
     ),
   ).toBe(0);
   await page
-    .getByRole("button", { name: "Read browser layout", exact: true })
+    .getByRole("button", { name: "Ask the browser", exact: true })
     .click();
   await expect(
     page
       .getByRole("status")
-      .filter({ hasText: "Browser map available: 6 mappings." }),
+      .filter({ hasText: "The browser named 6 keys." }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -91,7 +91,7 @@ test("browser layout access happens only after an explicit request and never cha
   ).toBe(1);
   await expect(layout).toHaveValue("qwerty");
   await expect(page.getByTestId("layout-agreement")).toContainText(
-    "Differences may come from a locale variant",
+    "You may be using another layout",
   );
   await layout.selectOption("azerty");
   await expect(page.getByTestId("layout-agreement")).toContainText("6 of 6");
@@ -139,18 +139,18 @@ for (const capability of ["unsupported", "blocked"] as const) {
     }, capability);
     await page.goto("/keyboard-lab");
     await page
-      .getByRole("button", { name: "Read browser layout", exact: true })
+      .getByRole("button", { name: "Ask the browser", exact: true })
       .click();
     await expect(
       page.getByRole("status").filter({
         hasText:
           capability === "unsupported"
-            ? "does not expose a layout map"
-            : "blocked layout access",
+            ? "does not tell the layout"
+            : "does not allow this here",
       }),
     ).toBeVisible();
     const input = page.getByRole("textbox", {
-      name: "Keyboard signal check",
+      name: "Try your keys",
       exact: true,
     });
     await input.pressSequentially("asdfgh", { delay: 20 });
@@ -164,7 +164,7 @@ test("repeated transitions produce a measured pair drill and targeted learning l
 }) => {
   await page.goto("/keyboard-lab");
   const input = page.getByRole("textbox", {
-    name: "Transition practice input",
+    name: "Type the pairs here",
     exact: true,
   });
   await input.pressSequentially("abababab", { delay: 35 });
@@ -172,7 +172,7 @@ test("repeated transitions produce a measured pair drill and targeted learning l
   await expect(pair).toContainText("4");
   await expect(pair).toContainText("ms");
   await page
-    .getByRole("button", { name: "Practice a to b", exact: true })
+    .getByRole("button", { name: "Practise a to b", exact: true })
     .click();
   await expect(page.getByTestId("transition-drill")).toHaveText(
     "ab ab ba aba ab ba ab",
@@ -197,7 +197,7 @@ test("composition and repeat signals never create invented pair timings; blur cl
 }) => {
   await page.goto("/keyboard-lab");
   const input = page.getByRole("textbox", {
-    name: "Keyboard signal check",
+    name: "Try your keys",
     exact: true,
   });
   await input.focus();
@@ -229,22 +229,22 @@ test("composition and repeat signals never create invented pair timings; blur cl
     );
   });
   await expect(
-    page.getByText("No eligible transitions yet.", { exact: false }),
+    page.getByText("No pairs yet.", { exact: false }),
   ).toBeVisible();
   await expect(
-    page.getByText("Repeat events excluded", { exact: true }).locator(".."),
+    page.getByText("Repeats of a held key, not timed", { exact: true }).locator(".."),
   ).toContainText("1");
   await expect(
     page
-      .getByText("Composition / dead-key events excluded", { exact: true })
+      .getByText("Combined letters, not timed", { exact: true })
       .locator(".."),
   ).toContainText("1");
   await page
-    .getByRole("heading", { name: "Your key signals", exact: true })
+    .getByRole("heading", { name: "Your keys", exact: true })
     .click();
   await expect(page.locator('[data-key-code="KeyA"]')).toHaveAttribute(
     "title",
-    /release state cleared/,
+    /KeyA: released;/,
   );
 });
 
@@ -253,13 +253,13 @@ test("lab data remains ephemeral and reset removes observations and browser mapp
 }) => {
   await page.goto("/keyboard-lab");
   const input = page.getByRole("textbox", {
-    name: "Keyboard signal check",
+    name: "Try your keys",
     exact: true,
   });
   await input.pressSequentially("abcdef", { delay: 20 });
   await expect(page.getByTestId("lab-key-count")).toHaveText("6");
   await page
-    .getByRole("button", { name: "Clear observations", exact: true })
+    .getByRole("button", { name: "Clear everything", exact: true })
     .click();
   await expect(page.getByTestId("lab-key-count")).toHaveText("0");
   await expect(input).toHaveValue("");
@@ -280,7 +280,7 @@ test("mobile layout keeps capture accessible without horizontal page overflow", 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/keyboard-lab");
   await expect(
-    page.getByRole("textbox", { name: "Keyboard signal check", exact: true }),
+    page.getByRole("textbox", { name: "Try your keys", exact: true }),
   ).toBeVisible();
   const geometry = await page.evaluate(() => ({
     pageWidth: document.documentElement.scrollWidth,
@@ -290,9 +290,9 @@ test("mobile layout keeps capture accessible without horizontal page overflow", 
     geometry.viewport,
   );
   await page
-    .getByLabel("Reference layout", { exact: true })
+    .getByLabel("Compare with", { exact: true })
     .selectOption("native");
   await expect(page.getByTestId("layout-agreement")).toContainText(
-    "Native / custom",
+    "No comparison for your own layout",
   );
 });

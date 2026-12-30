@@ -39,7 +39,7 @@ function AdvertisingSection() {
           privacy laws apply, Google’s message offers the opt-out those laws require.
         </p>
         <p>
-          SparowTyping does not send your typed text, passages or keystroke evidence to Google. Google’s ad
+          SparowTyping does not send Google what you type, your texts or your single keys. Google’s ad
           code runs in the page, and Google may read public page content to choose relevant ads. Ads stay
           clear of the typing area and never appear inside games, races or sign-in.
         </p>
@@ -63,56 +63,56 @@ export default function Privacy() {
   const sections = [
     [
       "Practice on this device",
-      "Guest sessions and preferences are stored in this browser. Where available, history uses IndexedDB. If browser storage fails, the app reports a memory fallback that lasts only for the current visit. Clearing site data or using another browser can remove or separate these records.",
+      "Without an account, your results and settings are stored in this browser and nowhere else. If the browser does not allow storage, the site says so, and everything is gone when you close the page. If you clear the site data or use another browser, the results are not there.",
     ],
     ...(SHARED_ACCOUNT ? accountSections() : []),
     ...(WEB_ACCOUNT ? [] : [[
       SHARED_ACCOUNT ? "Saving your results" : "Optional account sync",
-      SHARED_ACCOUNT ? "While you are signed in, public-corpus results enter an upload queue that belongs to your account. Browser storage and account storage are separate; a failed upload does not mean the result is already stored on the server. The sign-in itself is kept in a protected cookie that no script can read." : "Accounts use this installation’s server and database. Authentication uses a protected session cookie; sign-in tokens are not stored in browser local storage. Public-corpus results can enter an account-bound upload queue. Browser storage and account storage are separate; a failed upload does not mean the result is already stored on the server.",
+      SHARED_ACCOUNT ? "While you are signed in, results of our own practice texts are sent to your account. If sending fails, the result stays in this browser and is sent later. The sign-in itself is kept in a protected cookie that no script can read." : "An account is kept on the server of this site. The sign-in is kept in a protected cookie that no script can read. While you are signed in, results of our own practice texts are sent to your account. If sending fails, the result stays in this browser and is sent later.",
     ]]),
     [
-      "Your private passages",
-      (WEB_ACCOUNT ? "Custom passages and free writing stay on this device. We have no copy of them." : "Custom passages and free writing stay local unless you explicitly allow cloud storage for that session. Consenting to upload includes its target, typed text and input evidence.") + " Avoid entering passwords, confidential material or text you do not have permission to share.",
+      "Your own texts",
+      (WEB_ACCOUNT ? "Your own texts and free writing stay on this device. We have no copy of them." : "Your own texts and free writing stay on this device, unless you allow the upload for one test. Then the text, what you typed and the single keys of that test go to your account.") + " Please do not type passwords or secret texts here.",
     ],
     [
-      "Result and replay evidence",
-      "A completed session can contain its target, typed text, timed edits, assistance flags and derived metrics. Raw replay evidence is scheduled to expire after 90 days. Summary history and public-corpus learning projections, including ordered expected/typed keys and timing, can remain until you delete the session or account. Learn Typing keeps a small course grading record, including the lesson, result and qualification checks, until you delete the session or account; raw replay expiry does not erase that progress. These learning records can reconstruct portions of public practiced text; replay expiry does not delete all character-level learning data. Private custom passages and free writing do not receive this public-corpus projection. Browser expiry runs when the app is open; server expiry runs when account history is accessed and through the host’s cleanup command. Downloaded exports remain wherever you save them.",
+      "What a test leaves behind",
+      "For each finished test we keep the text, what you typed, every key with its time, the help that was switched on, and the result. The single keys and their times are deleted after 90 days. The result stays until you delete the test or the account. For our own practice texts, the learning record stays as well: which key was expected, which one you pressed and when. Parts of those texts could be put together again from it. The course keeps which lessons you passed and with which result. For your own texts and free writing there is no such learning record. In the browser, old keys are deleted when the site is open; on the server, when your history is opened or in the regular clean-up. Files you downloaded stay where you saved them.",
     ],
     [
       "Public results",
-      "Eligible server-accepted challenges may appear with a public handle in matching rankings. Handles are separate from email addresses. Ordinary guest practice, local bots and unaccepted browser evidence do not become verified public scores.",
+      "In the rankings, other people see your public name and your result, never your email address. A result gets there only after the server has checked it. Practice without an account and races against the computer never appear there.",
     ],
     [
-      "Arcade replays and your collection",
-      "Arcade keeps bounded local best summaries and up to six canonical replays for features such as your own ghost. Raw replay copies follow the same 90-day expiry as session history; deletion of their source session also removes the replay and any best derived from it. Expiry runs while the app is open and when these records are read or exported. If durable removal is blocked, the app hides that copy for the current visit and reports that persistent removal remains unconfirmed. Separate reward receipts retain personal aggregate skill counts and timing statistics with source hashes rather than an ordered passage or raw event stream. These progression records survive individual session deletion to preserve reward and purchase history: local receipts remain until device workspace reset; verified receipts remain until account deletion. They are personal progress data, not anonymous data. Account rewards and leagues reference server-accepted evidence; local rewards never become verified standings.",
+      "Game recordings and rewards",
+      "The games keep your best results and up to six recorded runs, for example so that you can race against yourself. The recordings are deleted after 90 days, or together with the test they belong to. If the browser refuses to delete one, the site hides it and tells you. Your points and rewards are kept apart, with counts and times but without the text you typed. They stay when you delete a single test, so that nothing you earned is lost. On this device they stay until you delete all your results, in an account until you delete the account. They are personal data, not anonymous data. Points earned without an account never count in the rankings.",
     ],
     [
-      "Appearance and optional reminders",
-      "Imported themes and WOFF2 fonts stay in this owner workspace on this device. They are included in its explicit export and reset, and are never uploaded by the editor. Optional in-app reminders require an explicit opt-in, use a local delivery journal and cross-tab lock, and have no background push, email provider or third-party tracking. They wait while you type and are limited to one local calendar day with at least 24 hours between deliveries.",
+      "Themes, fonts and reminders",
+      "Themes and fonts that you add stay in this browser and are never uploaded. They are part of the file with all your data, and are deleted with it. Reminders are off until you switch them on. They appear only inside this site, at most once a day and never while you type. There are no push messages, no emails and no tracking for them.",
     ],
     [
       "Friends, duels and Arena",
-      "Account friends and asynchronous duels use public handles. Other users receive bounded public progress and accepted comparisons, never your email or raw input stream. Private room codes allow access to the corresponding room. Arena replay evidence follows session retention and is removed with its source session or account. Blocking and reporting create owner-bound server records; a review request records a request and does not promise that a human moderator has approved it. Replay validation cannot prove that a person physically typed the input.",
+      "Friends and opponents see your public name, your progress in the race and your result, never your email address or your single keys. Whoever has the code of a private room can enter it. Recordings of a race are kept as long as those of a test and are deleted with it. If you block or report someone, the server keeps a note of it. A report is a request; we cannot promise when somebody looks at it. The check of a race cannot prove that a person typed it.",
     ],
     [
-      "Placement guidance and course stars",
-      "Optional placement uses three canonical practice sessions. A small local placement record keeps owner/session/run identities, stage, duration, attempt counts and derived statistics after raw replay expiry; it does not duplicate the passage or keystrokes. Deleting its session or workspace removes this record. Placement and personal course stars are guidance rather than ranked scores or identity-verified certificates. Free practice assist cannot award course checkpoints.",
+      "Placement test and course stars",
+      "The placement asks for three short tests. A small note with their length, number of tries and results stays on this device, without the text and the single keys. It is deleted with the tests or with all your results. The placement and the stars in the course are advice for you, not a ranking and not a proof of who you are. With typing help switched on, no part of the course can be passed.",
     ],
     [
-      "Classroom lite",
-      "Device-only classrooms store bounded aliases and manually entered aggregate reports in owner-scoped browser storage. Their local labels cannot invite another device; report exchange is explicit. Server classrooms require a teacher account but students can use an alias and private code without an email account. Joining creates a narrow classroom session capability, not general account access. Choosing Share aggregate result sends the issued practice’s canonical event evidence for a replay check; classroom storage retains aggregate numeric facts and an evidence hash, not the raw log or typed text. Teachers receive aliases and aggregates only. Server private codes contain random secrets and are stored as hashes. Leaving and deleting class reports removes the current student membership and its reports; deleting the class or teacher account cascades its class data. Exported participation summaries omit aliases by default and remain wherever you save them. These defaults are not a legal compliance certification.",
+      "Classes",
+      "A class can be kept on one device only. Then the names and numbers you enter stay in that browser. For a class on the server, the teacher needs an account; students join with a made-up name and a code, without an email address. Joining gives access to that class and to nothing else. When a student shares a result, the keys of that practice are sent so that the server can check it; the class keeps only the numbers, not the keys and not the text. Teachers see the made-up names and the numbers. Class codes are stored in scrambled form. A student who leaves takes their results out of the class; if the class or the teacher’s account is deleted, everything in it is deleted. Lists that a teacher downloads leave the names out unless the teacher chooses otherwise. Schools have to check for themselves which rules apply to them.",
     ],
     [
       "Keyboard Lab",
-      "The lab keeps observations in memory during the page visit. It does not save or upload its key map, typed survey or transition timings. A browser layout request happens only when you choose it. The lab cannot identify a keyboard brand, switch type or finger placement.",
+      "The lab remembers your keys only while the page is open. It saves and sends nothing. It asks the browser for the keyboard layout only when you press the button for it.",
     ],
     [
       "Typing games",
-      "Game input stays in memory during a run. Each finished run stores its score, speed, accuracy, best combo and play date in owner-scoped browser storage, plus a list of character counts every quarter second for your Ghost Sprint best. Typed words are not stored, do not enter typing history and do not sync to rankings. Include game records in local exports or remove them with a workspace reset or acknowledged account deletion. These browser-editable records are not verified competitive scores.",
+      "While you play, the keys stay in memory. After a run, its score, speed, accuracy, best combo and date are kept in this browser, and for your best Ghost Sprint also how far you were every quarter second. The words are not kept. Game results are not part of the rankings. They are in the file with all your data, and are deleted with your results or your account.",
     ],
     [
-      "Offline app files",
-      "The optional service worker downloads public application files and a generic page shell so guest practice can reopen offline after installation completes. It does not cache authentication requests or personalized API data. Removing the offline download leaves your typing history and preferences in place.",
+      "Use without internet",
+      "So that the site opens without internet, the browser keeps a copy of its public files. Sign-in and personal data are never part of that copy. If you remove it, your results and settings stay.",
     ],
     [
       "When you write to us",
@@ -120,13 +120,13 @@ export default function Privacy() {
     ],
     [
       "Your controls",
-      "Preferences and Account provide export, local reset, guest import and account data controls where available. Destructive actions require confirmation. Changing accounts resets transient routed practice state. Deleting cloud data requires a working authenticated backend and does not delete files you previously exported.",
+      "In Settings you can save all your data as a file and reset your settings. In your profile you can delete single tests, all results or the account. The site always asks before it deletes. To delete data in an account you need to be online and signed in. Files you downloaded before are not deleted.",
     ],
     [
-      "Hosting and installation details",
+      "Server and connection",
       (ADS_CONFIG.enabled
-        ? "This source does not add a behavioral analytics service. Advertising is described below. Your host,"
-        : "This source does not add a behavioral analytics or advertising service. Your host,") + " configured authentication service and browser may process connection or security information under their own policies. This page describes the application’s data behavior; it does not certify a particular deployment’s legal compliance.",
+        ? "This site uses no service that records what you do on it. Advertising is described below."
+        : "This site uses no service that records what you do on it, and it shows no advertising.") + " The company that runs the server, the sign-in service and your browser may note technical data such as your IP address, by their own rules.",
     ],
   ];
   return (
@@ -141,7 +141,7 @@ export default function Privacy() {
           <p className="mt-4 text-muted-foreground leading-relaxed">
             A clear account of what this app stores, what can leave this device,
             and the controls available to you. Updated{" "}
-            26 December 2026.
+            30 December 2026.
           </p>
         </div>
         {sections.map(([title, text]) => (
@@ -165,19 +165,19 @@ export default function Privacy() {
             className="text-primary underline underline-offset-4 min-h-11 inline-flex items-center"
             to="/settings"
           >
-            Preferences & exports
+            Settings and saving your data
           </Link>
           <Link
             className="text-primary underline underline-offset-4 min-h-11 inline-flex items-center"
             to="/profile"
           >
-            Account data
+            Delete your data
           </Link>
           <Link
             className="text-primary underline underline-offset-4 min-h-11 inline-flex items-center"
             to="/offline"
           >
-            Offline controls
+            Use without internet
           </Link>
         </nav>
       </main>

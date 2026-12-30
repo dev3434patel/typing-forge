@@ -12,13 +12,13 @@ test("guest profile protects account controls and destructive reset requires exa
 }) => {
   await page.goto("/profile");
   await expect(
-    page.getByRole("heading", { name: "Guest workspace", exact: true }),
+    page.getByRole("heading", { name: "Your practice", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("textbox", { name: "Handle", exact: true }),
+    page.getByRole("textbox", { name: "Public name", exact: true }),
   ).toBeDisabled();
   const reset = page.getByRole("button", {
-    name: "Reset guest workspace",
+    name: "Delete my results",
     exact: true,
   });
   await expect(reset).toBeDisabled();

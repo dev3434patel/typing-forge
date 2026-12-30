@@ -1,7 +1,7 @@
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { MistakeKind } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
-import { formatNumber, type HindiUiLocale } from './i18n';
+import { formatNumber, formatSpeed, type HindiUiLocale } from './i18n';
 
 /** Display text for layouts, presets and mistakes in both interface languages. */
 const LAYOUT_USED_FOR_HI: Record<string, string> = {
@@ -48,11 +48,17 @@ export const KIND_LABEL: Record<MistakeKind, Record<HindiUiLocale, string>> = {
   transposition: { en: 'Swapped order', hi: 'क्रम उलटा' },
 };
 
+/** "1 full mistake", "2 half mistakes". */
+export function countMistakes(count: number, kind: 'full' | 'half', locale: HindiUiLocale): string {
+  if (locale === 'hi') return `${formatNumber(count)} ${kind === 'full' ? 'पूर्ण' : 'आधी'} ${count === 1 ? 'गलती' : 'गलतियाँ'}`;
+  return `${formatNumber(count)} ${kind} ${count === 1 ? 'mistake' : 'mistakes'}`;
+}
+
 /** Verdict line in the interface language (the domain's reason is English). */
 export function verdictReason(preset: ExamPreset, measured: number, errorPercent: number, passed: boolean | null, locale: HindiUiLocale): string {
   if (passed === null) return locale === 'hi' ? 'अभ्यास टेस्ट: कोई पास अंक नहीं।' : 'Practice test: no pass mark.';
   const mark = passMark(preset, locale);
-  const got = preset.passMetric === 'kdph' ? `${formatNumber(measured)} KDPH` : `${formatNumber(measured)} ${preset.passMetric === 'netWpm' ? (locale === 'hi' ? 'शुद्ध WPM' : 'net WPM') : locale === 'hi' ? 'सकल WPM' : 'gross WPM'}`;
+  const got = preset.passMetric === 'kdph' ? `${formatNumber(measured)} KDPH` : `${formatSpeed(measured)} ${preset.passMetric === 'netWpm' ? (locale === 'hi' ? 'शुद्ध WPM' : 'net WPM') : locale === 'hi' ? 'सकल WPM' : 'gross WPM'}`;
   if (measured < preset.passThreshold) return locale === 'hi' ? `आपकी गति ${got} रही; आवश्यक ${mark} है।` : `You reached ${got}; the exam needs ${mark}.`;
   if (!passed && preset.maxErrorPercent !== undefined) {
     return locale === 'hi'

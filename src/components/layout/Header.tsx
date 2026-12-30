@@ -12,6 +12,7 @@ import {
   Sun,
   Moon,
   Gamepad2,
+  Languages,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,7 +33,7 @@ const items: { href: string; label: string; icon: typeof Keyboard; aliases?: str
   { href: "/stats", label: "Stats", icon: BarChart3 },
   // Rankings compare accounts, which needs the server.
   ...(isBackendConfigured ? [{ href: "/leaderboard", label: "Rankings", icon: Trophy }] : []),
-  { href: "/keyboard-lab", label: "Keyboard Lab", icon: Keyboard },
+  { href: "/hindi-typing-test", label: "Hindi", icon: Languages },
 ];
 export const Header = forwardRef<
   HTMLElement,
@@ -40,10 +41,11 @@ export const Header = forwardRef<
 >((props, ref) => {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const messageKeys: Record<string, MessageId> = { Test: 'test', Learn: 'learn', Lessons: 'lessons', Race: 'race', Games: 'games', Stats: 'stats', Rankings: 'rankings', 'Keyboard Lab': 'keyboardLab' };
+  const messageKeys: Record<string, MessageId> = { Test: 'test', Learn: 'learn', Lessons: 'lessons', Race: 'race', Games: 'games', Stats: 'stats', Rankings: 'rankings', Hindi: 'hindi' };
   const { pathname } = useLocation();
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
   const active = (item: (typeof items)[number]) =>
+    (item.label === "Hindi" && (path.startsWith("/hi/") || path.includes("hindi") || path.startsWith("/krutidev"))) ||
     item.href === path ||
     item.aliases?.some(alias => path === alias || path.startsWith(alias + "/")) ||
     (item.href !== "/" && path.startsWith(item.href + "/"));

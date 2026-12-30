@@ -169,11 +169,11 @@ export default function Leaderboard() {
             aria-hidden="true"
           />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Rankings require an authenticated, server issued timed challenge and
-            replay validation. Ordinary practice, imported history, bots and
-            assisted input stay personal. Browser evidence checks consistency;
-            it cannot prove human input. Equal best WPM and average accuracy
-            share the same rank.
+            Only tests that you start here while signed in count, after the server
+            has checked them. Ordinary practice, tests from a file, races
+            against bots and tests with typing help stay personal. The check
+            cannot prove that a person typed. The same best WPM and average
+            accuracy give the same rank.
           </p>
         </section>
         {!isBackendConfigured ? (

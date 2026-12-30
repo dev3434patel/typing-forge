@@ -46,6 +46,7 @@ export function sanitizeCustomPassage(source: string): { text: string; removedCo
 }
 /**
  * Word and phones write curly quotes, long dashes and one-character dots, which no keyboard has a key for.
+ * A Tab (cells copied from Excel) would leave the text box instead of typing, so it becomes a space.
  * A passage of one's own gets the signs that can be typed. Scoring stays as it is: only the text to type changes.
  */
 export function typeablePunctuation(text: string): { text: string; changed: boolean } {
@@ -54,8 +55,12 @@ export function typeablePunctuation(text: string): { text: string; changed: bool
     .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/\u2026/g, '...')
-    .replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ')
-    .replace(/\uFEFF/g, '');
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    .replace(/[\u2028\u2029]/g, '\n')
+    .replace(/[\uFEFF\u200B\u2060\u00AD]/g, '')
+    .replace(/ *\t[ \t]*/g, '\t')
+    .replace(/^\t|\t$/gm, '')
+    .replace(/\t/g, ' ');
   return { text: plain, changed: plain !== text };
 }
 export function passageDifficulty(text: string) {

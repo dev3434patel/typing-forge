@@ -104,21 +104,31 @@ interface Candidate {
   cost: number;
 }
 
-const candidateCache = [new WeakMap<IndicLayout, Map<string, Candidate[]>>(), new WeakMap<IndicLayout, Map<string, Candidate[]>>()];
+/**
+ * The AltGr signs of the typewriter layouts are on no chart, and many exam keyboards do not have them.
+ * They are suggested only where no other keys type the letter.
+ */
+const OFF_CHART = 20;
+const VARIANTS = [0, 1, 2, 3, 4, 5] as const;
+type Variant = (typeof VARIANTS)[number];
+
+const candidateCache = VARIANTS.map(() => new WeakMap<IndicLayout, Map<string, Candidate[]>>());
 
 /**
  * Every output the layout can type in one go (a key, or a key sequence joined by a context rule).
  * `variant` 1 makes multi-key sequences expensive, for words where a sequence would trip another
  * context rule (आ + W makes ऑ, so आँ needs the single chandrabindu key).
+ * From 2 on that key may be AltGr, from 4 on any key may.
  */
-function candidates(layout: IndicLayout, variant: 0 | 1): Map<string, Candidate[]> {
+function candidates(layout: IndicLayout, variant: Variant): Map<string, Candidate[]> {
   const cached = candidateCache[variant].get(layout);
   if (cached) return cached;
   const best = new Map<string, Candidate>();
   const offer = (output: string, keys: string[]) => {
     const normal = NFC(output);
     if (!normal) return;
-    const cost = keys.reduce((sum, spec) => sum + 1 + (spec.includes('AltGr') ? 1.5 : 0) + (spec.includes('Shift') ? 0.01 : 0), 0) + (variant === 1 && keys.length > 1 ? 4 : 0);
+    const altGr = variant > 3 || (variant > 1 && normal === '\u0901') ? 1.5 : OFF_CHART;
+    const cost = keys.reduce((sum, spec) => sum + 1 + (spec.includes('AltGr') ? altGr : 0) + (spec.includes('Shift') ? 0.01 : 0), 0) + (variant % 2 === 1 && keys.length > 1 ? 4 : 0);
     const known = best.get(normal);
     if (!known || cost < known.cost) best.set(normal, { output: normal, keys, cost });
   };
@@ -134,6 +144,9 @@ function candidates(layout: IndicLayout, variant: 0 | 1): Map<string, Candidate[
       if (base) offer(rule.output, [...base.keys, rule.key]);
     }
   }
+  // A half conjunct on a key of its own (क्ष्) becomes whole in the same way.
+  const bar = layout.contextRules.find((rule) => rule.context === `\u0915${HALANT}` && rule.output === '\u0915')?.key;
+  if (bar) for (const base of [...best.values()]) if (base.keys.length === 1 && base.output.length > 2 && base.output.endsWith(HALANT)) offer(base.output.slice(0, -1), [...base.keys, bar]);
   const byFirst = new Map<string, Candidate[]>();
   for (const candidate of best.values()) {
     const first = candidate.output[0];
@@ -146,7 +159,7 @@ function candidates(layout: IndicLayout, variant: 0 | 1): Map<string, Candidate[
 }
 
 /** Fewest-press split of a typewriter-order string into key outputs (dynamic programming). */
-function splitIntoKeys(layout: IndicLayout, visual: string, variant: 0 | 1): string[] | null {
+function splitIntoKeys(layout: IndicLayout, visual: string, variant: Variant): string[] | null {
   const table = candidates(layout, variant);
   const n = visual.length;
   const cost = new Array<number>(n + 1).fill(Number.POSITIVE_INFINITY);
@@ -198,17 +211,13 @@ function typewriterPlan(layout: IndicLayout, text: string): KeyPlan {
     // A word the reorder cannot express (stray signs) may still type in plain order.
     tryOrders.push(NFC(word));
     let placed = false;
-    for (const visual of tryOrders) {
-      for (const variant of [0, 1] as const) {
-        const wordKeys = splitIntoKeys(layout, visual, variant);
-        if (!wordKeys) continue;
-        if (NFC(committedText(replay(layout, wordKeys.map(parseSpec)))) === NFC(word)) {
-          keys.push(...wordKeys);
-          placed = true;
-          break;
-        }
-      }
-      if (placed) break;
+    // Every way without AltGr first.
+    for (const [variant, visual] of VARIANTS.flatMap((one) => tryOrders.map((order) => [one, order] as const))) {
+      const wordKeys = splitIntoKeys(layout, visual, variant);
+      if (!wordKeys || NFC(committedText(replay(layout, wordKeys.map(parseSpec)))) !== NFC(word)) continue;
+      keys.push(...wordKeys);
+      placed = true;
+      break;
     }
     if (!placed) untypeable.push(word);
   }

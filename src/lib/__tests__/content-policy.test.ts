@@ -48,6 +48,8 @@ describe('original content inventory QA', () => {
   });
   it('gives a passage pasted from Word the signs that a keyboard can type', () => {
     expect(typeablePunctuation('It’s Ravi’s “best” shop — 10–12…')).toEqual({ text: 'It\'s Ravi\'s "best" shop - 10-12...', changed: true });
+    // Cells copied from Excel, a page from the web: every sign left over has a key that types it.
+    expect(typeablePunctuation('Rice\t5 kg\nDal \t 2 kg\t\n\t\tif x\u200B\u2028end').text).toBe('Rice 5 kg\nDal 2 kg\nif x\nend');
     expect(typeablePunctuation('मेरा नाम "राजू" है।')).toEqual({ text: 'मेरा नाम "राजू" है।', changed: false });
   });
 });

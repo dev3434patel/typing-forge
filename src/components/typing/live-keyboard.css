@@ -173,6 +173,9 @@
 .live-key-iso-enter-top {
   flex: var(--key-units) 1 0;
   min-width: 0;
+  /* The same sides as a key with a long name, so this place is as wide as the upper part of Enter. */
+  padding: 0 clamp(5px, 0.9vw, 10px);
+  border: 1px solid transparent;
   height: clamp(28px, 5.8vw, 46px);
   visibility: hidden;
   pointer-events: none;
@@ -186,7 +189,8 @@
   position: absolute;
   right: -1px;
   bottom: calc(100% - 1px);
-  width: calc((100% + 2px) * 1.2);
+  /* Enter is 1.25 keys wide and its upper part 1.5; the sides of a key do not grow with it. */
+  width: calc((100% + 2px) * 1.2 - 0.2 * (2 * clamp(5px, 0.9vw, 10px) + 2px));
   height: calc(100% + var(--live-row-gap) + 4px);
   background-color: inherit;
   background-image: inherit;

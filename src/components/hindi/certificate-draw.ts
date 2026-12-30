@@ -1,6 +1,7 @@
 import { drawLogo } from '@/domain/brand/logo';
 import { encodeQr } from '@/domain/certificate/qr';
 import { imagePdf } from '@/domain/certificate/pdf';
+import { formatSpeed } from './i18n';
 import { appPath, PUBLIC_SITE_URL } from '@/lib/deployment';
 
 export interface CertificateDrawing {
@@ -90,14 +91,14 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
     ctx.fillText('हिंदी टाइपिंग प्रमाणपत्र', W / 2, 410);
   }
 
-  ctx.font = `400 30px ${UI}`;
-  ctx.fillStyle = '#475569';
-  ctx.fillText('This certifies that', W / 2, 500);
-  ctx.fillStyle = '#141824';
   const name = nameLines(data.holderName, (text, size) => {
     ctx.font = `600 ${size}px ${SERIF}`;
     return ctx.measureText(text).width;
   }, W - 400);
+  ctx.font = `400 30px ${UI}`;
+  ctx.fillStyle = '#475569';
+  ctx.fillText('This certifies that', W / 2, name.lines.length > 1 ? 474 : 500);
+  ctx.fillStyle = '#141824';
   ctx.font = `600 ${name.size}px ${SERIF}`;
   name.lines.forEach((line, index) => ctx.fillText(line, W / 2, 600 - (name.lines.length - 1 - index) * (name.size + 4), W - 400));
   ctx.strokeStyle = '#94A3B8';
@@ -112,7 +113,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, data: Certifica
   ctx.fillText(data.language ? `completed a ${minutes}-minute ${data.language} typing test with` : `completed a ${minutes}-minute Hindi typing test (${data.exam}, ${data.layout}) with`, W / 2, 690, W - 300);
 
   const stats: [string, string][] = [
-    [data.language ? 'Speed' : 'Net speed', `${data.netWpm.toFixed(1)} WPM`],
+    [data.language ? 'Speed' : 'Net speed', `${data.language ? data.netWpm.toFixed(1) : formatSpeed(data.netWpm)} WPM`],
     [data.language ? 'With mistakes counted' : 'Gross speed', `${data.grossWpm.toFixed(1)} WPM`],
     ['Accuracy', `${data.accuracy.toFixed(1)}%`],
     ['Key depressions / hour', Math.round(data.kdph).toLocaleString('en-IN')],

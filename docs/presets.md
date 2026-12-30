@@ -31,7 +31,7 @@ test screen tells candidates to check their own notification.
 | `highlight_current_word`, `scroll` | How the passage pane behaves (`none`, `auto-line`, `smooth`) |
 | `rule_set` | A rule set id from `rules/` (see `docs/scoring.md`) |
 | `numerals` | `latin` or `devanagari` digits in the passage |
-| `score_bands` | Optional bands, e.g. CPCT |
+| `score_bands` | Optional bands, e.g. CPCT: `min` and `max` in whole words per minute; the open band on top has `above` |
 | `compensatory_minutes`, `compensatory_note`, `error_allowance_note`, `english_equivalent` | Optional notes shown on the setup screen |
 | `source`, `source_url`, `last_verified` | Evidence, required |
 

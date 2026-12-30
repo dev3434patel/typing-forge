@@ -16,7 +16,7 @@ export default function ProfileAppearance({ ownerId }: { ownerId: string }) {
     let alive = true;
     const controller = new AbortController();
     setLocal(null); setAccount(null); setVerified(false); setNotice('');
-    const load = () => { void readProgression(ownerId).then(value => { if (alive) setLocal(value.profile); }).catch(() => { if (alive) setNotice('Your saved appearance could not be read. The original data is preserved.'); }); };
+    const load = () => { void readProgression(ownerId).then(value => { if (alive) setLocal(value.profile); }).catch(() => { if (alive) setNotice('Your level could not be read. Nothing was changed.'); }); };
     load(); const unsubscribe = subscribeProgression(owner => { if (owner === ownerId) load(); });
     if (ownerId !== 'guest' && isBackendConfigured) void new ProgressionAccountAdapter(ownerId, controller.signal).load().then(value => { if (alive && value.ownerId === ownerId) setAccount(value.profile); }).catch(() => undefined);
     return () => { alive = false; controller.abort(); unsubscribe(); };
@@ -29,12 +29,12 @@ export default function ProfileAppearance({ ownerId }: { ownerId: string }) {
   const banner = season?.tiers.find(item => item.tier === tier && item.unlocked);
   const color = cosmetic?.color ?? banner?.color;
   return <section className="panel p-6" aria-labelledby="profile-appearance-title" style={color ? { borderColor: color, backgroundImage: `linear-gradient(110deg,${color}18,transparent)` } : undefined}>
-    <h2 id="profile-appearance-title" className="font-medium">Your practice identity</h2>
-    <p className="text-xs text-muted-foreground mt-2">{verified ? 'Server-replayed account collection' : 'Device collection · unverified'}. Appearance never changes your scores.</p>
-    {account && <button className="forge-button-secondary mt-4" onClick={() => setVerified(value => !value)}>{verified ? 'View device appearance' : 'View account appearance'}</button>}
-    <p className="font-medium mt-5">{profile ? `Level ${profile.level} · ${profile.title}` : 'Loading your collection…'}</p>
+    <h2 id="profile-appearance-title" className="font-medium">Your level and look</h2>
+    <p className="text-xs text-muted-foreground mt-2">{verified ? 'As checked by the server' : 'As earned on this device'}. Frames and banners never change your scores.</p>
+    {account && <button className="forge-button-secondary mt-4" onClick={() => setVerified(value => !value)}>{verified ? 'Show what this device has' : 'Show what my account has'}</button>}
+    <p className="font-medium mt-5">{profile ? `Level ${profile.level} · ${profile.title}` : 'Loading your level…'}</p>
     <p className="text-sm text-muted-foreground mt-2">{cosmetic?.label ?? banner?.label ?? 'A clear space for your next practice.'}</p>
     {notice && <p role="status" className="text-sm mt-3">{notice}</p>}
-    <Link className="forge-button-secondary mt-5" to="/progression">Open your collection</Link>
+    <Link className="forge-button-secondary mt-5" to="/progression">See your rewards</Link>
   </section>;
 }

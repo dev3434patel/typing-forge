@@ -19,7 +19,7 @@ import {
 import { WEB_ACCOUNT } from "@/lib/shared-account";
 import { useSessionHistory } from "@/hooks/useTestResults";
 import { completeWorkspaceExport } from "@/services/workspace-extras";
-import { Download, RotateCcw, Check, Play } from "lucide-react";
+import { Download, RotateCcw, Check, Play, Trash2 } from "lucide-react";
 import { Link } from 'react-router-dom';
 export function downloadJson(value: unknown, filename: string) {
   const url = URL.createObjectURL(
@@ -323,11 +323,11 @@ export default function Settings() {
         <section className="panel p-6 mt-6">
           <h2 className="text-lg font-medium">Your data</h2>
           <p className="text-sm text-muted-foreground mt-2 mb-5">
-            {records.length} {records.length === 1 ? "test" : "tests"} in {WEB_ACCOUNT ? "this device" : "this account"}’s local history.{" "}
+            {records.length} saved {records.length === 1 ? "test" : "tests"} {WEB_ACCOUNT ? "on this device" : "in this browser"}.{" "}
             {storageMode === "indexeddb"
-              ? "Browser storage is available."
-              : "Memory storage only; export before closing."}{" "}
-            {WEB_ACCOUNT ? "Private custom text stays on this device." : "Private custom text stays on this device unless you choose account storage."}{" "}
+              ? "They stay when you close the page."
+              : "This browser saves nothing: save a file before you close the page."}{" "}
+            {WEB_ACCOUNT ? "Your own texts stay on this device." : "Your own texts stay on this device unless you choose to store them in your account."}{" "}
             The single keys of a test are kept for 90 days, its result stays.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -346,24 +346,28 @@ export default function Settings() {
                   "sparowtyping-export.json",
                 );
                 setNotice(
-                  "Export prepared. It includes your private session text when available.",
+                  "Your file is ready. It also holds your own texts of the last 90 days.",
                 );
-                } catch (cause) { setNotice(cause instanceof Error ? cause.message : 'Workspace export failed. Existing data is retained.'); }
+                } catch (cause) { setNotice(cause instanceof Error ? cause.message : 'The file could not be made. Nothing was changed.'); }
               }}
             >
               <Download size={16} />
-              Export my local data
+              Save all my data as a file
             </button>
             <button
               className="forge-button-secondary"
               onClick={() => {
                 resetPreferences();
-                setNotice("Preferences reset. Your sessions are retained.");
+                setNotice("Preferences reset. Your results are still here.");
               }}
             >
               <RotateCcw size={16} />
               Reset preferences
             </button>
+            <Link className="forge-button-secondary text-destructive" to="/profile#delete">
+              <Trash2 size={16} />
+              Delete my results
+            </Link>
           </div>
           <p role="status" className="text-sm text-muted-foreground mt-4">
             {notice}

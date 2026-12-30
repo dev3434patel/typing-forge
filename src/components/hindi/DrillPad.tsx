@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { calmKeys } from '@/lib/calm-keys';
 import { committedText, displayText, keySpec, replay } from '@/domain/indic/engine';
 import { planKeystrokes } from '@/domain/indic/inverse';
 import type { IndicLayout, KeyStroke } from '@/domain/indic/types';
@@ -67,6 +68,7 @@ export function DrillPad({ locale, layout, words, fontStack, guide = true, onDon
   const finish = (finalMarks: boolean[]) => {
     const minutes = startedAt.current ? (performance.now() - startedAt.current) / 60_000 : 0;
     const correct = finalMarks.filter(Boolean).length;
+    calmKeys();
     onDone({
       words: finalMarks.length,
       correct,

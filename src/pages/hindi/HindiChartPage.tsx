@@ -12,8 +12,12 @@ import { finished } from '@/lib/finished';
 import { layoutName, layoutUsedFor } from '@/components/hindi/labels';
 import { HINDI_LAYOUTS } from '@/components/hindi/setup-model';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
+import { planKeystrokes } from '@/domain/indic/inverse';
 import { KRUTI_ALT_CHART } from '@/domain/indic/layouts/kruti-chart';
 import '@/components/hindi/hindi.css';
+
+/** What a typewriter layout does differently, each rule once: half letters, ि, joined vowels, reph and conjuncts. */
+const RULE_WORDS = ['ख', 'श', 'कि', 'आ', 'ओ', 'औ', 'ई', 'ऊ', 'ऐ', 'क्ष', 'प्र', 'र्म', 'ज़'];
 
 /** Printable keyboard charts for every Hindi layout (/hindi-keyboard-chart), with finger colours and Alt codes. */
 export default function HindiChartPage() {
@@ -62,7 +66,7 @@ export default function HindiChartPage() {
             <KeyboardView layout={layout} fingers={fingers} showAltGr={layout.family === 'inscript'} label={`${layout.name} keyboard chart`} fontStack={fontStack} />
           </div>
           {fingers ? (
-            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <p className="hx-print-dots mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
               {[
                 ['#a78bfa', hi ? 'छोटी उँगली' : 'Little finger'],
                 ['#60a5fa', hi ? 'अनामिका' : 'Ring finger'],
@@ -89,19 +93,17 @@ export default function HindiChartPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {layout.typewriter?.preBaseShortI !== false
                 ? hi
-                  ? 'छोटी इ की मात्रा (ि) व्यंजन से पहले टाइप करें। आधा अक्षर टाइप करके ा दबाने से पूरा अक्षर बनता है।'
-                  : 'Type the short i matra (ि) before its consonant. A half letter followed by ा makes the full letter.'
+                  ? 'छोटी इ की मात्रा (ि) व्यंजन से पहले टाइप करें, और रेफ (र्) उस अक्षर के बाद जिस पर वह लगता है। आधा अक्षर टाइप करके ा दबाने से पूरा अक्षर बनता है।'
+                  : 'Type the short i matra (ि) before its consonant, and the reph (र्) after the letter it sits on. A half letter followed by ा makes the full letter.'
                 : hi
-                  ? 'इस लेआउट में छोटी इ की मात्रा (ि) व्यंजन के बाद टाइप होती है।'
-                  : 'On this layout the short i matra (ि) is typed after its consonant.'}
+                  ? 'इस लेआउट में छोटी इ की मात्रा (ि) और रेफ (र्), दोनों व्यंजन के बाद टाइप होते हैं। आधा अक्षर टाइप करके ा दबाने से पूरा अक्षर बनता है।'
+                  : 'On this layout both the short i matra (ि) and the reph (र्) are typed after their consonant. A half letter followed by ा makes the full letter.'}
             </p>
             <div className="hx-alt-table">
-              {layout.contextRules.slice(0, 60).map((rule) => (
-                <div key={`${rule.context}-${rule.key}`}>
-                  <code>
-                    {rule.context} + {keyLabel(rule.key)}
-                  </code>
-                  <span lang="hi">{rule.output}</span>
+              {RULE_WORDS.map((word) => (
+                <div key={word} className="hx-rule">
+                  <code>{planKeystrokes(layout, word).keys.map(keyLabel).join(', ')}</code>
+                  <span lang="hi">{word}</span>
                 </div>
               ))}
             </div>

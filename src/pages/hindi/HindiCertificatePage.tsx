@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { drawCertificate, downloadCertificatePdf, downloadCertificatePng, verifyUrl, type CertificateDrawing } from '@/components/hindi/certificate-draw';
+import { drawCertificate, downloadCertificatePdf, downloadCertificatePng, NAME_LIMIT, verifyUrl, type CertificateDrawing } from '@/components/hindi/certificate-draw';
 import { LazyAdSlot } from '@/components/ads/LazyAdSlot';
 import { HindiHero, HindiLanding } from '@/components/hindi/HindiLanding';
 import { listResults, type HindiResultRecord } from '@/components/hindi/history-store';
-import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLocale } from '@/components/hindi/i18n';
+import { alternatePath, formatNumber, formatSpeed, localeFromPath, localPath, type HindiUiLocale } from '@/components/hindi/i18n';
 import { landingCopy } from '@/components/hindi/landing';
 import { layoutName, presetName } from '@/components/hindi/labels';
 import { checkCertificateEligibility } from '@/domain/indic/certificate-rules';
@@ -159,11 +159,16 @@ export default function HindiCertificatePage() {
             <header>
               <h2 id="hx-cert-form">{hi ? 'प्रमाणपत्र पर नाम' : 'Name on the certificate'}</h2>
               <span className="text-xs text-muted-foreground">
-                {safe(() => presetName(getPreset(record.presetId), locale), '')} · {safe(() => layoutName(getLayout(record.layoutId), locale), '')} · {formatNumber(record.netWpm, 1)} WPM ·{' '}
+                {safe(() => presetName(getPreset(record.presetId), locale), '')} · {safe(() => layoutName(getLayout(record.layoutId), locale), '')} · {formatSpeed(record.netWpm)} WPM ·{' '}
                 {formatNumber(record.accuracy, 1)}%
               </span>
             </header>
-            <input className="forge-input max-w-xl" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} placeholder={hi ? 'पूरा नाम' : 'Full name'} aria-label={hi ? 'पूरा नाम' : 'Full name'} />
+            <input className="forge-input max-w-xl" value={name} maxLength={NAME_LIMIT} aria-describedby="hx-name-limit" onChange={(event) => setName(event.target.value)} placeholder={hi ? 'पूरा नाम' : 'Full name'} aria-label={hi ? 'पूरा नाम' : 'Full name'} />
+            <p id="hx-name-limit" className="hx-note" role="status">
+              {name.length >= NAME_LIMIT
+                ? hi ? `${NAME_LIMIT} अक्षरों की जगह भर गई। नाम का अंत कट गया हो तो उसे छोटा लिखें।` : `All ${NAME_LIMIT} letters are used. Shorten the name if its end is missing.`
+                : hi ? `ज़्यादा से ज़्यादा ${NAME_LIMIT} अक्षर।` : `Up to ${NAME_LIMIT} letters.`}
+            </p>
             <div className="flex flex-wrap gap-3">
               <button type="button" className="forge-button" disabled={busy || name.trim().length < 2} onClick={() => void issue()}>
                 {busy ? (hi ? 'बन रहा है…' : 'Issuing…') : isBackendConfigured ? (hi ? 'जाँच योग्य प्रमाणपत्र बनाएँ' : 'Issue a verifiable certificate') : hi ? 'मेरा प्रमाणपत्र बनाएँ' : 'Make my certificate'}
@@ -189,7 +194,7 @@ export default function HindiCertificatePage() {
                 {eligible.slice(0, 12).map((candidate) => (
                   <button key={candidate.id} type="button" className="hx-choice" onClick={() => setParams({ result: candidate.id })}>
                     <span className="hx-choice-name">
-                      {formatNumber(candidate.netWpm, 1)} WPM · {formatNumber(candidate.accuracy, 1)}%
+                      {formatSpeed(candidate.netWpm)} WPM · {formatNumber(candidate.accuracy, 1)}%
                     </span>
                     <span className="hx-choice-meta">
                       {safe(() => presetName(getPreset(candidate.presetId), locale), '')} · {new Date(candidate.at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}

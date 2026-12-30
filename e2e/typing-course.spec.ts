@@ -190,10 +190,10 @@ test("two different measured passages unlock the next lesson; repetition, reload
   await expect(confirmation).toBeEnabled();
   await confirmation.fill("DELETE");
   await expect(confirmation).toHaveValue("DELETE");
-  const reset = page.getByRole("button", { name: "Reset guest workspace", exact: true });
+  const reset = page.getByRole("button", { name: "Delete my results", exact: true });
   await expect(reset).toBeEnabled();
   await reset.click();
-  await expect(page.getByRole("status").filter({ hasText: "This device workspace has been reset." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Your saved tests and progress on this device were deleted." })).toBeVisible();
   await expect.poll(() => page.evaluate(() => {
     const marker = JSON.parse(localStorage.getItem("sparowtype.workspace-reset.v1:guest") ?? "null") as { ownerId?: string; id?: string; at?: number } | null;
     return marker?.ownerId === "guest" && typeof marker.id === "string" && marker.id.length > 0 && typeof marker.at === "number" && Number.isFinite(marker.at) && marker.at > 0;

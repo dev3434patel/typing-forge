@@ -76,7 +76,7 @@ test("populated history, comparison chart and account controls fit narrow and ta
     await page.goto("/profile", { waitUntil: "domcontentloaded" });
     await page.locator("#main-content").waitFor();
     await expect(
-      page.getByRole("heading", { name: "Guest workspace", exact: true }),
+      page.getByRole("heading", { name: "Your practice", exact: true }),
     ).toBeVisible();
     const profileBounds = await page
       .locator("#main-content")
@@ -123,13 +123,13 @@ test("populated history, comparison chart and account controls fit narrow and ta
       expect(input.right, input.id).toBeLessThanOrEqual(input.contentRight + 1);
     }
     await expect(
-      page.getByText("1 saved sessions", { exact: false }),
+      page.getByText("1 saved test", { exact: false }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /^Delete custom session from/ }),
+      page.getByRole("button", { name: /^Delete custom test from/ }),
     ).toBeVisible();
-    const settings = page.getByRole("link", {
-      name: "Practice & appearance settings",
+    const settings = page.locator("main").getByRole("link", {
+      name: "Settings",
       exact: true,
     });
     const bounds = await settings.boundingBox();

@@ -2,6 +2,7 @@ import { accountApi, authService, isBackendConfigured } from './php-api';
 import { payloadIdentity, sessionRepository, type SessionRecord } from './session-repository';
 import { reconcileLearningSessions } from '@/lib/keybr-engine';
 import type { LearningSessionEvidence } from '@/lib/learning-evidence';
+import { localDate } from '@/lib/local-date';
 import { completeWorkspaceExport } from './workspace-extras';
 
 async function authenticatedOwner(ownerId: string) {
@@ -89,7 +90,7 @@ export async function exportHistory(ownerId: string, records: SessionRecord[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `sparowtyping-history-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `sparowtyping-history-${localDate()}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

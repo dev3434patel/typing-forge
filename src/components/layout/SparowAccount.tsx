@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy } from '@/common/part';
 import { signedInAs, watchMemory } from '@/account/memory';
 import { useAuth } from '@/hooks/useAuth';
 import { useAccountLang } from '@/lib/account-lang';

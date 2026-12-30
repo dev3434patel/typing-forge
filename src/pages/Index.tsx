@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -7,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { lazy } from "@/common/part";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -289,7 +289,7 @@ export default function Index() {
             )}
             {configuration.mode === "custom" && customReady && plainSigns && (
               <p role="status" className="text-sm text-muted-foreground mb-4">
-                Curly quotes, long dashes and other signs without a key were changed to the ones on your keyboard.
+                Curly quotes, long dashes, tabs and other signs you cannot type here were changed to plain ones.
               </p>
             )}
           </>
@@ -311,7 +311,7 @@ export default function Index() {
             onCloudConsent={() => {
               if (
                 window.confirm(
-                  "Allow this session’s target text, typed text and input evidence to be stored in your account?",
+                  "Save this test in your account, with the text, what you typed and every key?",
                 )
               )
                 void enableCloudStorage(result.clientSessionId).catch(
@@ -326,7 +326,7 @@ export default function Index() {
           <section className="panel p-6">
             <h2 className="font-medium mb-2">Bring your own passage</h2>
             <p className="text-sm text-muted-foreground mb-5">
-              Paste up to 10,000 characters to practice. Your text stays
+              Paste up to 10,000 characters to practise. Your text stays
               private on this device.
             </p>
             <label htmlFor="custom-passage" className="sr-only">

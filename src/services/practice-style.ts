@@ -1,5 +1,5 @@
 import { applyTheme, applyThemeDefinition, type ForgeTheme } from '@/lib/themes';
-import { parseLocalTheme, validateWoff2 } from '@/lib/practice-style';
+import { parseLocalTheme, StyleError, validateWoff2 } from '@/lib/practice-style';
 
 export const STYLE_EVENT = 'sparowtype:practice-style';
 const keyFor = (owner: string) => `sparowtype.practice-style.v1:${encodeURIComponent(owner)}`;
@@ -39,17 +39,17 @@ export function clearPracticeStyle(owner: string): void {
   let failure = false;
   try { localStorage.removeItem(keyFor(owner)); memoryOnly.delete(owner); } catch { failure = true; }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(STYLE_EVENT));
-  if (failure) throw new Error('Studio choices were cleared for this visit. Persistent removal could not be confirmed because browser storage is blocked. Retry after enabling storage.');
+  if (failure) throw new StyleError('clearFailed');
 }
 export function invalidatePracticeStyle(owner: string): void { memory.delete(owner); memoryOnly.delete(owner); resetRevision.set(owner, (resetRevision.get(owner) ?? 0) + 1); generation++; }
 export async function importPracticeFont(owner: string, file: File): Promise<boolean> {
   const revision = resetRevision.get(owner) ?? 0;
-  if (!file.name.toLowerCase().endsWith('.woff2')) throw new Error('Only local WOFF2 fonts are supported.');
+  if (!file.name.toLowerCase().endsWith('.woff2')) throw new StyleError('notFont');
   const bytes = await file.arrayBuffer();
   validateWoff2(bytes);
   const font = new FontFace('SparowLocalPractice', bytes);
   await font.load();
-  if (revision !== (resetRevision.get(owner) ?? 0)) throw new Error('Font import canceled because this workspace was reset.');
+  if (revision !== (resetRevision.get(owner) ?? 0)) throw new StyleError('fontStopped');
   let binary = '';
   for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
   return savePracticeStyle(owner, { font: btoa(binary) });

@@ -4,7 +4,7 @@ import type { ExamPreset } from '@/domain/indic/presets';
 import type { IndicLayout } from '@/domain/indic/types';
 import { useAuth } from '@/hooks/useAuth';
 import { getLeaderboard, submitLeaderboard, type HindiBoard, type HindiFailure } from '@/services/hindi-api';
-import { formatNumber, type HindiUiLocale } from './i18n';
+import { formatNumber, formatSpeed, type HindiUiLocale } from './i18n';
 import { layoutName, presetName } from './labels';
 import type { HindiExamResult } from './useHindiExam';
 
@@ -95,7 +95,7 @@ export function LeaderboardPanel({ locale, preset, layout, result }: Props) {
               <tr key={`${entry.rank}-${entry.handle}`} style={entry.isYou ? { color: 'hsl(var(--primary))' } : undefined}>
                 <td className="font-mono">{entry.rank}</td>
                 <td>{entry.handle}</td>
-                <td className="font-mono">{formatNumber(entry.netWpm, 1)}</td>
+                <td className="font-mono">{formatSpeed(entry.netWpm)}</td>
                 <td className="font-mono">{formatNumber(entry.accuracy, 1)}%</td>
               </tr>
             ))}

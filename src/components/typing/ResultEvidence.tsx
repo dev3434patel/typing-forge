@@ -14,17 +14,18 @@ import { activeOffset, type SessionResult } from "@/lib/typing-core";
 const value = (n: number | null, suffix = "") =>
   n === null ? "Unavailable" : `${n.toFixed(1)}${suffix}`;
 const reasons: Record<string, string> = {
-  "complete-correct": "Correct completed word",
-  "partial-prefix": "Correct prefix at cutoff",
-  "incorrect-word": "Word contains an error",
+  "complete-correct": "Right word",
+  "partial-prefix": "Right so far when the time ended",
+  "incorrect-word": "A mistake in the word",
   untyped: "Not reached",
-  skipped: "Skipped target",
-  "extra-word": "Beyond the target",
+  skipped: "Word left out",
+  "extra-word": "More than the text",
 };
 
 function Inspection({ result }: { result: SessionResult }) {
   const proof = useMemo(() => inspectSessionEvidence(result), [result]);
-  const [tab, setTab] = useState<"words" | "replay">("words");
+  const free = result.configuration.scoringPolicy === "free";
+  const [tab, setTab] = useState<"words" | "replay">(free ? "replay" : "words");
   const [position, setPosition] = useState(0),
     [playing, setPlaying] = useState(false),
     [speed, setSpeed] = useState(1),
@@ -70,7 +71,7 @@ function Inspection({ result }: { result: SessionResult }) {
             ? "Counted again: the result is the same"
             : proof.status === "mismatch"
               ? "Counted again: the numbers differ"
-              : "Replay unavailable"}
+              : "This test cannot be shown again"}
         </p>
         <p className="text-muted-foreground text-xs mt-2">
           Your keys were counted a second time on this device, and the numbers
@@ -87,9 +88,9 @@ function Inspection({ result }: { result: SessionResult }) {
       <div
         className="flex flex-wrap gap-2"
         role="group"
-        aria-label="Evidence view"
+        aria-label="What to check"
       >
-        <button
+        {!free && <button
           className="forge-chip"
           aria-pressed={tab === "words"}
           onClick={() => {
@@ -97,14 +98,14 @@ function Inspection({ result }: { result: SessionResult }) {
             setPlaying(false);
           }}
         >
-          Word credit
-        </button>
+          Word by word
+        </button>}
         <button
           className="forge-chip"
           aria-pressed={tab === "replay"}
           onClick={() => setTab("replay")}
         >
-          Replay edits
+          See it again
         </button>
       </div>
       {tab === "words" &&
@@ -118,7 +119,7 @@ function Inspection({ result }: { result: SessionResult }) {
             <div
               className="max-w-full overflow-x-auto"
               role="region"
-              aria-label="Word credit table"
+              aria-label="Letters counted, word by word: table"
               tabIndex={0}
             >
               <table className="w-full text-left text-xs min-w-[560px]">
@@ -192,8 +193,7 @@ function Inspection({ result }: { result: SessionResult }) {
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
             The text as it grew, not a film of your keys.
-            The slider uses active time; explicit pauses are excluded. Replay
-            runs locally and sends no additional data.
+            Pauses are left out. It runs on your device and sends nothing.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -204,10 +204,10 @@ function Inspection({ result }: { result: SessionResult }) {
                 setPlaying(!playing);
               }}
             >
-              {playing ? "Pause replay" : "Play replay"}
+              {playing ? "Pause" : "Play"}
             </button>
             <label className="text-xs">
-              Replay speed{" "}
+              Speed{" "}
               <select
                 className="bg-background border rounded min-h-11 p-2 ml-2"
                 value={speed}
@@ -226,9 +226,9 @@ function Inspection({ result }: { result: SessionResult }) {
             </output>
           </div>
           <label className="text-xs block">
-            Replay position
+            Point in the test
             <input
-              aria-label="Replay position"
+              aria-label="Point in the test"
               type="range"
               min={0}
               max={1000000}
@@ -249,14 +249,14 @@ function Inspection({ result }: { result: SessionResult }) {
             />
           </label>
           <div
-            aria-label="Replayed transcript"
+            aria-label="Text at this point"
             className="rounded-lg border p-4 bg-background min-h-28 max-h-64 overflow-auto font-mono text-sm whitespace-pre-wrap break-all"
           >
             {replay ? (
               <>
                 {replay.finalText.slice(0, 1000) || (
                   <span className="text-muted-foreground">
-                    No retained text at this point.
+                    No text at this point.
                   </span>
                 )}
                 {replay.finalText.length > 1000 &&
@@ -277,19 +277,19 @@ function Inspection({ result }: { result: SessionResult }) {
               Every step
             </summary>
             <p className="text-muted-foreground my-2">
-              Showing the first 100 events through this position. JSON export
-              contains all retained evidence.
+              The first 100 steps up to this point. The file that you can save
+              from the result has all of them.
             </p>
             <div
               className="max-w-full overflow-auto max-h-64"
               role="region"
-              aria-label="Recorded edit event table"
+              aria-label="Table of every step"
               tabIndex={0}
             >
               <table className="w-full text-left">
                 <thead>
                   <tr>
-                    {["Active time", "Edit", "Input", "Source"].map((label) => (
+                    {["Time", "Step", "Letters", "Typed with"].map((label) => (
                       <th scope="col" className="p-2" key={label}>
                         {label}
                       </th>
@@ -348,7 +348,7 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
   });
   const formattedNetWpm = formatWpmDisplay(m.wpm, result.elapsedMs, 1);
   const formattedRawWpm = formatWpmDisplay(m.rawWpm, result.elapsedMs, 1);
-  const formulas = [
+  const formulas = ([
     [
       "Input accuracy",
       ledger.isTargeted && m.insertionAttempts
@@ -376,21 +376,20 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
       `${m.insertionAttempts} letters typed ÷ 5 ÷ ${ledger.displayMinutes} minutes = ${value(m.attemptRate)} WPM`,
     ],
     [
-      "KSPC (keystrokes per character)",
+      "Keys for each letter",
       canonical.KSPC !== null
         ? `(${canonical.charKeystrokes} letter keys + ${canonical.F} corrections) ÷ ${m.retainedUnits} letters in the final text = ${canonical.KSPC.toFixed(2)}`
         : "No letters in the final text.",
     ],
-  ];
+  ] as const).filter(([label]) => ledger.isTargeted || !["Input accuracy", "Final text accuracy", "WPM"].includes(label));
   return (
     <section className="panel min-w-0 p-5 sm:p-6" aria-label="Score explanation">
       <div className="flex flex-wrap justify-between gap-3">
         <div>
           <h2 className="text-sm font-medium">Every number, explained</h2>
           <p className="text-xs text-muted-foreground mt-2">
-            Input accuracy counts every key you pressed. Final text accuracy looks
-            only at the text that was left. The numbers here are rounded; an
-            exported file has them exactly.
+            {ledger.isTargeted && "Input accuracy counts every key you pressed. Final text accuracy looks only at the text that was left. "}
+            The numbers here are rounded; an exported file has them exactly.
           </p>
         </div>
         <Link
@@ -427,8 +426,8 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
         Deleting is not counted as typing.
       </p>
       <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-        WPM counts the letters of correct words, not all your speed times
-        accuracy. The number of letters can differ from the number of keys
+        {ledger.isTargeted && "WPM counts the letters of correct words, not all your speed times accuracy. "}
+        The number of letters can differ from the number of keys
         after corrections or skipped words. Consistency tells how even your
         rhythm was, by SparowTyping’s own formula. Other sites work it out
         differently, so do not compare it with theirs.
@@ -454,46 +453,29 @@ export function ResultEvidence({ result }: { result: SessionResult }) {
       {howMeasuredOpen && (
         <div
           className="mt-5 border-t pt-5 space-y-3"
-          aria-label="Soukoreff and MacKenzie error breakdown"
+          role="group"
+          aria-label="How the mistakes are counted"
         >
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Canonical error taxonomy follows Soukoreff &amp; MacKenzie (CHI
-            2003), separating corrected errors from uncorrected errors in the
-            final text so <code>TER = CER + UER</code>. Accuracy display uses{" "}
-            <code>formatAccuracyDisplay</code> (values below 100 never round up
-            to 100%).
+            Every mistake is either one you corrected or one that stayed in the
+            text. Both together are all your mistakes. This way of counting comes
+            from two researchers, Soukoreff and MacKenzie (2003). An accuracy
+            just below 100% is never shown as 100%.
           </p>
           <dl className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <dt className="text-xs font-medium">Total Error Rate (TER)</dt>
-              <dd className="text-xs font-mono text-muted-foreground mt-1">
-                {canonical.TER.toFixed(2)}% (INF {canonical.INF} + IF{" "}
-                {canonical.IF}) ÷ {canonical.C + canonical.INF + canonical.IF}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium">
-                Corrected Error Rate (CER)
-              </dt>
-              <dd className="text-xs font-mono text-muted-foreground mt-1">
-                {canonical.CER.toFixed(2)}% ({canonical.IF} fixed errors)
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium">
-                Uncorrected Error Rate (UER)
-              </dt>
-              <dd className="text-xs font-mono text-muted-foreground mt-1">
-                {canonical.UER.toFixed(2)}% ({canonical.INF} remaining in text)
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium">KSPC</dt>
-              <dd className="text-xs font-mono text-muted-foreground mt-1">
-                {canonical.KSPC !== null ? canonical.KSPC.toFixed(2) : "—"} (C=
-                {canonical.C}, F={canonical.F})
-              </dd>
-            </div>
+            {[
+              ["All mistakes", `${canonical.TER.toFixed(2)}%`, `${canonical.INF + canonical.IF} of ${canonical.C + canonical.INF + canonical.IF} letters`],
+              ["Corrected", `${canonical.CER.toFixed(2)}%`, `${canonical.IF} ${canonical.IF === 1 ? "letter" : "letters"} you put right`],
+              ["Left in the text", `${canonical.UER.toFixed(2)}%`, `${canonical.INF} wrong, extra or missed ${canonical.INF === 1 ? "letter" : "letters"}`],
+              ["Keys for each letter", canonical.KSPC !== null ? canonical.KSPC.toFixed(2) : "—", "1.00 means that you corrected nothing"],
+            ].map(([label, number, words]) => (
+              <div key={label}>
+                <dt className="text-xs font-medium">{label}</dt>
+                <dd className="text-xs text-muted-foreground mt-1">
+                  <span className="font-mono">{number}</span> · {words}
+                </dd>
+              </div>
+            ))}
           </dl>
         </div>
       )}

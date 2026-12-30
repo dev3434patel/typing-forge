@@ -12,6 +12,7 @@ describe('local semantic theme imports', () => {
   it('rejects low contrast without rewriting the user color', () => {
     const theme = structuredClone(THEMES[0]); theme.colors.text = theme.colors.surface;
     expect(() => parseLocalTheme(JSON.stringify(theme))).toThrow('contrast');
+    try { parseLocalTheme(JSON.stringify(theme)); } catch (error) { expect(error).toMatchObject({ id: 'themeContrast' }); } // The page says it in its own language.
   });
   it('bounds the imported document', () => expect(() => parseLocalTheme(' '.repeat(12001))).toThrow());
 });

@@ -171,7 +171,7 @@ for (const directory of outputs)
       await goto(page, "settings");
       const pending = page.waitForEvent("download");
       await page
-        .getByRole("button", { name: "Export my local data", exact: true })
+        .getByRole("button", { name: "Save all my data as a file", exact: true })
         .click();
       const download = await pending;
       const data = JSON.parse(await readFile((await download.path())!, "utf8"));
@@ -261,30 +261,28 @@ for (const directory of outputs)
       await expect(appearance.getByRole("button", { name: "Outline", exact: true })).toHaveAttribute("aria-pressed", "true");
       await direct("progression");
       await expect(page.getByRole("heading", { name: /^Level \d+ / })).toBeVisible();
-      await expect(page.getByText("On this device · unverified", { exact: true })).toBeVisible();
+      await expect(page.getByText("On this device", { exact: true })).toBeVisible();
       const progressionDownload = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Export reward receipts", exact: true }).click();
+      await page.getByRole("button", { name: "Save rewards as a file", exact: true }).click();
       const progressionFile = await (await progressionDownload).path(); expect(progressionFile).not.toBeNull();
       const progression = JSON.parse(await readFile(progressionFile!, "utf8"));
       expect(progression.ownerId).toBe("guest"); expect(progression.verification).toBe("local");
       await direct("classroom");
       await expect(page.getByRole("heading", { name: "Classroom lite", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Server classroom", exact: true })).toHaveCount(0);
-      await page.getByRole("textbox", { name: "Classroom title", exact: true }).fill("Static guest practice");
-      await page.getByRole("button", { name: "Create device-only classroom", exact: true }).click();
-      const code = await page.getByRole("region", { name: "New private class code", exact: true }).locator("code").innerText();
-      await page.getByRole("button", { name: "Hide code", exact: true }).click();
-      await page.getByText("Add a manually reported alias", { exact: true }).click();
-      await page.getByRole("textbox", { name: "Student alias, without an email", exact: true }).fill("Learner-static");
-      await page.getByRole("button", { name: "Add unverified manual report", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Online class", exact: true })).toHaveCount(0);
+      await page.getByRole("textbox", { name: "Name of the class", exact: true }).fill("Static guest practice");
+      await page.getByRole("button", { name: "Create class", exact: true }).click();
+      await page.getByText("Add a learner", { exact: true }).click();
+      await page.getByRole("textbox", { name: "Name or nickname, no email address", exact: true }).fill("Learner-static");
+      await page.getByRole("button", { name: "Add learner", exact: true }).click();
       await page.reload();
-      const classroom = page.getByRole("region", { name: "Classroom Static guest practice", exact: true });
+      const classroom = page.getByRole("region", { name: "Class Static guest practice", exact: true });
       await expect(classroom.getByRole("rowheader", { name: "Learner-static", exact: true })).toBeVisible();
       const classroomDownload = page.waitForEvent("download");
-      await classroom.getByRole("button", { name: "Export aggregates", exact: true }).click();
+      await classroom.getByRole("button", { name: "Save class file", exact: true }).click();
       const classroomFile = await (await classroomDownload).path(); expect(classroomFile).not.toBeNull();
       const classroomText = await readFile(classroomFile!, "utf8"), aggregate = JSON.parse(classroomText);
-      expect(classroomText).not.toContain(code); expect(aggregate.source).toBe("device-only-manual-unverified");
+      expect(aggregate.source).toBe("device-only-manual-unverified");
       expect(aggregate.members).toHaveLength(1); expect(aggregate.members[0]).toMatchObject({ alias: "Learner-static", verification: "manual-unverified", insertionAttempts: 100, correctAttempts: 98 });
       // Nobody can meet other people without the server, so old links open the nearest thing that works.
       for (const [route, target] of [["friends", "race"], ["arena", "race"], ["ranked", "race"], ["race/ABCDEF", "race"], ["leaderboard", "stats"]]) {
@@ -299,6 +297,24 @@ for (const directory of outputs)
       // A room code has no file of its own: the host answers 404 with the app, which then opens the race page.
       expect(server.requests.filter(record => record.status >= 400 && !record.path.endsWith("/race/ABCDEF"))).toEqual([]);
       await info.attach("static-new-tool-boundaries", { contentType: "application/json", body: JSON.stringify({ deployment: server.deployment, mockedApis: false, studioOutlinePersisted: true, progressionOwner: progression.ownerId, progressionVerification: progression.verification, classroomSource: aggregate.source, manualRows: aggregate.members.length, friendsAndArena: "Backend unavailable; these addresses open the bot race." }, null, 2) });
+    });
+
+    test("a page whose connection is closed while it loads comes back by itself", async ({ page, browser }) => {
+      test.setTimeout(60_000);
+      await goto(page, "learn");
+      await expect(page.locator("#main-content")).toBeVisible();
+      // Every new script is refused for a moment, as when a server closes the connection after a quick change of pages.
+      let refuse = true, refused = 0;
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      try {
+        const other = await context.newPage();
+        await other.addInitScript(() => localStorage.setItem("sparowtype.opening-animation.enabled", "false"));
+        await other.route("**/assets/*.js", (route) => { if (!refuse) return route.continue(); refused++; return route.abort("connectionclosed"); });
+        setTimeout(() => { refuse = false; }, 1500);
+        await other.goto(new URL("learn", server.baseURL).href);
+        await expect(other.locator("#main-content")).toBeVisible({ timeout: 20_000 });
+        expect(refused).toBeGreaterThan(0);
+      } finally { await context.close(); }
     });
 
     test("a completed public download reopens the game and local pages during a real origin outage", async ({

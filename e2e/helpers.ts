@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import type { SessionResult } from "../src/lib/typing-core";
 
 export async function settlePageVisuals(page: Page) {
+  // The language and the theme are set before the file of the page has come, so wait for the page itself.
+  await expect(page.locator("main#main-content")).toBeVisible();
   // Static accessibility readings need the final painted colors, while clocks
   // and infinite caret animations must remain active during the test.
   await page.evaluate(async () => {

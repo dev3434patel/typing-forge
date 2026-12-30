@@ -48,7 +48,7 @@ describe("accuracy challenge presentation", () => {
     expect(html).toContain("25 correct characters in a row. Goal complete.");
     expect(html).toContain('aria-valuenow="25"');
     expect(html).toContain("Accuracy goal complete.");
-    expect(html).toContain("original attempt evidence");
+    expect(html).toContain("still count every key you pressed");
   });
 
   it("renders §8.10 untimed error log, sorted per-key and per-bigram tables, and /learn?focusKeys=... link", () => {

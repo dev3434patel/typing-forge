@@ -171,7 +171,7 @@ test("keyboard users can pan the narrow keyboard lab diagram", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/keyboard-lab", { waitUntil: "domcontentloaded" });
   const keyboard = page.getByRole("region", {
-    name: "Physical key observations",
+    name: "Keys pressed so far",
     exact: true,
   });
   await expect(keyboard).toBeVisible();
@@ -187,7 +187,7 @@ test("keyboard users can pan the narrow keyboard lab diagram", async ({
     .poll(() => keyboard.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(0);
   const intervals = page.getByRole("region", {
-    name: "Observed transition intervals",
+    name: "Times of your letter pairs",
     exact: true,
   });
   await intervals.focus();

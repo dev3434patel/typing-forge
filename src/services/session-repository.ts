@@ -383,7 +383,7 @@ export class SessionRepository {
     } finally {
       this.clearing.delete(ownerId);
       this.emit({ type: 'clear', ownerId });
-      publishWorkspaceResetResult({ ownerId, succeeded: failures.length === 0, message: failures.length ? `This visit was reset, but some stored data could not be removed. ${[...new Set(failures)].join(' ')}` : 'This device workspace has been reset.' });
+      publishWorkspaceResetResult({ ownerId, succeeded: failures.length === 0, message: failures.length ? `This visit was reset, but some stored data could not be removed. ${[...new Set(failures)].join(' ')}` : 'Your saved tests and progress on this device were deleted.' });
     }
   }
 

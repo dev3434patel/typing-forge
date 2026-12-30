@@ -28,18 +28,18 @@ test("results explain both accuracy denominators and replay corrections without 
   await expect(
     table.getByRole("cell", { name: "cat", exact: true }),
   ).toHaveCount(2);
-  await proof.getByRole("button", { name: "Replay edits" }).click();
-  await proof.getByRole("slider", { name: "Replay position" }).press("End");
+  await proof.getByRole("button", { name: "See it again" }).click();
+  await proof.getByRole("slider", { name: "Point in the test" }).press("End");
   await expect(
-    proof.getByLabel("Replayed transcript", { exact: true }),
+    proof.getByLabel("Text at this point", { exact: true }),
   ).toHaveText("cat");
   await expect(
     proof.getByText(
       /4 letters typed · 1 deletions · 75.0% input accuracy/,
     ),
   ).toBeVisible();
-  await proof.getByRole("button", { name: "Play replay" }).click();
-  await expect(proof.getByRole("button", { name: "Play replay" })).toBeVisible({
+  await proof.getByRole("button", { name: "Play" }).click();
+  await expect(proof.getByRole("button", { name: "Play" })).toBeVisible({
     timeout: 3000,
   });
   const result = await exportedResult(page);
@@ -76,10 +76,10 @@ test("score explanations and replay fit a narrow viewport", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await proof.getByRole("button", { name: "Replay edits" }).click();
-  await proof.getByRole("slider", { name: "Replay position" }).press("End");
+  await proof.getByRole("button", { name: "See it again" }).click();
+  await proof.getByRole("slider", { name: "Point in the test" }).press("End");
   await expect(
-    proof.getByLabel("Replayed transcript", { exact: true }),
+    proof.getByLabel("Text at this point", { exact: true }),
   ).toHaveText("cat");
   expect(
     await page.evaluate(

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { followPassage } from '@/domain/indic/follow';
 import { LEGACY_ENCODINGS } from '@/domain/indic/legacy';
 import type { ExamPreset } from '@/domain/indic/presets';
 import { tokenize } from '@/domain/indic/scoring';
@@ -84,7 +85,10 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
 
   const passageWords = useMemo(() => tokenize(passage.text), [passage.text]);
   const typedWords = useMemo(() => tokenize(exam.shown), [exam.shown]);
-  const currentIndex = exam.shown === '' || /\s$/u.test(exam.shown) ? typedWords.length : Math.max(0, typedWords.length - 1);
+  const finishedWords = exam.shown === '' || /\s$/u.test(exam.shown) ? typedWords.length : Math.max(0, typedWords.length - 1);
+  // The words before the one being typed stay the same from key to key.
+  const finishedText = typedWords.slice(0, finishedWords).join(' ');
+  const { states, at: currentIndex } = useMemo(() => followPassage(passageWords, tokenize(finishedText), preset.rules), [passageWords, finishedText, preset.rules]);
   const practice = !preset.exam;
   const highlight = preset.highlightCurrentWord && !view.strict;
   const scroll = preset.scroll ?? 'auto-line';
@@ -104,6 +108,10 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
     if (box) box.scrollTop = box.scrollHeight;
   }, [exam.shown]);
 
+  const keepTyping = () => {
+    setConfirming(null);
+    typingRef.current?.focus({ preventScroll: true });
+  };
   const legacy = layout.legacy ? LEGACY_ENCODINGS[layout.legacy.encoding] : null;
   const useLocalFont = Boolean(legacy && view.localFont);
   const localFamily = layout.legacy?.encoding === 'devlys-010' ? '"SparowLocalDevLys"' : '"SparowLocalKruti"';
@@ -169,15 +177,13 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
               ? passageText
               : passageWords.map((word, index) => {
                   const isCurrent = index === currentIndex;
-                  const typed = typedWords[index];
-                  const done = practice && !view.strict && typed !== undefined && index < currentIndex;
                   return (
                     <span
                       key={index}
                       ref={isCurrent ? currentRef : undefined}
                       className="hx-w"
                       data-current={(highlight && isCurrent) || undefined}
-                      data-state={done ? (typed === word ? 'ok' : 'bad') : undefined}
+                      data-state={practice && !view.strict ? states[index] : undefined}
                     >
                       {word}{' '}
                     </span>
@@ -291,7 +297,15 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
       </div>
 
       {confirming ? (
-        <div className="hx-confirm" role="dialog" aria-modal="true" aria-labelledby="hx-confirm-title">
+        <div
+          className="hx-confirm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hx-confirm-title"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') keepTyping();
+          }}
+        >
           <div>
             <h2 id="hx-confirm-title" className="text-lg font-semibold">
               {tr(confirming === 'leave' ? 'quitConfirm' : 'submitConfirm')}
@@ -304,10 +318,7 @@ export function ExamConsole({ locale, layout, preset, passage, backspaceAllowed,
                 type="button"
                 className="forge-button-secondary"
                 autoFocus
-                onClick={() => {
-                  setConfirming(null);
-                  typingRef.current?.focus({ preventScroll: true });
-                }}
+                onClick={keepTyping}
               >
                 {tr('keepTyping')}
               </button>

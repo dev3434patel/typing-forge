@@ -16,5 +16,6 @@ describe('English / Hindi / RTL message scaffold', () => {
     expect(() => formatMessage('{name}')).toThrow();
     expect(() => translate('count', 'en', { count: NaN })).toThrow();
   });
+  it('has Hindi for every sentence of the studio', () => { for (const [id, text] of Object.entries(hindi)) expect(text, id).toMatch(/[\u0900-\u097F]/); });
   it('provides a marked RTL pseudo-locale without claiming an Arabic translation', () => expect(translate('test', 'ar-XB')).toContain('⟦ Test ⟧'));
 });

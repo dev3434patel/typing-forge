@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { calmKeys } from '@/lib/calm-keys';
 import { useAuth } from '@/hooks/useAuth';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { GameAudio } from '../core/audio';
@@ -120,6 +121,7 @@ export function GameScreen({ info }: { info: GameInfo }) {
     setBest(outcome.record.best ?? null);
     if (summary.keystrokes > 0) finished('make', { kind: 'game', name: `${info.name}, ${info.variants.find((x) => x.id === variant)?.label ?? variant}`, score, wpm: summary.wpm, accuracy: summary.accuracy });
     setResult({ score, summary, outcome, line: active.game.resultLine() });
+    calmKeys();
     go('results');
   };
 

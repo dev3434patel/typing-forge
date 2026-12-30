@@ -131,7 +131,7 @@ export const LAB_LAYOUT_LABELS: Readonly<Record<string, string>> = {
   workman: "Workman",
   azerty: "AZERTY",
   qwertz: "QWERTZ",
-  native: "Native / custom",
+  native: "Another keyboard",
 };
 export const REFERENCE_MAPS: Readonly<
   Record<string, Readonly<Record<string, string>>>
@@ -380,7 +380,7 @@ export async function readBrowserLayout(
     return {
       status: "insecure",
       message:
-        "Browser mapping needs HTTPS or a trusted localhost page. The manual check still works.",
+        "This works only over a secure connection (https). You can still try your keys below.",
     };
   try {
     const keyboard = navigatorValue.keyboard;
@@ -388,7 +388,7 @@ export async function readBrowserLayout(
       return {
         status: "unsupported",
         message:
-          "This browser does not expose a layout map. Use the focused check below.",
+          "This browser does not tell the layout. Try your keys below instead.",
       };
     const layout = await keyboard.getLayoutMap();
     const mapping = Object.fromEntries(
@@ -409,12 +409,12 @@ export async function readBrowserLayout(
       ? {
           status: "blocked",
           message:
-            "The browser or site policy blocked layout access. You can continue with the manual check.",
+            "The browser does not allow this here. Try your keys below instead.",
         }
       : {
           status: "failed",
           message:
-            "The browser could not read its layout map. You can continue with the manual check.",
+            "The browser gave no answer. Try your keys below instead.",
         };
   }
 }

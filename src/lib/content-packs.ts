@@ -33,7 +33,7 @@ export const LAYOUTS: Readonly<Record<LayoutId, { label: string; rows: readonly 
   workman: { label: 'Workman', rows: ['qdrwbjfup;', 'ashtgyneoi', 'zxmcvkl,.'].map(row => [...row]) },
   azerty: { label: 'AZERTY', rows: ['azertyuiop', 'qsdfghjklm', 'wxcvbn'].map(row => [...row]) },
   qwertz: { label: 'QWERTZ', rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnm'].map(row => [...row]) },
-  native: { label: 'Native / unmapped', rows: [] },
+  native: { label: 'Your own keyboard', rows: [] },
 };
 
 const graphemeSegmenters = new Map<string, Intl.Segmenter>();
@@ -149,6 +149,12 @@ export function seededRandom(seed: string): () => number {
 export function generatePackText(language: string, count: number, seed: string): string {
   const content = getContentPack(language);
   const random = seededRandom(seed);
-  return Array.from({ length: Math.max(1, Math.min(2000, Math.floor(count) || 1)) }, () => content.words[Math.floor(random() * content.words.length)]).join(' ');
+  let last = -1;
+  return Array.from({ length: Math.max(1, Math.min(2000, Math.floor(count) || 1)) }, () => {
+    const at = Math.floor(random() * content.words.length);
+    // The same word twice in a row looks like a mistake.
+    last = at === last ? (at + 1) % content.words.length : at;
+    return content.words[last];
+  }).join(' ');
 }
 

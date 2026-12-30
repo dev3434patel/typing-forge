@@ -11,7 +11,7 @@ describe('privacy-preserving1200x630 share paint', () => {
     // The logo is drawn as outlines, so no text stands for it.
     expect(texts).toEqual([
       ['time · 30.0s · personal practice', 70, 150], ['45', 65, 340], ['words per minute', 75, 390],
-      ['98.3%', 700, 300], ['input accuracy', 705, 355], ['Personal practice · no private text included', 70, 530],
+      ['98.3%', 700, 300], ['input accuracy', 705, 355], ['sparowtyping.com · no private text included', 70, 530],
     ]);
   });
   it('renders inapplicable metrics as dashes rather than fabricated zeros', () => {
