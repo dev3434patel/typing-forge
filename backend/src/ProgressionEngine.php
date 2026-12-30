@@ -8,11 +8,11 @@ final class ProgressionEngine
     public const COSMETICS=['theme-aurora'=>['Aurora palette',100],'theme-rose'=>['Rose palette',100],'keycap-outline'=>['Outline keycaps',75],'caret-beam'=>['Beam caret',60],'frame-orbit'=>['Orbit profile frame',125],'banner-dawn'=>['Dawn profile banner',150]];
     public static function xp(array $fact): int { $accuracy=$fact['attempts']?$fact['correctAttempts']/$fact['attempts']*100:0;$multiplier=$accuracy>=98?1:($accuracy>=95?.8:($accuracy>=90?.6:.3));return (int)round($fact['completedChars']*$multiplier*($fact['kind']==='game'?.4:1)); }
     private static function badges(): array { return [
-        ['id'=>'characters-bronze','title'=>'First thousand','tier'=>'bronze','instruction'=>'Complete 1,000 correctly committed characters.','earnedBy'=>null],
-        ['id'=>'characters-silver','title'=>'Steady hands','tier'=>'silver','instruction'=>'Complete 10,000 correctly committed characters.','earnedBy'=>null],
-        ['id'=>'characters-gold','title'=>'Built by practice','tier'=>'gold','instruction'=>'Complete 100,000 correctly committed characters.','earnedBy'=>null],
-        ['id'=>'accuracy-bronze','title'=>'Careful start','tier'=>'bronze','instruction'=>'Complete 100 characters with at least 98% input accuracy in one session.','earnedBy'=>null],
-        ['id'=>'streak-silver','title'=>'A week of practice','tier'=>'silver','instruction'=>'Practice on seven consecutive calendar days.','earnedBy'=>null],
+        ['id'=>'characters-bronze','title'=>'First thousand','tier'=>'bronze','instruction'=>'Type 1,000 letters right.','earnedBy'=>null],
+        ['id'=>'characters-silver','title'=>'Steady hands','tier'=>'silver','instruction'=>'Type 10,000 letters right.','earnedBy'=>null],
+        ['id'=>'characters-gold','title'=>'Built by practice','tier'=>'gold','instruction'=>'Type 100,000 letters right.','earnedBy'=>null],
+        ['id'=>'accuracy-bronze','title'=>'Careful start','tier'=>'bronze','instruction'=>'Type 100 letters in one test, at least 98% of them right.','earnedBy'=>null],
+        ['id'=>'streak-silver','title'=>'A week of practice','tier'=>'silver','instruction'=>'Practise on seven days in a row.','earnedBy'=>null],
         ['id'=>'streak-gold','title'=>'A month of practice','tier'=>'gold','instruction'=>'Reach a 30-day practice streak.','earnedBy'=>null],
     ]; }
     private static function empty(string $owner,string $verification): array { return ['version'=>1,'ownerId'=>$owner,'verification'=>$verification,'xp'=>0,'level'=>1,'title'=>'Hunter','completedChars'=>0,'skills'=>['keys'=>[],'fingers'=>[],'bigrams'=>[],'trigrams'=>[]],'skillMaps'=>[],'skillScope'=>null,'streak'=>ProgressionCalendar::emptyStreak(),'quests'=>[],'ledger'=>[],'keys'=>0,'badges'=>self::badges(),'receipts'=>[],'commands'=>[],'cosmetics'=>[],'equipped'=>null,'weeklyXp'=>[],'gameXp'=>[]]; }
