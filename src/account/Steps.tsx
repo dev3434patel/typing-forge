@@ -9,7 +9,8 @@ export const save = (name: string, data: unknown) => saveText(name, JSON.stringi
 function saveText(name: string, text: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-  a.download = `${name}-${new Date().toISOString().slice(0, 10)}.json`
+  // The day of the person's own clock: in India the UTC day is still yesterday until 05:30.
+  a.download = `${name}-${new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 60_000)
 }
