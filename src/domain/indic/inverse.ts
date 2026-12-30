@@ -245,7 +245,9 @@ export function submittedKeys(layout: IndicLayout, state: EngineState): number {
   if (!state.deleted) return Math.max(0, state.keyDepressions - idle(typed));
   if (layout.legacy) return [...(state.legacy ?? '')].length - idle(state.legacy ?? '');
   const plan = planKeystrokes(layout, tidy(NFC(typed)));
-  return Math.min(state.keyDepressions, plan.keyDepressions + plan.untypeable.reduce((sum, word) => sum + [...word].length, 0));
+  // Every deletion took back at least one press besides its own, so a sign that one key types (ज्ञ) is not counted as three.
+  const most = Math.max(typed ? 1 : 0, state.keyDepressions - 2 * state.deleted);
+  return Math.min(most, plan.keyDepressions + plan.untypeable.reduce((sum, word) => sum + [...word].length, 0));
 }
 
 /** Strokes for a plan, ready for `replay`. */

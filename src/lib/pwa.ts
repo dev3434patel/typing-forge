@@ -406,7 +406,7 @@ export async function clearPwaDownload(): Promise<void> {
     update({
       phase: "error",
       message:
-        "Some files could not be removed. Try again in a moment, or delete the site data in your browser. Your results were not touched.",
+        "Some files could not be removed. Try again in a moment. Your results were not touched.",
     });
   }
 }

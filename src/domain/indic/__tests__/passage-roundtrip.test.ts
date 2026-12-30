@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { backspace, committedText, press, replay } from '../engine';
+import { backspace, committedText, parseSpec, press, replay } from '../engine';
 import { planKeystrokes, planStrokes, submittedKeys } from '../inverse';
-import { getLayout } from '../layouts';
+import { getLayout, INDIC_LAYOUTS } from '../layouts';
 import { HINDI_PASSAGE_BANK } from '../passages/bank';
 
 /**
@@ -69,4 +69,12 @@ describe('passage bank loading', () => {
     for (const id of first.id.split('+')) expect(HINDI_PASSAGE_BANK.find((passage) => passage.id === id)?.style).toBe(style);
     expect(first.words).toBeGreaterThanOrEqual(450);
   });
+});
+
+it('counts a sign of three code points as the one key it took, also after a deletion', () => {
+  const layout = INDIC_LAYOUTS.find((l) => l.keymap['Shift+Digit5'] === 'ज्ञ');
+  expect(layout).toBeDefined();
+  const type = (specs: string[]) => submittedKeys(layout!, replay(layout!, specs.map(parseSpec)));
+  expect(type(['Shift+Digit5'])).toBe(1);
+  expect(type(['Shift+Digit5', 'Space', 'Backspace'])).toBe(1);
 });
