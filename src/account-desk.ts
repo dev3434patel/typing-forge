@@ -7,6 +7,7 @@ import { LANGUAGE_PAGES } from '@/components/indic/indic-routes';
 import { readIndicHistory } from '@/components/indic/indic-history';
 import { INDIC_LANGUAGES } from '@/domain/indic/layouts';
 import { getPreset } from '@/domain/indic/presets';
+import { accountLang } from '@/lib/account-lang';
 import type { Work } from '@/lib/finished';
 import { localDateKey } from '@/services/history-model';
 import { sessionRepository } from '@/services/session-repository';
@@ -53,14 +54,16 @@ export const deskOf = (owner: () => string): Desk => ({
     game: { en: 'Game', hi: 'गेम' },
     certificate: { en: 'Certificate', hi: 'प्रमाणपत्र' },
     chart: { en: 'Keyboard chart', hi: 'कीबोर्ड चार्ट' },
+    report: { en: 'Report', hi: 'रिपोर्ट' },
   },
   note: ({ more }, path) => {
-    const work = more as unknown as Work | undefined;
+    if (typeof more?.report === 'string') return { kind: 'report', about: more.report, open: '/stats' };
+    const work = more as unknown as Work | undefined, hi = accountLang(path.split('?')[0]) === 'hi';
     if (!work?.kind || !work.name) return null;
-    const score = known(work.score) ? `${plain(work.score)} points` : '';
-    const passed = work.passed === true ? 'passed' : work.passed === false ? 'not passed yet' : '';
+    const score = known(work.score) ? `${plain(work.score)} ${hi ? 'अंक' : 'points'}` : '';
+    const passed = work.passed === true ? (hi ? 'पास' : 'passed') : work.passed === false ? (hi ? 'अभी पास नहीं' : 'not passed yet') : '';
     return {
-      kind: work.kind, name: work.name, about: [score, both(work.wpm, work.accuracy), passed].filter(Boolean).join(', '), open: work.open ?? path.split('?')[0],
+      kind: work.kind, name: (hi && work.nameHi) || work.name, about: [score, both(work.wpm, work.accuracy), passed].filter(Boolean).join(', '), open: work.open ?? path.split('?')[0],
       // Only a certificate that can be checked has a page of its own, and that stays.
       ...(work.kind === 'certificate' && work.open ? { ends: 'never' } : {}),
     };

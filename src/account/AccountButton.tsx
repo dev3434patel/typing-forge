@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import type { createPortal } from 'react-dom'
-import { signedInAs, tell, watchMemory } from './memory'
+import { signedInAs, tell, waiting, watchMemory } from './memory'
 import { Quiet } from './Quiet'
 import './early'
 import './touched'
@@ -24,10 +24,11 @@ function Button({ product, portal, lang, className, start }: { product: Product;
   /** Once needed, the window stays: when the sign-in ends, somebody has to say so. */
   const [used, setUsed] = useState(false)
   if ((on || open) && !used) setUsed(true)
+  // Whoever was in the middle of the code from the mail goes on there after a reload.
   // On a slow connection the button can be pressed before this code is here. The page's first script remembers that.
   useEffect(() => {
     const page = window as { sparowTap?: number }
-    const look = setTimeout(() => { if (page.sparowTap === 1) setOpen(true); page.sparowTap = 2 })
+    const look = setTimeout(() => { if (page.sparowTap === 1 || waiting()?.open) setOpen(true); page.sparowTap = 2 })
     return () => clearTimeout(look)
   }, [])
   return (

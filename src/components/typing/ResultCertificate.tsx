@@ -21,7 +21,7 @@ export default function ResultCertificate({ result }: { result: SessionResult })
   const save = (run: typeof downloadCertificatePdf) => {
     if (!canvas.current) return;
     run(canvas.current, drawing);
-    finished("download", { kind: "certificate", name: "Typing certificate", wpm: drawing.netWpm, accuracy: drawing.accuracy });
+    finished("download", { kind: "certificate", name: "Typing certificate", nameHi: "टाइपिंग प्रमाणपत्र", wpm: drawing.netWpm, accuracy: drawing.accuracy });
   };
   return (
     <section className="panel p-5 sm:p-6" aria-label="Typing certificate">

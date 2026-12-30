@@ -16,6 +16,7 @@ import {
   assessCourseResult, buildCourseConfiguration, deriveCourseProgress,
   getCourseLesson, type CourseLesson, type CourseAssessment,
 } from "@/lib/typing-course";
+import { finishedSession } from "@/lib/finished";
 import { WEB_ACCOUNT } from "@/lib/shared-account";
 import { cn } from "@/lib/utils";
 import { TrainingStudio } from "@/components/analytics/TrainingStudio";
@@ -154,6 +155,8 @@ export default function Lessons() {
   const complete = (value: SessionResult) => {
     if (value.ownerScope !== ownerId) return;
     setResult(value);
+    const lesson = getCourseLesson(requestedLesson ?? "");
+    if (lesson) finishedSession(value.clientSessionId, { kind: "lesson", name: lesson.title, wpm: value.metrics.wpm, accuracy: value.metrics.inputAccuracy, passed: assessCourseResult(value)?.qualifies, open: `/lessons?lesson=${lesson.id}` });
     void persist(value);
   };
   const toggleChapter = (id: string) => setExpanded(previous => {

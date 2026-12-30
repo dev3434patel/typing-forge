@@ -27,6 +27,13 @@ const en = {
   remove: 'Delete account', removeAbout: 'This deletes your account and the work saved in it, for every Sparow tool. The work on this device stays. It cannot be undone.', removeSure: 'Delete my account for good', removed: 'Your account is deleted.',
   which: 'Which work do you want to keep?', whichAbout: 'You worked on this device and also somewhere else. Only one of the two can stay.', whose: 'There is work on this device from before you signed in. Your account has its own.', whoseNew: 'There is work on this device from another account. Should it go into yours?',
   here: 'Keep the work on this device', hereAbout: 'It replaces the work in your account.', there: 'Take the work from my account', thereAbout: (at: string) => (at ? `Last changed ${at}. It replaces the work on this device.` : 'It replaces the work on this device.'), empty: 'Leave my account empty and clear this device', both: 'Download both first, to be safe', choose: 'Choose',
+  part: {
+    both: 'You worked on this device and also somewhere else, and both changed the same thing. Whose version should count there? Everything else of both stays.', before: 'This device has work from before you signed in, and your account has its own. Both stay. Whose version should count where they differ?',
+    here: 'The version on this device', there: 'The version in my account', at: (at: string) => (at ? `Last changed ${at}.` : ''),
+  },
+  codeOrPassword: 'The code or the password is not right. Check both, or send a new code.', passwordAgain: 'The page was opened again. Type the password once more that you chose for this account.',
+  bare: 'A large picture of this work was not kept. Please add it again.',
+  before: 'What you had open before is put away.', bring: 'Bring it back',
   why: {
     offline: 'No connection to the account. Check your internet and try again.', email: 'This email address does not look right.', short: 'The password needs at least 10 characters.', weak: 'This password is easy to guess. Choose another one.',
     agree: 'Please tick the box first. Without it we may not store anything.', code: 'This code is wrong or too old. Check it, or send a new one.', wrong: 'Email or password is not right.', old: 'This password is not right.',
@@ -62,6 +69,13 @@ const hi: Words = {
   remove: 'अकाउंट हटाएँ', removeAbout: 'इससे आपका अकाउंट और उसमें सहेजा सारा काम हर Sparow टूल से हट जाएगा। इस डिवाइस पर रखा काम रहेगा। इसे वापस नहीं लाया जा सकता।', removeSure: 'मेरा अकाउंट हमेशा के लिए हटाएँ', removed: 'आपका अकाउंट हटा दिया गया है।',
   which: 'आप कौन सा काम रखना चाहते हैं?', whichAbout: 'आपने इस डिवाइस पर भी काम किया और कहीं और भी। दोनों में से एक ही रह सकता है।', whose: 'इस डिवाइस पर साइन इन से पहले का काम है। आपके अकाउंट में अपना काम है।', whoseNew: 'इस डिवाइस पर किसी दूसरे अकाउंट का काम है। क्या इसे आपके अकाउंट में रखें?',
   here: 'इस डिवाइस का काम रखें', hereAbout: 'यह आपके अकाउंट के काम की जगह ले लेगा।', there: 'मेरे अकाउंट का काम लें', thereAbout: (at) => (at ? `पिछला बदलाव ${at}। यह इस डिवाइस के काम की जगह ले लेगा।` : 'यह इस डिवाइस के काम की जगह ले लेगा।'), empty: 'मेरा अकाउंट ख़ाली रहने दें और इस डिवाइस को साफ़ करें', both: 'सुरक्षा के लिए पहले दोनों डाउनलोड करें', choose: 'चुनें',
+  part: {
+    both: 'आपने इस डिवाइस पर और कहीं और भी काम किया, और दोनों जगह एक ही चीज़ बदली। वहाँ किसका रूप माना जाए? दोनों का बाकी सारा काम बना रहेगा।', before: 'इस डिवाइस पर साइन इन से पहले का काम है और अकाउंट में अपना काम है। दोनों बने रहेंगे। जहाँ फ़र्क है, वहाँ किसका रूप माना जाए?',
+    here: 'इस डिवाइस वाला', there: 'मेरे अकाउंट वाला', at: (at) => (at ? `पिछला बदलाव: ${at}।` : ''),
+  },
+  codeOrPassword: 'कोड या पासवर्ड सही नहीं है। दोनों जाँचें, या नया कोड भेजें।', passwordAgain: 'पेज फिर से खुला है। इस अकाउंट के लिए चुना हुआ पासवर्ड एक बार फिर लिखें।',
+  bare: 'इस काम की एक बड़ी तस्वीर नहीं रखी गई थी। कृपया उसे फिर से जोड़ें।',
+  before: 'जो काम पहले खुला था, उसे सँभालकर रखा है।', bring: 'वापस लाएँ',
   why: {
     offline: 'अकाउंट से संपर्क नहीं हुआ। इंटरनेट जाँचें और फिर कोशिश करें।', email: 'यह ईमेल पता सही नहीं लगता।', short: 'पासवर्ड में कम से कम 10 अक्षर चाहिए।', weak: 'इस पासवर्ड का अंदाज़ा आसानी से लग सकता है। दूसरा चुनें।',
     agree: 'पहले बॉक्स पर टिक करें। उसके बिना हम कुछ नहीं रख सकते।', code: 'यह कोड ग़लत या पुराना है। जाँचें, या नया कोड भेजें।', wrong: 'ईमेल या पासवर्ड सही नहीं है।', old: 'यह पासवर्ड सही नहीं है।',
@@ -96,6 +110,13 @@ const gu: Words = {
   remove: 'એકાઉન્ટ કાઢી નાખો', removeAbout: 'આનાથી તમારું એકાઉન્ટ અને તેમાં સાચવેલું બધું કામ દરેક Sparow ટૂલમાંથી નીકળી જશે. આ ડિવાઇસ પરનું કામ રહેશે. તે પાછું લાવી શકાતું નથી.', removeSure: 'મારું એકાઉન્ટ કાયમ માટે કાઢી નાખો', removed: 'તમારું એકાઉન્ટ કાઢી નાખ્યું છે.',
   which: 'તમે કયું કામ રાખવા માંગો છો?', whichAbout: 'તમે આ ડિવાઇસ પર પણ કામ કર્યું અને બીજે પણ. બેમાંથી એક જ રહી શકે.', whose: 'આ ડિવાઇસ પર સાઇન ઇન પહેલાંનું કામ છે. તમારા એકાઉન્ટમાં પોતાનું કામ છે.', whoseNew: 'આ ડિવાઇસ પર બીજા એકાઉન્ટનું કામ છે. શું તેને તમારા એકાઉન્ટમાં રાખવું?',
   here: 'આ ડિવાઇસનું કામ રાખો', hereAbout: 'તે તમારા એકાઉન્ટના કામની જગ્યા લેશે.', there: 'મારા એકાઉન્ટનું કામ લો', thereAbout: (at) => (at ? `છેલ્લો ફેરફાર ${at}. તે આ ડિવાઇસના કામની જગ્યા લેશે.` : 'તે આ ડિવાઇસના કામની જગ્યા લેશે.'), empty: 'મારું એકાઉન્ટ ખાલી રહેવા દો અને આ ડિવાઇસ સાફ કરો', both: 'સલામતી માટે પહેલાં બંને ડાઉનલોડ કરો', choose: 'પસંદ કરો',
+  part: {
+    both: 'તમે આ ડિવાઇસ પર અને બીજે પણ કામ કર્યું, અને બંને જગ્યાએ એક જ વસ્તુ બદલી. ત્યાં કોનું રૂપ ગણવું? બંનેનું બાકીનું બધું કામ રહેશે.', before: 'આ ડિવાઇસ પર સાઇન ઇન પહેલાંનું કામ છે અને એકાઉન્ટમાં પોતાનું કામ છે. બંને રહેશે. જ્યાં ફરક છે ત્યાં કોનું રૂપ ગણવું?',
+    here: 'આ ડિવાઇસવાળું', there: 'મારા એકાઉન્ટવાળું', at: (at) => (at ? `છેલ્લો ફેરફાર: ${at}.` : ''),
+  },
+  codeOrPassword: 'કોડ અથવા પાસવર્ડ સાચો નથી. બંને તપાસો, અથવા નવો કોડ મોકલો.', passwordAgain: 'પેજ ફરી ખૂલ્યું છે. આ એકાઉન્ટ માટે પસંદ કરેલો પાસવર્ડ ફરી એક વાર લખો.',
+  bare: 'આ કામનું એક મોટું ચિત્ર સચવાયું નહોતું. કૃપા કરીને તેને ફરી ઉમેરો.',
+  before: 'પહેલાં ખુલ્લું હતું તે કામ સાચવીને રાખ્યું છે.', bring: 'પાછું લાવો',
   why: {
     offline: 'એકાઉન્ટનો સંપર્ક ન થયો. ઇન્ટરનેટ તપાસો અને ફરી પ્રયત્ન કરો.', email: 'આ ઈમેલ સરનામું સાચું લાગતું નથી.', short: 'પાસવર્ડમાં ઓછામાં ઓછા 10 અક્ષર જોઈએ.', weak: 'આ પાસવર્ડનો અંદાજ સહેલાઈથી લાગી શકે. બીજો પસંદ કરો.',
     agree: 'પહેલાં બોક્સ પર ટિક કરો. તેના વગર અમે કંઈ રાખી શકતા નથી.', code: 'આ કોડ ખોટો કે જૂનો છે. તપાસો, અથવા નવો કોડ મોકલો.', wrong: 'ઈમેલ કે પાસવર્ડ સાચો નથી.', old: 'આ પાસવર્ડ સાચો નથી.',

@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { Refused, type User } from './api'
 import { add, HISTORY, parse } from './history'
 import { MEMORY, recall, type Memory } from './memory'
-import { print, Sync, type World } from './sync'
+import { mixer } from './merge'
+import { fits, print } from './print'
+import { Sync, type World } from './sync'
 import type { Item } from './types'
 
 class Memo { data = new Map<string, string>(); names = () => [...this.data.keys()]; getItem = (k: string) => this.data.get(k) ?? null; setItem = (k: string, v: string) => { this.data.set(k, v) }; removeItem = (k: string) => { this.data.delete(k) } }
@@ -24,10 +26,13 @@ class Device {
   store = new Memo(); session = new Memo(); user: User | null = null; opened = 0; touched = false
   sync!: Sync
   private screen: string | null = null
+  /** How the page tidies the work whenever it opens. The other tests write into the store without a touch, so they go without. */
+  tidy: ((raw: string | null) => string | null) | null = null
+  private was = new Map<string, string | null>(); private left = new Map<string, string | null>()
   constructor(readonly start: string | null = 'sample', private more: Item[] = [], beside?: Device) { if (beside) { this.store = beside.store; this.user = beside.user } else if (start !== null) this.store.setItem('work', start); this.make() }
-  private make() { this.world.store = this.store; this.screen = this.store.getItem('work') ?? this.start; if (this.screen !== null) this.store.setItem('work', this.screen); this.touched = false; this.opened++; this.sync = new Sync({ name: 'Test', items: [...items, ...this.more], keeps: { en: '', hi: '' }, desk: () => Promise.reject(new Error('no desk')), many: /^card-/ }, this.world) }
+  private make() { this.world.store = this.store; this.was = new Map(this.store.names().map((n) => [n, this.store.getItem(n)])); this.left.clear(); this.screen = this.store.getItem('work') ?? this.start; if (this.tidy) this.screen = this.tidy(this.screen); if (this.screen !== null) this.store.setItem('work', this.screen); this.touched = false; this.opened++; this.sync = new Sync({ name: 'Test', items: [...items, ...this.more], keeps: { en: '', hi: '' }, desk: () => Promise.reject(new Error('no desk')), many: /^card-/, local: /^only-/ }, this.world) }
   private world: World = {
-    store: null as never, names: () => this.store.names(), session: this.session, now: () => time, touched: () => this.touched,
+    store: null as never, names: () => this.store.names(), session: this.session, sessionNames: () => this.session.names(), calm: (n) => (this.tidy && this.was.has(n) ? { was: this.was.get(n)!, now: this.left.get(n) ?? this.store.getItem(n) } : undefined), now: () => time, touched: () => this.touched,
     reload: (after) => { if (this.screen !== null) this.store.setItem('work', this.screen); after(); this.make() },
     ask: async <T,>(act: string, d: object = {}): Promise<T> => {
       if (down) throw new Refused('offline')
@@ -50,7 +55,7 @@ class Device {
   /** After a reload the page starts the account by itself. */
   async settle() { for (let i = 0; i < 4; i++) { const n = this.opened; await this.sync.start(); if (n === this.opened) return } throw new Error('the page opens again and again') }
   async open() { time += 30_000; this.make(); await this.settle() }
-  type(text: string) { this.touched = true; this.screen = text; this.store.setItem('work', text) }
+  type(text: string) { if (!this.touched) for (const n of this.store.names()) this.left.set(n, this.store.getItem(n)!); this.touched = true; this.screen = text; this.store.setItem('work', text) }
   /** What another tab wrote comes here as a storage event. */
   hears(before: string | null) { this.sync.outdated(before ? JSON.parse(before) as Memory : null) }
   get work() { return this.store.getItem('work') }
@@ -318,4 +323,77 @@ describe('when something is wrong', () => {
     await a.signIn('asha'); expect(far('asha')).toBe('2'); expect(a.sync.status).toBe('saved')
   })
   it('sees that a text changed', () => { expect(print('a')).not.toBe(print('b')); expect(print(null)).toBe(''); expect(print('')).not.toBe('') })
+})
+
+describe('what is no question', () => {
+  const two = async (first: string) => { const a = new Device(); a.type(first); await a.signIn('asha'); const b = new Device(); await b.signIn('asha'); return [a, b] as const }
+  it('is another order of the fields', async () => {
+    const [a, b] = await two('{"x":1,"y":2}')
+    a.type('{"x":1,"y":3}'); await a.sync.tick(true)
+    b.tidy = (raw) => (raw === '{"x":1,"y":2}' ? '{"y":2,"x":1}' : raw)
+    await b.open(); expect(b.sync.clash).toEqual([]); expect(b.work).toBe('{"x":1,"y":3}')
+  })
+  it('is what the page tidies up by itself, also when somebody works on afterwards', async () => {
+    const [a, b] = await two('{"n":1}')
+    a.tidy = (raw) => raw && JSON.stringify({ day: 'today', ...JSON.parse(raw) as object })
+    await a.open(); const before = desk.asha!.work!.v
+    time += 10_000; await a.sync.tick(true); expect(desk.asha!.work!.v).toBe(before)
+    a.type('{"day":"today","n":2}'); await a.sync.tick(true); expect(far('asha')).toBe('{"day":"today","n":2}')
+    await b.open(); expect(b.work).toBe('{"day":"today","n":2}')
+  })
+  it('is the fingerprint of an older version of this code', async () => {
+    const [a, b] = await two('{"x":1}')
+    a.type('{"x":2}'); await a.sync.tick(true)
+    const m = recall(b.store)!; m.seen.work = [m.seen.work![0], '1x.y']; b.store.setItem(MEMORY, JSON.stringify(m)); await b.open(); expect(b.sync.status).toBe('choose')
+    expect(fits('{"id":"9","x":1}', '4k7')).toBe(false)
+  })
+})
+
+describe('after the answer', () => {
+  const both: Item = { name: 'both', base: true, merge: mixer({}) }
+  it.each(['here', 'account'] as const)('only the same thing is settled: %s', async (side) => {
+    const a = new Device('sample', [both]), b = new Device('sample', [both])
+    a.store.setItem('both', '{"x":0,"mine":0,"yours":0}'); await a.signIn('asha'); await b.signIn('asha')
+    a.store.setItem('both', '{"x":1,"mine":1,"yours":0}'); await a.sync.tick(true)
+    b.store.setItem('both', '{"x":2,"mine":0,"yours":2}'); await b.sync.tick(true)
+    expect(b.sync.status).toBe('choose')
+    await b.sync.choose(side); await b.settle(); await b.sync.tick(true); await a.open()
+    const want = { x: side === 'here' ? 2 : 1, mine: 1, yours: 2 }
+    expect([a, b].map((d) => JSON.parse(d.store.getItem('both')!) as unknown)).toEqual([want, want]); expect(b.sync.status).toBe('saved')
+  })
+})
+
+describe('somebody else on this device', () => {
+  const first = async () => { const a = new Device(); a.type('of asha'); a.store.setItem('liked', 'hers'); await a.signIn('asha'); await a.sync.leave(false); return a }
+  it('does not get the habits of the first before the answer, and not with "account"', async () => {
+    const a = await first(); a.store.setItem('only-here', 'x')
+    await a.signIn('ravi'); expect(far('ravi', 'liked')).toBeUndefined(); expect(a.sync.status).toBe('choose')
+    await a.sync.choose('account'); await a.settle()
+    expect(a.store.getItem('liked')).toBeNull(); expect(a.store.getItem('only-here')).toBeNull(); expect(far('ravi', 'liked')).toBeUndefined(); expect(far('asha', 'liked')).toBe('hers')
+  })
+  it('gets them when the person says so', async () => {
+    const a = await first(); await a.signIn('ravi'); await a.sync.choose('here'); expect(far('ravi', 'liked')).toBe('hers')
+  })
+  it('is not asked about habits alone that the first account has', async () => {
+    const a = new Device(null); a.store.setItem('liked', 'hers'); await a.signIn('asha'); await a.sync.leave(false)
+    await a.signIn('ravi'); expect(a.sync.status).toBe('saved'); expect(a.store.getItem('liked')).toBeNull(); expect(far('ravi', 'liked')).toBeUndefined()
+  })
+})
+
+describe('when something fails', () => {
+  it('knows who is signed in, although the work could not be loaded', async () => {
+    const a = new Device(); a.type('1'); await a.signIn('asha')
+    const b = new Device(); meanwhile = () => { down = true }
+    const ask = b['world'].ask; b['world'].ask = async (act, d) => { if (act === 'load') throw new Refused('offline'); return ask(act, d) }
+    await b.signIn('asha'); expect(b.sync.status).toBe('offline'); expect(recall(b.store)?.email).toBe('asha@example.in')
+  })
+  it('goes on without the thing that cannot be read, but takes nothing off the device', async () => {
+    const a = new Device('sample', [{ name: 'cards', read: () => Promise.reject(new Error('down')), write: async () => {} }])
+    a.type('1'); await a.signIn('asha'); expect(far('asha')).toBe('1'); expect(a.sync.status).toBe('saved')
+    expect(await a.sync.leave(true)).toBe(false); expect(a.work).toBe('1')
+  })
+  it('takes with it what only this device knew', async () => {
+    const a = new Device(null); a.store.setItem('only-list', 'x'); a.store.setItem('else', 'y'); a['session'].setItem('only-text', 'z'); await a.signIn('asha')
+    expect(await a.sync.leave(true)).toBe(true); expect([a.store.getItem('only-list'), a.store.getItem('else'), a['session'].getItem('only-text')]).toEqual([null, 'y', null])
+  })
 })

@@ -6,7 +6,7 @@ import { tell } from '@/account/memory';
 import type { Item } from '@/account/types';
 import '@/account/button.css';
 import { product } from '@/account-items';
-import { getUiLocale } from '@/i18n';
+import { useAccountLang } from '@/lib/account-lang';
 import { ACCOUNT_ENDED } from '@/lib/shared-account';
 import { sessionRepository } from '@/services/session-repository';
 import './sparow-account.css';
@@ -39,5 +39,6 @@ export default function SparowAccountWindow({ owner, open, show }: { owner: stri
     window.addEventListener(ACCOUNT_ENDED, ended);
     return () => window.removeEventListener(ACCOUNT_ENDED, ended);
   }, [all]);
-  return <Account portal={createPortal} product={all} lang={getUiLocale() === 'hi' ? 'hi' : 'en'} open={open} show={show} changed={tell} />;
+  const lang = useAccountLang();
+  return <Account portal={createPortal} product={all} lang={lang} open={open} show={show} changed={tell} />;
 }

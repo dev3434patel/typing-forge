@@ -45,7 +45,7 @@ export default function HindiChartPage() {
             <input type="checkbox" checked={fingers} onChange={(event) => setFingers(event.target.checked)} />
             <span>{hi ? 'उँगलियों के रंग' : 'Finger colours'}</span>
           </label>
-          <button type="button" className="forge-button-secondary ml-auto" onClick={() => { window.print(); finished('print', { kind: 'chart', name: layoutName(layout, 'en') }); }}>
+          <button type="button" className="forge-button-secondary ml-auto" onClick={() => { window.print(); finished('print', { kind: 'chart', name: layoutName(layout, 'en'), nameHi: layoutName(layout, 'hi') }); }}>
             {hi ? 'चार्ट प्रिंट करें' : 'Print this chart'}
           </button>
         </div>

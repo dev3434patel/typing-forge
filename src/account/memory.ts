@@ -20,3 +20,19 @@ export function recall(from?: Store): Memory | null {
     return m && typeof m.uid === 'string' && m.seen && typeof m.seen === 'object' ? m : null
   } catch { return null }
 }
+
+/** The wait for the code from the mail. Phones close a page while somebody looks into the mail app, so it is kept for a while in this tab. Never with the password. */
+export interface Step { purpose: 'join' | 'reset'; email: string; keep: boolean; news: boolean; at: number; /** The window was open when the page closed. */ open: boolean }
+export const STEP = 'sparow-account-step'
+export function waiting(now = Date.now()): Step | null {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(STEP) ?? 'null') as Step | null
+    return s && typeof s.email === 'string' && s.email && now - s.at < 15 * 60_000 && !recall()?.on ? s : null
+  } catch { return null }
+}
+export const keepStep = (s: Step | null) => { try { if (s) sessionStorage.setItem(STEP, JSON.stringify(s)); else sessionStorage.removeItem(STEP) } catch { /* only this tab forgets it */ } }
+
+/** What was open before the dashboard opened something else in its place, for this tab. */
+export const BEFORE = 'sparow-before'
+/** `bare`: a large picture of the opened work was not kept and is not on this device either. */
+export interface Before { bare?: boolean; from: string; all: Record<string, string | null> }
