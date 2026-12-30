@@ -125,8 +125,8 @@ export default function Privacy() {
     [
       "Server and connection",
       (ADS_CONFIG.enabled
-        ? "This site does not track what you do on it. Advertising is described below."
-        : "This site does not track what you do on it, and it shows no advertising.") + " The company that runs the server, the sign-in service and your browser may note technical data such as your IP address, by their own rules.",
+        ? "This site uses no service that records what you do on it. Advertising is described below."
+        : "This site uses no service that records what you do on it, and it shows no advertising.") + " The company that runs the server, the sign-in service and your browser may note technical data such as your IP address, by their own rules.",
     ],
   ];
   return (

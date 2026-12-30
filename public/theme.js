@@ -17,3 +17,13 @@
     // Storage is blocked: start light.
   }
 })();
+// The first file of the site did not arrive although there is internet: load the page anew, once.
+addEventListener("error", function (event) {
+  var file = event.target;
+  if (!file || file.tagName !== "SCRIPT" || file.type !== "module" || navigator.onLine === false) return;
+  try {
+    if (sessionStorage.getItem("sparowtype-start-reloaded")) return;
+    sessionStorage.setItem("sparowtype-start-reloaded", "1");
+  } catch (error) { return; }
+  setTimeout(function () { location.reload(); }, 800);
+}, true);
