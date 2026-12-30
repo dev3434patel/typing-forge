@@ -66,7 +66,7 @@ export default function HindiChartPage() {
             <KeyboardView layout={layout} fingers={fingers} showAltGr={layout.family === 'inscript'} label={`${layout.name} keyboard chart`} fontStack={fontStack} />
           </div>
           {fingers ? (
-            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <p className="hx-print-dots mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
               {[
                 ['#a78bfa', hi ? 'छोटी उँगली' : 'Little finger'],
                 ['#60a5fa', hi ? 'अनामिका' : 'Ring finger'],

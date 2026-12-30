@@ -143,13 +143,13 @@ export default function IndicTypingTest() {
               </button>
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <label className="inline-flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-6 text-sm">
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2">
               <input type="checkbox" checked={backspaceAllowed} disabled={!preset.backspaceAllowed || running} onChange={(event) => setBackspaceWanted(event.target.checked)} />
               Allow backspace{!preset.backspaceAllowed ? ' (off in this exam)' : ''}
             </label>
             {!isExam ? (
-              <label className="inline-flex items-center gap-2">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2">
                 <input type="checkbox" checked={highlightWanted} disabled={running} onChange={(event) => setHighlightWanted(event.target.checked)} />
                 Highlight the current word
               </label>
@@ -241,7 +241,7 @@ export default function IndicTypingTest() {
                 Exam presets follow the Staff Selection Commission&apos;s typing evaluation rules. A word left out, a wrong word, an extra or repeated word, and a half-typed word are full mistakes. A missing or extra space inside a word and a punctuation slip are half mistakes. One passage word never costs more than one full mistake, and the part of the passage you did not reach is not counted.
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Net speed is words typed minus mistakes, per minute. Key depressions per hour count every key you press, backspace included, which is how SSC states data-entry speed. Your computer can stay on English: SparowTyping turns your key presses into {language.name} itself.
+                Net speed is words typed minus mistakes, per minute. Key depressions per hour are counted from the text you submit: its characters and one space between words. Text you deleted and Backspace do not count. Your computer can stay on English: SparowTyping turns your key presses into {language.name} itself.
               </p>
             </section>
 

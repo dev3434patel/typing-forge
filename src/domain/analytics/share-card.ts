@@ -20,5 +20,5 @@ export function renderShareCard(context: ShareCardContext, projection: ReturnTyp
   context.fillStyle = color('muted', '#565E6E'); context.font = '24px "Inter Variable", sans-serif'; context.fillText('input accuracy', 705, 355);
   context.fillStyle = color('border', '#DFE3EB'); context.fillRect(70, 475, 1060, 1);
   context.fillStyle = color('muted', '#565E6E'); context.font = '18px "Inter Variable", sans-serif';
-  context.fillText('Personal practice · no private text included', 70, 530);
+  context.fillText('sparowtyping.com · no private text included', 70, 530);
 }

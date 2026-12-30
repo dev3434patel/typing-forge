@@ -129,8 +129,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           </header>
           <p className="mt-2 text-sm text-muted-foreground">
             {locale === 'hi'
-              ? `${band.min}–${band.max} शुद्ध WPM की श्रेणी। सीपीसीटी में कम से कम 20 शुद्ध WPM पर अंक मिलते हैं।`
-              : `Band ${band.min}–${band.max} net WPM. CPCT awards marks from 20 net WPM.`}
+              ? `${band.above ? `${band.above} से ऊपर` : `${band.min}–${band.max}`} शुद्ध WPM की श्रेणी। सीपीसीटी में कम से कम 20 शुद्ध WPM पर अंक मिलते हैं।`
+              : `Band ${band.above ? `above ${band.above}` : `${band.min}–${band.max}`} net WPM. CPCT awards marks from 20 net WPM.`}
           </p>
         </section>
       ) : null}

@@ -16,8 +16,11 @@ export type PassMetric = 'netWpm' | 'grossWpm' | 'kdph' | 'none';
 export type ScrollMode = 'none' | 'auto-line' | 'smooth';
 export type Numerals = 'latin' | 'devanagari';
 export interface ScoreBand {
-  min: number;
-  max: number;
+  /** Whole words per minute, both ends included. */
+  min?: number;
+  max?: number;
+  /** The open band on top: every speed over this one. */
+  above?: number;
   /** Score (percent) awarded in this band, e.g. CPCT. */
   score: number;
 }
@@ -149,8 +152,9 @@ export function customPreset(fields: Partial<ExamPreset> & Pick<ExamPreset, 'dur
 
 /** CPCT-style score band for a net speed, or null when the preset has none or the speed is below it. */
 export function scoreBand(preset: ExamPreset, netWpm: number): ScoreBand | null {
-  const speed = Math.floor(netWpm);
-  return preset.scoreBands?.find((band) => speed >= band.min && speed <= band.max) ?? (preset.scoreBands && speed > preset.scoreBands[preset.scoreBands.length - 1].max ? preset.scoreBands[preset.scoreBands.length - 1] : null);
+  const bands = preset.scoreBands ?? [], speed = Math.floor(netWpm);
+  return bands.find(({ above }) => above !== undefined && netWpm > above)
+    ?? bands.find(({ min, max }) => min !== undefined && max !== undefined && speed >= min && speed <= max) ?? null;
 }
 
 /** Converts Latin digits to Devanagari digits or back, so a passage matches the preset's numerals. */

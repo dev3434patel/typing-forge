@@ -84,7 +84,7 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
         <Metric
           label="Key depressions"
           value={`${score.kdph.toLocaleString('en-IN')}/hr`}
-          hint={`From your typed text. All key presses, backspace included: ${score.keyPressesPerHour.toLocaleString('en-IN')}/hr`}
+          hint={`Counted from the text you submitted. For information only, every key you pressed, Backspace too: ${score.keyPressesPerHour.toLocaleString('en-IN')}/hr`}
         />
         <Metric label="Accuracy" value={`${score.accuracy}%`} hint="Correct share of words typed" />
         <Metric label="Mistakes" value={String(score.mistakes)} hint={`${score.fullMistakes} full + ${score.halfMistakes} half`} />
@@ -129,9 +129,11 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
                 <tr key={index} className="border-b border-border align-top">
                   <td className="py-2 pr-4">
                     {KIND_LABEL[diff.kind as MistakeKind].en}
-                    <span className="block text-xs text-muted-foreground" lang="hi">
-                      {KIND_LABEL[diff.kind as MistakeKind].hi}
-                    </span>
+                    {lang === 'hi' ? (
+                      <span className="block text-xs text-muted-foreground" lang="hi">
+                        {KIND_LABEL[diff.kind as MistakeKind].hi}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="py-2 pr-4" style={{ fontFamily: fontStack }} lang={lang}>
                     {diff.expected || '—'}

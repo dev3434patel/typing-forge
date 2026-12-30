@@ -27,5 +27,8 @@ for (const complete of [false, true]) test(`another tab reset closes the ${compl
   if (complete) expect(owned.length).toBeGreaterThan(0);
   expect(owned.every(row => row.deleted === true && Object.keys(row).sort().join(',') === 'clientSessionId,deleted,key,ownerId')).toBe(true);
   await other.goto('/progression');
-  await expect(other.getByText('0 lifetime XP', { exact: true })).toBeVisible();
+  // Nothing is left of the rewards either: no XP, no letters, no Keys.
+  await expect(other.getByText('0 XP so far', { exact: true })).toBeVisible();
+  await expect(other.getByText('0 letters typed right.', { exact: true })).toBeVisible();
+  await expect(other.getByText('Your first earned Keys will appear here.', { exact: true })).toBeVisible();
 });

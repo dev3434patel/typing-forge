@@ -27,7 +27,7 @@ export function ProgressionExtras({ profile, league, now }: { profile: Profile; 
     while (context.measureText(headline).width > 1072 && headlineSize > 40) { headlineSize -= 2; context.font = `700 ${headlineSize}px "Chakra Petch", sans-serif`; }
     context.fillText(headline, 64, 318);
     context.font = '500 30px Inter, sans-serif'; context.fillStyle = '#A3ABB9'; context.fillText(kind === 'league' && league ? `${league.tier} · ${league.week}` : `Level ${profile.level} · ${profile.title}`, 64, 390);
-    context.font = '400 22px Inter, sans-serif'; context.fillText('A little practice. Lasting progress.', 64, 536);
+    context.font = '400 22px Inter, sans-serif'; context.fillText('A little practice. Lasting progress. · sparowtyping.com', 64, 536);
     canvas.toBlob(blob => { if (!blob) { setNotice('Image export could not be prepared.'); return; } const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `sparowtyping-${kind}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
   };
   return <>

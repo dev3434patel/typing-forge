@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyNumerals, EXAM_PRESETS, judge, PRESET_FILES, presetProblems, scoreBand } from '../presets';
 import { INDIC_LAYOUTS } from '../layouts';
 import { RULE_SETS } from '../scoring';
+import landing from '../landing/content.json';
 import type { ScoreResult } from '../scoring';
 
 const score = (fields: Partial<ScoreResult>): ScoreResult => ({
@@ -34,16 +35,23 @@ describe('preset data', () => {
       expect(file.layouts.length, file.id).toBeGreaterThan(0);
     }
   });
-  it('CPCT score bands', () => {
+  it('CPCT score bands, at every border', () => {
     const cpct = EXAM_PRESETS.find((preset) => preset.id === 'cpct-hindi')!;
-    expect(scoreBand(cpct, 19.9)).toBeNull();
-    expect(scoreBand(cpct, 20)?.score).toBe(50);
-    expect(scoreBand(cpct, 25.9)?.score).toBe(50);
-    expect(scoreBand(cpct, 26)?.score).toBe(60);
-    expect(scoreBand(cpct, 35)?.score).toBe(70);
-    expect(scoreBand(cpct, 36)?.score).toBe(80);
-    expect(scoreBand(cpct, 41)?.score).toBe(90);
-    expect(scoreBand(cpct, 62)?.score).toBe(90);
+    const marks: [number, number | undefined][] = [
+      [0, undefined], [19.99, undefined], [20, 50], [25, 50], [25.99, 50], [26, 60], [30.99, 60], [31, 70], [35.99, 70], [36, 80], [40.99, 80], [41, 90], [50, 90], [50.01, 100], [51, 100], [54.1, 100], [120, 100],
+    ];
+    expect(marks.map(([speed]) => [speed, scoreBand(cpct, speed)?.score])).toEqual(marks);
+  });
+  it('score bands follow each other without a gap, start at the pass mark, and the page names each of them', () => {
+    for (const preset of EXAM_PRESETS.filter((candidate) => candidate.scoreBands)) {
+      const bands = preset.scoreBands!, closed = bands.slice(0, -1);
+      expect(closed[0].min).toBe(preset.passThreshold);
+      closed.slice(1).forEach((band, index) => expect(band.min).toBe(closed[index].max! + 1));
+      expect(bands.at(-1)!.above).toBe(closed.at(-1)!.max);
+      const text = JSON.stringify(landing['/cpct-typing-test']);
+      for (const band of closed) expect(text.split(`${band.min}–${band.max}`).length, `${band.min}`).toBe(5);
+      expect(text.split(`${bands.at(-1)!.score}%`).length).toBe(5);
+    }
   });
   it('numerals follow the preset', () => {
     expect(applyNumerals('वर्ष 2026 और ४५', 'devanagari')).toBe('वर्ष २०२६ और ४५');

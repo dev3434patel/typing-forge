@@ -152,7 +152,8 @@ export default function HindiTestPage() {
     });
   }, [route.remember]);
 
-  const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  // At once: with "auto" the page would glide (index.css), and a click could miss the button that is still moving.
+  const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
 
   const start = () => {
     setResult(null);

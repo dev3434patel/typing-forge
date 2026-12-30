@@ -14,6 +14,7 @@ describe('Original content pack inventory and segmentation', () => {
     expect(pack.provenance.license).toBe('CC0-1.0');
     expect(generatePackText(pack.id, 20, 'fixed')).toBe(generatePackText(pack.id, 20, 'fixed'));
     expect(generatePackText(pack.id, 20, 'fixed').split(' ').every(word => pack.words.includes(word))).toBe(true);
+    expect(generatePackText(pack.id, 2000, 'fixed').split(' ').some((word, index, all) => word === all[index - 1])).toBe(false);
   });
   it('maps region aliases and keeps Gujarati transliteration honest', () => {
     expect(getContentPack('en-US').id).toBe('en');

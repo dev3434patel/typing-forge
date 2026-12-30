@@ -28,8 +28,8 @@ export default function Terms() {
       "The app provides practice guidance and configurable display options, not a guarantee of a particular improvement or compatibility with every keyboard, browser, input method or assistive tool. Use a comfortable position and stop or adjust practice if it causes discomfort.",
     ],
     [
-      "Deployment responsibility",
-      "This page describes intended application use. The operator of a public deployment is responsible for its contact information, applicable service policies and any required notices. No governing jurisdiction, accreditation, legal warranty or operator identity is invented here.",
+      "Who runs this site",
+      "SparowTyping is made and run by SparowTech. The site is free and comes as it is: we repair faults as soon as we can, but cannot promise that it always works. For a question, a fault or a request about your data, write to us on the contact page.",
     ],
   ];
   return (
@@ -42,8 +42,8 @@ export default function Terms() {
             Use & service information
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Practical conditions for using this typing workspace. Updated 16
-            October 2026.
+            Practical conditions for using this typing workspace. Updated 30
+            December 2026.
           </p>
         </div>
         {sections.map(([title, text]) => (
@@ -57,6 +57,9 @@ export default function Terms() {
         <div className="flex flex-wrap gap-4">
           <Link className="forge-button-secondary" to="/privacy">
             Read about your data
+          </Link>
+          <Link className="forge-button-secondary" to="/contact">
+            Contact
           </Link>
           <Link className="forge-button" to="/">
             Start guest practice

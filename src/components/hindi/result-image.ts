@@ -81,7 +81,7 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   ctx.fillStyle = '#A3ABB9';
   ctx.fillText(new Date().toLocaleDateString('en-IN', { dateStyle: 'long' }), 70, 575);
   ctx.textAlign = 'right';
-  ctx.fillText(input.locale === 'hi' ? 'हिंदी टाइपिंग टेस्ट' : 'Hindi typing test', width - 60, 575);
+  ctx.fillText(`${input.locale === 'hi' ? 'हिंदी टाइपिंग टेस्ट' : 'Hindi typing test'} · sparowtyping.com`, width - 60, 575);
   ctx.textAlign = 'left';
 }
 

@@ -289,7 +289,7 @@ export default function Index() {
             )}
             {configuration.mode === "custom" && customReady && plainSigns && (
               <p role="status" className="text-sm text-muted-foreground mb-4">
-                Curly quotes, long dashes and other signs without a key were changed to the ones on your keyboard.
+                Curly quotes, long dashes, tabs and other signs you cannot type here were changed to plain ones.
               </p>
             )}
           </>
