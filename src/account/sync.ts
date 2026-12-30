@@ -1,9 +1,9 @@
 import { ask as askServer, Refused, type Loaded, type State, type User, type Version } from './api'
-import { BASE, MEMORY, recall, type Memory, type Store } from './memory'
+import { BASE, BEFORE, MEMORY, recall, type Memory, type Store } from './memory'
 import { HISTORY, historyItem, saidHistory } from './history'
 import { calm, touched } from './touched'
 import { squeeze } from './merge'
-import { fits, print } from './print'
+import { fits, print, seenAs } from './print'
 import type { Item, Product, Side } from './types'
 
 const PULLED = 'sparow-account-pulled'
@@ -105,7 +105,7 @@ export class Sync {
     return kept && Number(kept.slice(0, cut)) === v ? kept.slice(cut + 1) : null
   }
   private common(m: Memory, i: Item, v: number, text: string | null) {
-    m.seen[i.name] = [v, print(text)]
+    m.seen[i.name] = seenAs(v, text)
     if (!i.base) return
     // Without room for it the visitor is asked, where otherwise both would be put together.
     try { if (text === null) throw 0; this.w.store.setItem(BASE + i.name, `${v} ${squeeze(text)}`) } catch { this.w.store.removeItem(BASE + i.name) }
@@ -113,13 +113,14 @@ export class Sync {
   /** Pages tidy their work when they open: a new date, a field that is new. What nobody touched is nobody's change. */
   private settled(seen: Memory['seen'], i: Item): boolean {
     const s = seen[i.name], c = i.read || i.quiet ? undefined : this.w.calm?.(i.name)
-    if (!s || !s[1] || !c || c.now === null || !fits(c.was, s[1]) || fits(c.now, s[1])) return false
-    s[1] = print(c.now)
+    if (!s || !s[1] || !c || c.now === null || !fits(c.was, s) || fits(c.now, s)) return false
+    seen[i.name] = seenAs(s[0], c.now)
     return true
   }
   /** What the account never holds, and what belongs to the person all the same. */
   private wipeLocal() {
     const { local } = this.product
+    this.w.session.removeItem(BEFORE)
     if (!local) return
     for (const name of this.w.names()) if (local.test(name)) this.w.store.removeItem(name)
     for (const name of this.w.sessionNames?.() ?? []) if (local.test(name)) this.w.session.removeItem(name)
@@ -166,6 +167,8 @@ export class Sync {
     this.uid = user.uid
     // Work of somebody else, or of another account of the same person, is never mixed in without a question.
     const switched = !!was && was.uid !== user.uid, other = switched || !!was?.strange
+    /** Not known to be this person's own. */
+    const odd = (i: Item) => other || !!was?.unsure?.includes(i.name)
     const memory: Memory = switched || !was ? { uid: user.uid, email: user.email, on: true, at: '', seen: {} } : { ...was, email: user.email, on: true }
     if (switched) { this.unbase(); this.hush() }
     // From here on it is clear who is signed in, whatever goes wrong below.
@@ -185,10 +188,10 @@ export class Sync {
       // An account that is behind this device was put back from a safety copy: this device has the newer work.
       const behind = !!seen && (far?.v ?? 0) < seen[0]
       const mine = await this.isMine(i, here)
-      const changed = !(i.key && here === null) && (behind || (seen ? !fits(here, seen[1]) : here !== null))
+      const changed = !(i.key && here === null) && (behind || (seen ? !fits(here, seen) : here !== null))
       const newer = !behind && !!far && far.v !== (seen?.[0] ?? 0)
-      if (other && mine && !i.minor && !(seen && !changed)) doubt.push(i)
-      else if (other && mine && i.minor && !i.quiet && !far && !seen) habits.push({ item: i, here, safe: !!was?.seen[i.name] && fits(here, was.seen[i.name]![1]) })
+      if (odd(i) && mine && !i.minor && !(seen && !changed)) doubt.push(i)
+      else if (odd(i) && mine && i.minor && !i.quiet && !far && !seen) habits.push({ item: i, here, safe: !!was?.seen[i.name] && fits(here, was.seen[i.name]!) })
       else if (newer && (!changed || i.minor && !i.merge || !mine && !known(seen))) pull.push(i)
       else if (newer) doubt.push(i)
       else if (changed && (mine || known(seen))) push.push([i, here, far?.v ?? 0])
@@ -205,24 +208,26 @@ export class Sync {
     for (const i of pull) { const g = got.items[i.name]; if (g && print(g.value) === print(this.last.get(i.name) ?? null)) this.common(memory, i, g.v, g.value); else if (g) write.push([i, g.value, g.v, g.value]) }
     for (const i of doubt) {
       const g = got.items[i.name], here = this.last.get(i.name) ?? null
-      const both = i.merge && here !== null && g?.value && !other ? i.merge(here, g.value, this.base(i, memory.seen[i.name]?.[0])) : null
-      if (g && print(g.value) === print(here)) this.common(memory, i, g.v, here)
-      else if (i.key && here !== null && g?.value && !other) write.push([i, g.value, g.v, g.value, true])
+      const both = i.merge && here !== null && g?.value && !odd(i) ? i.merge(here, g.value, this.base(i, memory.seen[i.name]?.[0])) : null
+      if (g && print(g.value) === print(here) && (both === null || print(both) === print(here))) this.common(memory, i, g.v, here)
+      else if (i.key && here !== null && g?.value && !odd(i)) write.push([i, g.value, g.v, g.value, true])
       else if (g && both !== null) {
         // First this device gets both parts. When the page is open again, they are a change that goes to the account.
         if (both !== here) { write.push([i, both, g.v, g.value]); this.mixed ||= !i.quiet && both !== g.value }
         else push.push([i, both, g.v])
       }
       // Removed there, but worked on here: the work stays.
-      else if (!other && (!g || g.value === null)) push.push([i, here, g?.v ?? 0])
+      else if (!odd(i) && (!g || g.value === null)) push.push([i, here, g?.v ?? 0])
       else this.clash.push({ item: i, here, there: g?.value ?? null, v: g?.v ?? 0, at: g?.at ?? '' })
     }
     // They go where the work goes. Without a question they stay with the account that has them.
     if (this.clash.length || habits.some((h) => !h.safe)) this.clash.push(...habits.map(({ item, here }) => ({ item, here, there: null, v: 0, at: '' })))
     else for (const { item } of habits) write.push([item, null, 0, null])
     // The question outlives this page, so that the next one does not take the work for this account's.
-    this.reason = other ? 'stranger' : this.clash.some((c) => known(memory.seen[c.item.name])) ? 'both' : 'before'
-    if (other && this.clash.length) memory.strange = true; else delete memory.strange
+    this.reason = this.clash.some((c) => odd(c.item)) ? 'stranger' : this.clash.some((c) => known(memory.seen[c.item.name])) ? 'both' : 'before'
+    if (this.reason === 'stranger') memory.strange = true; else delete memory.strange
+    const unsure = this.items.filter((i) => this.blind.has(i.name) && odd(i)).map((i) => i.name)
+    if (unsure.length) memory.unsure = unsure; else delete memory.unsure
     this.w.store.setItem(MEMORY, JSON.stringify(memory))
     for (const [i, value, base] of push) await this.offer(user.uid, i, value, base)
     if (write.length) return this.take(write, asked)
@@ -231,7 +236,7 @@ export class Sync {
     return true
   }
   /** What belongs to the account alone goes off this device. */
-  private hush() { for (const i of this.items) if (i.quiet) { this.w.store.removeItem(i.name); this.last.set(i.name, null); this.changed.delete(i.name) } saidHistory() }
+  private hush() { this.w.session.removeItem(BEFORE); for (const i of this.items) if (i.quiet) { this.w.store.removeItem(i.name); this.last.set(i.name, null); this.changed.delete(i.name) } saidHistory() }
   /** The sign-in is over. The next one brings back what goes off this device now. */
   private out() {
     // Somebody else may have signed in here meanwhile. What lies here then is theirs.
@@ -374,10 +379,12 @@ export class Sync {
       if (i.read && !far) continue
       let raw: string | null
       try { raw = await this.read(i) } catch { continue }
+      // It can be read again. Whose it is and which side is newer has to be looked at before anything of it goes out.
+      if (this.blind.has(i.name)) { this.changed.delete(i.name); return this.start() }
       if (raw === this.last.get(i.name) || i.key && raw === null) continue
       this.last.set(i.name, raw)
       const m = recall(this.w.store)
-      if (m?.uid === uid && this.settled(m.seen, i)) { this.w.store.setItem(MEMORY, JSON.stringify(m)); if (!this.changed.has(i.name)) continue }
+      if (m?.uid === uid && this.settled(m.seen, i)) { this.w.store.setItem(MEMORY, JSON.stringify(m)); if (fits(raw, m.seen[i.name]!)) continue }
       if (!this.changed.has(i.name)) this.changed.set(i.name, t)
       // Whatever changes can make room, but what is too large itself has to change itself.
       for (const [name, why] of this.stuck) if (why === 'full' || name === i.name) { this.stuck.delete(name); if (!this.changed.has(name)) this.changed.set(name, t) }
@@ -402,7 +409,7 @@ export class Sync {
           if (!i) continue
           try {
             const raw = await this.read(i), seen = recall(this.w.store)?.seen[name]
-            if (i.key && raw === null || this.clash.some((c) => c.item.name === name) || seen && fits(raw, seen[1]) || !known(seen) && !await this.isMine(i, raw)) continue
+            if (i.key && raw === null || this.clash.some((c) => c.item.name === name) || seen && fits(raw, seen) || !known(seen) && !await this.isMine(i, raw)) continue
             await this.offer(uid, i, raw, seen?.[0] ?? 0)
           } catch (e) { this.changed.set(name, since); throw e }
         }
@@ -423,7 +430,7 @@ export class Sync {
   private async flush(): Promise<boolean> {
     const waits = async () => {
       const seen = recall(this.w.store)?.seen
-      for (const i of this.items) if (i.quiet && !this.stuck.has(i.name) && !this.tight.has(i.name)) { const raw = await this.read(i); if (raw !== null && !(seen?.[i.name] && fits(raw, seen[i.name]![1])) && await this.isMine(i, raw)) return true }
+      for (const i of this.items) if (i.quiet && !this.stuck.has(i.name) && !this.tight.has(i.name)) { const raw = await this.read(i); if (raw !== null && !(seen?.[i.name] && fits(raw, seen[i.name]!)) && await this.isMine(i, raw)) return true }
       return false
     }
     for (let n = 0; n < 4; n++) {

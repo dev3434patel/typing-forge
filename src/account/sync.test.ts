@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Refused, type User } from './api'
 import { add, HISTORY, parse } from './history'
-import { MEMORY, recall, type Memory } from './memory'
+import { BEFORE, MEMORY, recall, type Memory } from './memory'
 import { mixer } from './merge'
 import { fits, print } from './print'
 import { Sync, type World } from './sync'
@@ -345,7 +345,7 @@ describe('what is no question', () => {
     const [a, b] = await two('{"x":1}')
     a.type('{"x":2}'); await a.sync.tick(true)
     const m = recall(b.store)!; m.seen.work = [m.seen.work![0], '1x.y']; b.store.setItem(MEMORY, JSON.stringify(m)); await b.open(); expect(b.sync.status).toBe('choose')
-    expect(fits('{"id":"9","x":1}', '4k7')).toBe(false)
+    expect(fits('{"id":"9","x":1}', [1, '4k7'])).toBe(false)
   })
 })
 
@@ -395,5 +395,43 @@ describe('when something fails', () => {
   it('takes with it what only this device knew', async () => {
     const a = new Device(null); a.store.setItem('only-list', 'x'); a.store.setItem('else', 'y'); a['session'].setItem('only-text', 'z'); await a.signIn('asha')
     expect(await a.sync.leave(true)).toBe(true); expect([a.store.getItem('only-list'), a.store.getItem('else'), a['session'].getItem('only-text')]).toEqual([null, 'y', null])
+  })
+})
+
+describe('what a review found', () => {
+  it('never sends a thing of somebody else that could not be read at first', async () => {
+    let up = true
+    const jar = { raw: null as string | null }
+    const a = new Device(null, [{ name: 'far', read: () => (up ? Promise.resolve(jar.raw) : Promise.reject(new Error('down'))), write: async (raw) => { jar.raw = raw } }])
+    await a.signIn('asha'); jar.raw = 'of asha'; await a.sync.tick(true); expect(far('asha', 'far')).toBe('of asha'); jar.raw = 'of asha, newer'; await a.sync.leave(false)
+    up = false; await a.signIn('ravi'); expect(a.sync.status).toBe('saved')
+    up = true; time += 90_000; await a.sync.tick(true); expect(far('ravi', 'far')).toBeUndefined(); expect(a.sync.status).toBe('choose')
+    await a.open(); expect(a.sync.status).toBe('choose'); expect(a.sync.reason).toBe('stranger'); expect(far('ravi', 'far')).toBeUndefined()
+    await a.sync.choose('account'); await a.settle(); expect(jar.raw).toBeNull(); expect(far('ravi', 'far')).toBeUndefined()
+  })
+  it('sends what somebody typed right after the page tidied up', async () => {
+    const a = new Device(); a.type('{"n":1}'); await a.signIn('asha'); a.tidy = (raw) => raw
+    await a.open(); a.store.setItem('work', '{"day":1,"n":1}'); a.type('{"day":1,"n":2}')
+    time += 10_000; await a.sync.tick(true); expect(far('asha')).toBe('{"day":1,"n":2}')
+  })
+  it('keeps the old fingerprint where a version from before looks for it', async () => {
+    const a = new Device(); a.type('{"id":"x","n":1}'); await a.signIn('asha')
+    const seen = recall(a.store)!.seen.work!; expect(seen).toHaveLength(3); expect(fits('{"id":"y","n":1}', [seen[0], seen[1]])).toBe(true)
+  })
+})
+
+describe('what else a review found', () => {
+  const rows: Item = { name: 'rows', base: true, merge: mixer({ lists: { all: (x: { id: string }) => x.id } }) }
+  it('keeps two entries of two devices that say the same', async () => {
+    const a = new Device(null, [rows]), b = new Device(null, [rows]); a.store.setItem('rows', '{"all":[]}'); await a.signIn('asha'); await b.signIn('asha')
+    a.store.setItem('rows', '{"all":[{"id":"a1","n":500}]}'); await a.sync.tick(true); b.store.setItem('rows', '{"all":[{"id":"b2","n":500}]}'); await b.sync.tick(true)
+    await b.open(); await a.open(); expect((JSON.parse(a.store.getItem('rows')!) as { all: unknown[] }).all).toHaveLength(2)
+  })
+  it('takes a typed text letter by letter', () => {
+    expect(print('1')).not.toBe(print('1.0')); expect(print('{"a": 1}')).not.toBe(print('{"a":1}')); expect(print('{"a":1,"b":2}')).toBe(print('{"b":2,"a":1}'))
+  })
+  it('leaves nothing that was put away to the next person', async () => {
+    const a = new Device(); a.type('1'); await a.signIn('asha'); a['session'].setItem(BEFORE, 'x'); await a.sync.leave(false); expect(a['session'].getItem(BEFORE)).toBeNull()
+    await a.signIn('asha'); a['session'].setItem(BEFORE, 'x'); await a.sync.leave(true); expect(a['session'].getItem(BEFORE)).toBeNull()
   })
 })

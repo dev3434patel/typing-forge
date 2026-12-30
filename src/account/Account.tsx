@@ -22,7 +22,7 @@ async function putAway(product: Product): Promise<[bare: boolean, back: Before |
   let bare = false
   try {
     const b = JSON.parse(sessionStorage.getItem(BEFORE) ?? 'null') as Before | null
-    if (!b || !recall()?.on) { sessionStorage.removeItem(BEFORE); return [false, null] }
+    if (!b || !recall()?.on || recall()?.uid !== b.uid) { sessionStorage.removeItem(BEFORE); return [false, null] }
     bare = !!b.bare
     for (const [name, raw] of Object.entries(b.all)) {
       const item = product.items.find((i) => i.name === name)
@@ -32,6 +32,8 @@ async function putAway(product: Product): Promise<[bare: boolean, back: Before |
   return [bare, null]
 }
 function bringBack(b: Before) {
+  // Somebody else may have signed in since.
+  if (recall()?.uid !== b.uid) { sessionStorage.removeItem(BEFORE); return }
   const put = () => { for (const [name, raw] of Object.entries(b.all)) if (raw === null) localStorage.removeItem(name); else localStorage.setItem(name, raw); sessionStorage.removeItem(BEFORE) }
   try { put() } catch { return }
   // The page writes its own text once more while it closes.
@@ -66,6 +68,8 @@ export default function Account({ product, lang, portal, open, show, changed }: 
     return () => removeEventListener(WORK_DONE, heard)
   }, [product])
   useEffect(() => { let on = true; void putAway(product).then(([no, b]) => { if (on) { setBare(no); setBefore(b) } }); return () => { on = false } }, [product])
+  // Whoever signs out or in here takes the offer away with them.
+  const mine = before && recall()?.on && recall()?.uid === before.uid ? before : null
   const enough = () => { sessionStorage.removeItem(BEFORE); setBefore(null); setBare(false) }
   useEffect(() => { if (!before && !bare) return; const w = setTimeout(enough, 90_000); return () => clearTimeout(w) }, [before, bare])
   useEffect(() => { if (!hello) return; const w = setTimeout(() => setHello(false), 7000); return () => clearTimeout(w) }, [hello])
@@ -73,7 +77,7 @@ export default function Account({ product, lang, portal, open, show, changed }: 
   useEffect(changed, [status, open]) // eslint-disable-line react-hooks/exhaustive-deps
   // Somebody who never signed in here only looked at the window: they are not told that they are signed out.
   const say: '' | 'newer' | 'choose' | 'signin' = open || away === status ? '' : status === 'newer' || status === 'choose' || status === 'signin' && !sync.left && recall() ? status : ''
-  const note = say ? t.status[say]() : before || bare ? [bare && t.bare, before && t.before].filter(Boolean).join(' ') : hello ? t.hello : ''
+  const note = say ? t.status[say]() : mine || bare ? [bare && t.bare, mine && t.before].filter(Boolean).join(' ') : hello ? t.hello : ''
   return portal(
     // A header may close its menu on every click. A click in here is not one of the page's.
     <div className="spa" lang={lang} onClick={(e) => e.stopPropagation()}>
@@ -82,8 +86,8 @@ export default function Account({ product, lang, portal, open, show, changed }: 
         <p>{note}</p>
         {say === 'newer' && <button type="button" className="spa-main" onClick={() => void sync.show()}>{t.showNew}</button>}
         {(say === 'choose' || say === 'signin') && <button type="button" className="spa-main" onClick={() => show(true)}>{say === 'choose' ? t.choose : t.signin}</button>}
-        {!say && before && <button type="button" className="spa-main" onClick={() => bringBack(before)}>{t.bring}</button>}
-        <button type="button" className="spa-x" aria-label={t.close} onClick={() => { if (!say && (before || bare)) return enough(); setHello(false); setAway(status) }}><Cross /></button>
+        {!say && mine && <button type="button" className="spa-main" onClick={() => bringBack(mine)}>{t.bring}</button>}
+        <button type="button" className="spa-x" aria-label={t.close} onClick={() => { if (!say && (mine || bare)) return enough(); setHello(false); setAway(status) }}><Cross /></button>
       </div>
     </div>, document.body)
 }

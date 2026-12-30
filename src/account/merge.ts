@@ -12,10 +12,10 @@ const mark = (s: string) => {
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677) }
   return `${MARK}${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}.${s.length}`
 }
-/** One text for the same content, whatever the order of its fields. Made-up ids do not count. */
-export const canon = (x: unknown): string => JSON.stringify(x, (key, v: unknown) => {
+/** One text for the same content, whatever the order of its fields. Made-up ids do not count, unless `ids` says so. */
+export const canon = (x: unknown, ids = false): string => JSON.stringify(x, (key, v: unknown) => {
   // Some tools make new ids for their rows whenever a page opens. A plain word such as "father" says what the row is.
-  if (key === 'id' && typeof v === 'string' && (/\d/.test(v) || v.length > 24)) return undefined
+  if (!ids && key === 'id' && typeof v === 'string' && (/\d/.test(v) || v.length > 24)) return undefined
   if (typeof v === 'string') return mark(v)
   return isThing(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v
 }) ?? ''
@@ -54,9 +54,12 @@ export function mix<T>(here: T, there: T, was: unknown, rules: Rules = {}, side?
     if (!side) throw new Both(path)
     return side === 'here' ? a : b
   }
+  /** Above a list whose entries have names, two entries with the same content are still two: two payments of ₹500 on one day. */
+  const lists = Object.keys(rules.lists ?? {}), over = (path: string) => lists.some((k) => !path || k === path || k.startsWith(`${path}.`))
   const go = (a: unknown, b: unknown, w: unknown, path: string): unknown => {
-    if (alike(a, b)) return a
-    if (w !== undefined) { if (alike(a, w)) return b; if (alike(b, w)) return a }
+    const ids = over(path), same = (x: unknown, y: unknown) => x === y || canon(x, ids) === canon(y, ids)
+    if (same(a, b)) return a
+    if (w !== undefined) { if (same(a, w)) return b; if (same(b, w)) return a }
     if (a === undefined || b === undefined) return a ?? b
     const key = rules.lists?.[path] as ((x: unknown) => string) | undefined
     if (key && Array.isArray(a) && Array.isArray(b)) return rows(a, b, Array.isArray(w) ? w : [], key, path)

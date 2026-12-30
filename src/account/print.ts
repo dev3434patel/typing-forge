@@ -9,12 +9,19 @@ const hash = (raw: string) => {
 }
 /**
  * A short fingerprint of a text (cyrb53), to see that it changed without keeping it twice. The order of the fields and
- * ids do not count: some tools write their work back in another order or make new ids whenever a page opens, and that is
- * no work of the visitor.
+ * made-up ids do not count: some tools write their work back in another order or make new ids whenever a page opens, and
+ * that is no work of the visitor.
  */
 export function print(text: string | null): string {
   if (text === null) return ''
-  try { return `~${hash(canon(JSON.parse(text)))}` } catch { return `~${hash(text)}` }
+  // Only what a program wrote. What a person typed counts letter by letter, also when it looks like data.
+  try { const x: unknown = JSON.parse(text); if (x && typeof x === 'object' && JSON.stringify(x) === text) return `~${hash(canon(x))}` } catch { /* a plain text */ }
+  return `~${hash(text)}`
 }
-/** Whether a text is the one that a fingerprint was made of. Devices that were here before keep fingerprints of the raw text. */
-export const fits = (text: string | null, kept: string) => (kept.startsWith('~') || text === null ? print(text) === kept : hash(text.replace(/"id":"[^"]*"/g, '"id"')) === kept)
+/** The fingerprint of the versions before December 2026, of the raw text. They still run in open tabs and on other days of a way back. */
+const old = (text: string | null) => (text === null ? '' : hash(text.replace(/"id":"[^"]*"/g, '"id"')))
+
+/** What is remembered of a thing: its version, the old fingerprint in the place where older versions look for it, and the new one. */
+export type Seen = [version: number, old: string, print?: string]
+export const seenAs = (version: number, text: string | null): Seen => [version, old(text), print(text)]
+export const fits = (text: string | null, seen: Seen) => (seen[2] === undefined ? old(text) === seen[1] : print(text) === seen[2])

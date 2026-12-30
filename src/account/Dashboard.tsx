@@ -150,8 +150,8 @@ function lost(data: unknown, all: Record<string, string | null>): boolean {
   const look = (v: unknown) => { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k === 'pics' && x && typeof x === 'object') Object.values(x).forEach((m) => marks.add(m)); else look(x) }
   look(data)
   if (!marks.size) return false
-  const seek = (v: unknown) => { if (typeof v === 'string') { if (v.length > 2000 && v.startsWith('data:')) marks.delete(print(v)) } else if (v && typeof v === 'object') Object.values(v).forEach(seek) }
-  for (const raw of Object.values(all)) try { seek(JSON.parse(raw ?? 'null')) } catch { /* no work in it */ }
+  const seek = (v: unknown) => { if (typeof v === 'string') { if (v.startsWith('data:')) marks.delete(print(v)) } else if (v && typeof v === 'object') Object.values(v).forEach(seek) }
+  for (const raw of Object.values(all)) { let x: unknown = raw; try { x = JSON.parse(raw ?? 'null') } catch { /* a picture by itself */ } seek(x) }
   return marks.size > 0
 }
 /** Puts the asked work where the tool reads it, and opens its page. Tools write their old text once more while they close, so this comes after it too. What is there now is put away first. */
@@ -161,7 +161,7 @@ function reopen(e: MouseEvent<HTMLAnchorElement>, desk: Desk | null, data: unkno
   if (all === null) return ''
   e.preventDefault()
   if (!all) return 'gone'
-  const old: Before = { bare: lost(data, all), from: location.pathname + location.search, all: Object.fromEntries(Object.keys(all).map((name) => [name, localStorage.getItem(name)])) }
+  const old: Before = { uid: recall()?.uid ?? '', bare: lost(data, all), from: location.pathname + location.search, all: Object.fromEntries(Object.keys(all).map((name) => [name, localStorage.getItem(name)])) }
   const write = (x: Record<string, string | null>) => { for (const [name, raw] of Object.entries(x)) if (raw === null) localStorage.removeItem(name); else localStorage.setItem(name, raw) }
   const put = () => write(all)
   try { sessionStorage.setItem(BEFORE, JSON.stringify(old)); put() } catch { sessionStorage.removeItem(BEFORE); write(old.all); return 'room' }
