@@ -1,3 +1,4 @@
+import { calmKeys } from "@/lib/calm-keys";
 import { captureKeyDown, captureKeyUp, eventInstant, PendingKeyStamp } from "@/lib/key-timing-capture";
 import {
   useCallback,
@@ -448,6 +449,7 @@ export function KeybrLessonMode({
         setError(
           "Learning progress could not be stored. Keep this tab open and free browser storage before the next lesson.",
         );
+      calmKeys();
       setFinished({
         result,
         newlyUnlocked: progress.newlyUnlocked,
@@ -730,7 +732,7 @@ export function KeybrLessonMode({
                 </p>
               </div>
               <div>
-                <span className="learn-indicator-label">Attempt accuracy</span>
+                <span className="learn-indicator-label">Accuracy</span>
                 <p className="font-mono">
                   {format(view.metrics.inputAccuracy)}
                   {view.metrics.inputAccuracy !== null ? "%" : ""}

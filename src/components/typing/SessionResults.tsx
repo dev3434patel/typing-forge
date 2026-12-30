@@ -110,6 +110,10 @@ export function SessionResults({
     [notice, setNotice] = useState("");
   const m = result.metrics,
     config = result.configuration;
+  // Free writing has no text to compare with: only the speed can be told, and it is that of all letters.
+  const free = config.scoringPolicy === "free";
+  const speed = free ? m.rawWpm : m.wpm;
+  const seconds = free ? result.timeSeries.map((point) => ({ ...point, wpm: point.rawWpm })) : result.timeSeries;
   const comparable = records
     .map(sessionView)
     .filter(
@@ -169,8 +173,11 @@ export function SessionResults({
     result.timeSeries
       .filter((point) => point.localWpm === 0)
       .reduce((total, point) => total + point.bucketDurationMs, 0) / 1000;
-  const insight =
-    m.incorrectAttempts > 0
+  const insight = free
+    ? m.insertionAttempts > 0
+      ? `You wrote ${m.retainedUnits} ${m.retainedUnits === 1 ? "letter" : "letters"} and deleted ${m.deletedUnits}.`
+      : "Nothing was typed in this test."
+    : m.incorrectAttempts > 0
       ? `${m.incorrectAttempts} wrong ${m.incorrectAttempts === 1 ? "key counts" : "keys count"} in your accuracy. You deleted ${m.deletedUnits} ${m.deletedUnits === 1 ? "letter" : "letters"}.`
       : m.insertionAttempts > 0
         ? "Every key was right. Keep this rhythm in your next test."
@@ -208,7 +215,7 @@ export function SessionResults({
       );
     }
   };
-  const grid = [
+  const grid = ([
     [
       "Correct WPM",
       m.correctCharacterWpm,
@@ -240,7 +247,7 @@ export function SessionResults({
       result.elapsedMs / 1000,
       "The time of the test, without pauses you took with the pause button.",
     ],
-  ] as const;
+  ] as const).filter(([label]) => !free || !["Correct WPM", "Raw WPM", "Final accuracy"].includes(label));
   return (
     <section
       ref={root}
@@ -285,7 +292,7 @@ export function SessionResults({
           <RotateCcw size={16} />
           Next test
         </button>
-        {onRepeat && (
+        {onRepeat && !free && (
           <button className="forge-button-secondary" onClick={onRepeat}>
             Repeat passage
           </button>
@@ -300,13 +307,13 @@ export function SessionResults({
         <div>
           <p className="eyebrow">Speed</p>
           <div className="font-mono font-medium text-primary tracking-tighter text-6xl sm:text-8xl mt-3">
-            {formatWpmDisplay(m.wpm, result.elapsedMs)}
+            {formatWpmDisplay(speed, result.elapsedMs)}
           </div>
           <p className="text-xs text-muted-foreground mt-3">
             {config.scoringPolicy === "code"
               ? "words per minute, counted in correct characters"
-              : config.scoringPolicy === "free"
-                ? "words per minute"
+              : free
+                ? "words per minute, counted in all characters"
                 : "words per minute, correct words only"}
           </p>
         </div>
@@ -390,10 +397,12 @@ export function SessionResults({
         </section>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button className="forge-button-secondary" onClick={() => void share()}>
-          <Download size={15} />
-          Share image
-        </button>
+        {!free && (
+          <button className="forge-button-secondary" onClick={() => void share()}>
+            <Download size={15} />
+            Share image
+          </button>
+        )}
         {canCertify && (
           <button
             className="forge-button-secondary"
@@ -431,6 +440,7 @@ export function SessionResults({
           <h2 className="text-sm font-medium">Speed during the test</h2>
           <div className="flex gap-3 text-xs">
             <span className="text-primary py-2">● WPM</span>
+            {!free && (<>
             <button
               className="min-h-9"
               aria-pressed={showRaw}
@@ -445,6 +455,7 @@ export function SessionResults({
             >
               {showErrors ? "●" : "○"} Mistakes
             </button>
+            </>)}
           </div>
         </div>
         {result.timeSeries.length ? (
@@ -452,7 +463,7 @@ export function SessionResults({
             <div className="h-56 min-w-0 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
-                  data={result.timeSeries}
+                  data={seconds}
                   margin={{ left: -20, right: 0, top: 8, bottom: 0 }}
                 >
                   <CartesianGrid
@@ -499,7 +510,7 @@ export function SessionResults({
                       Number.isFinite(value) ? value.toFixed(1) : "—"
                     }
                   />
-                  {showErrors && (
+                  {showErrors && !free && (
                     <Bar
                       yAxisId="errors"
                       dataKey="errors"
@@ -546,17 +557,17 @@ export function SessionResults({
                     <tr>
                       <th scope="col">Seconds</th>
                       <th scope="col">WPM</th>
-                      <th scope="col">Raw</th>
-                      <th scope="col">Errors</th>
+                      {!free && <th scope="col">Raw</th>}
+                      {!free && <th scope="col">Errors</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {result.timeSeries.map((point, i) => (
+                    {seconds.map((point, i) => (
                       <tr key={i}>
                         <td>{point.seconds.toFixed(1)}</td>
                         <td>{display(point.wpm, 1)}</td>
-                        <td>{display(point.rawWpm, 1)}</td>
-                        <td>{point.errors}</td>
+                        {!free && <td>{display(point.rawWpm, 1)}</td>}
+                        {!free && <td>{point.errors}</td>}
                       </tr>
                     ))}
                   </tbody>
@@ -666,8 +677,8 @@ export function SessionResults({
         ))}
       </div>
       <ResultEvidence result={result} />
-      <div className="grid md:grid-cols-2 gap-5">
-        <section className="panel p-6">
+      <div className={cn("grid gap-5", !free && "md:grid-cols-2")}>
+        {!free && <section className="panel p-6">
           <h2 className="text-sm font-medium mb-4">
             Characters, accounted for
           </h2>
@@ -697,28 +708,27 @@ export function SessionResults({
             {m.untyped} not reached · {m.deletionActions} deletions ·{" "}
             {m.deletedUnits} letters deleted
           </p>
-        </section>
+        </section>}
         <section className="panel p-6">
-          <h2 className="text-sm font-medium mb-3">Practice insight</h2>
+          <h2 className="text-sm font-medium mb-3">{free ? "What you wrote" : "Practice insight"}</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             {insight}
           </p>
           {idleSeconds >= 2 && (
             <p className="text-xs text-muted-foreground mt-3">
-              {idleSeconds.toFixed(1)} seconds were in idle sampling buckets.
-              Those pauses stay in the clock.
+              You did not type for about {Math.round(idleSeconds)} seconds. These pauses count in your time.
             </p>
           )}
-          <Link
+          {!free && <Link
             className="text-primary inline-flex gap-2 items-center text-sm mt-5 min-h-9"
             to={lessonUrl}
           >
             Build accuracy with a focused lesson
             <ArrowRight size={14} />
-          </Link>
+          </Link>}
         </section>
       </div>
-      {layout.rows.length > 0 && (
+      {layout.rows.length > 0 && !free && (
         <details className="panel p-6">
           <summary className="text-sm cursor-pointer font-medium">
             Final-text keyboard map
@@ -777,7 +787,7 @@ export function SessionResults({
           {result.finishReason} · metrics {result.metricsVersion}
         </p>
       </details>
-      <SessionInsightsPanel result={result} />
+      {!free && <SessionInsightsPanel result={result} />}
           <button className="forge-button-secondary" onClick={() => exportResult(result)}>
             Export JSON
           </button>

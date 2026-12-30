@@ -10,7 +10,7 @@ describe('owner-scoped Studio storage resets', () => {
     savePracticeStyle('style-blocked', { keycaps: 'outline', ripple: true, font: 'AAAA' });
     const remove = vi.spyOn(localStorage, 'removeItem').mockImplementation(() => { throw new Error('Blocked storage'); });
     try {
-      expect(() => clearPracticeStyle('style-blocked')).toThrow('Persistent removal');
+      expect(() => clearPracticeStyle('style-blocked')).toThrow('Please try again');
       expect(readPracticeStyle('style-blocked')).toEqual({ schemaVersion: 1 });
       expect(localStorage.getItem('sparowtype.practice-style.v1:style-blocked')).toContain('AAAA');
     } finally { remove.mockRestore(); clearPracticeStyle('style-blocked'); }

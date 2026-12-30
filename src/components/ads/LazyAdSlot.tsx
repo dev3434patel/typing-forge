@@ -1,5 +1,5 @@
 import { Suspense, useRef } from "react";
-import { lazy } from "@/common/part";
+import { optionalPart } from "@/lib/optional-part";
 import { useLocation } from "react-router-dom";
 import { ADS_BUILD_ENABLED } from "@/lib/ads/build-flag";
 import { ADS_CONFIG, type AdPlacement } from "@/lib/ads/config";
@@ -7,7 +7,7 @@ import { isTypingRoute, placementAllowed } from "@/lib/ads/placement-policy";
 import { adKind, LABEL_HEIGHT, type AdKind } from "./ad-units";
 import { useInlineFrame } from "./use-inline-frame";
 
-const AdSlot = ADS_BUILD_ENABLED ? lazy(() => import("./AdSlot")) : null;
+const AdSlot = ADS_BUILD_ENABLED ? optionalPart(() => import("./AdSlot")) : null;
 
 /** Same footprint as the loaded slot, so the page does not move when it arrives. */
 function Reserved({ kind, className }: { kind: AdKind; className: string }) {

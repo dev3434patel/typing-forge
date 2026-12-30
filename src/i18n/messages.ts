@@ -5,6 +5,13 @@ export const english = {
   font: 'Your own font for the text', fontHelp: 'WOFF2 only, up to 200 KB. It stays in this browser and is never uploaded.', removeFont: 'Use the normal font again',
   keycaps: 'Keyboard appearance', classic: 'Classic', flat: 'Flat', outline: 'Outline', ripple: 'Key press feedback',
   clear: 'Undo all choices on this page', saved: 'Saved on this device.', memory: 'Works until you close this page. This browser does not let the site save anything.',
+  languageHelp: 'This changes the menu and this page. The Hindi typing pages have a language switch of their own; the other pages are in English. The language of the practice text is in Settings.',
+  themeHelp: 'Paste the text of a theme file that you or a friend saved here. Colours must be written like #1A2B3C, and the text must stay easy to read. Nothing is uploaded.',
+  keycapsHelp: 'A pressed key lights up for a moment. With “Reduced motion” switched on it does not. The look of the keys never changes your results.',
+  notTheme: 'This is not the text of a theme file.', themeTooBig: 'The text is too long for a theme file.', themeColour: 'The colour “{name}” must look like #1A2B3C.',
+  themeContrast: '“{front}” on “{back}” is too hard to read. Choose colours with more contrast.', themeAlike: 'Some colours of this theme are too alike to be read well.',
+  notFont: 'This is not a WOFF2 font file, or it is damaged. Choose another file.', fontTooBig: 'Choose a WOFF2 font of 200 KB or less.',
+  fontStopped: 'The font was not added, because the choices on this page were reset meanwhile. Choose it again.', clearFailed: 'The choices are gone until you close this page. This browser did not let the site delete the saved ones. Please try again.',
   preview: 'The quick brown fox finds a calmer rhythm.', count: '{count, plural, one {# theme} other {# themes}}',
 } as const;
 export type MessageId = keyof typeof english;
@@ -15,5 +22,12 @@ export const hindi: Record<MessageId, string> = {
   font: 'पाठ के लिए अपना फ़ॉन्ट', fontHelp: 'केवल WOFF2, ज़्यादा से ज़्यादा 200 KB। फ़ॉन्ट इसी ब्राउज़र में रहता है, कहीं अपलोड नहीं होता।', removeFont: 'फिर से सामान्य फ़ॉन्ट लगाएँ',
   keycaps: 'कीबोर्ड का रूप', classic: 'क्लासिक', flat: 'समतल', outline: 'आउटलाइन', ripple: 'कुंजी दबाने का संकेत',
   clear: 'इस पेज के सारे बदलाव हटाएँ', saved: 'इसी डिवाइस पर सहेजा गया।', memory: 'पेज बंद करने तक रहेगा। यह ब्राउज़र साइट को कुछ सहेजने नहीं देता।',
+  languageHelp: 'इससे मेन्यू और यह पेज बदलता है। हिंदी टाइपिंग वाले पेजों पर भाषा बदलने का अपना बटन है; बाकी पेज अंग्रेज़ी में हैं। अभ्यास के पाठ की भाषा सेटिंग्स में चुनें।',
+  themeHelp: 'यहाँ उस थीम फ़ाइल का टेक्स्ट चिपकाएँ जो आपने या आपके किसी दोस्त ने सहेजी है। रंग #1A2B3C की तरह लिखे हों और अक्षर आसानी से पढ़े जा सकें। कुछ भी अपलोड नहीं होता।',
+  keycapsHelp: 'दबाई गई कुंजी पल भर के लिए चमकती है। डिवाइस में “कम एनिमेशन” चालू हो तो नहीं चमकती। कुंजियों के रूप से आपके नतीजे कभी नहीं बदलते।',
+  notTheme: 'यह किसी थीम फ़ाइल का टेक्स्ट नहीं है।', themeTooBig: 'थीम फ़ाइल के लिए यह टेक्स्ट बहुत लंबा है।', themeColour: '“{name}” का रंग #1A2B3C की तरह लिखा होना चाहिए।',
+  themeContrast: '“{back}” पर “{front}” पढ़ना मुश्किल है। ऐसे रंग चुनें जिनमें ज़्यादा अंतर हो।', themeAlike: 'इस थीम के कुछ रंग इतने मिलते-जुलते हैं कि ठीक से पढ़ा नहीं जाएगा।',
+  notFont: 'यह WOFF2 फ़ॉन्ट फ़ाइल नहीं है, या फ़ाइल खराब है। दूसरी फ़ाइल चुनें।', fontTooBig: '200 KB या उससे छोटा WOFF2 फ़ॉन्ट चुनें।',
+  fontStopped: 'फ़ॉन्ट नहीं जुड़ा, क्योंकि इसी बीच इस पेज के बदलाव हटा दिए गए। उसे फिर से चुनें।', clearFailed: 'पेज बंद होने तक बदलाव हट गए हैं, पर इस ब्राउज़र ने सहेजे हुए बदलाव मिटाने नहीं दिए। फिर से कोशिश करें।',
   preview: 'धीरे और सही अभ्यास से टाइपिंग की लय बनाएँ।', count: '{count, plural, one {# थीम} other {# थीम}}',
 };

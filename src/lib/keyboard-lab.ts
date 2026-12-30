@@ -131,7 +131,7 @@ export const LAB_LAYOUT_LABELS: Readonly<Record<string, string>> = {
   workman: "Workman",
   azerty: "AZERTY",
   qwertz: "QWERTZ",
-  native: "Native / custom",
+  native: "Another keyboard",
 };
 export const REFERENCE_MAPS: Readonly<
   Record<string, Readonly<Record<string, string>>>

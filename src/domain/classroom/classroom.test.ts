@@ -42,29 +42,29 @@ describe('private bounded classroom data', () => {
   });
   it('keeps memory-only records available to another adapter during the same visit', () => {
     const first = new LocalClassroomAdapter('memory', null); first.create('Memory class');
-    expect(first.error).toContain('in-memory');
+    expect(first.error).toContain('does not save');
     expect(new LocalClassroomAdapter('memory', null).snapshot().classes).toHaveLength(1);
   });
   it('keeps full-storage fallback without pretending persistence succeeded', () => {
     const disk = { getItem: () => null, setItem: () => { throw new Error('full'); }, removeItem() {} };
     const first = new LocalClassroomAdapter('full', disk); first.create('Full class');
-    expect(first.error).toContain('export before closing');
+    expect(first.error).toContain('before you close');
     expect(new LocalClassroomAdapter('full', disk).snapshot().classes).toHaveLength(1);
   });
   it('continues with an explicit memory fallback if storage access is revoked during a visit', () => {
     const disk = storage(); let blocked = false;
     const guarded = { ...disk, getItem: (key: string) => { if (blocked) throw new Error('blocked'); return disk.getItem(key); } };
     const first = new LocalClassroomAdapter('alice', guarded); first.create('First class'); blocked = true;
-    first.create('Memory class'); expect(first.snapshot().classes).toHaveLength(2); expect(first.error).toContain('in-memory');
+    first.create('Memory class'); expect(first.snapshot().classes).toHaveLength(2); expect(first.error).toContain('does not save');
     expect(new LocalClassroomAdapter('alice', null).snapshot().classes).toHaveLength(2);
   });
   it('clears owner memory and invalidates stale adapters even when persistent deletion fails', () => {
     const disk = storage(), first = new LocalClassroomAdapter('alice', disk); first.create('Private class');
     const clearing = new LocalClassroomAdapter('alice', { ...disk, removeItem: () => { throw new Error('blocked'); } });
-    expect(() => clearing.clear()).toThrow('memory was cleared');
+    expect(() => clearing.clear()).toThrow('are gone from this page');
     expect(clearing.snapshot().classes).toHaveLength(0);
     expect(new LocalClassroomAdapter('alice', null).snapshot().classes).toHaveLength(0);
-    expect(() => first.create('Resurrection')).toThrow('was cleared');
+    expect(() => first.create('Resurrection')).toThrow('were cleared');
     expect(disk.getItem(classroomStorageKey('alice'))).not.toBeNull();
   });
   it('prevents a stale adapter from resurrecting owner-cleared data', () => {

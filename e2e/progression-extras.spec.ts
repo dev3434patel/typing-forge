@@ -18,13 +18,13 @@ test.beforeEach(async ({ context }) => {
 test('earned theme and frame apply, persist on the real profile and return to default appearance', async ({ page }) => {
   await page.goto('/progression');
   const palette = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Aurora palette', exact: true }) });
-  await palette.getByRole('button', { name: 'Unlock', exact: true }).click();
-  await palette.getByRole('button', { name: 'Equip', exact: true }).click();
+  await palette.getByRole('button', { name: 'Buy', exact: true }).click();
+  await palette.getByRole('button', { name: 'Use', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora');
   const frame = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Orbit profile frame', exact: true }) });
-  await frame.getByRole('button', { name: 'Unlock', exact: true }).click();
-  await frame.getByRole('button', { name: 'Equip', exact: true }).click();
-  await expect(frame.getByRole('button', { name: 'Equipped', exact: true })).toBeDisabled();
+  await frame.getByRole('button', { name: 'Buy', exact: true }).click();
+  await frame.getByRole('button', { name: 'Use', exact: true }).click();
+  await expect(frame.getByRole('button', { name: 'In use', exact: true })).toBeDisabled();
   await expect.poll(() => page.evaluate(() => {
     const stored = JSON.parse(localStorage.getItem('sparowtype:progression:v1:guest') ?? 'null') as { commands?: Array<{ kind: string; value?: string | boolean }> } | null;
     return stored?.commands?.filter(command => command.kind === 'equip').at(-1)?.value ?? null;
@@ -32,20 +32,20 @@ test('earned theme and frame apply, persist on the real profile and return to de
   await page.goto('/profile');
   await expect(page.getByRole('region', { name: 'Your level and look', exact: true })).toContainText('Orbit profile frame');
   await page.goto('/progression');
-  await page.getByRole('button', { name: 'Use default appearance', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back to the usual look', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'sparow-light');
   await page.goto('/profile');
   await expect(page.getByRole('region', { name: 'Your level and look', exact: true })).toContainText('A clear space for your next practice.');
 });
 test('progress image is a real1200×630 PNG and reminders require an explicit persisted choice', async ({ page }) => {
   await page.goto('/progression');
-  const reminder = page.getByRole('checkbox', { name: 'Enable reminders', exact: true });
+  const reminder = page.getByRole('checkbox', { name: 'Remind me', exact: true });
   await expect(reminder).not.toBeChecked();
-  await reminder.check(); await page.getByRole('button', { name: 'Save reminder choice', exact: true }).click();
+  await reminder.check(); await page.getByRole('button', { name: 'Save', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sparowtype.reminders.v1:guest')!).enabled)).toBe(true);
-  await reminder.uncheck(); await page.getByRole('button', { name: 'Save reminder choice', exact: true }).click();
+  await reminder.uncheck(); await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.reload(); await expect(reminder).not.toBeChecked();
-  const pending = page.waitForEvent('download'); await page.getByRole('button', { name: 'Share progress image', exact: true }).click();
+  const pending = page.waitForEvent('download'); await page.getByRole('button', { name: 'Picture of my progress', exact: true }).click();
   const download = await pending, bytes = await readFile((await download.path())!);
   expect(download.suggestedFilename()).toBe('sparowtyping-progress.png');
   expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

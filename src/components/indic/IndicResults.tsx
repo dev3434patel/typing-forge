@@ -105,7 +105,7 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
       <div className="panel p-5">
         <h3 className="text-lg font-medium">Your text, checked word by word</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Red is a full mistake, amber a half mistake. Hover a word for the reason.
+          Red is a full mistake, amber a half mistake. The list below names every mistake.
         </p>
         <p className="mt-3 text-lg leading-[2.1]" style={{ fontFamily: fontStack }} lang={lang}>
           {score.diffs.length === 0 ? <span className="text-muted-foreground">Nothing typed.</span> : score.diffs.map((diff, index) => <DiffWord key={index} diff={diff} />)}

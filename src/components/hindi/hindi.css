@@ -10,10 +10,13 @@
   --hx-good: hsl(var(--ui-success));
   --hx-bad: hsl(var(--destructive));
   --hx-warn: hsl(var(--warning));
+  /* Half mistakes are called amber in the text, so no theme may turn them blue. */
+  --hx-half: #8a5200;
   --hx-accent: hsl(var(--primary));
   --hx-dev: "Noto Sans Devanagari Variable", "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
   --hx-dev-serif: "Noto Serif Devanagari Variable", "Noto Serif Devanagari", "Kokila", serif;
 }
+.dark .hx-page { --hx-half: #ffc266; }
 .hx-page [lang="hi"],
 .hx-dev {
   font-family: var(--hx-dev);
@@ -585,7 +588,10 @@
   font: inherit;
 }
 .hx-diff button[data-weight="1"] { color: var(--hx-bad); background: hsl(var(--destructive) / 0.1); text-decoration: line-through; text-decoration-thickness: 1px; }
-.hx-diff button[data-weight="0.5"] { color: var(--hx-warn); background: hsl(var(--warning) / 0.1); }
+.hx-diff button[data-weight="0.5"] { color: var(--hx-half); background: rgb(245 158 11 / 0.18); }
+.hx-legend b { font-weight: 600; }
+.hx-legend b:nth-of-type(1) { color: var(--hx-bad); }
+.hx-legend b:nth-of-type(2) { color: var(--hx-half); }
 .hx-diff button[data-kind="addition"],
 .hx-diff button[data-kind="repetition"] { text-decoration: none; font-style: italic; }
 .hx-diff button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 1px; }

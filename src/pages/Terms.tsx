@@ -13,11 +13,11 @@ export default function Terms() {
     ],
     [
       "Your text and exports",
-      "Only enter text you are entitled to use. Keep sensitive or confidential material out of custom practice. You decide when to download exports or give explicit consent for private session uploads. An export can include typed text and replay evidence, so review it before sharing.",
+      "Only enter text you are entitled to use. Keep sensitive or confidential material out of custom practice. You decide when to download exports or give explicit consent for private session uploads. A saved file can hold what you typed and every key, so look at it before you share it.",
     ],
     [
       "Rankings and competitions",
-      "Rankings require acceptance by the configured backend. Browser replay checks internal consistency; they cannot establish who or what produced input. Assistance, repeated content, incompatible cohorts and local bots are labelled or separated. Do not present a provisional local score as an independently certified result.",
+      "A result enters the rankings only after the server has accepted it. The check compares the numbers with the keys that were typed; it cannot establish who or what typed them. Typing help, repeated text, other kinds of tests and races against bots are labelled or kept apart. Do not present a result that is only on your device as a certified one.",
     ],
     [
       "Availability and changes",

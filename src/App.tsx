@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazy as part } from "@/common/part";
 import { lazyPage } from "@/lib/lazy-page";
+import { optionalPart } from "@/lib/optional-part";
 import { useToast } from "@/hooks/use-toast";
 const Toaster = part(() =>
   import("@/components/ui/toaster").then((module) => ({
@@ -22,7 +23,7 @@ import { SHARED_ACCOUNT } from "@/lib/shared-account";
 import { isBackendConfigured } from "@/services/php-api";
 import { watchTour } from "@/tour";
 import { startCommon } from "@/common/start";
-const PwaStatus = part(() =>
+const PwaStatus = optionalPart(() =>
   import("@/components/layout/PwaStatus").then((module) => ({
     default: module.PwaStatus,
   })),
@@ -70,9 +71,9 @@ const HindiChartPage = lazyPage(() => import("./pages/hindi/HindiChartPage"));
 const HindiCertificatePage = lazyPage(() => import("./pages/hindi/HindiCertificatePage"));
 const VerifyCertificatePage = lazyPage(() => import("./pages/hindi/VerifyCertificatePage"));
 const HindiAdminPage = lazyPage(() => import("./pages/hindi/HindiAdminPage"));
-const AdLayer = ADS_BUILD_ENABLED ? part(() => import("./components/ads/AdLayer")) : null;
+const AdLayer = ADS_BUILD_ENABLED ? optionalPart(() => import("./components/ads/AdLayer")) : null;
 const SparowAccount = SHARED_ACCOUNT ? part(() => import('./components/layout/SparowAccount')) : null;
-const LocalReminderRuntime = part(() => import('./components/progression/LocalReminderRuntime'));
+const LocalReminderRuntime = optionalPart(() => import('./components/progression/LocalReminderRuntime'));
 function DeferredEngagement() {
   const owner = useAuth().user?.id ?? 'guest';
   const [loaded, setLoaded] = useState(false);
@@ -93,7 +94,8 @@ function DeferredAds() {
     let live = true;
     void import("@/lib/ads/adsense-loader")
       .then(({ whenPageSettled }) => whenPageSettled())
-      .then(() => { if (live) setReady(true); });
+      .then(() => { if (live) setReady(true); })
+      .catch(() => { /* An ad filter: the page stays as it is, without ads. */ });
     return () => { live = false; };
   }, []);
   return ready && AdLayer ? <Suspense fallback={null}><AdLayer /></Suspense> : null;

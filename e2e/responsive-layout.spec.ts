@@ -197,7 +197,7 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
     .getByRole("button", { name: "Check this test key by key", exact: true })
     .click();
   const table = page.getByRole("region", {
-    name: "Word credit table",
+    name: "Letters counted, word by word: table",
     exact: true,
   });
   await table.focus();
@@ -207,13 +207,13 @@ test("narrow results retain the whole keyboard map and expanded evidence", async
       (element) => element.scrollWidth > element.clientWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "Replay edits", exact: true }).click();
+  await page.getByRole("button", { name: "See it again", exact: true }).click();
   await page
-    .getByRole("slider", { name: "Replay position", exact: true })
+    .getByRole("slider", { name: "Point in the test", exact: true })
     .press("End");
   await page.getByText("Every step", { exact: true }).click();
   const events = page.getByRole("region", {
-    name: "Recorded edit event table",
+    name: "Table of every step",
     exact: true,
   });
   await events.focus();

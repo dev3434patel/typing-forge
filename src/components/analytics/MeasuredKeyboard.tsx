@@ -9,13 +9,13 @@ export function MeasuredKeyboard({ keys, layout, language }: { keys: readonly Me
   const reference = liveKeyboardLayout(layout, language);
   const label = (sample: MeasuredSkill | undefined) => !sample ? '—' : metric === 'accuracy' ? `${sample.accuracy.toFixed(0)}%` : sample.speedMs === null ? '—' : `${sample.speedMs.toFixed(0)}ms`;
   return <div className="mt-5">
-    <h3 className="font-medium">Measured key map</h3>
-    <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label="Key map measurement">
-      <button className="forge-button-secondary" aria-pressed={metric === 'accuracy'} onClick={() => setMetric('accuracy')}>Attempt accuracy</button>
-      <button className="forge-button-secondary" aria-pressed={metric === 'latency'} onClick={() => setMetric('latency')}>Attributable latency</button>
+    <h3 className="font-medium">Your keys on the keyboard</h3>
+    <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label="What the keyboard shows">
+      <button className="forge-button-secondary" aria-pressed={metric === 'accuracy'} onClick={() => setMetric('accuracy')}>Accuracy</button>
+      <button className="forge-button-secondary" aria-pressed={metric === 'latency'} onClick={() => setMetric('latency')}>Time for a key</button>
     </div>
-    <p className="text-xs text-muted-foreground mt-3">{reference.label} reference · {metric === 'accuracy' ? 'Every key counts, also corrected mistakes.' : 'The usual time from one right key to the next. Lower is faster.'} Small and capital letters share one key. A dash means you did not type it. The table lists each letter by itself.</p>
-    {reference.mapped ? <div className="overflow-x-auto mt-3" role="img" aria-label={`${metric === 'accuracy' ? 'Insertion accuracy' : 'Mean attributable latency'} by measured key on the ${reference.label} reference keyboard. The key table provides exact accessible values.`}>
+    <p className="text-xs text-muted-foreground mt-3">{reference.label} keyboard · {metric === 'accuracy' ? 'Every key counts, also corrected mistakes.' : 'The usual time from one right key to the next. Lower is faster.'} Small and capital letters share one key. A dash means you did not type it. The table lists each letter by itself.</p>
+    {reference.mapped ? <div className="overflow-x-auto mt-3" role="img" aria-label={`${metric === 'accuracy' ? 'Accuracy' : 'Usual time'} of each key on the ${reference.label} keyboard. The table of keys has the exact numbers.`}>
       <div className="min-w-[590px] space-y-1" aria-hidden="true">{reference.rows.slice(0, 4).map((row, index) => <div className="flex gap-1" key={index}>{row.map(key => {
         const sample = referenceKeyMeasurement(keys, key.base, key.shifted, language);
         const strength = !sample ? 0 : metric === 'accuracy' ? sample.accuracy / 100 : sample.speedMs === null ? 0 : Math.min(1, 120 / sample.speedMs);

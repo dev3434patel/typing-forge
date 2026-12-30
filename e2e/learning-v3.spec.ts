@@ -325,7 +325,7 @@ test('learning reuses saved key evidence during live input and refreshes it when
 
     await details.locator('summary').click();
     await expect(details).toHaveAttribute('open', '');
-    const key = details.getByRole('button', { name: new RegExp('^' + sampledKey + ': sampled,') });
+    const key = details.getByRole('button', { name: new RegExp('^' + sampledKey + ': Learning, typed ') });
     await expect(key).toBeVisible();
     const beforeVisibleInput = await elapsedSeconds();
     await input.focus();
@@ -333,14 +333,14 @@ test('learning reuses saved key evidence during live input and refreshes it when
     await expect(target.locator('[data-current="true"]')).toHaveAttribute('data-slot-index', '32');
     await expect.poll(elapsedSeconds).toBeGreaterThanOrEqual(beforeVisibleInput + 0.3);
     await expect(details).toHaveAttribute('open', '');
-    await expect(key).toHaveAccessibleName(new RegExp('^' + sampledKey + ': sampled,'));
+    await expect(key).toHaveAccessibleName(new RegExp('^' + sampledKey + ': Learning, typed '));
     expect(await learningReads(), 'Visible saved evidence remains correct without rereads during active input').toBe(0);
 
     await page.getByLabel('Input method', { exact: true }).selectOption('composition');
-    await expect(details.getByRole('button', { name: sampledKey + ': Introduced, awaiting evidence', exact: true })).toBeVisible();
+    await expect(details.getByRole('button', { name: sampledKey + ': New, not measured yet', exact: true })).toBeVisible();
     expect(await learningReads(), 'A real input-model change must refresh evidence').toBeGreaterThan(0);
     await page.getByLabel('Input method', { exact: true }).selectOption('keyboard');
-    await expect(details.getByRole('button', { name: new RegExp('^' + sampledKey + ': sampled,') })).toBeVisible();
+    await expect(details.getByRole('button', { name: new RegExp('^' + sampledKey + ': Learning, typed ') })).toBeVisible();
   } finally {
     await page.evaluate(() => {
       const host = window as Window & {

@@ -138,7 +138,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
       <section className="hx-card" aria-labelledby="hx-diff-title">
         <header>
           <h2 id="hx-diff-title">{tr('diffTitle')}</h2>
-          <span className="text-xs text-muted-foreground">{tr('diffLegend')}</span>
+          <span className="hx-legend text-xs text-muted-foreground"><b>{tr('diffFull')}</b> · <b>{tr('diffHalf')}</b> · {tr('diffLegend')}</span>
         </header>
         {mistakes.length === 0 ? (
           <p className="mt-3 text-sm" style={{ color: 'hsl(var(--ui-success))' }}>
@@ -218,7 +218,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
                 <span className="hx-dev" lang="hi">
                   {diff.expected || '—'}
                 </span>
-                <span className="hx-dev" lang="hi" style={{ color: diff.weight === 1 ? 'hsl(var(--destructive))' : 'hsl(var(--warning))' }}>
+                <span className="hx-dev" lang="hi" style={{ color: diff.weight === 1 ? 'var(--hx-bad)' : 'var(--hx-half)' }}>
                   {diff.typed || '—'}
                 </span>
                 <span className="text-muted-foreground">

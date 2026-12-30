@@ -27,8 +27,8 @@ export class LocalClassroomAdapter {
         if (parsed.version !== 1 || parsed.ownerId !== owner || !Array.isArray(parsed.classes) || parsed.classes.length > 20 || parsed.classes.some(item => typeof item.id !== 'string' || typeof item.title !== 'string' || !Array.isArray(item.members) || item.members.length > 100 || item.members.some(member => !validAggregate(member)))) throw new Error('Invalid class data');
         if (!retainedFallback) this.memory = parsed;
       }
-    } catch { this.error = 'Stored classroom data could not be read. It was preserved; export or recover it before replacing it.'; }
-    if (!this.storage) this.error = 'Classroom storage is unavailable. This visit keeps an in-memory copy; export before closing.';
+    } catch { this.error = 'Stored classroom data could not be read. It was left as it is and cannot be changed here.'; }
+    if (!this.storage) this.error = 'This browser does not save the class. Save the class file before you close the page.';
   }
   snapshot(): LocalClassroomState { return structuredClone(this.memory); }
   private persist() {
@@ -36,32 +36,32 @@ export class LocalClassroomAdapter {
     ephemeral.set(this.owner, structuredClone(this.memory));
     durableSnapshots.set(this.owner, this.lastStored);
     try { const text = JSON.stringify(this.memory); this.storage?.setItem(classroomStorageKey(this.owner), text); this.lastStored = this.storage ? text : null; durableSnapshots.set(this.owner, this.lastStored); if (this.storage) fallbackOwners.delete(this.owner); else fallbackOwners.add(this.owner); }
-    catch { fallbackOwners.add(this.owner); this.error = 'Classroom storage is unavailable. This visit keeps an in-memory copy; export before closing.'; }
+    catch { fallbackOwners.add(this.owner); this.error = 'This browser does not save the class. Save the class file before you close the page.'; }
   }
   private writable() {
     if (this.error?.startsWith('Stored classroom')) throw new Error(this.error);
-    if ((revisions.get(this.owner) ?? 0) !== this.revision) throw new Error('This owner’s classroom data was cleared. Reopen the classroom workspace.');
+    if ((revisions.get(this.owner) ?? 0) !== this.revision) throw new Error('The classes on this device were cleared. Open this page again.');
     if (this.storage) {
       let current: string | null;
       try { current = this.storage.getItem(classroomStorageKey(this.owner)); }
-      catch { this.storage = null; this.error = 'Classroom storage is unavailable. This visit keeps an in-memory copy; export before closing.'; return; }
-      if (current !== this.lastStored) throw new Error('Classroom data changed in another tab. Reload before editing.');
+      catch { this.storage = null; this.error = 'This browser does not save the class. Save the class file before you close the page.'; return; }
+      if (current !== this.lastStored) throw new Error('The class was changed in another tab. Load this page again first.');
     }
   }
   create(title: string): Classroom {
     this.writable();
     title = title.trim();
-    if (title.length < 2 || title.length > 80 || [...title].some(character => character === '<' || character === '>' || character.codePointAt(0)! < 32)) throw new Error('Use a title of2–80 characters without markup.');
-    if (this.memory.classes.length >= 20) throw new Error('The local workspace has reached20 classrooms.');
+    if (title.length < 2 || title.length > 80 || [...title].some(character => character === '<' || character === '>' || character.codePointAt(0)! < 32)) throw new Error('Use a class name of 2 to 80 letters, without < and >.');
+    if (this.memory.classes.length >= 20) throw new Error('There is room for 20 classes. Delete one first.');
     const item: Classroom = { id: crypto.randomUUID(), title, createdAt: new Date().toISOString(), members: [], localCode: newPrivateClassCode() };
     this.memory.classes.push(item); this.persist(); return structuredClone(item);
   }
   replaceMembers(classId: string, members: readonly ClassAggregate[]) {
     this.writable();
-    if (members.length > 100 || members.some(member => !validAggregate(member))) throw new Error('Use at most100 valid aggregate reports.');
-    const item = this.memory.classes.find(room => room.id === classId); if (!item) throw new Error('Classroom not found.');
+    if (members.length > 100 || members.some(member => !validAggregate(member))) throw new Error('A class can hold 100 learners, and every number must be possible.');
+    const item = this.memory.classes.find(room => room.id === classId); if (!item) throw new Error('This class is no longer here. Load the page again.');
     const aliases = members.map(member => classroomAlias(member.alias).toLocaleLowerCase());
-    if (new Set(aliases).size !== aliases.length) throw new Error('Each alias must be unique.');
+    if (new Set(aliases).size !== aliases.length) throw new Error('A learner with this name is already in the list.');
     item.members = members.map(member => ({ alias: member.alias, sessions: member.sessions, activeMs: member.activeMs, insertionAttempts: member.insertionAttempts, correctAttempts: member.correctAttempts, bestWpm: member.bestWpm, id: crypto.randomUUID(), verification: 'manual-unverified' })); this.persist();
   }
   remove(id: string) { this.writable(); this.memory.classes = this.memory.classes.filter(item => item.id !== id); this.persist(); }
@@ -69,7 +69,7 @@ export class LocalClassroomAdapter {
     let failed = false;
     try { this.storage?.removeItem(classroomStorageKey(this.owner)); } catch { failed = true; }
     finally { forgetClassroomMemory(this.owner); this.revision = revisions.get(this.owner)!; this.lastStored = null; this.memory = { version: 1, ownerId: this.owner, classes: [] }; this.error = null; }
-    if (failed) throw new Error('Classroom memory was cleared, but browser storage refused deletion. Stored reports may remain; restore storage access and retry.');
+    if (failed) throw new Error('The classes are gone from this page, but the browser did not delete its copy. Allow storage for this site and try again.');
   }
 }
 export function forgetClassroomMemory(owner: string) { ephemeral.delete(owner); fallbackOwners.delete(owner); durableSnapshots.delete(owner); revisions.set(owner, (revisions.get(owner) ?? 0) + 1); }

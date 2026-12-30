@@ -33,7 +33,7 @@ export const LAYOUTS: Readonly<Record<LayoutId, { label: string; rows: readonly 
   workman: { label: 'Workman', rows: ['qdrwbjfup;', 'ashtgyneoi', 'zxmcvkl,.'].map(row => [...row]) },
   azerty: { label: 'AZERTY', rows: ['azertyuiop', 'qsdfghjklm', 'wxcvbn'].map(row => [...row]) },
   qwertz: { label: 'QWERTZ', rows: ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnm'].map(row => [...row]) },
-  native: { label: 'Native / unmapped', rows: [] },
+  native: { label: 'Your own keyboard', rows: [] },
 };
 
 const graphemeSegmenters = new Map<string, Intl.Segmenter>();

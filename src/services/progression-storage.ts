@@ -12,7 +12,7 @@ const invalidations = new Set<(ownerId: string) => void>();
 export const progressionGeneration = (ownerId: string): number => generations.get(ownerId) ?? 0;
 export function onProgressionInvalidated(listener: (ownerId: string) => void): () => void { invalidations.add(listener); return () => invalidations.delete(listener); }
 export function invalidateProgressionWork(ownerId: string): void { generations.set(ownerId, progressionGeneration(ownerId) + 1); invalidations.forEach(listener => listener(ownerId)); }
-function assertGeneration(ownerId: string, generation: number) { if (progressionGeneration(ownerId) !== generation) throw new Error('Progression changed while this operation was pending.'); }
+function assertGeneration(ownerId: string, generation: number) { if (progressionGeneration(ownerId) !== generation) throw new Error('Your progress was changed meanwhile. Please try again.'); }
 let database: Promise<IDBDatabase> | null = null;
 function empty(ownerId: string): ProgressionEnvelope { return { version: 1, ownerId, receipts: [], commands: [], pending: [] }; }
 function resetMarker(ownerId: string): number { const inMemory = memory.get(ownerId)?.resetAt ?? 0; try { const raw = localStorage.getItem(RESET_PREFIX + ownerId); const value = raw === null ? 0 : Number(raw); if (!Number.isFinite(value) || value < 0) throw new Error('Stored progression reset metadata is unreadable; its original copy has been retained.'); return Math.max(value, inMemory); } catch (error) { if (error instanceof Error && /Stored progression/.test(error.message)) throw error; return inMemory; } }
@@ -40,9 +40,9 @@ export async function readProgression(ownerId: string): Promise<StoredProgressio
   return new Promise((resolve, reject) => { const request = connection.transaction(STORE).objectStore(STORE).get(ownerId); request.onsuccess = () => { try { const envelope = decode(request.result === undefined ? empty(ownerId) : request.result, ownerId); memory.set(ownerId, envelope); resolve(result(envelope, 'indexeddb')); } catch (error) { reject(error); } }; request.onerror = () => reject(request.error); });
 }
 function fallbackRead(ownerId: string): StoredProgression {
-  if (memoryDirty.has(ownerId) && memory.has(ownerId)) return result(decode(memory.get(ownerId)!, ownerId), 'memory', 'Some progression changes could not be persisted. Export receipts before closing this visit.');
+  if (memoryDirty.has(ownerId) && memory.has(ownerId)) return result(decode(memory.get(ownerId)!, ownerId), 'memory', 'This browser did not save your last changes. Save your rewards as a file before you close the page.');
   try { const raw = localStorage.getItem(PREFIX + ownerId); const envelope = decode(raw === null ? memory.get(ownerId) ?? empty(ownerId) : JSON.parse(raw), ownerId); memory.set(ownerId, envelope); return result(envelope, 'localstorage', 'IndexedDB is unavailable. Progression is stored in this browser’s local storage.'); }
-  catch (error) { if (error instanceof SyntaxError || (error instanceof Error && /Stored progression/.test(error.message))) throw new Error('Progression storage is damaged. It was preserved; export the original copy before resetting.'); return result(memory.get(ownerId) ?? empty(ownerId), 'memory', 'Persistent storage is unavailable. Progression lasts for this visit only.'); }
+  catch (error) { if (error instanceof SyntaxError || (error instanceof Error && /Stored progression/.test(error.message))) throw new Error('Your saved progress is damaged. It is preserved as it was: save it as a file before you reset it.'); return result(memory.get(ownerId) ?? empty(ownerId), 'memory', 'This browser does not save anything. Your progress lasts until you close the page.'); }
 }
 const CHANGED_PREFIX = 'sparowtype:progression-changed:v1:';
 /** Differs after every change by any tab, so that nobody has to read and compare all receipts to see one. */
@@ -54,15 +54,15 @@ export function updateProgression(ownerId: string, change: (current: Progression
     assertGeneration(ownerId, generation);
     let connection: IDBDatabase;
     try { connection = await db(); } catch {
-      const fallback = () => { assertGeneration(ownerId, generation); const old = fallbackRead(ownerId); const envelope = decode(change(structuredClone(old.envelope)), ownerId); const serialized = JSON.stringify(envelope); if (serialized.length > 8_000_000) throw new Error('Progression storage is full. Export your receipts before continuing.'); assertGeneration(ownerId, generation); memory.set(ownerId, envelope); try { localStorage.setItem(PREFIX + ownerId, serialized); memoryDirty.delete(ownerId); return result(envelope, 'localstorage', old.warning); } catch { memoryDirty.add(ownerId); return result(envelope, 'memory', 'Storage is full or blocked. This change is retained in memory; export it before closing.'); } };
+      const fallback = () => { assertGeneration(ownerId, generation); const old = fallbackRead(ownerId); const envelope = decode(change(structuredClone(old.envelope)), ownerId); const serialized = JSON.stringify(envelope); if (serialized.length > 8_000_000) throw new Error('There is no room for more progress. Save your rewards as a file first.'); assertGeneration(ownerId, generation); memory.set(ownerId, envelope); try { localStorage.setItem(PREFIX + ownerId, serialized); memoryDirty.delete(ownerId); return result(envelope, 'localstorage', old.warning); } catch { memoryDirty.add(ownerId); return result(envelope, 'memory', 'Storage is full or blocked. This change is retained in memory; export it before closing.'); } };
       return typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request(`progression:${ownerId}`, fallback) : fallback();
     }
     assertGeneration(ownerId, generation);
     return new Promise<StoredProgression>((resolve, reject) => {
       const transaction = connection.transaction(STORE, 'readwrite'), store = transaction.objectStore(STORE), request = store.get(ownerId); let envelope: ProgressionEnvelope;
-      request.onsuccess = () => { try { assertGeneration(ownerId, generation); envelope = decode(change(request.result === undefined ? empty(ownerId) : decode(request.result, ownerId)), ownerId); if (JSON.stringify(envelope).length > 8_000_000) throw new Error('Progression storage is full. Export receipts before continuing.'); assertGeneration(ownerId, generation); store.put(envelope); } catch (error) { transaction.abort(); reject(error); } };
+      request.onsuccess = () => { try { assertGeneration(ownerId, generation); envelope = decode(change(request.result === undefined ? empty(ownerId) : decode(request.result, ownerId)), ownerId); if (JSON.stringify(envelope).length > 8_000_000) throw new Error('There is no room for more progress. Save your rewards as a file first.'); assertGeneration(ownerId, generation); store.put(envelope); } catch (error) { transaction.abort(); reject(error); } };
       transaction.oncomplete = () => { memory.set(ownerId, envelope); resolve(result(envelope, 'indexeddb')); };
-      transaction.onerror = () => reject(transaction.error ?? new Error('Progression could not be saved. Previous receipts remain intact.'));
+      transaction.onerror = () => reject(transaction.error ?? new Error('This change could not be saved. What you earned before is still there.'));
     });
   });
   queues.set(ownerId, work); void work.then(() => stamp(ownerId)).finally(() => { if (queues.get(ownerId) === work) queues.delete(ownerId); }).catch(() => {}); return work;

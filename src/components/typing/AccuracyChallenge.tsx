@@ -87,7 +87,7 @@ export function AccuracyChallenge({
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
         {state.completed || finished
-          ? "Your typing accuracy and race score use the original attempt evidence."
+          ? "Your accuracy and your race result still count every key you pressed."
           : "Errors restart the chain. Deleting does not undo an attempt."}
       </p>
 

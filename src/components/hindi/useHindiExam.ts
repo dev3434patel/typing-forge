@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { calmKeys } from '@/lib/calm-keys';
 import { backspace, committedText, displayText, emptyState, press, type EngineState } from '@/domain/indic/engine';
 import { judge, type ExamPreset, type PassVerdict } from '@/domain/indic/presets';
 import { scoreTyping, type ScoreResult } from '@/domain/indic/scoring';
@@ -99,6 +100,7 @@ export function useHindiExam(layout: IndicLayout, preset: ExamPreset, passage: s
         focusLost: focusLost.current,
       },
     });
+    calmKeys();
     setPhase('finished');
   }, [durationMs, passage, preset]);
 

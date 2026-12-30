@@ -1,3 +1,4 @@
+import { calmKeys } from "@/lib/calm-keys";
 import { captureKeyDown, captureKeyUp, eventInstant, PendingKeyStamp } from "@/lib/key-timing-capture";
 import {
   memo,
@@ -175,6 +176,7 @@ function TypingAreaContent({
         !finished.current
       ) {
         finished.current = true;
+        calmKeys();
         callbacks.current.onTestComplete(controller.result);
       }
     },

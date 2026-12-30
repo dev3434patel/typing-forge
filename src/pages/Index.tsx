@@ -311,7 +311,7 @@ export default function Index() {
             onCloudConsent={() => {
               if (
                 window.confirm(
-                  "Allow this session’s target text, typed text and input evidence to be stored in your account?",
+                  "Save this test in your account, with the text, what you typed and every key?",
                 )
               )
                 void enableCloudStorage(result.clientSessionId).catch(

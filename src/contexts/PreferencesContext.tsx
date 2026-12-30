@@ -302,7 +302,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.keyRipple;
     }
     window.addEventListener('sparowtype:practice-style', refresh);
-    const storage = (event: StorageEvent) => { if (event.key === `sparowtype.practice-style.v1:${encodeURIComponent(owner)}` || event.key === null) void import('@/services/practice-style').then(module => { if (active) { module.invalidatePracticeStyle(owner); refresh(); } }); };
+    const storage = (event: StorageEvent) => { if (event.key === `sparowtype.practice-style.v1:${encodeURIComponent(owner)}` || event.key === null) void import('@/services/practice-style').then(module => { if (active) { module.invalidatePracticeStyle(owner); refresh(); } }).catch(() => undefined); };
     window.addEventListener('storage', storage);
     return () => { active = false; styleRequest.abort(); window.removeEventListener('sparowtype:practice-style', refresh); window.removeEventListener('storage', storage); };
   }, [owner, preferences.theme]);
