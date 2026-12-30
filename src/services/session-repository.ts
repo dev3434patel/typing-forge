@@ -132,9 +132,9 @@ export class SessionRepository {
           if (!this.writeFailed) this.storageMode = 'indexeddb';
           resolve(db);
         };
-        request.onerror = () => { this.storageError = 'Browser storage is unavailable. Results are kept in memory for this visit.'; resolve(null); };
-        request.onblocked = () => { this.storageError = 'Close older SparowTyping tabs to enable durable storage.'; resolve(null); };
-      } catch { this.storageError = 'Browser storage is blocked. Results are kept in memory for this visit.'; resolve(null); }
+        request.onerror = () => { this.storageError = 'This browser does not save anything. Your results are gone when you close the page.'; resolve(null); };
+        request.onblocked = () => { this.storageError = 'Close the other SparowTyping tabs so that your results can be saved.'; resolve(null); };
+      } catch { this.storageError = 'This browser does not allow saving. Your results are gone when you close the page.'; resolve(null); }
     });
     return this.database;
   }
@@ -159,7 +159,7 @@ export class SessionRepository {
           }
         };
         transaction.oncomplete = () => resolve();
-        transaction.onerror = transaction.onabort = () => { this.storageError = 'History could not be read from browser storage.'; resolve(); };
+        transaction.onerror = transaction.onabort = () => { this.storageError = 'Your saved results could not be read.'; resolve(); };
       } catch { resolve(); }
     });
     this.loaded = true;
@@ -199,7 +199,7 @@ export class SessionRepository {
     }
     if (key) this.unwritten.add(key);
     this.writeFailed = true; this.storageMode = 'memory';
-    this.storageError = 'History storage is full or unavailable. This result is kept in memory; export it before closing.';
+    this.storageError = 'There is no room for this result. Save it as a file before you close the page.';
   }
 
   private ownerKeys(ownerId: string) { return IDBKeyRange.bound(keyFor(ownerId, ''), keyFor(ownerId, '\uffff')); }
@@ -231,7 +231,7 @@ export class SessionRepository {
         }
       };
       transaction.oncomplete = () => resolve();
-      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('History could not be read from browser storage.'));
+      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('Your saved results could not be read.'));
     });
   }
 
@@ -270,7 +270,7 @@ export class SessionRepository {
       for (const row of rows.values()) store.put(row);
       for (const key of gone) store.put({ key, ownerId, clientSessionId: key.slice(own.length), deleted: true });
       transaction.oncomplete = () => resolve();
-      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('History could not be written to browser storage.'));
+      transaction.onerror = transaction.onabort = () => reject(transaction.error ?? new Error('Your results could not be saved in this browser.'));
     });
     for (const key of old) { this.memory.delete(key); this.tombstones.delete(key); }
     for (const [key, row] of rows) this.memory.set(key, row);
@@ -301,18 +301,18 @@ export class SessionRepository {
     const reset = readWorkspaceReset(record.ownerId);
     if (expectedRevision !== this.ownerRevision(record.ownerId) || this.clearing.has(record.ownerId) ||
         (record.provenance === 'observed' && typeof candidate?.startedAtWall === 'number' && reset && candidate.startedAtWall <= reset.at)) {
-      throw new Error('This workspace was reset. Start a new attempt before saving.');
+      throw new Error('Your results were deleted meanwhile. Start a new test.');
     }
     const key = keyFor(record.ownerId, record.clientSessionId);
     if (readWorkspaceSessionRemoval(record.ownerId)?.sessionId === record.clientSessionId) this.tombstones.add(key);
-    if(this.tombstones.has(key))throw new Error('This session was deleted and cannot be recreated.');
+    if(this.tombstones.has(key))throw new Error('This test was deleted and cannot be saved again.');
     const previous = this.memory.get(key);
-    if (previous && previous.payloadHash !== record.payloadHash) throw new Error('This session ID already belongs to different immutable evidence.');
-    if (record.privateContent && !record.cloudConsent && record.state !== 'local-only') throw new Error('Private content requires explicit cloud-storage consent.');
+    if (previous && previous.payloadHash !== record.payloadHash) throw new Error('This test was saved before with other numbers.');
+    if (record.privateContent && !record.cloudConsent && record.state !== 'local-only') throw new Error('Your own text goes to your account only if you allow it.');
     const row = copy({ ...record, key, workspaceResetId: reset?.id });
     this.memory.set(key, row);
     await this.persist(store => store.put(row), key);
-    if (expectedRevision !== this.ownerRevision(record.ownerId) || this.clearing.has(record.ownerId)) throw new Error('This workspace was reset. Start a new attempt before saving.');
+    if (expectedRevision !== this.ownerRevision(record.ownerId) || this.clearing.has(record.ownerId)) throw new Error('Your results were deleted meanwhile. Start a new test.');
     this.emit({ type: 'save', ownerId: row.ownerId, sessionId: row.clientSessionId });
     return copy(row);
   }
@@ -325,7 +325,7 @@ export class SessionRepository {
     if (!this.clearing.has(ownerId)) publishWorkspaceSessionRemoval(ownerId, sessionId);
     await this.persist(store => store.put({key,ownerId,clientSessionId:sessionId,deleted:true}));
     const failures: string[] = [];
-    if (this.storageMode === 'memory' && this.storageError) failures.push('Session deletion is retained for this visit; persistent history deletion could not be confirmed.');
+    if (this.storageMode === 'memory' && this.storageError) failures.push('The test is gone from this page, but the browser did not delete its copy.');
     this.emit({ type: 'remove', ownerId, sessionId });
     if (failures.length) throw new Error(failures.join(' '));
   }
@@ -334,13 +334,13 @@ export class SessionRepository {
   private async clearStoredOwner(ownerId: string): Promise<void> {
     const db = await this.open();
     if (!db) {
-      if (this.storageError) throw new Error('Persistent history deletion could not be confirmed. ' + this.storageError);
+      if (this.storageError) throw new Error('The browser did not delete its copy of your results. ' + this.storageError);
       return;
     }
     await new Promise<void>((resolve, reject) => {
       const failed = () => {
         this.storageMode = 'memory';
-        this.storageError = 'Persistent history deletion could not be confirmed. This visit remains reset.';
+        this.storageError = 'Your results are gone from this page, but the browser did not delete its copy.';
         reject(new Error(this.storageError));
       };
       try {
@@ -363,7 +363,7 @@ export class SessionRepository {
   }
 
   async clear(ownerId: string) {
-    if (this.clearing.has(ownerId)) throw new Error('This workspace is already being cleared.');
+    if (this.clearing.has(ownerId)) throw new Error('Your results are being deleted already.');
     this.clearing.add(ownerId);
     this.ownerRevisions.set(ownerId, this.ownerRevision(ownerId) + 1);
     const reset = publishWorkspaceReset(ownerId);
@@ -372,18 +372,18 @@ export class SessionRepository {
     const failures: string[] = [];
     try {
       try { await this.clearStoredOwner(ownerId); }
-      catch (error) { failures.push(error instanceof Error ? error.message : 'Persistent history deletion could not be confirmed.'); }
+      catch (error) { failures.push(error instanceof Error ? error.message : 'The browser did not delete its copy of your results.'); }
       const keys = [`typingforge:v3:${ownerId}:preferences`, typingGameStorageKey(ownerId), ...(ownerId === 'guest' ? LEGACY_HISTORY : [])];
-      for (const key of keys) { try { globalThis.localStorage?.removeItem(key); } catch { failures.push('A persistent workspace preference could not be removed.'); } }
-      try { await (await import('./workspace-extras')).clearWorkspaceExtras(ownerId); } catch (error) { failures.push(error instanceof Error ? error.message : 'Additional workspace data could not be fully removed.'); }
+      for (const key of keys) { try { globalThis.localStorage?.removeItem(key); } catch { failures.push('The browser did not delete one of your settings.'); } }
+      try { await (await import('./workspace-extras')).clearWorkspaceExtras(ownerId); } catch (error) { failures.push(error instanceof Error ? error.message : 'The browser did not delete everything.'); }
       if (failures.length) throw new Error([...new Set(failures)].join(' '));
     } catch (error) {
-      failures.push(error instanceof Error ? error.message : 'Persistent workspace removal could not be confirmed.');
+      failures.push(error instanceof Error ? error.message : 'The browser did not confirm that everything is deleted.');
       throw error;
     } finally {
       this.clearing.delete(ownerId);
       this.emit({ type: 'clear', ownerId });
-      publishWorkspaceResetResult({ ownerId, succeeded: failures.length === 0, message: failures.length ? `This visit was reset, but some stored data could not be removed. ${[...new Set(failures)].join(' ')}` : 'Your saved tests and progress on this device were deleted.' });
+      publishWorkspaceResetResult({ ownerId, succeeded: failures.length === 0, message: failures.length ? `This page is cleared, but some saved data could not be deleted. ${[...new Set(failures)].join(' ')}` : 'Your saved tests and progress on this device were deleted.' });
     }
   }
 
@@ -393,7 +393,7 @@ export class SessionRepository {
       if (row.evidenceExpiresAt > now || row.candidate === undefined) continue;
       const next = { ...row, candidate: undefined };
       // Retention removes raw input without reversing a terminal validation decision.
-      if (next.state !== 'synced' && next.state !== 'rejected') Object.assign(next, { state: 'local-only', errorCode: 'evidence-expired', message: 'Replay evidence expired. The personal summary is retained; cloud validation is unavailable.' });
+      if (next.state !== 'synced' && next.state !== 'rejected') Object.assign(next, { state: 'local-only', errorCode: 'evidence-expired', message: 'The single keys of this test are not kept any more. The result stays.' });
       await this.save(next);
     }
     // The replaced arcade kept keystroke replays per owner. Nothing reads them any more, so drop them.
@@ -414,13 +414,13 @@ export class SessionRepository {
       if (!raw) return { imported, invalid };
       const legacy = JSON.parse(raw);
       if (!Array.isArray(legacy)) return { imported, invalid: 1 };
-      try{source.setItem('typingforge:v3:legacy-history-backup', raw);}catch{this.storageError='Legacy history was imported from its untouched original; an additional backup could not be written.';}
+      try{source.setItem('typingforge:v3:legacy-history-backup', raw);}catch{this.storageError='Your older results were taken over. A second copy of them could not be saved.';}
       for (const [index, value] of legacy.entries()) {
         if (!validLegacyResult(value)) { invalid++; continue; }
         const id = value.id || `legacy-${index}-${value.date}`;
         if (await this.get('guest', id)||this.tombstones.has(keyFor('guest',id))) continue;
         const summary = { ...value, id };
-        await this.save({ schemaVersion: 3, ownerId: 'guest', clientSessionId: id, summary, payloadVersion: 'legacy-unverified', payloadHash: await payloadIdentity(summary), privateContent: false, cloudConsent: false, provenance: 'legacy', state: 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: Date.parse(value.date), evidenceExpiresAt: 0, message: 'Imported history uses legacy metrics and is excluded from ranked comparisons.' }, revision);
+        await this.save({ schemaVersion: 3, ownerId: 'guest', clientSessionId: id, summary, payloadVersion: 'legacy-unverified', payloadHash: await payloadIdentity(summary), privateContent: false, cloudConsent: false, provenance: 'legacy', state: 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: Date.parse(value.date), evidenceExpiresAt: 0, message: 'An older result, counted in the old way. It is not used in the rankings.' }, revision);
         imported++;
       }
       if (!invalid && this.storageMode === 'indexeddb') source.setItem('typingforge:v3:history-migrated', 'complete');
@@ -435,7 +435,7 @@ export class SessionRepository {
     for (const guest of await this.list('guest')) {
       const id = `guest-import:${guest.clientSessionId}`;
       if (await this.get(ownerId, id)||this.tombstones.has(keyFor(ownerId,id))) continue;
-      const record: SessionRecord = { ...guest, ownerId, clientSessionId: id, summary: { ...guest.summary, id }, provenance: 'guest-import', state: 'local-only', cloudConsent: false, accepted: undefined, message: 'Imported guest history. Personal only; use a new session for verified comparisons.' };
+      const record: SessionRecord = { ...guest, ownerId, clientSessionId: id, summary: { ...guest.summary, id }, provenance: 'guest-import', state: 'local-only', cloudConsent: false, accepted: undefined, message: 'From before you signed in. It counts for you alone, not in the rankings.' };
       await this.save(record, revision); imported++;
     }
     return imported;

@@ -202,7 +202,7 @@ function TypingAreaContent({
         return;
       event.preventDefault();
       provenance.current = "keyboard";
-      setInputHint("Paste is disabled during typing practice.");
+      setInputHint("Pasting is switched off while you practise typing.");
     };
     input.addEventListener("beforeinput", blockTransfer);
     return () => input.removeEventListener("beforeinput", blockTransfer);
@@ -603,8 +603,8 @@ function TypingAreaContent({
             className="forge-icon-button"
             aria-label={
               revealed
-                ? "Hide accessible text editor"
-                : "Show accessible text editor"
+                ? "Hide the plain text box"
+                : "Show the plain text box"
             }
             aria-pressed={revealed}
             onClick={() => setRevealed(!revealed)}
@@ -639,22 +639,20 @@ function TypingAreaContent({
               <>
                 {canPause ? "Esc pauses · " : fixedClockHint}Ctrl+Enter finishes ·
                 {tabIndents
-                  ? " Tab indents · Shift+Tab moves focus"
+                  ? " Tab indents · Shift+Tab goes to the next button"
                   : onRestart
                     ? " Tab → Enter restarts"
-                    : " Tab moves focus"}
+                    : " Tab goes to the next button"}
               </>
             )}
             {configuration.correctionPolicy === "current-word" &&
-              " · Correct current word only"}
+              " · You can correct only the word you are typing"}
             {configuration.correctionPolicy === "correct-words-locked" &&
-              " · Correct words lock; Backspace can reopen previous mistakes"}
+              " · Right words stay fixed; Backspace goes back to a wrong one"}
           </p>
           {configuration.rejectIncorrect && (
             <p>
-              Precision mode: incorrect attempts count toward accuracy and keep
-              the caret in place. Type the expected character to continue;
-              Backspace is not required.
+              The test waits at a mistake. The mistake counts in the accuracy; press the right key to go on, without Backspace.
             </p>
           )}
         </TypingShortcutHelp>
@@ -882,7 +880,7 @@ function TypingAreaContent({
                 compositionEcho.current.reset();
                 event.currentTarget.value = value;
                 provenance.current = "keyboard";
-                setInputHint("Paste is disabled during typing practice.");
+                setInputHint("Pasting is switched off while you practise typing.");
                 return;
               }
               setValue(event.currentTarget.value);
@@ -923,7 +921,7 @@ function TypingAreaContent({
               if (["insertFromPaste", "insertFromDrop"].includes(kind)) {
                 event.preventDefault();
                 provenance.current = "keyboard";
-                setInputHint("Paste is disabled during typing practice.");
+                setInputHint("Pasting is switched off while you practise typing.");
                 return;
               }
               if (kind === "insertReplacementText")
@@ -950,13 +948,13 @@ function TypingAreaContent({
               event.preventDefault();
               compositionEcho.current.reset();
               provenance.current = "keyboard";
-              setInputHint("Paste is disabled during typing practice.");
+              setInputHint("Pasting is switched off while you practise typing.");
             }}
             onDrop={(event) => {
               event.preventDefault();
               compositionEcho.current.reset();
               provenance.current = "keyboard";
-              setInputHint("Paste is disabled during typing practice.");
+              setInputHint("Pasting is switched off while you practise typing.");
             }}
             onKeyDown={(event) => {
               setCapsLock(event.getModifierState("CapsLock"));
@@ -1058,7 +1056,7 @@ function TypingAreaContent({
             <div className="absolute inset-0 bg-card/95 flex flex-col justify-center items-center gap-3">
               <p className="text-lg font-medium">Take a breath.</p>
               <p className="text-xs text-muted-foreground">
-                Paused sessions stay in personal practice.
+                A test with a pause counts only as your own practice.
               </p>
               <button
                 ref={resumeButton}
@@ -1098,14 +1096,14 @@ function TypingAreaContent({
       <p id="typing-instructions" className="sr-only">
         {canPause ? "Esc pauses · " : fixedClockHint}Ctrl+Enter finishes ·
         {tabIndents
-          ? " Tab indents · Shift+Tab moves focus"
+          ? " Tab indents · Shift+Tab goes to the next button"
           : onRestart
             ? " Tab → Enter restarts"
-            : " Tab moves focus"}
+            : " Tab goes to the next button"}
         {configuration.correctionPolicy === "current-word" &&
-          " · Correct current word only"}
+          " · You can correct only the word you are typing"}
         {configuration.correctionPolicy === "correct-words-locked" &&
-          " · Correct words lock; Backspace can reopen previous mistakes"}
+          " · Right words stay fixed; Backspace goes back to a wrong one"}
       </p>
       <ObservedLiveKeyboard
         inputRef={textarea}

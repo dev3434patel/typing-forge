@@ -83,7 +83,7 @@ export default function VerifyCertificatePage() {
               <p className="hx-verdict-reason">
                 {state.failure?.reason === 'not-found'
                   ? 'Check the ID on the certificate. IDs have 20 letters and digits.'
-                  : 'The verification service is not reachable from here. Try again later or open the link printed on the certificate.'}
+                  : 'The certificate cannot be checked right now. Try again later, or open the link printed on it.'}
               </p>
             </div>
           </section>

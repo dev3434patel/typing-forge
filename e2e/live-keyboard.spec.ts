@@ -158,7 +158,7 @@ test("IME commits and native characters never invent a physical held key", async
       new CompositionEvent("compositionstart", { bubbles: true }),
     ),
   );
-  await expect(page.getByTestId("live-keyboard")).toContainText("Composing");
+  await expect(page.getByTestId("live-keyboard")).toContainText("being put together");
   await input.evaluate((element) => {
     const textarea = element as HTMLTextAreaElement;
     Object.getOwnPropertyDescriptor(
@@ -186,7 +186,7 @@ test("IME commits and native characters never invent a physical held key", async
   await expect(native).toHaveAttribute("data-mapped", "false");
   await expect(native.locator("[data-key-code]")).toHaveCount(0);
   await expect(page.getByTestId("live-keyboard")).toContainText(
-    "physical keys are not inferred",
+    "not their places on your keyboard",
   );
 });
 
@@ -236,7 +236,7 @@ test("adaptive lessons show actual presses and mastery overlays through repeated
   });
   await input.focus();
   const board = page.getByTestId("live-keyboard-board");
-  await expect(board).toHaveAccessibleName(/^Dvorak logical keyboard\./);
+  await expect(board).toHaveAccessibleName(/^Dvorak keyboard\./);
   await expect(board.locator("[data-locked]")).not.toHaveCount(0);
   await page.keyboard.down("a");
   await page.keyboard.down("a");

@@ -139,8 +139,7 @@ export default function Privacy() {
             Privacy & your data
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            A clear account of what this app stores, what can leave this device,
-            and the controls available to you. Updated{" "}
+            What this site stores, what can leave your device, and what you can do about it. Updated{" "}
             30 December 2026.
           </p>
         </div>

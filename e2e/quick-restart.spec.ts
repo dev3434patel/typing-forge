@@ -147,7 +147,7 @@ test("Shift+Tab and further Tab navigation keep ordinary bot controls reachable"
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("button", {
-      name: "Show accessible text editor",
+      name: "Show the plain text box",
       exact: true,
     }),
   ).toBeFocused();

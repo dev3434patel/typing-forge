@@ -9,14 +9,14 @@ export interface RankedChallenge {
 }
 
 export async function issueRankedChallenge(duration: number): Promise<RankedChallenge> {
-  if (!isBackendConfigured) throw new Error('Ranked challenges require the PHP backend.');
+  if (!isBackendConfigured) throw new Error('There are no ranked tests on this site yet.');
   const expectedOwner = authService.currentSession()?.user?.id;
-  if (!expectedOwner) throw new Error('Sign in to request a ranked challenge.');
+  if (!expectedOwner) throw new Error('Sign in to take a ranked test.');
   const { challenge } = await apiRequest<{ challenge: RankedChallenge }>('/challenges/issue', {
     method: 'POST', body: { duration }, expectedOwner,
   });
   if (!challenge || challenge.user_id !== expectedOwner || challenge.configuration.mode !== 'time' || challenge.configuration.durationMs !== duration * 1000 || challenge.configuration.language !== 'en' || challenge.configuration.keyboardLayout !== 'qwerty' || challenge.configuration.inputMethod !== 'keyboard' || challenge.configuration.scoringPolicy !== 'prose' || challenge.configuration.correctionPolicy !== 'current-word' || !['forge-ranked-en-v1','forge-ranked-en-v2'].includes(challenge.configuration.contentRevision ?? '') || !challenge.target_text)
-    throw new Error('The server did not issue a valid challenge for this account.');
+    throw new Error('The ranked test could not be opened. Please try again.');
   issuedChallengeWindow(challenge);
   return challenge;
 }

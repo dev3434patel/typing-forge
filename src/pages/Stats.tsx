@@ -20,7 +20,7 @@ export default function Stats(){
   const {records,loading,error,storageMode,ownerId}=useSessionHistory();
   const {preferences}=usePreferences();
   const [exporting,setExporting]=useState(false),[exportError,setExportError]=useState('');
-  const downloadHistory=async()=>{setExporting(true);setExportError('');try{await exportHistory(ownerId,records);}catch(cause){setExportError(cause instanceof Error?cause.message:'History could not be exported. Your stored data was retained.');}finally{setExporting(false);}};
+  const downloadHistory=async()=>{setExporting(true);setExportError('');try{await exportHistory(ownerId,records);}catch(cause){setExportError(cause instanceof Error?cause.message:'The file could not be made. Your results are safe.');}finally{setExporting(false);}};
   const [keyLanguage,setKeyLanguage]=useState(preferences.language),[keyLayout,setKeyLayout]=useState(preferences.layout),[keyMethod,setKeyMethod]=useState<LearningDimensions['inputMethod']>('keyboard');
   const keyPack=getContentPack(keyLanguage);
   const [cohort,setCohort]=useState('all'),[period,setPeriod]=useState('all'),[limit,setLimit]=useState(20);

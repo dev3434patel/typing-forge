@@ -372,7 +372,7 @@ export function resetKeybrProgress(owner = 'guest'): void {
   }
   if (!failed) { memoryFallback.delete(owner); memoryOnlyOwners.delete(owner); }
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('typingforge:learning-updated', { detail: { owner } }));
-  if (failed) throw new Error('Learning progress was cleared for this visit, but browser storage refused persistent deletion. Stored learning evidence may remain; restore storage access and retry.');
+  if (failed) throw new Error('Your progress is gone from this page, but the browser did not delete its copy. Allow storage for this site and try again.');
 }
 function isCanonicalResult(value: unknown, owner: string): value is SessionResult {
   if (!value || typeof value !== 'object') return false;

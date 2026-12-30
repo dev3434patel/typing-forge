@@ -50,18 +50,18 @@ const PERIODS: { value: RankingPeriod; label: string; explanation: string }[] =
     {
       value: "alltime",
       label: "All time",
-      explanation: "Accepted results across all dates in this comparison.",
+      explanation: "All results since the beginning.",
     },
     {
       value: "day",
       label: "Today",
-      explanation: "Results accepted today, from 00:00 to the next 00:00 UTC.",
+      explanation: "Results of today. The day changes at 5:30 in the morning, Indian time.",
     },
     {
       value: "week",
       label: "This week",
       explanation:
-        "Results accepted this week, from Monday 00:00 to the next Monday 00:00 UTC.",
+        "Results of this week. It begins on Monday at 5:30 in the morning, Indian time.",
     },
   ];
 
@@ -153,12 +153,11 @@ export default function Leaderboard() {
               Leaderboard
             </h1>
             <p className="text-muted-foreground text-sm mt-3">
-              Server accepted results, compared with the same rules and
-              settings.
+              Results checked by our server, all with the same rules and settings.
             </p>
           </div>
           <Link to="/ranked" className="forge-button-secondary">
-            Take a ranked challenge{" "}
+            Take a ranked test{" "}
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -179,7 +178,7 @@ export default function Leaderboard() {
         {!isBackendConfigured ? (
           <section className="panel p-10 text-center">
             <h2 className="text-lg font-medium">
-              Cloud rankings are unavailable in this installation.
+              There are no rankings on this site yet.
             </h2>
             <p className="text-sm text-muted-foreground mt-3">
               Your guest practice and personal history are ready to use.
@@ -239,9 +238,7 @@ export default function Leaderboard() {
                 id="ranking-period-description"
                 className="text-xs text-muted-foreground leading-relaxed"
               >
-                {selectedPeriod.explanation} Best WPM, average input accuracy
-                and accepted test count use only that period. Comparison options
-                list all-time participants.
+                {selectedPeriod.explanation} Best WPM, accuracy and number of tests are those of this time only.
               </p>
             </section>
             {error ? (
@@ -249,8 +246,7 @@ export default function Leaderboard() {
                 <p className="text-sm">{error}</p>
                 {period !== "alltime" && (
                   <p className="text-xs text-muted-foreground mt-3">
-                    Try all-time rankings or retry when this server is
-                    available.
+                    Look at all time, or try again later.
                   </p>
                 )}
                 <button
@@ -262,7 +258,7 @@ export default function Leaderboard() {
               </section>
             ) : loading ? (
               <p className="text-muted-foreground py-14" role="status">
-                Loading accepted rankings…
+                Loading the rankings…
               </p>
             ) : !entries.length ? (
               <section className="panel p-12 text-center">
@@ -273,7 +269,7 @@ export default function Leaderboard() {
                 />
                 <h2 className="text-xl font-medium">A clean slate.</h2>
                 <p className="text-sm text-muted-foreground mt-3 max-w-md mx-auto">
-                  There are no accepted scores for this comparison{" "}
+                  There are no results of this kind{" "}
                   {period === "day"
                     ? "today"
                     : period === "week"
@@ -291,7 +287,7 @@ export default function Leaderboard() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <caption className="sr-only">
-                      Rankings within the selected comparison ·{" "}
+                      Rankings of this kind of test ·{" "}
                       {selectedPeriod.label}
                     </caption>
                     <thead className="text-xs text-muted-foreground border-b">
@@ -300,7 +296,7 @@ export default function Leaderboard() {
                           "Rank",
                           "Typist",
                           "Best WPM",
-                          "Average input accuracy",
+                          "Average accuracy",
                           "Accepted tests",
                         ].map((label) => (
                           <th
@@ -344,7 +340,7 @@ export default function Leaderboard() {
                               <span
                                 className="ml-2 inline-flex items-center rounded border border-destructive/40 bg-destructive/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-destructive"
                                 data-testid="leaderboard-unverified-badge"
-                                title="Flagged for plausibility review"
+                                title="Unusual numbers, being looked at"
                               >
                                 Unverified
                               </span>

@@ -10,7 +10,7 @@ describe('explicit teacher progress refresh', () => {
   });
   it('does not publish another owner’s response', async () => {
     const publish = vi.fn();
-    await expect(refreshTeacherProgress({ ownerId: 'teacher', isCurrent: () => true, load: async () => ({ ownerId: 'other', classes: rooms }), publish })).rejects.toThrow('owner changed');
+    await expect(refreshTeacherProgress({ ownerId: 'teacher', isCurrent: () => true, load: async () => ({ ownerId: 'other', classes: rooms }), publish })).rejects.toThrow('Another teacher');
     expect(publish).not.toHaveBeenCalled();
   });
   it('discards a slow response after scope or request generation changes', async () => {

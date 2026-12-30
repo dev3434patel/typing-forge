@@ -7,7 +7,7 @@ import type { SessionRecord } from "./session-repository";
 
 function requireOwner(ownerId: string) {
   if (typeof ownerId !== "string" || !ownerId.trim())
-    throw new Error("Choose a workspace before exporting its data.");
+    throw new Error("Open your results first, then save them.");
 }
 
 /** Read only the explicitly selected owner's sanitized, non-text game summaries. */

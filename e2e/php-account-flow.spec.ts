@@ -134,7 +134,7 @@ test("real PHP account signup, replay upload, independent-device history/prefere
     stage("first.settings.hide-finger-guide");
     await page.getByRole("checkbox", { name: "Finger guide", exact: true }).uncheck();
     stage("first.settings.expect-saved");
-    await expect(page.getByText("Preferences saved to your account.", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText("Saved in your account.", { exact: true })).toBeVisible({ timeout: 10000 });
     stage("first.profile.goto");
     await page.goto("/profile");
     stage("first.profile.fill-handle");

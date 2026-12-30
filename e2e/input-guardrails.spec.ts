@@ -27,7 +27,7 @@ test("paste and drop stay outside the practice transcript and never start its cl
   expect(await blockedTransferEvents(input)).toEqual([true, true, true, true]);
   await expect(input).toHaveValue("");
   await expect(page.getByRole("region", { name: "Typing session", exact: true })).toHaveAttribute("data-status", "ready");
-  await expect(page.getByTestId("typing-input-notice")).toHaveText("Paste is disabled during typing practice.");
+  await expect(page.getByTestId("typing-input-notice")).toHaveText("Pasting is switched off while you practise typing.");
   // A browser that reports the transfer only at input is also rejected.
   await input.evaluate((element) => {
     const textarea = element as HTMLTextAreaElement;
@@ -52,7 +52,7 @@ test("adaptive practice blocks transfer input and reports only observed Caps Loc
   expect(await blockedTransferEvents(input)).toEqual([true, true, true, true]);
   await expect(input).toHaveValue("");
   await expect(page.getByRole("progressbar", { name: "Lesson progress", exact: true })).toHaveAttribute("value", "0");
-  await expect(page.getByRole("status").filter({ hasText: "Paste is disabled during typing practice." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Pasting is switched off while you practise typing." })).toBeVisible();
   await reportCapsLock(input, true);
   await expect(page.getByTestId("lesson-input-notice")).toHaveText("Caps Lock is on.");
   await reportCapsLock(input, false);

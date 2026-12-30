@@ -326,7 +326,7 @@ describe("offline download lifecycle", () => {
     finishUpdate();
     await checking;
     expect(f.getPwaState().phase).toBe("preparing");
-    expect(f.getPwaState().message).toContain("still being prepared");
+    expect(f.getPwaState().message).toContain("Not finished yet");
   });
 
   it("a newer automatic result owns status when a manual worker probe settles later", async () => {
@@ -466,7 +466,7 @@ describe("offline download lifecycle", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     await removing;
     expect(f.getPwaState().phase).toBe("error");
-    expect(f.getPwaState().message).toContain("Retry removal");
+    expect(f.getPwaState().message).toContain("Try again in a moment");
     expect(f.value.unregister).not.toHaveBeenCalled();
     expect(f.cachesValue.delete).not.toHaveBeenCalled();
     f.resolveRegistration();

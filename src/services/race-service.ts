@@ -13,14 +13,14 @@ export interface RaceRoom {
 }
 
 async function operation(action: string, body: Record<string, unknown> = {}, signal?: AbortSignal): Promise<RaceRoom> {
-  if (!isBackendConfigured) throw new Error('Human rooms require the PHP backend. Guest bot practice is available.');
+  if (!isBackendConfigured) throw new Error('Races with people are not open here yet. You can race a bot.');
   const expectedOwner = authService.currentSession()?.user?.id;
-  if (!expectedOwner) throw new Error('Sign in to create or join a human race.');
+  if (!expectedOwner) throw new Error('Sign in to race with people.');
   const response = await apiRequest<{room: RaceRoom}>(`/race/${action}`, {
     method: 'POST', body, expectedOwner, signal,
   });
   if (!response.room || typeof response.room.id !== 'string' || !Number.isFinite(response.room.version))
-    throw new Error('The server did not return a valid room. Retry the operation.');
+    throw new Error('The room could not be opened. Please try again.');
   return response.room;
 }
 

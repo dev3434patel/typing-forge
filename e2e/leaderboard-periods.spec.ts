@@ -51,13 +51,13 @@ test("period controls request server all-time, day and week aggregates in UTC", 
   await expect(page.getByRole("cell", { name: "fixture_today", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "42.7", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "fixture_alltime", exact: true })).toHaveCount(0);
-  await expect(page.locator("#ranking-period-description")).toContainText("00:00 to the next 00:00 UTC");
+  await expect(page.locator("#ranking-period-description")).toContainText("changes at 5:30");
   expect(mock.calls.at(-1)).toEqual(expectedCall("day"));
   await filters.getByRole("button", { name: "This week", exact: true }).click();
   await expect(page.getByRole("cell", { name: "fixture_week", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "63.2", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "fixture_today", exact: true })).toHaveCount(0);
-  await expect(page.locator("#ranking-period-description")).toContainText("Monday 00:00 to the next Monday 00:00 UTC");
+  await expect(page.locator("#ranking-period-description")).toContainText("begins on Monday");
   expect(mock.calls.at(-1)).toEqual(expectedCall("week"));
   await expect(filters.getByRole("button", { name: "This week", exact: true })).toHaveAttribute("aria-pressed", "true");
   await filters.getByRole("button", { name: "All time", exact: true }).click();
@@ -75,7 +75,7 @@ test("an empty day stays empty and a failed week can be retried without sample e
   await expect(page.getByRole("cell", { name: "fixture_alltime", exact: true })).toBeVisible();
   const filters = page.getByRole("group", { name: "Ranking period", exact: true });
   await filters.getByRole("button", { name: "Today", exact: true }).click();
-  await expect(page.getByText("There are no accepted scores for this comparison today.", { exact: false })).toBeVisible();
+  await expect(page.getByText("There are no results of this kind today.", { exact: false })).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
   await filters.getByRole("button", { name: "This week", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("The period service is temporarily unavailable.");

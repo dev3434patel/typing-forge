@@ -54,7 +54,7 @@ export function OutcomeChecks({ assessment, lesson, paused }: { assessment: Cour
     { passed: assessment.checks.speed, title: lesson.targetWpm ? `${lesson.targetWpm} WPM target` : "Accuracy before speed", description: lesson.targetWpm ? <><CourseMetricValue value={assessment.metrics.wpm} minimum={lesson.targetWpm} meetsTarget={assessment.checks.speed} /> WPM reached</> : "There is no speed requirement for this lesson" },
     { passed: assessment.checks.evidence && assessment.checks.unassisted && assessment.checks.configuration, title: assessment.checks.unassisted ? "Typed key by key" : "Type every key yourself", description: !assessment.checks.unassisted ? "Whole words from a suggestion or an input method do not count here." : `${assessment.metrics.insertionAttempts} / ${lesson.minAttempts} letters · ${format(assessment.metrics.elapsedMs / 1000, 1)} seconds${lesson.durationMs ? " · must be without a pause" : ""}` },
   ];
-  return <ul className="course-outcome-checks" aria-label="Lesson assessment checks">
+  return <ul className="course-outcome-checks" aria-label="Goals of this lesson">
     {checks.map(check => <li key={check.title} data-passed={check.passed}>
       {check.passed ? <CheckCircle2 size={19} aria-label="Met" /> : <Circle size={19} aria-label="Not yet met" />}
       <div><p>{check.title}</p><span>{check.description}</span></div>
@@ -173,7 +173,7 @@ export default function Lessons() {
   };
   const contributesCheckpoint = !!result && !!selectedProgress?.qualifyingSessionIds.includes(result.clientSessionId);
   const outcomeTitle = !assessment?.qualifies ? "A useful attempt. Try again." : currentActive?.wasQualified ? "Skill reinforced." : selectedProgress?.completed ? "Lesson complete." : contributesCheckpoint ? "Checkpoint earned." : "Targets met.";
-  const outcomeDescription = !assessment?.qualifies ? "Use the checks below to choose what to improve in your next attempt." : currentActive?.wasQualified ? "This passage already has a checkpoint. Choose a different passage to build on it." : selectedProgress?.completed ? "Two different passages met the targets. This lesson is complete." : contributesCheckpoint ? "Meet the targets on a different passage to complete this lesson." : "This attempt met its targets. A checkpoint appears after the attempt is saved on the current learning path.";
+  const outcomeDescription = !assessment?.qualifies ? "Use the checks below to choose what to improve in your next attempt." : currentActive?.wasQualified ? "You passed this text before. Take another one to finish the lesson." : selectedProgress?.completed ? "Two different passages met the targets. This lesson is complete." : contributesCheckpoint ? "Meet the targets on a different passage to complete this lesson." : "You reached the goals. It counts as soon as it is saved.";
   const percent = Math.round(progress.completedCount / COURSE_LESSONS.length * 100);
   const highestSpeed = COURSE_LESSONS.filter(lesson => lesson.durationMs && progress.byLessonId[lesson.id]?.completed).reduce((value, lesson) => Math.max(value, lesson.targetWpm), 0);
 
@@ -184,7 +184,7 @@ export default function Lessons() {
         <Link to="/lessons" aria-current="page" className="forge-chip"><BookOpen size={15} aria-hidden="true" /> Structured lessons</Link>
         <Link to="/learn" className="forge-chip">Adaptive practice <ArrowRight size={14} aria-hidden="true" /></Link>
       </nav>
-      {history.error && <p role="status" className="course-notice">Account sync or browser storage is unavailable. Available on-device course progress is shown. <Link to="/profile">Open your data controls</Link>.</p>}
+      {history.error && <p role="status" className="course-notice">Your account or the storage of this browser cannot be reached. You see the progress of this device. <Link to="/profile">See your data</Link>.</p>}
       {history.loading && <p role="status" className="course-loading">Reading your course progress…</p>}
 
       {!requestedLesson && <>
@@ -254,9 +254,9 @@ export default function Lessons() {
         </section>
         <TrainingStudio key={`${ownerId}:studio`} owner={ownerId} />
         <section className="course-principles" aria-label="How to make progress">
-          <div><Keyboard size={19} aria-hidden="true" /><h3>Feel the keys</h3><p>Use the live guide, settle your hands on F and J, and keep your attention on the passage. Finger hints are a reference, not a sensor.</p></div>
+          <div><Keyboard size={19} aria-hidden="true" /><h3>Feel the keys</h3><p>Use the live guide, settle your hands on F and J, and keep your attention on the passage. The page shows which finger to use; it cannot see your hands.</p></div>
           <div><Target size={19} aria-hidden="true" /><h3>Accuracy leads</h3><p>Correct words lock after Space. If you leave a mistake, empty the next word and use Backspace to return. A corrected mistake still counts in your accuracy.</p></div>
-          <div><Gauge size={19} aria-hidden="true" /><h3>Earn steady speed</h3><p>Two different passages build a more useful checkpoint than one lucky run. The speed path is available from the start.</p></div>
+          <div><Gauge size={19} aria-hidden="true" /><h3>Earn steady speed</h3><p>Two different texts say more than one lucky run. You can train speed from the start.</p></div>
         </section>
       </>}
 
@@ -277,7 +277,7 @@ export default function Lessons() {
 
         {!currentActive && <TrainingStudio key={`${ownerId}:${selected.id}`} owner={ownerId} lessonId={selected.id} focusKeys={selected.focusKeys} />}
         {currentActive && !result && <section className="course-practice" aria-label="Course lesson practice">
-          <div className="course-practice-top"><span><Keyboard size={15} aria-hidden="true" /> English · QWERTY · passage {currentActive.variantId.toUpperCase()}</span><span>{selected.minAccuracy}% accuracy{selected.durationMs ? ` · ${selected.targetWpm} WPM · 30 seconds` : " · finish the passage"}</span><details className="course-technique"><summary>Technique &amp; targets <ChevronDown size={14} aria-hidden="true" /></summary><div className="course-technique-body"><p>{selected.guidance}</p><p>{selected.durationMs ? "Complete the full 30 seconds without pausing. Idle time counts." : "Finish the whole passage. Correct words stay locked; Backspace can return to the previous incorrect word."}</p><LessonTargets lesson={selected} /></div></details></div>
+          <div className="course-practice-top"><span><Keyboard size={15} aria-hidden="true" /> English · QWERTY · passage {currentActive.variantId.toUpperCase()}</span><span>{selected.minAccuracy}% accuracy{selected.durationMs ? ` · ${selected.targetWpm} WPM · 30 seconds` : " · finish the passage"}</span><details className="course-technique"><summary>How to type and the goals <ChevronDown size={14} aria-hidden="true" /></summary><div className="course-technique-body"><p>{selected.guidance}</p><p>{selected.durationMs ? "Type for the full 30 seconds without a pause. The clock does not wait." : "Finish the whole text. Right words stay fixed; with Backspace you can go back to a wrong one."}</p><LessonTargets lesson={selected} /></div></details></div>
           <TypingArea key={currentActive.configuration.clientSessionId} configuration={currentActive.configuration} onTestComplete={complete} onRestart={() => begin((["a", "b", "c"] as const)[((["a", "b", "c"] as const).indexOf(currentActive.variantId) + 1) % 3])} keyboardLessonKeys={knownKeys} autoFocus />
         </section>}
 
@@ -290,11 +290,11 @@ export default function Lessons() {
             {selectedProgress?.completed && nextLesson ? <button className="forge-button" onClick={() => choose(nextLesson.id)}>Next lesson<ArrowRight size={17} aria-hidden="true" /></button> : selectedProgress?.completed ? <button className="forge-button" onClick={() => choose()}>Back to your path<ArrowRight size={17} aria-hidden="true" /></button> : <button className="forge-button" disabled={saving} onClick={() => begin()}>{assessment.qualifies ? "Start the next passage" : "Try the next passage"}<ArrowRight size={17} aria-hidden="true" /></button>}
             <button className="forge-button-secondary" disabled={saving} onClick={() => begin(currentActive?.variantId)}><RotateCcw size={16} aria-hidden="true" /> Repeat this passage</button>
           </div>
-          <details className="course-full-result" onToggle={event => setDetailsOpen(event.currentTarget.open)}><summary>Show all results of this run</summary>{detailsOpen && <Suspense fallback={<p role="status" className="p-5 text-muted-foreground">Loading session details…</p>}><DetailedResults result={result} onRestart={() => begin()} onRepeat={() => begin(currentActive?.variantId)} saveStatus={displayedSaveStatus} onRetrySave={retrySync} /></Suspense>}</details>
+          <details className="course-full-result" onToggle={event => setDetailsOpen(event.currentTarget.open)}><summary>Show all results of this run</summary>{detailsOpen && <Suspense fallback={<p role="status" className="p-5 text-muted-foreground">Loading the details…</p>}><DetailedResults result={result} onRestart={() => begin()} onRepeat={() => begin(currentActive?.variantId)} saveStatus={displayedSaveStatus} onRetrySave={retrySync} /></Suspense>}</details>
         </section>}
       </>}
 
-      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "This browser keeps nothing: results are gone when you close the page. " : ""}{user ? "Course progress follows this account’s saved sessions." : WEB_ACCOUNT ? "Course progress is kept on this device. While you are signed in to your Sparow account, a copy goes there too." : "Guest course progress is kept on this device. Sign in to enable account sync."} Practice milestones are personal and are not ranked certificates. <Link to="/profile">Manage your data</Link>.</p>
+      <p className="course-storage-note">{history.storageMode === "memory" && !history.loading ? "This browser keeps nothing: results are gone when you close the page. " : ""}{user ? "Your course progress is kept in your account." : WEB_ACCOUNT ? "Course progress is kept on this device. While you are signed in to your Sparow account, a copy goes there too." : "Your course progress is kept on this device. Sign in to have it on your other devices too."} The stars and lessons are for you alone; they are not a certificate. <Link to="/profile">Manage your data</Link>.</p>
     </main>
     <Footer />
   </div>;

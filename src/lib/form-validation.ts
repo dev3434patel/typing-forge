@@ -18,8 +18,8 @@ export function validateAuthFields(email: string, password: string): AuthFieldEr
 
 /** Returns an error message, or null when the handle is valid. */
 export function validateUsername(username: string): string | null {
-  if (username.length < 3) return 'Username must be at least 3 characters';
-  if (username.length > 24) return 'Handle must be at most 24 characters';
+  if (username.length < 3) return 'A name needs at least 3 letters';
+  if (username.length > 24) return 'A name can have at most 24 letters';
   if (!/^[a-z][a-z0-9_]{2,23}$/.test(username)) {
     return 'Use lowercase letters, numbers and underscores, beginning with a letter';
   }

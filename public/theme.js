@@ -28,3 +28,7 @@ addEventListener("error", function (event) {
   } catch (error) { return; }
   setTimeout(function () { location.reload(); }, [800, 2500, 6000][tries]);
 }, true);
+// Ctrl K before the site itself listens: it is kept, and the search opens as soon as it can.
+addEventListener("keydown", globalThis.sparowEarlyKey = function (event) {
+  if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "k") { event.preventDefault(); globalThis.sparowSearch = true; }
+});

@@ -9,7 +9,7 @@ export function FingerAccuracyChart({ fingers }: { fingers: SessionInsights['fin
     return [160 + Math.cos(angle) * 100 * ratio, 145 + Math.sin(angle) * 100 * ratio];
   };
   return <div className="mt-6 grid sm:grid-cols-[minmax(0,320px)_1fr] items-center gap-4">
-    <svg viewBox="0 0 320 295" className="w-full max-w-xs" role="img" aria-label="Observed accuracy by reference finger, from the center at zero percent to the outside at one hundred percent. Missing fingers have no measured point; labeled values follow.">
+    <svg viewBox="0 0 320 295" className="w-full max-w-xs" role="img" aria-label="Accuracy for each finger, from zero percent in the middle to one hundred percent at the edge. A finger you did not use has no point. The numbers follow below.">
       {[.25, .5, .75, 1].map(ratio => <polygon key={ratio} points={TRAINING_FINGERS.map((_, index) => position(index, ratio).join(',')).join(' ')} fill="none" stroke="currentColor" opacity={.15} />)}
       {TRAINING_FINGERS.map((finger, index) => {
         const [x, y] = position(index, 1), label = position(index, 1.2), measurement = observed.get(finger);

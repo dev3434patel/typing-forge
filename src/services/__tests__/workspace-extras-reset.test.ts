@@ -26,7 +26,7 @@ describe('workspace learning reset acknowledgement', () => {
       remove(item);
     });
     try {
-      await expect(clearWorkspaceExtras(owner)).rejects.toThrow(/1 device data stores.*Learning progress.*persistent deletion/);
+      await expect(clearWorkspaceExtras(owner)).rejects.toThrow(/1 parts of your data.*did not delete its copy/);
       expect(getLearningSessions({ owner })).toEqual([]);
       expect(localStorage.getItem(key)).toBe(previous);
       for (const clear of Object.values(clears)) expect(clear).toHaveBeenCalledOnce();

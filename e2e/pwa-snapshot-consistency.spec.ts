@@ -194,7 +194,7 @@ async function expectLatestBoth(page: Page) {
     bannerInstall: await banner.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineInstall: await offline.getByRole("button", { name: "Install app", exact: true }).isVisible(),
     offlineReady: (await offline.getByRole("status").textContent()) === READY_MESSAGE,
-    offlineAvailable: await offline.getByText("Connection: offline · Public download: available", { exact: true }).isVisible(),
+    offlineAvailable: await offline.getByText("Connection: offline · Loaded: yes", { exact: true }).isVisible(),
   })).toEqual({ bannerOffline: true, bannerInstall: false, offlineInstall: true, offlineReady: true, offlineAvailable: true });
 }
 function expectOwnedNetwork(observed: { errors: string[]; urls: string[] }) {

@@ -68,7 +68,7 @@ export function syncProgression(ownerId: string): Promise<void> {
       try { await adapter.claim(id, fact.timeZone); if (!ownsWorkspace()) return; await updateProgression(ownerId, current => ({ ...current, pending: current.pending.filter(pending => pending !== id) }), generation); }
       catch (cause) {
         if (!ownsWorkspace()) return;
-        if (cause instanceof ApiError && cause.status === 410) await updateProgression(ownerId, current => ({ ...current, pending: current.pending.filter(pending => pending !== id), failures: { ...current.failures, [id]: 'Original replay expired before a verified reward was accepted. Its device receipt remains available.' } }), generation);
+        if (cause instanceof ApiError && cause.status === 410) await updateProgression(ownerId, current => ({ ...current, pending: current.pending.filter(pending => pending !== id), failures: { ...current.failures, [id]: 'The keys of this test are not saved any more, so its reward stays on this device only.' } }), generation);
         else if (!(cause instanceof ApiError) || !['session-not-accepted', 'race-not-settled'].includes(cause.code)) throw cause;
       }
       announce(ownerId);

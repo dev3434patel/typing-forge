@@ -74,7 +74,7 @@ describe('save status follows the most recently requested result', () => {
     finishOld(); await oldSave;
     expect(fixture.rows.size).toBe(2);
     expect(fixture.published.mock.calls).toHaveLength(before);
-    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'new', message: 'Private content saved on this device. Cloud storage requires your consent.' });
+    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'new', message: 'Saved on this device. Your own text goes to your account only if you allow it.' });
   });
   it('keeps the newer attempt pending when an older save settles first', async () => {
     const finishOld = hold('old'), finishNew = hold('new');
@@ -84,7 +84,7 @@ describe('save status follows the most recently requested result', () => {
     finishOld(); await oldSave;
     expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'new', message: 'Saving this attempt on this device…' });
     finishNew(); await newSave;
-    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'new', message: 'Private content saved on this device. Cloud storage requires your consent.' });
+    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'new', message: 'Saved on this device. Your own text goes to your account only if you allow it.' });
   });
   it('saving a former owner result cannot replace or invalidate the active guest status', async () => {
     const finishGuest = hold('current');
@@ -94,7 +94,7 @@ describe('save status follows the most recently requested result', () => {
     expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'current' });
     finishGuest(); await current;
     expect(fixture.rows.has('former-account:foreign')).toBe(true);
-    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'current', message: 'Private content saved on this device. Cloud storage requires your consent.' });
+    expect(fixture.published.mock.lastCall?.[0]).toMatchObject({ sessionId: 'current', message: 'Saved on this device. Your own text goes to your account only if you allow it.' });
   });
   it('an idempotent retry publishes the current retained row after a slow hash', async () => {
     const hook = useTestResults(), candidate = result('same');

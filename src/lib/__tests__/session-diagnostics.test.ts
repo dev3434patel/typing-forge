@@ -89,8 +89,8 @@ describe("transparent result evidence", () => {
     r.timeSeries[0].rawWpm = 10000;
     expect(inspectSessionEvidence(r).differences).toEqual(
       expect.arrayContaining([
-        "The final character accounting differs from replay.",
-        "The recorded timeline differs from replay.",
+        "The count of right and wrong letters differs.",
+        "The speed over time differs.",
       ]),
     );
   });

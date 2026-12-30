@@ -36,7 +36,7 @@ describe("initial account ownership preparation", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain("Checking your account and preparing this workspace…");
+    expect(html).toContain("One moment, your account is being opened…");
     expect(html).not.toContain("Owner-scoped practice");
     expect(state.mountedChildren).toBe(0);
   });

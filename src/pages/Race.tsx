@@ -227,7 +227,7 @@ function RaceSession({
       },
       (cause) => dispatchFeedback({
         type: "failure", operation: "finish", sequence,
-        message: `Race finish could not be confirmed: ${String(cause)}. Retry below.`,
+        message: `Your finish did not reach the server: ${String(cause)}. Retry below.`,
       }),
     );
   }, [beginRequest, onRoom]);
@@ -407,9 +407,9 @@ function RaceSession({
             <p className="text-xs text-muted-foreground mt-2">
               {botLevel
                 ? isBackendConfigured
-                  ? "Local bot practice stays separate from human rankings."
+                  ? "Races against bots do not count in the rankings."
                   : "The lines above show how far each of you typed."
-                : "The server confirms the finish order and shared race timing."}
+                : "Our server decides who was first."}
             </p>
           </div>
           <SessionResults
@@ -496,7 +496,7 @@ export default function Race() {
       setError(
         cause instanceof Error
           ? cause.message
-          : "The race operation failed. Try again.",
+          : "That did not work. Please try again.",
       );
     } finally {
       setBusy(false);
@@ -535,7 +535,7 @@ export default function Race() {
             </h1>
             <p className="text-sm text-muted-foreground mt-3">
               {isBackendConfigured
-                ? "Share a track with a friend, or warm up against a local bot."
+                ? "Share a track with a friend, or warm up against a bot."
                 : "Race a bot for 30 seconds. Pick a level, then try to finish ahead."}
             </p>
           </div>
@@ -597,10 +597,10 @@ export default function Race() {
             </h2>
             <p className="text-sm text-muted-foreground mt-3">
               {room.status === "waiting"
-                ? "Send the room code to a friend. Both racers start on the same server countdown."
+                ? "Send the room code to a friend. Both of you start at the same moment."
                 : room.status === "countdown"
-                  ? "The shared clock starts with the countdown, including any idle time."
-                  : "The scores below are the last server-confirmed result."}
+                  ? "The clock starts when the countdown ends and does not wait."
+                  : "These are the last results that reached the server."}
             </p>
             <p className="font-mono text-2xl sm:text-4xl break-all tracking-[.25em] text-primary mt-8 mb-4">
               {room.room_code}
@@ -660,8 +660,7 @@ export default function Race() {
                 A practice partner, always ready.
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed mt-3 mb-6">
-                A local bot with a natural rhythm, occasional mistakes and real
-                corrections. No account needed.
+                A bot that types like a person, with a mistake now and then. No account needed.
               </p>
               <label className="text-sm block mb-6">
                 Difficulty
@@ -692,8 +691,7 @@ export default function Race() {
                 <span className="text-sm">
                   Accuracy challenge
                   <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                    Optional: 25 correct characters in a row. Errors restart the
-                    chain; your typing accuracy stays based on every attempt.
+                    If you like: 25 right letters in a row. After a mistake you begin again. Your accuracy still counts every key.
                   </span>
                 </span>
               </label>
@@ -715,7 +713,7 @@ export default function Race() {
               <Users size={24} className="text-primary mb-5" />
               <h2 className="text-xl font-medium">One room. Two racers.</h2>
               <p className="text-sm text-muted-foreground leading-relaxed mt-3 mb-6">
-                A shared passage, server countdown and validated finish. Sign in to create or join a human room.
+                The same text and the same start for both. Sign in to open a room or join one.
               </p>
               {user ? (
                 <>
@@ -781,7 +779,7 @@ export default function Race() {
                 </>
               ) : (
                 <Link to="/auth" className="forge-button-secondary w-full">
-                  Sign in for human races
+                  Sign in to race with people
                   <ArrowRight size={16} />
                 </Link>
               )}

@@ -263,7 +263,7 @@ function Inspection({ result }: { result: SessionResult }) {
                   "… (preview limited to 1,000 letters)"}
               </>
             ) : (
-              "This position could not be replayed."
+              "This moment cannot be shown."
             )}
           </div>
           {replay && (

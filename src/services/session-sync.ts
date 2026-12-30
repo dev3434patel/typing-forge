@@ -29,11 +29,11 @@ export class SessionSync {
       for (const row of rows.reverse()) {
         if (!['queued', 'retryable-error', 'auth-required', 'syncing'].includes(row.state)) continue;
         if (this.options.currentOwner() !== ownerId) {
-          await repo.save({ ...row, state: 'auth-required', errorCode: 'owner-auth', message: 'Sign in again to sync this account.' });
+          await repo.save({ ...row, state: 'auth-required', errorCode: 'owner-auth', message: 'Sign in again to save to your account.' });
           break;
         }
         if (row.privateContent && !row.cloudConsent) {
-          await repo.save({ ...row, state: 'local-only', errorCode: 'consent-required', message: 'Private content stays on this device until cloud storage is enabled.' });
+          await repo.save({ ...row, state: 'local-only', errorCode: 'consent-required', message: 'Your own text stays on this device unless you allow it to be saved in your account.' });
           continue;
         }
         if (!row.candidate || row.evidenceExpiresAt <= now()) continue;
@@ -55,7 +55,7 @@ export class SessionSync {
           if (!current.candidate) continue;
           const auth = failure?.status === 401 || ['auth-required', 'owner-changed', 'csrf'].includes(failure?.code ?? '');
           const rejected = [400, 403, 409, 413, 422].includes(failure?.status ?? 0);
-          await repo.save({ ...current, state: auth ? 'auth-required' : rejected ? 'rejected' : 'retryable-error', nextAttemptAt: now() + retryDelay(current.attempts, this.options.random), errorCode: failure?.code ?? 'invalid-response', message: auth ? 'Sign in again to sync this account.' : failure?.message ?? 'The server did not acknowledge this save. Your local result is retained.' });
+          await repo.save({ ...current, state: auth ? 'auth-required' : rejected ? 'rejected' : 'retryable-error', nextAttemptAt: now() + retryDelay(current.attempts, this.options.random), errorCode: failure?.code ?? 'invalid-response', message: auth ? 'Sign in again to save to your account.' : failure?.message ?? 'This result did not reach your account. It is safe on this device.' });
           if (auth) break;
         }
       }

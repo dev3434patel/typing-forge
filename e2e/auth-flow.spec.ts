@@ -18,7 +18,7 @@ test('account form switches between sign in and creation using labelled controls
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible(); await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: "Don't have an account? Sign up", exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Create Account', exact: true })).toBeVisible();
-  await expect(page.getByText('Choose your public handle in Profile after signing in. Your email stays private.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Choose your public name in Profile after you sign in. Your email stays private.', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Username', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Already have an account? Sign in', exact: true }).click();
   await expect(page.getByLabel('Username', { exact: true })).toHaveCount(0);

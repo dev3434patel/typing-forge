@@ -11,12 +11,12 @@ export function readReminderPreferences(owner: string): ReminderPreferences {
   } catch { return initial; }
 }
 export function saveReminderPreferences(owner: string, value: ReminderPreferences): void {
-  if (!owner.trim()) throw new Error('Choose a workspace first.');
+  if (!owner.trim()) throw new Error('Load this page again first.');
   // Roundtrip is required: memory-only reminders cannot guarantee a shared daily cap.
   const current = readReminderPreferences(owner);
   const next = current.lastAt !== null && (value.lastAt === null || current.lastAt > value.lastAt) ? { ...value, lastAt: current.lastAt, lastDate: current.lastDate } : value;
   localStorage.setItem(reminderKey(owner), JSON.stringify(next));
-  if (localStorage.getItem(reminderKey(owner)) !== JSON.stringify(next)) throw new Error('Reminders need working local storage.');
+  if (localStorage.getItem(reminderKey(owner)) !== JSON.stringify(next)) throw new Error('This browser does not save anything, so no reminder can come.');
   blockedResets.delete(owner);
   window.dispatchEvent(new Event('sparowtype:reminders-changed'));
 }
@@ -38,5 +38,5 @@ export function clearReminders(owner: string): void {
   let failed = false;
   try { localStorage.removeItem(reminderKey(owner)); blockedResets.delete(owner); } catch { failed = true; }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('sparowtype:reminders-changed'));
-  if (failed) throw new Error('Reminders are disabled for this visit. Their persistent settings could not be removed because storage is blocked.');
+  if (failed) throw new Error('Reminders are off until you close the page. The browser did not delete the saved choice.');
 }

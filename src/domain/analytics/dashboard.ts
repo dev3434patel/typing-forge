@@ -37,5 +37,5 @@ export function analyticsDashboard(records: readonly SessionRecord[], owner: str
 /** Deliberately excludes identifiers, text, event logs, errors, dates and usernames. */
 export function privateShareProjection(result: SessionResult) {
   const metrics = replaySnapshot(result.configuration, result.events, result.elapsedMs, { targetText: result.targetText, issuedTargetSegments: result.issuedTargetSegments, pauseIntervals: result.pauseIntervals, finiteFinal: !['time', 'race', 'zen'].includes(result.configuration.mode) }).metrics;
-  return { version: 'private-share-v1', label: 'Personal practice · local evidence', metrics: { wpm: metrics.wpm, inputAccuracy: metrics.inputAccuracy, durationSeconds: result.elapsedMs / 1000 }, mode: result.configuration.mode };
+  return { version: 'private-share-v1', label: 'Your own practice, from this device', metrics: { wpm: metrics.wpm, inputAccuracy: metrics.inputAccuracy, durationSeconds: result.elapsedMs / 1000 }, mode: result.configuration.mode };
 }

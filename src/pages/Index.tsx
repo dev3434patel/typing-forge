@@ -63,7 +63,7 @@ export default function Index() {
   useEffect(() => sessionRepository.subscribe(event => {
     if (event.type !== 'remove' || event.ownerId !== (user?.id ?? 'guest') || event.sessionId !== result?.clientSessionId) return;
     setResult(null); setCustom(''); setPackLanguage(null); setCustomReady(false); setRepeat(null); setNonce(value => value + 1);
-    setError('This session was deleted from your workspace. Start a fresh practice.');
+    setError('This test was deleted. Start a new one.');
   }), [user?.id, result?.clientSessionId]);
   const [retestConfiguration, setRetestConfiguration] =
     useState<SessionConfig | null>(null);
@@ -86,7 +86,7 @@ export default function Index() {
         source.configuration.scoringPolicy === "free"
       ) {
         setError(
-          "This original passage is unavailable for a matched retest. Start a fresh test.",
+          "This text is not here any more. Start a new test.",
         );
         return;
       }
@@ -207,7 +207,7 @@ export default function Index() {
           setError(
             cause instanceof Error
               ? cause.message
-              : "Saving failed. Export this result before closing.",
+              : "Saving did not work. Save this result as a file before you close the page.",
           ),
         );
       }
@@ -348,7 +348,7 @@ export default function Index() {
               data-starts-typing
               disabled={!custom.trim()}
               onClick={() => {
-                try { const clean = sanitizeCustomPassage(custom), typeable = typeablePunctuation(clean.text); setCustom(typeable.text); setPlainSigns(typeable.changed); setError(clean.removedControls ? `${clean.removedControls} unsupported control characters were removed.` : ''); setCustomReady(true); }
+                try { const clean = sanitizeCustomPassage(custom), typeable = typeablePunctuation(clean.text); setCustom(typeable.text); setPlainSigns(typeable.changed); setError(clean.removedControls ? `${clean.removedControls} signs that cannot be typed were removed.` : ''); setCustomReady(true); }
                 catch (cause) { setError(cause instanceof Error ? cause.message : 'Check your custom passage.'); }
               }}
             >

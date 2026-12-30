@@ -217,7 +217,7 @@ test("blur preserves input and refocus resumes the same passage", async ({
   await input.pressSequentially("cx");
   const text = await page.getByTestId("typing-target").textContent();
   await page
-    .getByRole("button", { name: "Show accessible text editor" })
+    .getByRole("button", { name: "Show the plain text box" })
     .focus();
   await expect(input).not.toBeFocused();
   await expect(page.getByRole("button", { name: "Continue typing", exact: true }))

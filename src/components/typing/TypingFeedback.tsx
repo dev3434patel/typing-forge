@@ -22,7 +22,7 @@ export function TypingFeedback({
     ? "Backspace returns to the previous incorrect word · Ctrl/Alt + Backspace retypes it."
     : "";
   const errorText = feedback?.incorrect
-    ? `You typed ${inputUnitLabel(feedback.typed)}. Expected ${inputUnitLabel(feedback.expected)}. ${feedback.rejected ? "Not inserted. Type the expected character to continue." : recoveryHint || "Added to your text. Backspace to correct, or keep typing."} ${snapshot.metrics.incorrectAttempts} incorrect attempts so far.`
+    ? `You typed ${inputUnitLabel(feedback.typed)}. Expected ${inputUnitLabel(feedback.expected)}. ${feedback.rejected ? "It was not written. Press the right key to go on." : recoveryHint || "Added to your text. Backspace to correct, or keep typing."} ${snapshot.metrics.incorrectAttempts} incorrect attempts so far.`
     : "";
   return (
     <div
@@ -51,14 +51,13 @@ export function TypingFeedback({
           <span className="text-muted-foreground">
             {feedback.incorrect
               ? feedback.rejected
-                ? "Not inserted · type the expected character to continue."
+                ? "Not written · press the right key to go on."
                 : recoveryHint || "Added to your text · Backspace to correct, or keep typing."
               : "Keep going."}
           </span>
           {feedback.incorrectCount > 1 && (
             <span className="text-muted-foreground">
-              {feedback.incorrectCount} incorrect units in this input · showing
-              the last
+              {feedback.incorrectCount} wrong letters came at once · this is the last
             </span>
           )}
         </div>
@@ -67,7 +66,7 @@ export function TypingFeedback({
           {recoveryHint || (feedback
             ? "Keep going."
             : rejectIncorrect
-              ? "Stop on error · type the expected character to continue."
+              ? "The test waits for the right key."
               : "Type the text above. Wrong letters stay visible; Backspace corrects.")}
         </p>
       )}

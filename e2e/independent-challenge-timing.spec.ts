@@ -64,16 +64,16 @@ async function fixture(page: Page, baseURL: string, kind: Kind, options: { prepa
   });
   await page.goto(kind === 'ranked' ? '/ranked' : '/friends');
   if (kind === 'ranked') {
-    await page.getByRole('combobox', { name: 'Challenge duration', exact: true }).selectOption('15');
-    await page.getByRole('button', { name: 'Start ranked challenge', exact: true }).click();
-  } else await page.getByRole('button', { name: 'Start my counted attempt', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Length', exact: true }).selectOption('15');
+    await page.getByRole('button', { name: 'Start the ranked test', exact: true }).click();
+  } else await page.getByRole('button', { name: 'Start my try', exact: true }).click();
   return { durationMs, unexpected, submissions, pageErrors, expectedSessionId, issuedAt: () => issuedAt, issuedCount: () => issuedCount };
 }
 
 for (const kind of ['ranked', 'duel'] as const) {
   test(`${kind} first-input fixture stays ready during idle, starts on a wrong key and preserves the full monotonic duration`, async ({ page, baseURL }) => {
     const state = await fixture(page, baseURL!, kind);
-    await expect(page.getByText(/first character starts it|first character starts the clock|first character starts it/i).first()).toBeVisible();
+    await expect(page.getByText(/clock starts with your first letter/i).first()).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
     await page.clock.fastForward(3100);
     const session = page.getByRole('region', { name: 'Typing session', exact: true });
@@ -112,7 +112,7 @@ for (const kind of ['ranked', 'duel'] as const) {
     await page.clock.fastForward(3100);
     await expect(page.getByRole('region', { name: 'Typing session', exact: true })).toHaveAttribute('data-status', 'ready');
     await page.clock.fastForward(2500);
-    await expect(page.getByRole('alert')).toContainText('preparation window expired');
+    await expect(page.getByRole('alert')).toContainText('did not begin in time');
     await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Session results', exact: true })).toHaveCount(0);
     expect(state.submissions).toEqual([]);
@@ -123,7 +123,7 @@ for (const kind of ['ranked', 'duel'] as const) {
 
   test(`${kind} rejects an issued challenge for a different account before mounting input`, async ({ page, baseURL }) => {
     const state = await fixture(page, baseURL!, kind, { foreignOwner: true });
-    await expect(page.getByRole('alert')).toContainText(kind === 'ranked' ? 'valid challenge for this account' : 'your own issued challenge');
+    await expect(page.getByRole('alert')).toContainText(kind === 'ranked' ? 'ranked test could not be opened' : 'duel could not be opened');
     await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
     expect(state.submissions).toEqual([]);
     expect(state.unexpected).toEqual([]);
@@ -133,7 +133,7 @@ for (const kind of ['ranked', 'duel'] as const) {
   test(`${kind} rejects an unknown issued timing policy with an explicit error`, async ({ page, baseURL }) => {
     const state = await fixture(page, baseURL!, kind, { unknownPolicy: true });
     if (kind === 'duel') await page.clock.fastForward(3100);
-    await expect(page.getByRole('alert')).toContainText('Unknown issued challenge timing policy');
+    await expect(page.getByRole('alert')).toContainText('cannot be opened with this version');
     await expect(page.getByRole('textbox', { name: 'Typing input', exact: true })).toHaveCount(0);
     expect(state.submissions).toEqual([]);
     expect(state.unexpected).toEqual([]);

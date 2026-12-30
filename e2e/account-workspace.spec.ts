@@ -43,9 +43,9 @@ for (const account of [true, false]) {
       try {
         await page.goto(route);
         await fixture.observed;
-        await expect(page.getByRole("status", { name: "Preparing account workspace", exact: true })).toBeVisible();
+        await expect(page.getByRole("status", { name: "Opening your account", exact: true })).toBeVisible();
         await expect(page.locator("#main-content")).toHaveCount(0);
-        await expect(page.locator(".typing-workspace, [aria-label='Adaptive typing lesson'], .course-preview, .sg-hub")).toHaveCount(0);
+        await expect(page.locator(".typing-workspace, [aria-label='Typing lesson'], .course-preview, .sg-hub")).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Start bot practice", exact: true })).toHaveCount(0);
         fixture.release();
         await expect(page.locator("main#main-content")).toBeVisible();
@@ -76,7 +76,7 @@ for (const account of [true, false]) {
           await input.pressSequentially(retainedPrefix, { delay: 20 });
           await expect(input).toHaveValue(retainedPrefix);
         }
-        await expect(page.getByRole("status", { name: "Preparing account workspace", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("status", { name: "Opening your account", exact: true })).toHaveCount(0);
         await info.attach("initial-owner-readiness", { contentType: "application/json", body: JSON.stringify({
           workspace, resolvedOwner: account ? pendingAccount.id : "guest", retainedPrefix,
           noProvisionalControllerMounted: true, requests: fixture.paths, realBackendRequests: false,
@@ -93,7 +93,7 @@ test("public sign-in remains available while the initial cookie session is pendi
     await fixture.observed;
     await expect(page.getByRole("heading", { name: "Welcome Back", exact: true })).toBeVisible();
     await expect(page.getByLabel("Email", { exact: true })).toBeEnabled();
-    await expect(page.getByRole("status", { name: "Preparing account workspace", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Opening your account", exact: true })).toHaveCount(0);
   } finally { fixture.release(); }
 });
 
@@ -108,7 +108,7 @@ test("cross-tab account change discards a previous owner's unsaved private passa
     const path = url.pathname.slice(base.pathname.length - 1);
     const requestedOwner = url.searchParams.get("expectedOwner");
     if (requestedOwner && requestedOwner !== owner) {
-      await route.fulfill({ status: 409, json: { error: { code: "owner-changed", message: "Account changed" } } });
+      await route.fulfill({ status: 409, json: { error: { code: "owner-changed", message: "Another account" } } });
       return;
     }
     const user = { id: owner, email: `${owner}@fixture.invalid`, handle: owner === alice ? "alice" : "bob", created_at: "2026-10-19T00:00:00Z" };

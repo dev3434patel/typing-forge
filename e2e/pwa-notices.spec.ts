@@ -36,14 +36,14 @@ test.beforeEach(async ({ page }) => {
 
 test("install offers and app updates show no banner, offline information still does", async ({ page }) => {
   await page.goto("/offline", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("Public download: preparing", { exact: false })).toBeVisible();
+  await expect(page.getByText("Loaded: on its way", { exact: false })).toBeVisible();
   const availability = page.getByRole("complementary", { name: "App availability", exact: true });
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-install-offer")));
   // Installing stays available on the offline page itself, never as a site-wide banner.
   await expect(page.getByRole("button", { name: "Install app", exact: true })).toBeVisible();
   await expect(availability).toBeHidden();
   await page.evaluate(() => window.dispatchEvent(new Event("sparowtype:test-update-ready")));
-  await expect(page.getByRole("status").filter({ hasText: "Public app files are available" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Ready: you can type here" })).toBeVisible();
   await expect(availability).toBeHidden();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "onLine", { configurable: true, value: false });

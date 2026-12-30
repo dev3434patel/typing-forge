@@ -119,8 +119,8 @@ export default function HindiChartPage() {
                   ? 'Alt दबाए रखें, न्यूमेरिक कीपैड पर कोड टाइप करें, फिर Alt छोड़ें।'
                   : 'Hold Alt, type the code on the numeric keypad, then release Alt.'
                 : hi
-                  ? 'यूनिकोड लेआउट में Alt के साथ अक्षर का दशमलव कोड पॉइंट (जैसे Alt 2305 = ँ) भी चलता है।'
-                  : 'Unicode layouts also accept Alt with the decimal code point (for example Alt 2305 = ँ).'}
+                  ? 'यूनिकोड लेआउट में Alt के साथ अक्षर का यूनिकोड नंबर (जैसे Alt 2305 = ँ) भी चलता है।'
+                  : 'On Unicode layouts Alt with the Unicode number of a letter works too (for example Alt 2305 = ँ).'}
             </p>
             {layout.legacy ? (
               <div className="hx-alt-table">

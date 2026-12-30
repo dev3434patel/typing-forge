@@ -331,7 +331,7 @@ test("deep links remain immediate and a device opt-out persists through manual r
   await holdClock(page);
   await page.goto("/learn");
   await expect(
-    page.getByRole("region", { name: "Adaptive typing lesson", exact: true }),
+    page.getByRole("region", { name: "Typing lesson", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("opening-experience")).toHaveCount(0);
   await page.addInitScript(

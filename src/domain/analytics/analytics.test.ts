@@ -29,7 +29,7 @@ describe('canonical analytics and retained learning projections', () => {
     const result = run(custom(), true), insight = sessionInsights(result)!;
     expect(insight.keys.find(item => item.key === 'a')).toMatchObject({ n: 2, correct: 1 });
     expect(Object.values(insight.errors).reduce((sum, value) => sum + value, 0)).toBe(0);
-    expect(insight.nextAction.reason).toContain('More evidence');
+    expect(insight.nextAction.reason).toContain('too early to say');
   });
   it('does not invent latency for the first key or call a reference assignment observed finger use', () => {
     const insight = sessionInsights(run({ ...custom(), initialTarget: 'a' }))!;

@@ -48,27 +48,27 @@ export function inspectSessionEvidence(result: SessionResult): {
       replayed.finalText !== result.finalText ||
       replayed.finalText !== result.finalTranscript
     )
-      differences.push("The final transcript differs from the recorded edits.");
+      differences.push("The text at the end is not the one that your keys give.");
     if (
       JSON.stringify(replayed.characters) !== JSON.stringify(result.characters)
     )
-      differences.push("The final character accounting differs from replay.");
+      differences.push("The count of right and wrong letters differs.");
     if (
       JSON.stringify(replayed.timeSeries) !== JSON.stringify(result.timeSeries)
     )
-      differences.push("The recorded timeline differs from replay.");
+      differences.push("The speed over time differs.");
     if (result.configuration.initialTarget !== result.initialTarget)
-      differences.push("The initial target and configuration differ.");
+      differences.push("The given text does not fit the settings of this test.");
     if (
       result.initialTarget +
         result.issuedTargetSegments.map((segment) => segment.text).join("") !==
       result.targetText
     )
       differences.push(
-        "The issued target segments do not reconstruct the final passage.",
+        "The given text is not complete.",
       );
     if (result.clientSessionId !== result.configuration.clientSessionId)
-      differences.push("The session identity and configuration differ.");
+      differences.push("The settings do not belong to this test.");
     return {
       status: differences.length ? ("mismatch" as const) : ("matches" as const),
       differences,
@@ -85,7 +85,7 @@ export function inspectSessionEvidence(result: SessionResult): {
       differences: [
         error instanceof Error
           ? error.message
-          : "The recorded evidence could not be replayed.",
+          : "The saved keys could not be counted again.",
       ],
       words: [],
     };

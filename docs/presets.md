@@ -11,7 +11,7 @@ checks a preset, then lets an admin download or copy the JSON to commit here.
 | `ssc-chsl-hindi` | 10 | 9,000 KDPH | 7% | on | InScript, Remington GAIL, Remington CBI |
 | `ssc-deo` | 15 | 8,000 KDPH | 5% | on | InScript, Remington GAIL, Remington CBI |
 | `cpct-hindi` | 15 | 20 net WPM | none | on | Remington GAIL, InScript |
-| `rrb-ntpc-hindi` | 10 | 25 net WPM | none | off | Remington GAIL, Kruti Dev, InScript |
+| `rrb-ntpc-hindi` | 10 | 25 WPM by the railway rule | none | off | Remington GAIL, Kruti Dev, InScript |
 | `upsssc-hindi` | 5 | 25 net WPM | none | off | Kruti Dev, InScript |
 | `high-court-hindi` | 10 | 30 net WPM | none | on | Remington GAIL, InScript, Kruti Dev, DevLys |
 
@@ -25,7 +25,7 @@ test screen tells candidates to check their own notification.
 | `id`, `name`, `name_hi`, `summary`, `summary_hi` | Identity and the English and Hindi labels |
 | `languages`, `layouts` | Where the preset applies; the first layout is the default |
 | `duration_minutes` | Test length |
-| `pass_metric`, `pass_threshold` | `netWpm`, `grossWpm`, `kdph` or `none`, and the mark |
+| `pass_metric`, `pass_threshold` | `netWpm`, `grossWpm`, `kdph`, `rrb` or `none`, and the mark |
 | `max_error_percent` | Optional error cut-off |
 | `backspace_allowed` | Off makes Backspace do nothing, with a notice |
 | `highlight_current_word`, `scroll` | How the passage pane behaves (`none`, `auto-line`, `smooth`) |

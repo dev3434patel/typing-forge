@@ -7,6 +7,8 @@ export interface ResultImageInput {
   title: string;
   exam: string;
   layout: string;
+  /** One line under the title. */
+  note?: string;
   netWpm: number;
   accuracy: number;
   kdph: number;
@@ -48,40 +50,48 @@ export function drawResultImage(canvas: HTMLCanvasElement, input: ResultImageInp
   ctx.fillStyle = accent;
   ctx.fillRect(0, 0, 10, height);
 
+  const hi = input.locale === 'hi';
+  const text = hi ? DEV : '"Inter Variable", system-ui, sans-serif';
   ctx.textBaseline = 'alphabetic';
   drawLogo(ctx, 70, 90, 34, 'dark');
 
-  ctx.font = `500 28px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
+  ctx.font = `500 28px ${text}`;
   ctx.fillStyle = '#A3ABB9';
   ctx.fillText(`${input.exam} · ${input.layout}`, 70, 160);
 
-  ctx.font = `700 64px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
+  ctx.font = `700 64px ${text}`;
   ctx.fillStyle = accent;
   ctx.fillText(input.title, 70, 245);
 
+  if (input.note) {
+    ctx.font = `500 28px ${text}`;
+    ctx.fillStyle = '#ECEFF4';
+    ctx.fillText(input.note, 70, 298);
+  }
+
   const stats: [string, string][] = [
-    [input.locale === 'hi' ? 'शुद्ध गति' : 'Net speed', `${formatSpeed(input.netWpm)} WPM`],
-    [input.locale === 'hi' ? 'शुद्धता' : 'Accuracy', `${input.accuracy.toFixed(1)}%`],
+    [hi ? 'शुद्ध गति' : 'Net speed', `${formatSpeed(input.netWpm)} WPM`],
+    [hi ? 'शुद्धता' : 'Accuracy', `${input.accuracy.toFixed(1)}%`],
     ['KDPH', Math.round(input.kdph).toLocaleString('en-IN')],
-    [input.locale === 'hi' ? 'समय' : 'Time', `${input.minutes.toFixed(1)} min`],
+    [hi ? 'समय' : 'Time', `${Number(input.minutes.toFixed(1))} ${hi ? 'मिनट' : 'min'}`],
   ];
   stats.forEach(([label, value], index) => {
     const x = 70 + index * 270;
     ctx.fillStyle = 'rgba(255,237,214,0.09)';
     ctx.fillRect(x, 330, 250, 170);
-    ctx.font = `500 24px ${input.locale === 'hi' ? DEV : '"Inter Variable", system-ui, sans-serif'}`;
+    ctx.font = `500 24px ${text}`;
     ctx.fillStyle = '#A3ABB9';
     ctx.fillText(label, x + 24, 378);
-    ctx.font = '600 48px "JetBrains Mono Variable", monospace';
+    ctx.font = `600 48px "JetBrains Mono Variable", ${hi ? DEV : 'monospace'}`;
     ctx.fillStyle = '#ECEFF4';
     ctx.fillText(value, x + 24, 460, 210);
   });
 
-  ctx.font = '400 22px "Inter Variable", system-ui, sans-serif';
+  ctx.font = `400 22px ${text}`;
   ctx.fillStyle = '#A3ABB9';
-  ctx.fillText(new Date().toLocaleDateString('en-IN', { dateStyle: 'long' }), 70, 575);
+  ctx.fillText(new Date().toLocaleDateString(hi ? 'hi-IN-u-nu-latn' : 'en-IN', { dateStyle: 'long' }), 70, 575);
   ctx.textAlign = 'right';
-  ctx.fillText(`${input.locale === 'hi' ? 'हिंदी टाइपिंग टेस्ट' : 'Hindi typing test'} · sparowtyping.com`, width - 60, 575);
+  ctx.fillText(`${hi ? 'हिंदी टाइपिंग टेस्ट' : 'Hindi typing test'} · sparowtyping.com`, width - 60, 575);
   ctx.textAlign = 'left';
 }
 

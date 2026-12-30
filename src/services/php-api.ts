@@ -29,7 +29,7 @@ let csrfToken = "";
 let csrfBootstrap: Promise<void> | null = null;
 
 async function request<T>(path: string, options: ApiRequestOptions, csrfRetry: boolean): Promise<T> {
-  if (!isBackendConfigured) throw new ApiError("backend-unavailable", "Account services are disabled. Your local practice remains available.", 503);
+  if (!isBackendConfigured) throw new ApiError("backend-unavailable", "There are no accounts on this site. Practice works without one.", 503);
   const method = options.method ?? "GET";
   const mutating = method !== "GET";
   if (mutating && !csrfToken) {
@@ -57,8 +57,8 @@ async function request<T>(path: string, options: ApiRequestOptions, csrfRetry: b
     });
     let payload: unknown;
     try { payload = await response.json(); }
-    catch { throw new ApiError("invalid-response", "The PHP API returned an unreadable response. Check its URL and server configuration.", response.status || 502); }
-    if (!payload || typeof payload !== "object") throw new ApiError("invalid-response", "The PHP API returned an invalid response.", response.status || 502);
+    catch { throw new ApiError("invalid-response", "The answer from our server could not be read. Please try again later.", response.status || 502); }
+    if (!payload || typeof payload !== "object") throw new ApiError("invalid-response", "The answer from our server could not be read. Please try again later.", response.status || 502);
     const value = payload as { csrfToken?: unknown; error?: { code?: unknown; message?: unknown } };
     if (typeof value.csrfToken === "string") csrfToken = value.csrfToken;
     if (!response.ok || value.error) {
@@ -67,13 +67,13 @@ async function request<T>(path: string, options: ApiRequestOptions, csrfRetry: b
         csrfToken = "";
         return request<T>(path, options, false);
       }
-      throw new ApiError(code, typeof value.error?.message === "string" ? value.error.message : "The account request could not be completed.", response.status);
+      throw new ApiError(code, typeof value.error?.message === "string" ? value.error.message : "That did not work. Please try again.", response.status);
     }
     return payload as T;
   } catch (cause) {
     if (cause instanceof ApiError) throw cause;
-    if (cause instanceof Error && cause.name === "AbortError") throw new ApiError("request-aborted", "The account request timed out or was canceled. Your local data is retained.", 0);
-    throw new ApiError("network", "The PHP API could not be reached. Your local practice and history remain available.", 0);
+    if (cause instanceof Error && cause.name === "AbortError") throw new ApiError("request-aborted", "Our server took too long. Your results on this device are safe. Please try again.", 0);
+    throw new ApiError("network", "Our server could not be reached. Practice and your results on this device still work.", 0);
   } finally {
     clearTimeout(timeout);
     options.signal?.removeEventListener("abort", abort);

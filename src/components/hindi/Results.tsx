@@ -42,7 +42,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
   const [selected, setSelected] = useState<number | null>(null);
   const mistakes = score.diffs.map((diff, index) => ({ diff, index })).filter(({ diff }) => diff.kind !== 'match');
   const band = scoreBand(preset, score.netWpm);
-  const kdphMetric = preset.passMetric === 'kdph';
+  const railway = preset.passMetric === 'rrb';
+  const hero = preset.passMetric === 'kdph' ? ['KDPH', formatNumber(score.kdph)] : [`${tr(railway ? 'rrbSpeed' : 'netWpm')} (WPM)`, formatSpeed(railway ? verdict.measured : score.netWpm)];
   const eligibility = checkCertificateEligibility({ duration_seconds: Math.round(result.elapsedMs / 1000), net_wpm: score.netWpm, accuracy: score.accuracy });
   const patterns = (Object.entries(analysis.patterns) as [ErrorPattern, number][]).filter(([, count]) => count > 0).sort((a, b) => b[1] - a[1]);
   const maxPattern = Math.max(1, ...patterns.map(([, count]) => count));
@@ -66,6 +67,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
       title,
       exam: presetName(preset, locale),
       layout: layoutName(layout, locale),
+      note: railway ? `${tr('rrbSpeed')}: ${formatSpeed(verdict.measured)} WPM` : undefined,
       netWpm: score.netWpm,
       accuracy: score.accuracy,
       kdph: score.kdph,
@@ -82,6 +84,7 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           </p>
           <h2 className="hx-verdict-title">{title}</h2>
           <p className="hx-verdict-reason">{verdictReason(preset, verdict.measured, score.errorPercent, verdict.passed, locale)}</p>
+          {railway ? <p className="mt-2 max-w-prose text-sm text-muted-foreground">{FORMULAS.rrb[locale]}</p> : null}
           {personalBest ? <p className="mt-3 hx-badge">{tr('personalBest')}</p> : null}
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" className="forge-button" onClick={onRetry}>
@@ -99,8 +102,8 @@ export function Results({ locale, layout, preset, passage, result, fontStack, re
           </div>
         </div>
         <div className="hx-hero-metric">
-          <strong>{kdphMetric ? formatNumber(score.kdph) : formatSpeed(score.netWpm)}</strong>
-          <span>{kdphMetric ? 'KDPH' : `${tr('netWpm')} (WPM)`}</span>
+          <strong>{hero[1]}</strong>
+          <span>{hero[0]}</span>
         </div>
       </section>
 

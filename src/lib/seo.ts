@@ -71,12 +71,12 @@ export function getRouteSeo(pathname: string): PageSeo {
   if (/^\/race\/[^/]+$/.test(path))
     return page(
       "Private race room",
-      "An authenticated typing room. Room details are not intended for search indexing.",
+      "A typing race for people who have the link.",
       false,
     );
   return page(
     "Page not found",
-    "This page is unavailable. Return to typing practice or explore the touch typing guide.",
+    "This page is not here. Go back to typing practice or read the touch typing guide.",
     false,
   );
 }

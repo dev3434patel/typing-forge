@@ -43,6 +43,8 @@ export interface EngineState {
   shortIJustPlaced: boolean;
   /** Physical key presses that produced or changed text (backspace included). */
   keyDepressions: number;
+  /** How often Backspace took something away. `keyDepressions` then holds more than the text on the page took. */
+  deleted?: number;
   /** Legacy-font layouts: the typed text in the font's own encoding (Kruti Dev / DevLys). */
   legacy?: string;
 }
@@ -235,9 +237,9 @@ export function backspace(state: EngineState, layout?: IndicLayout): EngineState
   if (layout?.legacy) {
     const encoding = LEGACY_ENCODINGS[layout.legacy.encoding];
     const legacy = (state.legacy ?? '').slice(0, -1);
-    return { ...state, legacy, text: legacyBufferToUnicode(encoding, legacy), keyDepressions: state.keyDepressions + 1 };
+    return { ...state, legacy, text: legacyBufferToUnicode(encoding, legacy), keyDepressions: state.keyDepressions + 1, deleted: (state.deleted ?? 0) + 1 };
   }
-  const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1, shortIJustPlaced: false };
+  const next: EngineState = { ...state, keyDepressions: state.keyDepressions + 1, shortIJustPlaced: false, deleted: (state.deleted ?? 0) + 1 };
   if (state.pendingShortI) {
     if (state.cluster) {
       const chars = [...state.cluster];

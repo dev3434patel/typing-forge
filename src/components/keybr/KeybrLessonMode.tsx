@@ -267,7 +267,7 @@ export function KeybrLessonMode({
       if (!["insertFromPaste", "insertFromDrop"].includes(event.inputType))
         return;
       event.preventDefault();
-      setError("Paste is disabled during typing practice.");
+      setError("Pasting is switched off while you practise typing.");
     };
     input.addEventListener("beforeinput", blockTransfer);
     return () => input.removeEventListener("beforeinput", blockTransfer);
@@ -447,7 +447,7 @@ export function KeybrLessonMode({
       const progress = recordLearningSession(evidence, session.owner);
       if (!progress.persisted)
         setError(
-          "Learning progress could not be stored. Keep this tab open and free browser storage before the next lesson.",
+          "Your progress could not be saved. Keep this page open and make room in the storage of your browser before the next lesson.",
         );
       calmKeys();
       setFinished({
@@ -534,7 +534,7 @@ export function KeybrLessonMode({
     composing: composed,
     draft: true,
     deletionDisabledNotice: policy === "stop"
-      ? "Stop-on-error keeps the cursor on the expected key. Type that key to continue."
+      ? "The test waits for the right key. Press it to go on."
       : undefined,
     onSnapshot: (next) => {
       compositionEcho.current.reset();
@@ -596,7 +596,7 @@ export function KeybrLessonMode({
       compositionEcho.current.reset();
       event.currentTarget.value = "";
       setDraft("");
-      setError("Paste is disabled during typing practice.");
+      setError("Pasting is switched off while you practise typing.");
       return;
     }
     const text = event.currentTarget.value;
@@ -665,7 +665,7 @@ export function KeybrLessonMode({
         value={Math.min(goalMs, practicedMs)}
       />
       <p className="mt-2 text-xs text-muted-foreground">
-        Completed lessons and partial practice, using active time.
+        Counts the time you typed, in finished and unfinished lessons.
       </p>
     </div>
   );
@@ -694,7 +694,7 @@ export function KeybrLessonMode({
 
   return (
     <div className="learn-session w-full">
-      <section className="min-w-0" aria-label="Adaptive typing lesson">
+      <section className="min-w-0" aria-label="Typing lesson">
         <div className="learn-indicators">
           <div className="learn-focus-indicator">
             <span className="learn-indicator-label">
@@ -706,7 +706,7 @@ export function KeybrLessonMode({
             </span>
             <h2>
               {review ? (
-                "Review available keys"
+                "See your keys"
               ) : (
                 <>
                   Focus on{" "}
@@ -844,12 +844,12 @@ export function KeybrLessonMode({
             onPaste={(event) => {
               compositionEcho.current.reset();
               event.preventDefault();
-              setError("Paste is disabled during typing practice.");
+              setError("Pasting is switched off while you practise typing.");
             }}
             onDrop={(event) => {
               compositionEcho.current.reset();
               event.preventDefault();
-              setError("Paste is disabled during typing practice.");
+              setError("Pasting is switched off while you practise typing.");
             }}
             onKeyDown={(event) => {
               setCapsLock(event.getModifierState("CapsLock"));
@@ -934,9 +934,9 @@ export function KeybrLessonMode({
         <p id="lesson-instructions" className="sr-only">
           Click the lesson and start typing.{" "}
           {policy === "stop"
-            ? "Stop on error is enabled: your pressed key appears below and your cursor waits for the expected key."
-            : "Your actual input stays visible, including mistakes. Correct words lock after Space; Backspace can reopen a previous incorrect word. Original mistakes remain in attempt accuracy."}{" "}
-          Escape releases focus. Tab moves to the next control.
+            ? "The test waits at a mistake: the key you pressed is shown below, and the cursor stays until you press the right one."
+            : "You see what you typed, mistakes too. Right words are fixed after Space; with Backspace you can go back to a wrong word. A corrected mistake still counts in the accuracy."}{" "}
+          Escape leaves the typing box. Tab goes to the next button.
         </p>
         <p
           id="lesson-passage"
@@ -1013,26 +1013,24 @@ export function KeybrLessonMode({
         </div>
         {method === "composition" && (
           <p className="text-xs text-muted-foreground">
-            Composition accuracy is measured by committed graphemes. A
-            simultaneous commit cannot establish individual-key speed or initial
-            mastery.
+            With this way of typing, whole letters or words arrive at once. Their accuracy counts, but the speed of single keys cannot be measured.
           </p>
         )}
         {preferences.paceCaret && (
           <p className="text-xs text-muted-foreground">
-            Dashed pace caret: your custom target of {preferences.targetWpm}{" "}
+            The dashed line shows your goal speed of {preferences.targetWpm}{" "}
             WPM.
           </p>
         )}
         <p className="learn-shortcuts">
-          <kbd>esc</kbd> release focus<span>·</span>
-          <kbd>tab</kbd> next control<span>·</span>Correct words lock · previous mistakes can be reopened
+          <kbd>esc</kbd> leave the box<span>·</span>
+          <kbd>tab</kbd> next button<span>·</span>Right words stay fixed · you can go back to a wrong word
         </p>
       </section>
       {!focusedPractice && (
         <details className="learn-evidence">
           <summary>
-            Learning progress &amp; evidence
+            Your progress in detail
             <span>
               {masteredCount} / {stats.length} mastered · target{" "}
               {preferences.targetWpm} WPM
@@ -1042,17 +1040,15 @@ export function KeybrLessonMode({
             <div className="learn-evidence-overview">
               <div>
                 <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Learning checkpoint
+                  When is a key learned?
                 </p>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Mastery needs 20 attributable recent attempts, 97% accuracy,
-                  target key speed, two lessons, and two qualifying checkpoints.
+                  After at least 20 presses in two lessons, with 97% accuracy at your goal speed, two lessons in a row.
                 </p>
                 {session.lesson.phoneticWordCount > 0 && (
                   <p className="mt-3 text-xs text-muted-foreground">
-                    {session.lesson.naturalWordCount} natural words ·{" "}
-                    {session.lesson.phoneticWordCount} generated sound patterns,
-                    constrained to your available letters.
+                    {session.lesson.naturalWordCount} real words ·{" "}
+                    {session.lesson.phoneticWordCount} made-up words that sound right, from the letters you know so far.
                   </p>
                 )}
               </div>
@@ -1077,11 +1073,11 @@ export function KeybrLessonMode({
                     </dd>
                   </div>
                   <div className="flex justify-between gap-5">
-                    <dt className="text-muted-foreground">Evidence</dt>
+                    <dt className="text-muted-foreground">Presses</dt>
                     <dd>{focus.attributableAttempts ?? 0} / 20</dd>
                   </div>
                   <div className="flex justify-between gap-5">
-                    <dt className="text-muted-foreground">Checkpoints</dt>
+                    <dt className="text-muted-foreground">Lessons passed</dt>
                     <dd>{focus.masteryCheckpoints ?? 0} / 2</dd>
                   </div>
                 </dl>
@@ -1096,9 +1092,7 @@ export function KeybrLessonMode({
             />
             <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
               <Check className="size-4 shrink-0" />
-              Logical-key practice is separated by language, layout, and input
-              method. Key speed is a latency estimate; test WPM includes all
-              active time.
+              Each language and keyboard layout has its own progress. The speed of a key is worked out from the time between two keys, so it can differ from the WPM of the whole test.
             </p>
           </div>
         </details>

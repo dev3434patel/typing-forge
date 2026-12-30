@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { FORMULAS } from '@/domain/indic/analysis';
 import type { ExamPreset } from '@/domain/indic/presets';
 import type { MistakeKind, WordDiff } from '@/domain/indic/scoring';
 import type { IndicTestResult } from './useIndicTest';
@@ -72,7 +73,7 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
         <h2 id="indic-result-title" ref={titleRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
           {banner.title}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{banner.text}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{banner.text}{preset.passMetric === 'rrb' ? ` ${FORMULAS.rrb.en}` : ''}</p>
         {score.minutes < 0.5 ? (
           <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">This test lasted under 30 seconds, so speed figures are not reliable yet. Type for at least a minute for a fair result.</p>
         ) : null}
@@ -84,7 +85,7 @@ export function IndicResults({ result, preset, fontStack, lang, onRetry, onNewPa
         <Metric
           label="Key depressions"
           value={`${score.kdph.toLocaleString('en-IN')}/hr`}
-          hint={`Counted from the text you submitted. For information only, every key you pressed, Backspace too: ${score.keyPressesPerHour.toLocaleString('en-IN')}/hr`}
+          hint={`Keys that the text you submitted takes on this layout. For information only, every key you pressed, Backspace too: ${score.keyPressesPerHour.toLocaleString('en-IN')}/hr`}
         />
         <Metric label="Accuracy" value={`${score.accuracy}%`} hint="Correct share of words typed" />
         <Metric label="Mistakes" value={String(score.mistakes)} hint={`${score.fullMistakes} full + ${score.halfMistakes} half`} />

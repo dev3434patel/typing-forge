@@ -26,12 +26,12 @@ async function inspectRecovery(page: Page, info: TestInfo, phase: string) {
   const main = page.locator("main.app-recovery");
   await expect(
     main.getByRole("heading", {
-      name: "Let’s get you back to practice.",
+      name: "Please load it again.",
       exact: true,
     }),
   ).toBeVisible();
   await expect(main).toContainText(
-    "Your saved history is retained on this device.",
+    "Your saved results are safe on this device.",
   );
   const reload = main.getByRole("button", {
     name: "Reload SparowTyping",
@@ -191,7 +191,7 @@ test("an unavailable home-page chunk does not block account access or local hist
   // actually needs Index, rather than silently failing to match its asset.
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const recovery = page.locator("main.app-recovery");
-  await expect(recovery.getByRole("heading", { name: "Let’s get you back to practice.", exact: true })).toBeVisible();
+  await expect(recovery.getByRole("heading", { name: "Please load it again.", exact: true })).toBeVisible();
   await expect(recovery.getByRole("button", { name: "Reload SparowTyping", exact: true })).toBeEnabled();
   expect(blocked.length).toBeGreaterThan(0);
   expect(blocked.every((url) => homeChunk.test(url))).toBe(true);

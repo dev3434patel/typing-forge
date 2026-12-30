@@ -199,7 +199,7 @@ function reasonFor(error: ApiError): HindiFailureReason {
 }
 
 const invalidResponse = () =>
-  failure('unavailable', 'invalid-response', 'The Hindi typing service returned an unexpected response.', 502);
+  failure('unavailable', 'invalid-response', 'The answer from our server could not be read. Please try again.', 502);
 
 /** Run a request, check the response shape, and turn every failure into a HindiFailure. */
 async function call<T>(run: () => Promise<unknown>, parse: (payload: unknown) => T | null): Promise<HindiResult<T>> {
@@ -208,7 +208,7 @@ async function call<T>(run: () => Promise<unknown>, parse: (payload: unknown) =>
     return value === null ? invalidResponse() : { ok: true, value };
   } catch (cause) {
     if (cause instanceof ApiError) return failure(reasonFor(cause), cause.code, cause.message, cause.status);
-    return failure('unavailable', 'client', 'The Hindi typing service could not be reached.');
+    return failure('unavailable', 'client', 'Our server could not be reached. Please try again.');
   }
 }
 

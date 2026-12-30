@@ -131,6 +131,11 @@ function DeferredCommands() {
     };
     window.addEventListener("forge:commands", show);
     window.addEventListener("keydown", keyboard);
+    // public/theme.js keeps a Ctrl K that came before this.
+    const early = window as Window & { sparowEarlyKey?: EventListener; sparowSearch?: boolean };
+    if (early.sparowEarlyKey) window.removeEventListener("keydown", early.sparowEarlyKey);
+    if (early.sparowSearch) show();
+    early.sparowSearch = false;
     return () => {
       window.removeEventListener("forge:commands", show);
       window.removeEventListener("keydown", keyboard);

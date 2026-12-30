@@ -15,8 +15,7 @@ export function PwaStatus() {
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2" role="status">
-          <WifiOff className="size-4 shrink-0" aria-hidden="true" /> Offline ·
-          practice and local saving can continue with downloaded app files.
+          <WifiOff className="size-4 shrink-0" aria-hidden="true" /> No internet · you can go on typing, and your results are saved on this device.
         </p>
         <Link
           to="/offline"

@@ -191,7 +191,7 @@ describe('Forge learning v3', () => {
       remove(item);
     });
     try {
-      expect(() => resetKeybrProgress(owner)).toThrow('persistent deletion');
+      expect(() => resetKeybrProgress(owner)).toThrow('did not delete its copy');
       expect(localStorage.getItem(key)).toBe(old);
       expect(getLearningSessions({ owner })).toEqual([]);
       expect(getCharacterData({ owner })).toEqual({});
@@ -209,7 +209,7 @@ describe('Forge learning v3', () => {
       remove(item);
     });
     try {
-      expect(() => resetKeybrProgress()).toThrow('persistent deletion');
+      expect(() => resetKeybrProgress()).toThrow('did not delete its copy');
       expect(localStorage.getItem('typingforge:v3:guest:learning')).toBeNull();
       expect(localStorage.getItem('keybr_character_data')).not.toBeNull();
       expect(getLearningSessions()).toEqual([]);

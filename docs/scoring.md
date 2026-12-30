@@ -35,14 +35,19 @@ These strings are shown in the result screen's formula popovers (`FORMULAS` in `
 - **Net WPM** = (words typed − mistakes) ÷ minutes, where mistakes = full + half ÷ 2.
 - **Accuracy** = (words typed − mistakes) ÷ words typed × 100.
 - **Error %** = (full + half ÷ 2) × 100 ÷ passage words attempted.
-- **KDPH** = key depressions in the submitted text (one per character, one per space) ÷ minutes × 60. Deleting
-  text does not raise it. Physical key presses, Backspace included, are shown separately and never used to pass.
+- **KDPH** = keys the submitted text takes on the chosen layout, spaces included (`submittedKeys` in `inverse.ts`) ÷
+  minutes × 60. Without Backspace it equals the key counter. Deleting text does not raise it. Saved results keep their
+  number. Physical key presses, Backspace included, are shown separately and never used to pass.
 
 ## Pass verdict
 
-`judge(preset, score)` compares the preset's `pass_metric` (`netWpm`, `grossWpm` or `kdph`) with its
+`judge(preset, score)` compares the preset's `pass_metric` (`netWpm`, `grossWpm`, `kdph` or `rrb`) with its
 `pass_threshold`. Presets with `max_error_percent` also fail above that error rate, so speed alone cannot pass.
 CPCT also shows its published score band.
+
+`rrb` is the railway rule (`railwaySpeed`): (words typed − 10 × mistakes beyond 5% of them) ÷ minutes. It decides pass
+or fail only; saved speed and accuracy do not change. Take it back by setting `pass_metric` to `netWpm` in
+`presets/rrb-ntpc-hindi.json` and changing the text of that page.
 
 ## Explanations
 

@@ -35,7 +35,7 @@ test('fallback reload preserves existing receipt awards without rewarding twice'
 test('a corrupt fallback envelope stays intact and has a recovery download', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true }); localStorage.setItem('sparowtype:progression:v1:guest', '{original damaged bytes'); });
   await page.goto('/progression');
-  await expect(page.getByRole('alert')).toContainText('preserved');
+  await expect(page.getByRole('alert')).toContainText('It was kept as it is');
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save rewards as a file' }).click();
   expect((await download).suggestedFilename()).toBe('sparowtyping-progression-recovery.json');
   expect(await page.evaluate(() => localStorage.getItem('sparowtype:progression:v1:guest'))).toBe('{original damaged bytes');

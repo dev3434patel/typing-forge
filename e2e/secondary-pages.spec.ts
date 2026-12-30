@@ -17,7 +17,7 @@ test("public information pages have real recovery navigation and distinct metada
     ["/contact", "Contact"],
     ["/feedback", "Problems and ideas"],
     ["/touch-typing", "Learn touch typing, one calm step at a time."],
-    ["/offline", "Your offline workspace"],
+    ["/offline", "Typing without internet"],
   ]) {
     await page.goto(path);
     await expect(
@@ -49,7 +49,7 @@ test("intent aliases retain real workspaces and canonicalize without exposing pr
   );
   await page.goto("/typing-practice");
   await expect(
-    page.getByRole("region", { name: "Adaptive typing lesson", exact: true }),
+    page.getByRole("region", { name: "Typing lesson", exact: true }),
   ).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",

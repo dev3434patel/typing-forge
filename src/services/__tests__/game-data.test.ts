@@ -62,7 +62,7 @@ describe("explicitly owned game data controls", () => {
     );
     for (const owner of ["", " ", undefined, null])
       expect(() => workspaceExportData(owner as string, [])).toThrow(
-        "Choose a workspace",
+        "Open your results first",
       );
     expect(workspaceExportData("empty-account", []).gameBests).toEqual({});
   });

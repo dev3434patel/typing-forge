@@ -273,7 +273,7 @@ describe("late acknowledgements and explicit workspace ownership", () => {
     localStorage.setItem(typingGameStorageKey("alice"), "keep until acknowledged");
     cloud.deleteAccount.mockResolvedValue({ deleted: false });
     const clear = vi.spyOn(sessionRepository, "clear");
-    await expect(deleteAccount("alice")).rejects.toThrow("not acknowledged");
+    await expect(deleteAccount("alice")).rejects.toThrow("could not be deleted");
     expect(clear).not.toHaveBeenCalled();
     expect(localStorage.getItem(typingGameStorageKey("alice"))).toBe("keep until acknowledged");
     expect(cloud.signOut).not.toHaveBeenCalled();
@@ -283,7 +283,7 @@ describe("late acknowledgements and explicit workspace ownership", () => {
       .mockResolvedValueOnce(identity())
       .mockResolvedValue(identity("bob"));
     const clear = vi.spyOn(sessionRepository, "clear").mockResolvedValue();
-    await expect(deleteAccount("alice")).rejects.toThrow("Account changed");
+    await expect(deleteAccount("alice")).rejects.toThrow("Another account was signed in");
     expect(clear).not.toHaveBeenCalled();
     expect(cloud.signOut).not.toHaveBeenCalled();
   });

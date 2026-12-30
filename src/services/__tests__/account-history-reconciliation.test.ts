@@ -48,7 +48,7 @@ describe('PHP history deletion reconciliation', () => {
     const value = record('remote');
     api.history.mockResolvedValue({ sessions: [{ clientSessionId: value.clientSessionId, summary: value.summary, metricsVersion: 'forge-v3', createdAt: 1, payloadHash: value.payloadHash, accepted: {} }], learningEvidence: [], version: 7, hasMore: false });
     api.getSession.mockResolvedValueOnce({ user: { id: 'alice' } }).mockResolvedValue({ user: { id: 'bob' } });
-    await expect(downloadAccountHistory('alice')).rejects.toThrow('account changed');
+    await expect(downloadAccountHistory('alice')).rejects.toThrow('Another account');
     expect(await repository.get('alice', 'remote')).toBeNull();
   });
 });

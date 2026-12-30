@@ -416,7 +416,7 @@ for (const word of ["cxt", "ca", "catx"]) {
     await input.press("Backspace");
     await expect(input).toHaveValue("cat ");
     await expect(page.getByTestId("typing-input-notice")).toContainText(
-      "Correctly submitted words stay locked",
+      "Right words stay fixed",
     );
   });
 }
@@ -641,7 +641,7 @@ test("optional bot accuracy challenge tracks original attempts and resets with a
     .toEqual([5, 5]);
   await input.pressSequentially(text.slice(5, 30));
   await expect(progress).toHaveAttribute("aria-valuenow", "25");
-  await expect(goal).toContainText("Goal complete");
+  await expect(goal).toContainText("Goal reached");
   await page.getByRole("button", { name: "Finish", exact: true }).click();
   const result = await exportedResult(page);
   expect(result.metrics.incorrectAttempts).toBe(1);

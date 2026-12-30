@@ -50,7 +50,7 @@ test('an incoming request is explicitly accepted and reports carry a fixed categ
 });
 test('a different owner response never becomes the current private contact list', async ({ page }) => {
   await page.route('**/api/social**', route => route.fulfill({ json: { ...snapshot(), ownerId: BOB } }));
-  await page.goto('/friends'); await expect(page.getByRole('alert')).toContainText('did not match this workspace');
+  await page.goto('/friends'); await expect(page.getByRole('alert')).toContainText('could not be loaded');
   await expect(page.getByRole('heading', { name: 'bob_typist', exact: true })).toHaveCount(0);
 });
 test('service errors remain explicit without inventing empty successful contacts', async ({ page }) => {
@@ -65,8 +65,8 @@ test('an actual issued duel UI waits for its countdown and uses the canonical in
     if (route.request().method() === 'POST' && route.request().url().endsWith('/duel-start')) { starts++; const body = route.request().postDataJSON(); expect(body).toEqual({ expectedOwner: ALICE, duelId: DUEL }); await route.fulfill({ json: { ...state, challenge: { id: '55555555-5555-4555-8555-555555555555', user_id: ALICE, configuration: { mode: 'time', durationMs: 30000, language: 'en', keyboardLayout: 'qwerty', inputMethod: 'keyboard', scoringPolicy: 'prose', contentRevision: 'forge-social-duel-en-v1', correctionPolicy: 'current-word' }, target_text: 'clear focus steady hands', starts_at: new Date(instant + 3000).toISOString(), deadline_at: new Date(instant + 33000).toISOString(), expires_at: new Date(instant + 600000).toISOString(), server_now: new Date(instant).toISOString() } } }); return; }
     await route.fulfill({ json: state });
   });
-  await page.goto('/friends'); await page.getByRole('button', { name: 'Start my counted attempt', exact: true }).click();
-  await expect(page.getByText('Your independent server-timed attempt starts after the countdown.', { exact: true })).toBeVisible();
+  await page.goto('/friends'); await page.getByRole('button', { name: 'Start my try', exact: true }).click();
+  await expect(page.getByText('The clock starts when the countdown ends.', { exact: true })).toBeVisible();
   await page.clock.fastForward(3100); const input = page.getByRole('textbox', { name: 'Typing input', exact: true }); await expect(input).toBeVisible(); await input.pressSequentially('cl'); await expect(input).toHaveValue('cl');
   expect(starts).toBe(1);
 });
@@ -91,8 +91,8 @@ for (const width of [390, 1440]) test(`friends populated requests duels and repo
   await expect(page.getByRole('button', { name: 'Accept request', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel request', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Unblock', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Start my counted attempt', exact: true })).toBeVisible();
-  await expect(page.getByRole('table', { name: 'Server accepted private duel results', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start my try', exact: true })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Results of this duel', exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: "Friend's username", exact: true }).fill('another_typist');
   await expect(page.getByRole('button', { name: 'Send private request', exact: true })).toBeEnabled();
   const contact = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'bob_typist', exact: true }) });

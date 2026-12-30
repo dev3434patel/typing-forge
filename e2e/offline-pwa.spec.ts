@@ -30,7 +30,7 @@ test("a new release takes over on its own, without a notice or a forced reload",
   offlineServer,
 }) => {
   await page.goto("/offline");
-  await expect(page.getByText(/Public download: available/)).toBeVisible();
+  await expect(page.getByText(/Loaded: yes/)).toBeVisible();
   // "pending" covers a release that is still downloading or being switched to.
   const installed = () =>
     page.evaluate(async () => {
@@ -54,7 +54,7 @@ test("a new release takes over on its own, without a notice or a forced reload",
   };
   await expect.poll(installed, { timeout: 15_000 }).toEqual(updated);
   const notice = page.getByRole("complementary", { name: "App availability" });
-  await expect(page.getByText(/Public download: available/)).toBeVisible();
+  await expect(page.getByText(/Loaded: yes/)).toBeVisible();
   await expect(notice).toHaveCount(0);
   // The open page was left alone; nothing reloaded it.
   expect(
@@ -63,7 +63,7 @@ test("a new release takes over on its own, without a notice or a forced reload",
     ),
   ).toBe(true);
   await page.reload();
-  await expect(page.getByText(/Public download: available/)).toBeVisible();
+  await expect(page.getByText(/Loaded: yes/)).toBeVisible();
   await expect(notice).toHaveCount(0);
   await expect.poll(installed).toEqual(updated);
 });
@@ -79,9 +79,9 @@ test("public app download supports a real server outage and clearing preserves r
     "UNVERIFIED: this browser does not expose the service-worker/cache APIs required for offline installation.",
   );
   await expect(
-    page.getByRole("heading", { name: "Your offline workspace", exact: true }),
+    page.getByRole("heading", { name: "Typing without internet", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/Public download: available/)).toBeVisible();
+  await expect(page.getByText(/Loaded: yes/)).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
@@ -167,12 +167,12 @@ test("public app download supports a real server outage and clearing preserves r
   await offlineServer.resume();
   await page.goto("/offline");
   await page
-    .getByRole("button", { name: "Remove offline download", exact: true })
+    .getByRole("button", { name: "Remove the copy", exact: true })
     .click();
   await expect(
     page
       .getByRole("status")
-      .filter({ hasText: "Public offline files removed." }),
+      .filter({ hasText: "is removed." }),
   ).toBeVisible();
   expect(
     await page.evaluate(async () => {

@@ -9,7 +9,7 @@ export function readSeasonBanner(profile: Profile, date: string): number | null 
 }
 export function saveSeasonBanner(profile: Profile, date: string, tier: number): void {
   const track = seasonTrack(profile, date);
-  if (!track.tiers.some(item => item.tier === tier && item.unlocked)) throw new Error('This banner has not been unlocked by the current reward receipts.');
+  if (!track.tiers.some(item => item.tier === tier && item.unlocked)) throw new Error('You have not earned this banner yet.');
   localStorage.setItem(key(profile), JSON.stringify({ version: 1, seasonId: track.id, tier }));
 }
 export function clearSeasonBanners(ownerId: string): void { for (const verification of ['local', 'server-verified'] as const) localStorage.removeItem(key({ ownerId, verification })); }

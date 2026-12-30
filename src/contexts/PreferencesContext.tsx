@@ -90,7 +90,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState(() => ({ key, envelope: read(key) })),
     [storageAvailable, setStorageAvailable] = useState(true),
     [preferenceSyncStatus, setStatus] = useState(
-      "Preferences saved on this device.",
+      "Saved on this device.",
     ),
     [ready, setReady] = useState(""),
     [retry, setRetry] = useState(0);
@@ -142,11 +142,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setReady("");
     let active = true;
     if (owner === "guest" || !isBackendConfigured) {
-      setStatus("Preferences saved on this device.");
+      setStatus("Saved on this device.");
       setReady(key);
       return;
     }
-    setStatus("Checking account preferences…");
+    setStatus("Loading the settings from your account…");
     void accountApi.preferences(owner)
       .then((cloud) => {
         if (!active || current.current.key !== key) return;
@@ -154,15 +154,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           acceptCloud(mergeCloudPreferences(current.current.envelope, cloud));
         setStatus(
           Object.keys(current.current.envelope.pending).length
-            ? "Preferences saved locally; account sync pending."
-            : "Preferences are up to date.",
+            ? "Saved on this device. Your account gets it soon."
+            : "Your settings are up to date.",
         );
         setReady(key);
       })
       .catch((cause) => {
         if (active && current.current.key === key) {
           setStatus(
-            `Preferences saved locally. ${cause instanceof Error ? cause.message : "Account sync failed."}`,
+            `Saved on this device. ${cause instanceof Error ? cause.message : "Your account could not be reached."}`,
           );
           setReady(key);
         }
@@ -183,13 +183,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => {
       const snapshot = current.current.envelope;
       const sent = { ...snapshot.pending };
-      setStatus("Saving preferences to your account…");
+      setStatus("Saving to your account…");
       void accountApi.updatePreferences(owner, snapshot.cloudVersion, sent)
         .then((cloud) => {
           if (!active || current.current.key !== key) return;
           if (!cloud) {
             setStatus(
-              "Preferences saved locally. The server did not acknowledge the update.",
+              "Saved on this device. Your account could not be reached.",
             );
             return;
           }
@@ -199,14 +199,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           acceptCloud(next);
           setStatus(
             Object.keys(next.pending).length
-              ? "Preferences saved locally; account sync pending."
-              : "Preferences saved to your account.",
+              ? "Saved on this device. Your account gets it soon."
+              : "Saved in your account.",
           );
         })
         .catch((cause) => {
           if (active && current.current.key === key)
             setStatus(
-              `Preferences saved locally. ${cause instanceof Error ? cause.message : "Account sync failed."}`,
+              `Saved on this device. ${cause instanceof Error ? cause.message : "Your account could not be reached."}`,
             );
         });
     }, 650);
@@ -261,7 +261,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         };
         current.current.envelope = reset;
         setEntry({ key, envelope: reset });
-        setStatus("Preferences reset on this device.");
+        setStatus("Your settings are back to normal on this device.");
       }),
     [key, owner],
   );
@@ -320,8 +320,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       persist({ ...previous, values, pending, updatedAt: Date.now() });
       setStatus(
         owner === "guest"
-          ? "Preferences saved on this device."
-          : "Preferences saved locally; account sync pending.",
+          ? "Saved on this device."
+          : "Saved on this device. Your account gets it soon.",
       );
     },
     [persist, owner],

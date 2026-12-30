@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { calmKeys } from '@/lib/calm-keys';
 import { backspace, committedText, emptyState, press, type EngineState } from '@/domain/indic/engine';
+import { submittedKeys } from '@/domain/indic/inverse';
 import { judge, type ExamPreset, type PassVerdict } from '@/domain/indic/presets';
 import { scoreTyping, type ScoreResult } from '@/domain/indic/scoring';
 import type { IndicLayout } from '@/domain/indic/types';
@@ -94,7 +95,7 @@ export function useIndicTest({ layout, preset, passage, backspaceAllowed }: Indi
     if (startedAt.current === null) return;
     const elapsed = Math.min(durationMs, performance.now() - startedAt.current);
     const state = engineRef.current;
-    const score = scoreTyping({ passage, typed: committedText(state), elapsedMs: elapsed, keyDepressions: state.keyDepressions, rules: preset.rules });
+    const score = scoreTyping({ passage, typed: committedText(state), elapsedMs: elapsed, keyDepressions: state.keyDepressions, textKeys: submittedKeys(layout, state), rules: preset.rules });
     const verdict = judge(preset, score);
     setElapsedMs(elapsed);
     setResult({ score, verdict });

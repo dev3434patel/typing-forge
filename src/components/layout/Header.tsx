@@ -88,7 +88,7 @@ export const Header = forwardRef<
           </button>
           <button
             className="forge-icon-button hidden sm:flex"
-            aria-label="Open command palette"
+            aria-label="Search pages and settings"
             title="Commands · Ctrl+K"
             onClick={() => window.dispatchEvent(new Event("forge:commands"))}
           >

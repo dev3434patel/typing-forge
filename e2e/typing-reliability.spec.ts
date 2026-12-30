@@ -42,7 +42,7 @@ test("a result is still in the history after the browser closed the database con
   await (await focusTyping(page)).pressSequentially("dog");
   await expect(results).toBeVisible();
   await expect.poll(storedTexts).toEqual(["cat", "dog"]);
-  await expect(page.getByText("Memory only", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("Not saved.", { exact: false })).toHaveCount(0);
 });
 
 test("a finished test keeps its numbers when the results screen cannot be loaded, and opens it on retry", async ({ page }) => {

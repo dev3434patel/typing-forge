@@ -41,11 +41,10 @@ export class ErrorBoundary extends Component<
     if (this.state.failed)
       return (
         <main className="app-recovery" id="main-content">
-          <p className="app-recovery-label">Something interrupted this view</p>
-          <h1>Let’s get you back to practice.</h1>
+          <p className="app-recovery-label">This page stopped working</p>
+          <h1>Please load it again.</h1>
           <p>
-            Your saved history is retained on this device. Reload to recover the
-            application.
+            Your saved results are safe on this device.
           </p>
           <button type="button" onClick={() => location.reload()}>
             Reload SparowTyping

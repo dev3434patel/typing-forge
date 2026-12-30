@@ -21,7 +21,7 @@ const sync = new SessionSync({
     if (!isBackendConfigured) return { error: { code: 'backend-unavailable', message: 'Account saving is unavailable in this installation. Your local result is retained.' } };
     try {
       const session = await authService.getSession();
-      if (session.user?.id !== record.ownerId) return { error: { code: 'auth-required', status: 401, message: 'Sign in again to sync this account.' } };
+      if (session.user?.id !== record.ownerId) return { error: { code: 'auth-required', status: 401, message: 'Sign in again to save to your account.' } };
       const response = await accountApi.submit(record.candidate, record.cloudConsent, record.ownerId);
       if (!response.accepted) return { error: { code: 'invalid-response', message: 'Account saving was not acknowledged. The local result is retained.' } };
       void import('@/services/progression-service').then(module => module.syncProgression(record.ownerId)).catch(() => undefined);
@@ -85,7 +85,7 @@ export function useTestResults() {
       if (existing.payloadHash !== candidateHash) throw new Error('A completed session cannot be changed. Start a new test.');
       // Hashing can finish after a sync, expiry or deletion has changed this row.
       const current = await sessionRepository.get(scope, result.clientSessionId);
-      if (!current) throw new Error('This session was deleted and cannot be recreated.');
+      if (!current) throw new Error('This test was deleted and cannot be saved again.');
       publish(current);
       return current.summary;
     }
@@ -99,7 +99,7 @@ export function useTestResults() {
     const privateContent = result.configuration.privacy === 'private-custom' || result.configuration.mode === 'custom' || result.configuration.scoringPolicy === 'free';
     const consent = options.cloudConsent === true;
     const queued = scope !== 'guest' && (!privateContent || consent) && isBackendConfigured&&!options.localOnly;
-    const record: SessionRecord = { schemaVersion: 3, ownerId: scope, clientSessionId: result.clientSessionId, payloadVersion: result.metricsVersion, payloadHash: candidateHash, summary, metricSummary: result.metrics, courseEvidence, placementEvidence, comparisonKey: result.comparisonKey, personalBestEligible: result.eligibility.eligible, candidate: result, privateContent, cloudConsent: consent, provenance: 'observed', state: queued ? 'queued' : 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: result.finishedAtWall, evidenceExpiresAt: result.finishedAtWall + EVIDENCE_TTL_MS, message: WEB_ACCOUNT&&signedInAs()?privateContent?'Saved on this device. Your Sparow account gets the numbers, not the text.':'Saved on this device. Your Sparow account gets a copy.':options.localOnly?'Saved personal result on this device. This session is not eligible for cloud ranking.':privateContent && !consent ? 'Private content saved on this device. Cloud storage requires your consent.' : scope === 'guest' ? 'Saved on this device only. Clearing your browser data deletes your results. Sign in to keep them.' : queued ? 'Saved on this device; waiting to sync.' : 'Cloud saving is unavailable; saved on this device.' };
+    const record: SessionRecord = { schemaVersion: 3, ownerId: scope, clientSessionId: result.clientSessionId, payloadVersion: result.metricsVersion, payloadHash: candidateHash, summary, metricSummary: result.metrics, courseEvidence, placementEvidence, comparisonKey: result.comparisonKey, personalBestEligible: result.eligibility.eligible, candidate: result, privateContent, cloudConsent: consent, provenance: 'observed', state: queued ? 'queued' : 'local-only', attempts: 0, nextAttemptAt: 0, createdAt: result.finishedAtWall, evidenceExpiresAt: result.finishedAtWall + EVIDENCE_TTL_MS, message: WEB_ACCOUNT&&signedInAs()?privateContent?'Saved on this device. Your Sparow account gets the numbers, not the text.':'Saved on this device. Your Sparow account gets a copy.':options.localOnly?'Saved on this device. This test does not count in the rankings.':privateContent && !consent ? 'Saved on this device. Your own text goes to your account only if you allow it.' : scope === 'guest' ? 'Saved on this device only. Clearing your browser data deletes your results. Sign in to keep them.' : queued ? 'Saved on this device. Your account gets it soon.' : 'Saved on this device.' };
     await sessionRepository.save(record, revision);
     publish(record);
     void import('@/services/progression-service').then(module => module.claimProgression(result, { localOnly: options.localOnly })).catch(() => undefined);

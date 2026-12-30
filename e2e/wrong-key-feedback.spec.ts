@@ -75,7 +75,7 @@ test("explicit precision mode shows the rejected key and expected character", as
   );
   await expect(page.getByTestId("typing-feedback")).toContainText("Expected a");
   await expect(page.getByTestId("typing-feedback")).toContainText(
-    "Not inserted",
+    "not written",
   );
   await input.press("x");
   await expect(
@@ -84,7 +84,7 @@ test("explicit precision mode shows the rejected key and expected character", as
   await input.press("a");
   await expect(input).toHaveValue("ca");
   await expect(page.getByTestId("typing-feedback")).not.toContainText(
-    "Not inserted",
+    "not written",
   );
 });
 
