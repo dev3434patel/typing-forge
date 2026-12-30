@@ -63,7 +63,7 @@ const mend = () => Promise.all([...broken].map((old) => new Promise<void>((done)
 
 /** newly: the internet came back while the last try was still running. */
 let busy = false, newly = false
-async function retry(byHand = false): Promise<void> {
+async function retry(byHand = false, quiet = false): Promise<void> {
   if (busy) return
   busy = true
   newly = false
@@ -71,10 +71,22 @@ async function retry(byHand = false): Promise<void> {
   await mend()
   await Promise.all(list.map(([load, done]) => load().then(done, () => { asked().push([load, done]) })))
   busy = false
-  if (asked().length) { if (newly) return retry(); count(); show(); return }
+  if (asked().length) { if (newly) return retry(); if (!quiet) { count(); show() } return }
   if (list.length) tries = 0
   if (list.length || byHand) hide()
   if (press?.isConnected) press.click()
+}
+/** With internet a lost file is asked for twice more, after a moment and without a word: a broken connection is soon a new one. */
+let waiting = false
+async function quietly() {
+  if (waiting) return
+  waiting = true
+  for (const ms of [700, 2500]) if (navigator.onLine && asked().length) {
+    await new Promise((go) => setTimeout(go, ms))
+    await retry(false, true)
+  }
+  waiting = false
+  if (asked().length) failed(60_000)
 }
 /** Something that nobody pressed for, such as a picture further down, waits without a word. */
 const failed = (within: number) => { if (Date.now() - at > within) return; count(); show() }
@@ -88,7 +100,7 @@ if (typeof window !== 'undefined') {
     if (broken.size) void mend()
   }, true)
   addEventListener('error', (e) => { if (e.target instanceof HTMLLinkElement && e.target.rel === 'stylesheet') broken.add(e.target) }, true)
-  addEventListener('sparow:asked', () => failed(60_000))
+  addEventListener('sparow:asked', () => void quietly())
   addEventListener('unhandledrejection', (e) => {
     const why = e.reason as { name?: string; message?: string } | undefined
     if (LOST.test(`${why?.name} ${why?.message}`)) failed(30_000)
@@ -101,5 +113,5 @@ if (typeof window !== 'undefined') {
     else { void mend(); if (box) { show(true); const now = box; setTimeout(() => { if (box === now) hide() }, 10_000) } }
   })
   // Something was pressed before this file was here.
-  if (asked().length) { if (navigator.onLine) void retry(); else show() }
+  if (asked().length) { if (navigator.onLine) void quietly(); else show() }
 }

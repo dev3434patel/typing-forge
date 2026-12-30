@@ -18,7 +18,7 @@ function startWith(stored: Record<string, string>) {
     key: (index: number) => Object.keys(stored)[index] ?? null,
     getItem: (key: string) => stored[key] ?? null,
   };
-  new Function("document", "location", "localStorage", script)(document, location, localStorage);
+  new Function("document", "location", "localStorage", "addEventListener", script)(document, location, localStorage, () => {});
   return dataset.start ?? "light";
 }
 
