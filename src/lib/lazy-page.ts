@@ -8,6 +8,9 @@ const MARK = "sparowtype-page-reloaded";
  * has ended by then, because its page was left. Without internet the error page says so.
  */
 export async function fetchPage<T>(load: () => Promise<T>, reload = () => location.reload(), waits = [600, 1800]): Promise<T> {
+  const from = location.pathname;
+  /** Somebody who went on to another page is not disturbed there. The page is asked for again when they come back to it. */
+  const here = async () => { while (location.pathname !== from) await new Promise((go) => setTimeout(go, 400)); };
   for (const wait of [...waits, 0]) {
     try {
       const page = await load();
@@ -15,8 +18,12 @@ export async function fetchPage<T>(load: () => Promise<T>, reload = () => locati
       return page;
     } catch (error) {
       if (navigator.onLine === false) throw error;
-      if (wait) await new Promise((go) => setTimeout(go, wait));
+      if (wait) {
+        await new Promise((go) => setTimeout(go, wait));
+        await here();
+      }
       else {
+        await here();
         if (!remember()) throw error;
         reload();
         return new Promise<T>(() => {});

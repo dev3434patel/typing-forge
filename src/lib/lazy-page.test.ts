@@ -28,3 +28,13 @@ it("leaves it to the error page without internet", async () => {
   await expect(fetchPage(load, reload, [1, 1])).rejects.toThrow();
   expect([load.mock.calls.length, reload.mock.calls.length]).toEqual([1, 0]);
 });
+it("does not reload another page that was opened meanwhile", async () => {
+  const reload = vi.fn(), place = { pathname: "/about" };
+  vi.stubGlobal("location", place);
+  void fetchPage(lost, reload, [1, 1]);
+  place.pathname = "/";
+  await new Promise((go) => setTimeout(go, 50));
+  expect(reload).not.toHaveBeenCalled();
+  place.pathname = "/about";
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1), 2000);
+});

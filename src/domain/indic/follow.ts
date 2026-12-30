@@ -39,6 +39,13 @@ export function followPassage(passage: readonly string[], typed: readonly string
       next += 1;
       continue;
     }
+    // One wrong word with the right ones behind it is the usual slip, and needs no closer look.
+    const here = states.length;
+    if (next + SURE < typed.length && [1, 2, 3].every((k) => typed[next + k] === passage[here + k])) {
+      states.push('bad');
+      next += 1;
+      continue;
+    }
     const words = typed.slice(next, next + WINDOW);
     const { diffs } = alignWords(passage.slice(states.length, states.length + WINDOW * 3), words, rules, false);
     const sure = diffs.findIndex((_, index) => index > 0 && index + SURE <= diffs.length && diffs.slice(index, index + SURE).every((diff) => diff.kind === 'match'));

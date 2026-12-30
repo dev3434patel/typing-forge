@@ -82,21 +82,22 @@ export async function listResults(): Promise<HindiResultRecord[]> {
   return all.sort((a, b) => b.at - a.at);
 }
 
-/** These and no others, in one step: when it fails, the old ones are still there. */
-export async function replaceResults(records: readonly HindiResultRecord[]): Promise<void> {
+/** These and no others, in one step: when it fails, the old ones are still there. Says whether the browser stored it. */
+export async function replaceResults(records: readonly HindiResultRecord[]): Promise<boolean> {
   memory = records.slice(0, MAX_RECORDS);
   unwritten.clear();
   const db = await open();
-  if (!db) return;
-  await new Promise<void>((resolve) => {
+  if (!db) return false;
+  const done = await new Promise<boolean>((resolve) => {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
     store.clear();
     for (const record of records) store.put(record);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => resolve();
+    tx.oncomplete = () => resolve(true);
+    tx.onabort = () => resolve(false);
   });
   db.close();
+  return done;
 }
 
 /** The speed of a few seconds says nothing, so a shorter test never becomes a personal best. */
