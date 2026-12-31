@@ -90,8 +90,8 @@ export const reached = ({ wpm, accuracy }: Pick<Work, 'wpm' | 'accuracy'>, resul
 /** A passage that is long enough for a fast typist: a short one begins again. */
 export function longEnough(text: string, minutes: number): string {
   const once = text.replace(/\s+/gu, ' ').trim();
-  const words = once.split(' ').length;
-  return Array(Math.min(400, Math.max(1, Math.ceil((minutes * 110) / words)))).fill(once).join(' ');
+  // Speed counts five characters as a word, so characters decide, not words: a list of tiny words runs out sooner.
+  return Array(Math.ceil((minutes * 130 * 5) / (once.length + 1))).fill(once).join(' ');
 }
 
 /** The numbers in the class list after one more test. */

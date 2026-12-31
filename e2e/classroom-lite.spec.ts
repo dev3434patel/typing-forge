@@ -51,15 +51,18 @@ test('two learners share one computer, a third sends a code, and nothing mixes',
   await page.getByLabel('Name of the class', { exact: true }).fill('Evening practice');
   await page.getByRole('button', { name: 'Create class', exact: true }).click();
   const room = page.getByRole('region', { name: 'Class Evening practice', exact: true });
-  await room.getByLabel('Names of the learners, one in each line').fill('Asha\nRavi');
-  await room.getByRole('button', { name: 'Add names', exact: true }).click();
-  await expect(room.getByRole('rowheader')).toHaveCount(2);
+  await expect(room.getByRole('button', { name: 'Save class file', exact: true })).toBeDisabled();
   await room.getByText('Add work', { exact: true }).first().click();
   await room.getByLabel('Name of the work').fill('English test');
   await room.getByRole('combobox', { name: 'Language' }).selectOption('en');
   await room.getByLabel('Minutes', { exact: true }).fill('1');
   await room.getByLabel('Your own passage (optional)').fill('calm steady hands');
   await room.getByRole('button', { name: 'Add work', exact: true }).click();
+  // Work alone is worth a copy too.
+  await expect(room.getByRole('button', { name: 'Save class file', exact: true })).toBeEnabled();
+  await room.getByLabel('Names of the learners, one in each line').fill('Asha\nRavi');
+  await room.getByRole('button', { name: 'Add names', exact: true }).click();
+  await expect(room.getByRole('rowheader')).toHaveCount(2);
   await room.getByText('Add work', { exact: true }).first().click();
   await room.getByLabel('Name of the work').fill('हिंदी टेस्ट');
   await room.getByRole('combobox', { name: 'Language' }).selectOption('hi');

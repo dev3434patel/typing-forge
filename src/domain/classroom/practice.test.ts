@@ -119,6 +119,8 @@ describe('lists and sheets', () => {
   it('gives every learner the same English passage, long enough for the time', () => {
     expect(englishPassage(5)).toBe(englishPassage(5));
     expect(englishPassage(5)).not.toBe(englishPassage(6));
-    expect(longEnough('one two  three', 1).split(' ')).toHaveLength(111);
+    for (const [text, minutes] of [['calm', 10], ['a', 60], ['one two  three', 1]] as const) expect(longEnough(text, minutes).length / 5 / minutes, text).toBeGreaterThan(125);
+    expect(longEnough('one two  three', 1).startsWith('one two three one two three ')).toBe(true);
+    expect(longEnough('word '.repeat(2000), 1)).toBe('word '.repeat(2000).trim());
   });
 });
