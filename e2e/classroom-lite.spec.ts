@@ -45,8 +45,9 @@ test('a class on this device: add, correct and remove a learner, and nothing goe
   await room.getByRole('button', { name: 'Delete class', exact: true }).click();
   await expect(room).toHaveCount(0);
 });
-test('two learners share one computer, a third sends a code, and nothing mixes', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('two learners share one computer, a third sends a code, and nothing mixes', async ({ page, context, browserName }) => {
+  // Only Chromium knows these names. Elsewhere copying may fail, and the link is read from its box anyway.
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/classroom');
   await page.getByLabel('Name of the class', { exact: true }).fill('Evening practice');
   await page.getByRole('button', { name: 'Create class', exact: true }).click();
