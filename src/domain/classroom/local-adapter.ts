@@ -1,3 +1,4 @@
+import { clearPractice, roomOf } from './practice-store';
 import { classroomAlias, classroomReport, newPrivateClassCode, type ClassAggregate, type Classroom, type LocalClassroomState, validAggregate } from './model';
 export const classroomStorageKey = (owner: string) => `sparowtype:classroom:v1:${encodeURIComponent(owner)}`;
 const ephemeral = new Map<string, LocalClassroomState>();
@@ -76,10 +77,10 @@ export function forgetClassroomMemory(owner: string) { ephemeral.delete(owner); 
 export function exportLocalClassrooms(owner: string) {
   const adapter = new LocalClassroomAdapter(owner);
   if (adapter.error?.startsWith('Stored classroom')) throw new Error(adapter.error);
-  return { version: 1, ownerId: owner, storage: 'device-only-manual', classes: adapter.snapshot().classes.map(classroomReport) };
+  return { version: 1, ownerId: owner, storage: 'device-only-manual', classes: adapter.snapshot().classes.map(item => ({ ...classroomReport(item), practice: roomOf(owner, item.id) })) };
 }
 export function clearLocalClassrooms(owner: string) {
   const adapter = new LocalClassroomAdapter(owner);
-  try { adapter.clear(); }
+  try { adapter.clear(); clearPractice(owner); }
   finally { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CLASSROOM_CLEAR_EVENT, { detail: { ownerId: owner } })); }
 }

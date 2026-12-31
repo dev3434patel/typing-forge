@@ -18,7 +18,7 @@ test('a class on this device: add, correct and remove a learner, and nothing goe
     await room.getByLabel('Name or nickname, no email address', { exact: true }).fill(name);
     await room.getByRole('button', { name: 'Add learner', exact: true }).click();
   };
-  await room.getByText('Add a learner', { exact: true }).click();
+  await room.getByText('Add numbers by hand', { exact: true }).click();
   await add('Learner-01');
   await expect(room.getByText('1 learner ·')).toBeVisible();
   await add('learner-01');
@@ -45,9 +45,86 @@ test('a class on this device: add, correct and remove a learner, and nothing goe
   await room.getByRole('button', { name: 'Delete class', exact: true }).click();
   await expect(room).toHaveCount(0);
 });
+test('two learners share one computer, a third sends a code, and nothing mixes', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/classroom');
+  await page.getByLabel('Name of the class', { exact: true }).fill('Evening practice');
+  await page.getByRole('button', { name: 'Create class', exact: true }).click();
+  const room = page.getByRole('region', { name: 'Class Evening practice', exact: true });
+  await room.getByLabel('Names of the learners, one in each line').fill('Asha\nRavi');
+  await room.getByRole('button', { name: 'Add names', exact: true }).click();
+  await expect(room.getByRole('rowheader')).toHaveCount(2);
+  await room.getByText('Add work', { exact: true }).first().click();
+  await room.getByLabel('Name of the work').fill('English test');
+  await room.getByRole('combobox', { name: 'Language' }).selectOption('en');
+  await room.getByLabel('Minutes', { exact: true }).fill('1');
+  await room.getByLabel('Your own passage (optional)').fill('calm steady hands');
+  await room.getByRole('button', { name: 'Add work', exact: true }).click();
+  await room.getByText('Add work', { exact: true }).first().click();
+  await room.getByLabel('Name of the work').fill('हिंदी टेस्ट');
+  await room.getByRole('combobox', { name: 'Language' }).selectOption('hi');
+  await room.getByRole('combobox', { name: 'Keyboard' }).selectOption('inscript-hindi');
+  await room.getByLabel('Your own passage (optional)').fill('कमल');
+  await room.getByRole('button', { name: 'Add work', exact: true }).click();
+  await room.getByRole('button', { name: 'Copy link: English test', exact: true }).click();
+  const link = await room.getByRole('textbox', { name: 'Link for English test' }).inputValue();
+
+  await page.clock.install();
+  await room.getByRole('button', { name: 'Let learners type here', exact: true }).click();
+  await page.getByRole('button', { name: 'Asha', exact: true }).click();
+  await page.getByRole('button', { name: 'Start: English test', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Typing input', exact: true }).pressSequentially('calm steady hands ');
+  await expect(page.getByRole('button', { name: /pause/iu })).toHaveCount(0);
+  await page.clock.fastForward(61_000);
+  await expect(page.getByText('Your result is in the class.')).toBeVisible();
+  await page.getByRole('button', { name: 'Done, next learner', exact: true }).click();
+  await expect(page.getByText('Asha', { exact: true })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Ravi', exact: true }).click();
+  await expect(page.getByText(/done 1 time/u)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start: हिंदी टेस्ट', exact: true }).click();
+  await expect(page.locator('.hx-console-bar')).toContainText('Ravi');
+  for (const key of ['k', 'c', 'n', 'Space']) await page.keyboard.press(key);
+  await page.clock.fastForward(20_000);
+  await page.getByRole('button', { name: 'Submit', exact: true }).first().click();
+  await page.getByRole('dialog').getByRole('button').last().click();
+  await expect(page.getByText('100.0%')).toBeVisible();
+  // A reload in the lab stays with the learners.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Who is typing?' })).toBeVisible();
+
+  // The third learner has another computer.
+  const other = await context.browser()!.newContext({ serviceWorkers: 'block' });
+  const home = await other.newPage();
+  await home.addInitScript(() => localStorage.setItem('sparowtype.opening-animation.enabled', 'false'));
+  const asked: string[] = [];
+  home.on('request', (request) => { if (/work=|SPT1/u.test(request.url() + (request.postData() ?? ''))) asked.push(request.url()); });
+  await home.clock.install();
+  await home.goto(link);
+  await home.getByLabel('Your name, as in the class').fill('Meena');
+  await home.getByRole('button', { name: 'Start', exact: true }).click();
+  await home.getByRole('textbox', { name: 'Typing input', exact: true }).pressSequentially('calm ');
+  await home.clock.fastForward(61_000);
+  const code = await home.getByRole('textbox', { name: 'Send this code to your teacher' }).inputValue();
+  expect(await home.evaluate(() => Object.keys(localStorage).filter((key) => /class/u.test(key)))).toEqual([]);
+  expect(asked).toEqual([]);
+  await other.close();
+
+  await page.getByRole('button', { name: 'Teacher’s page', exact: true }).click();
+  await room.getByText('Add results that learners sent', { exact: true }).click();
+  await room.getByLabel('Paste the codes, or the whole chat with them').fill(`Meena: ${code} thank you`);
+  await room.getByRole('button', { name: 'Add results', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: '1 result added. New in the list: Meena.' })).toBeVisible();
+  const best = room.getByRole('region', { name: 'Best results of Evening practice' });
+  for (const [name, accuracy] of [['Asha', '100.0%'], ['Ravi', '100.0%'], ['Meena', '100.0%']]) await expect(best.getByRole('row', { name: new RegExp(name) })).toContainText(accuracy);
+  await expect(best.getByRole('row', { name: /Asha/ }).getByRole('cell').first()).toHaveText('1');
+  // The history of the person who owns this computer stays empty.
+  await page.goto('/stats');
+  await expect(page.getByText('English test')).toHaveCount(0);
+  expect(await page.evaluate(async () => (await indexedDB.databases()).map(({ name }) => name))).not.toContain('sparowtype-hindi');
+});
 test('classroom ready view has a full accessible label/role surface', async ({ page }) => {
   await page.goto('/classroom');
-  await expect(page.getByRole('heading', { name: 'Classroom lite', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Typing class', exact: true })).toBeVisible();
   await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => (window as typeof window & { axe: typeof axe }).axe.run(document).then(result => result.violations));
   expect(violations).toEqual([]);

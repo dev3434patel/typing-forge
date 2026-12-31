@@ -57,7 +57,7 @@ export function CommandPalette({
             ["Typing tests in Indian languages", "/indian-language-typing-test"],
             ["Daily quests and progression", "/progression"],
             ["Practice studio · themes, fonts and language", "/studio"],
-            ["Classroom · class practice summaries", "/classroom"],
+            ["Typing class · set work and print results", "/classroom"],
             ...(isBackendConfigured
               ? [
                   ["Friends · private typing duels", "/friends"],

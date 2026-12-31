@@ -22,7 +22,7 @@ export const site: CookieSite = {
     kept('sparowtype.indic-results.v1', 'Your results in other Indian languages', 'दूसरी भारतीय भाषाओं के आपके नतीजे'),
     kept('sparowtype.reminders.v1:*', 'Your practice reminder, if you switched one on', 'अभ्यास की याद, अगर आपने चालू की है'),
     ...(WEB_ACCOUNT ? [] : [{ ...kept('sparowtype_session', 'Your sign-in to this installation', 'इस साइट पर आपका साइन इन'), cookie: true }]),
-    kept('sparowtype:classroom:v1:*', 'Classes that you keep on this device', 'कक्षाएँ जो आप इस डिवाइस पर रखते हैं'),
+    kept('sparowtype:classroom:v1:*, sparowtype:class-practice:v1:*', 'Classes that you keep on this device', 'कक्षाएँ जो आप इस डिवाइस पर रखते हैं'),
     kept('sparowtype.workspace-reset.v1:*, sparowtype.sessions-refilled.v1:*, typingforge:v3:*', 'That something was deleted or moved, so that all open pages know it', 'कि कुछ मिटाया या बदला गया, ताकि सभी खुले पेजों को पता रहे'),
     {
       ...kept('sparowtype-public-*', 'A copy of the pages, once you download the site for use without internet', 'पेजों की कॉपी, जब आप साइट को बिना इंटरनेट के लिए डाउनलोड करें'),

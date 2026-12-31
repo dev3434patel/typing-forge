@@ -32,5 +32,5 @@ export function ManualReportForm({ taken, editing, onSave, onCancel }: { /** Nam
     <div className="flex flex-wrap gap-3"><button className={editing ? 'forge-button' : 'forge-button-secondary'}>{editing ? 'Save changes' : 'Add learner'}</button>{editing && <button type="button" className="forge-button-secondary" onClick={onCancel}>Cancel</button>}</div>
   </form>;
   return editing ? <section aria-label={`Edit ${editing.alias}`} className="border rounded-lg p-4"><h3 className="font-medium">Edit {editing.alias}</h3>{form}</section>
-    : <details><summary className="min-h-11 py-2.5 cursor-pointer text-sm">Add a learner</summary>{form}</details>;
+    : <details><summary className="min-h-11 py-2.5 cursor-pointer text-sm font-medium">Add numbers by hand</summary>{form}</details>;
 }
