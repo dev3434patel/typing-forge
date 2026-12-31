@@ -10,7 +10,7 @@ import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLoc
 import { landingCopy } from '@/components/hindi/landing';
 import { layoutName } from '@/components/hindi/labels';
 import { HINDI_LAYOUTS } from '@/components/hindi/setup-model';
-import { PRO_OFFERED, useHindiPro } from '@/components/hindi/useEntitlement';
+import { useHindiPro } from '@/components/hindi/useEntitlement';
 import { ProBadge, ProNote } from '@/components/hindi/ProNote';
 import { loadProgress, saveProgress, type TutorProgress } from '@/components/hindi/tutor-store';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
@@ -30,6 +30,7 @@ const TEXT = {
   again: { en: 'Practise again', hi: 'फिर से अभ्यास करें' },
   nextLesson: { en: 'Next lesson', hi: 'अगला पाठ' },
   dueNone: { en: 'No words are due. Words you miss in tests and lessons come back here on a schedule.', hi: 'अभी कोई शब्द बाकी नहीं है। टेस्ट और पाठों में छूटे शब्द तय समय पर यहाँ लौटते हैं।' },
+  weakNone: { en: 'No weak keys yet. Keys you miss in lessons are listed here.', hi: 'अभी कोई कमज़ोर कुंजी नहीं है। पाठों में जो कुंजियाँ छूटेंगी, वे यहाँ दिखेंगी।' },
   weak: { en: 'Your weakest keys', hi: 'आपकी सबसे कमज़ोर कुंजियाँ' },
   weakDrill: { en: 'Drill my weak keys', hi: 'कमज़ोर कुंजियों का अभ्यास' },
   dueDrill: { en: 'Review due words', hi: 'बाकी शब्द दोहराएँ' },
@@ -100,10 +101,6 @@ export default function HindiTutorPage() {
     setOneOff(false);
   }, [layoutId]);
 
-  // Without Pro on this site, the review is only there for the words that a result sends.
-  const reviewOpen = pro || oneOff || PRO_OFFERED;
-  const view: Tab = tab === 'review' && !reviewOpen ? 'lessons' : tab;
-
   const lesson = LESSONS[lessonIndex];
   const drill = useMemo(() => lessonDrill(layout, lessonIndex, 20, seed), [layout, lessonIndex, seed]);
   const lessonScores = progress.lessons[layout.id] ?? {};
@@ -152,16 +149,16 @@ export default function HindiTutorPage() {
         </div>
 
         <div className="hx-tabs" role="tablist">
-          {(['lessons', 'review', 'helper'] as const).filter((id) => id !== 'review' || reviewOpen).map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setTab(id)}>
+          {(['lessons', 'review', 'helper'] as const).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
               {tx(id)}
               {id === 'review' && due.length ? ` (${due.length})` : ''}
-              {id === 'review' && !pro && PRO_OFFERED ? <> <ProBadge locale={locale} /></> : null}
+              {id === 'review' && !pro ? <> <ProBadge locale={locale} /></> : null}
             </button>
           ))}
         </div>
 
-        {view === 'lessons' ? (
+        {tab === 'lessons' ? (
           <div className="hx-tutor">
             <nav className="hx-path" aria-label={tx('lessons')}>
               {LESSONS.map((candidate, index) => {
@@ -228,7 +225,7 @@ export default function HindiTutorPage() {
           </div>
         ) : null}
 
-        {view === 'review' && !pro && !oneOff ? (
+        {tab === 'review' && !pro && !oneOff ? (
           <section className="hx-card space-y-3">
             <ProNote feature="review-deck" locale={locale} signedIn={signedIn} />
             <ProNote feature="weak-key-drill" locale={locale} signedIn={signedIn} />
@@ -239,7 +236,7 @@ export default function HindiTutorPage() {
             </p>
           </section>
         ) : null}
-        {view === 'review' && (pro || oneOff) ? (
+        {tab === 'review' && (pro || oneOff) ? (
           <section className="hx-card space-y-4">
             {reviewWords && !outcome ? (
               <DrillPad key={reviewWords.join(' ')} locale={locale} layout={layout} words={reviewWords} fontStack={fontStack} onDone={(result) => record(result)} />
@@ -308,7 +305,7 @@ export default function HindiTutorPage() {
                         </button>
                       </>
                     ) : (
-                      <p className="mt-2 text-sm text-muted-foreground">{tx('dueNone')}</p>
+                      <p className="mt-2 text-sm text-muted-foreground">{tx('weakNone')}</p>
                     )}
                   </div>
                 </div>
@@ -317,7 +314,7 @@ export default function HindiTutorPage() {
           </section>
         ) : null}
 
-        {view === 'helper' ? (
+        {tab === 'helper' ? (
           <section className="hx-card" aria-labelledby="hx-helper-title">
             <h2 id="hx-helper-title" className="text-lg font-semibold">
               {tx('helper')}
