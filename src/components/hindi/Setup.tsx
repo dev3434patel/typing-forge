@@ -4,6 +4,7 @@ import type { IndicLayout } from '@/domain/indic/types';
 import { Link } from 'react-router-dom';
 import { formatNumber, localPath, t, type HindiUiLocale } from './i18n';
 import { ProBadge, ProNote } from './ProNote';
+import { PRO_OFFERED } from './useEntitlement';
 import { layoutName, layoutUsedFor, passMark, presetName, presetSummary } from './labels';
 import { HINDI_EXAM_PRESETS, HINDI_LAYOUTS, PRACTICE_MINUTES, newSeed, type HindiTestSetup, type ResolvedPassage } from './setup-model';
 
@@ -70,14 +71,16 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
                 </button>
               );
             })}
-            <button type="button" className="hx-choice" aria-pressed={setup.presetId === 'custom'} disabled={!pro} onClick={() => onChange({ presetId: 'custom' })}>
-              <span className="hx-choice-name">
-                {tr('custom')} {!pro ? <ProBadge locale={locale} /> : null}
-              </span>
-              <span className="hx-choice-meta">1–60 {tr('minutes')}</span>
-            </button>
+            {pro || PRO_OFFERED ? (
+              <button type="button" className="hx-choice" aria-pressed={setup.presetId === 'custom'} disabled={!pro} onClick={() => onChange({ presetId: 'custom' })}>
+                <span className="hx-choice-name">
+                  {tr('custom')} {!pro ? <ProBadge locale={locale} /> : null}
+                </span>
+                <span className="hx-choice-meta">1–60 {tr('minutes')}</span>
+              </button>
+            ) : null}
           </div>
-          {!pro ? <div className="mt-2"><ProNote feature="custom-test" locale={locale} signedIn={signedIn} /></div> : null}
+          {!pro && PRO_OFFERED ? <div className="mt-2"><ProNote feature="custom-test" locale={locale} signedIn={signedIn} /></div> : null}
           {setup.presetId === 'custom' ? (
             <label className="mt-3 flex items-center gap-3 text-sm">
               <span>{locale === 'hi' ? 'अवधि (मिनट)' : 'Duration (minutes)'}</span>
@@ -197,11 +200,11 @@ export function Setup({ locale, setup, preset, layout, allowedLayouts, passage, 
                 aria-label={tr('pasteOwn')}
               />
             </details>
-          ) : (
+          ) : PRO_OFFERED ? (
             <div className="mt-3">
               <ProNote feature="own-passage" locale={locale} signedIn={signedIn} />
             </div>
-          )}
+          ) : null}
           {isPractice ? (
             <label className="hx-toggle mt-3">
               <input type="checkbox" checked={setup.backspace} onChange={(event) => onChange({ backspace: event.target.checked })} />

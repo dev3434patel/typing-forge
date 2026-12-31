@@ -10,7 +10,7 @@ import { alternatePath, formatNumber, localeFromPath, localPath, type HindiUiLoc
 import { landingCopy } from '@/components/hindi/landing';
 import { layoutName } from '@/components/hindi/labels';
 import { HINDI_LAYOUTS } from '@/components/hindi/setup-model';
-import { useHindiPro } from '@/components/hindi/useEntitlement';
+import { PRO_OFFERED, useHindiPro } from '@/components/hindi/useEntitlement';
 import { ProBadge, ProNote } from '@/components/hindi/ProNote';
 import { loadProgress, saveProgress, type TutorProgress } from '@/components/hindi/tutor-store';
 import { getLanguage, getLayout } from '@/domain/indic/layouts';
@@ -100,6 +100,10 @@ export default function HindiTutorPage() {
     setOneOff(false);
   }, [layoutId]);
 
+  // Without Pro on this site, the review is only there for the words that a result sends.
+  const reviewOpen = pro || oneOff || PRO_OFFERED;
+  const view: Tab = tab === 'review' && !reviewOpen ? 'lessons' : tab;
+
   const lesson = LESSONS[lessonIndex];
   const drill = useMemo(() => lessonDrill(layout, lessonIndex, 20, seed), [layout, lessonIndex, seed]);
   const lessonScores = progress.lessons[layout.id] ?? {};
@@ -148,16 +152,16 @@ export default function HindiTutorPage() {
         </div>
 
         <div className="hx-tabs" role="tablist">
-          {(['lessons', 'review', 'helper'] as const).map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+          {(['lessons', 'review', 'helper'] as const).filter((id) => id !== 'review' || reviewOpen).map((id) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setTab(id)}>
               {tx(id)}
               {id === 'review' && due.length ? ` (${due.length})` : ''}
-              {id === 'review' && !pro ? <> <ProBadge locale={locale} /></> : null}
+              {id === 'review' && !pro && PRO_OFFERED ? <> <ProBadge locale={locale} /></> : null}
             </button>
           ))}
         </div>
 
-        {tab === 'lessons' ? (
+        {view === 'lessons' ? (
           <div className="hx-tutor">
             <nav className="hx-path" aria-label={tx('lessons')}>
               {LESSONS.map((candidate, index) => {
@@ -224,7 +228,7 @@ export default function HindiTutorPage() {
           </div>
         ) : null}
 
-        {tab === 'review' && !pro && !oneOff ? (
+        {view === 'review' && !pro && !oneOff ? (
           <section className="hx-card space-y-3">
             <ProNote feature="review-deck" locale={locale} signedIn={signedIn} />
             <ProNote feature="weak-key-drill" locale={locale} signedIn={signedIn} />
@@ -235,7 +239,7 @@ export default function HindiTutorPage() {
             </p>
           </section>
         ) : null}
-        {tab === 'review' && (pro || oneOff) ? (
+        {view === 'review' && (pro || oneOff) ? (
           <section className="hx-card space-y-4">
             {reviewWords && !outcome ? (
               <DrillPad key={reviewWords.join(' ')} locale={locale} layout={layout} words={reviewWords} fontStack={fontStack} onDone={(result) => record(result)} />
@@ -313,7 +317,7 @@ export default function HindiTutorPage() {
           </section>
         ) : null}
 
-        {tab === 'helper' ? (
+        {view === 'helper' ? (
           <section className="hx-card" aria-labelledby="hx-helper-title">
             <h2 id="hx-helper-title" className="text-lg font-semibold">
               {tx('helper')}
