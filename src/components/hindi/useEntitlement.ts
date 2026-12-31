@@ -3,12 +3,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { getEntitlement } from '@/services/hindi-api';
 import { isBackendConfigured } from '@/services/php-api';
 
-/** Pro is given to an account on the server. Without one nobody can get it, so the pages do not mention it. */
-export const PRO_OFFERED = isBackendConfigured;
-
 /**
- * Whether the signed-in account has Hindi Pro. Guests, frontend-only builds and offline visitors get
- * the free tier; nothing is cached across accounts.
+ * Whether the signed-in account has Hindi Pro. Guests and offline visitors get the free tier; nothing
+ * is cached across accounts. Pro is given to an account on the server, so on a site without one every
+ * feature is open to everybody: all of them work in the browser alone.
  */
 export function useHindiPro(): { pro: boolean; signedIn: boolean; validUntil: string | null } {
   const { user } = useAuth();
@@ -25,5 +23,5 @@ export function useHindiPro(): { pro: boolean; signedIn: boolean; validUntil: st
     };
   }, [user]);
   const current = user && state.owner === user.id;
-  return { pro: Boolean(current && state.pro), signedIn: Boolean(user), validUntil: current ? state.validUntil : null };
+  return { pro: !isBackendConfigured || Boolean(current && state.pro), signedIn: Boolean(user), validUntil: current ? state.validUntil : null };
 }

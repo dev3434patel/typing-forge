@@ -145,15 +145,12 @@ export function scheduleReview(cards: readonly ReviewCard[], word: string, corre
 
 export function addReviewWords(cards: readonly ReviewCard[], words: readonly string[], now = Date.now()): ReviewCard[] {
   const known = new Set(cards.map((card) => card.word));
-  return [...words.filter((word) => !known.has(word)).map((word) => ({ word, box: 0, due: now })), ...cards];
+  return [...[...new Set(words)].filter((word) => !known.has(word)).map((word) => ({ word, box: 0, due: now })), ...cards];
 }
 
 export function dueWords(cards: readonly ReviewCard[], now = Date.now(), limit = 24): string[] {
-  return cards
-    .filter((card) => card.due <= now)
-    .sort((a, b) => a.box - b.box || a.due - b.due)
-    .slice(0, limit)
-    .map((card) => card.word);
+  const due = cards.filter((card) => card.due <= now).sort((a, b) => a.box - b.box || a.due - b.due);
+  return [...new Set(due.map((card) => card.word))].slice(0, limit);
 }
 
 /** Adaptive drill: words that need the learner's weakest keys, most-missed key first. */
