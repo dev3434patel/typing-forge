@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/). A version is
 - On a phone the words to type come first, the times are larger, and all other settings open with one button. They close when typing starts.
 - The results show speed, accuracy and the keys to practise. Every other number is behind "More details".
 - Without the PHP backend, rankings, the arena, friends, server classes and races against other people are no longer offered. The race page offers the bot, and old links lead to a page that works.
-- Without the PHP backend, the Hindi pages no longer show "Pro" labels, because nobody can get Pro there. The rest of the pages is unchanged.
+- Without the PHP backend, everything on the Hindi pages is open and free: own test length, own passage, review of missed words, weak-key drills, the full history and its CSV file. "Pro" labels appear only where a server gives Pro to accounts.
 - The guide, the cookie choice and the question about the visit appear one at a time, stay small, and hide while a test runs.
 - Ads leave the page a few seconds after typing starts and come back with the result.
 - New share picture and a blue offline page, matching the site's colours.

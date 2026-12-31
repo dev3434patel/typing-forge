@@ -38,4 +38,9 @@ describe('spaced repetition', () => {
     cards = scheduleReview(cards, 'सरकार', false, now);
     expect(cards.find((card) => card.word === 'सरकार')?.box).toBe(0);
   });
+  it('keeps a word that was missed twice in one drill only once', () => {
+    const cards = addReviewWords([], ['शोर', 'का', 'शोर'], 1);
+    expect(cards.map((card) => card.word)).toEqual(['शोर', 'का']);
+    expect(dueWords([...cards, cards[0]], 1)).toEqual(['शोर', 'का']);
+  });
 });
