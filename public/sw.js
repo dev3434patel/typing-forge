@@ -33,6 +33,7 @@ const PUBLIC_ROUTES = new Set([
   "/1-minute-typing-test",
   "/3-minute-typing-test",
   "/average-typing-speed",
+  "/typing-class-for-coaching-centres",
   "/hindi-typing-test",
   "/mangal-typing-test",
   "/remington-gail-typing-test",

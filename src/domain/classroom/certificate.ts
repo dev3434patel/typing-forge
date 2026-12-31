@@ -1,6 +1,6 @@
 import { aggregateAccuracy, type ClassAggregate } from './model';
 export function certificateFacts(member: ClassAggregate, includeAlias = false) {
-  return { title: 'Practice summary', alias: includeAlias ? member.alias : null, sessions: member.sessions, minutes: member.activeMs / 60000, inputAccuracy: aggregateAccuracy(member), bestWpm: member.bestWpm, statement: member.verification === 'replay-checked-not-human-verified' ? 'The numbers were checked by SparowTyping, not who typed. Not a verified speed certificate.' : 'The numbers were entered by hand. Not a verified speed certificate.' };
+  return { title: 'Practice summary', alias: includeAlias ? member.alias : null, sessions: member.sessions, minutes: member.activeMs / 60000, inputAccuracy: aggregateAccuracy(member), bestWpm: member.bestWpm, statement: member.verification === 'replay-checked-not-human-verified' ? 'The numbers were checked by SparowTyping, not who typed. Not a verified speed certificate.' : 'The numbers come from the class list of the teacher. Not a verified speed certificate.' };
 }
 export function certificateHtml(member: ClassAggregate, includeAlias = false): string {
   const facts = certificateFacts(member, includeAlias);

@@ -45,6 +45,7 @@ const Race = lazyPage(() => import("./pages/Race"));
 const GamesHub = lazyPage(() => import("./arcade/ui/GamesHub"));
 const GamePage = lazyPage(() => import("./arcade/ui/GamePage"));
 const TimedTest = lazyPage(() => import("./pages/TimedTest"));
+const CoachingClass = lazyPage(() => import("./pages/CoachingClass"));
 const AverageTypingSpeed = lazyPage(() => import("./pages/AverageTypingSpeed"));
 const Blog = lazyPage(() => import("./pages/Blog"));
 const BlogPost = lazyPage(() => import("./pages/BlogPost"));
@@ -208,6 +209,7 @@ export default function App() {
                   <Route path="/typing-test" element={<Index />} />
                   <Route path="/1-minute-typing-test" element={<TimedTest seconds={60} />} />
                   <Route path="/3-minute-typing-test" element={<TimedTest seconds={180} />} />
+                  <Route path="/typing-class-for-coaching-centres" element={<CoachingClass />} />
                   <Route path="/average-typing-speed" element={<AverageTypingSpeed />} />
                   {BLOG_ARTICLES.length > 0 && <Route path="/blog" element={<Blog />} />}
                   {BLOG_ARTICLES.length > 0 && <Route path="/blog/:slug" element={<BlogPost />} />}

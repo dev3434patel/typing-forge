@@ -23,7 +23,7 @@ const privateRoutes = JSON.parse(await readFile(path.join(root, "src", "lib", "p
 const privatePages = { ...privateRoutes.pages, "/verify": privateRoutes.verify };
 const withBlog = (articles) => ({ ...seoRoutes, ...blogRoutes(articles) });
 // Main pages linked from every static page, so crawlers reach them without scripts.
-const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/keyboard-lab", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
+const STATIC_LINKS = ["/", "/1-minute-typing-test", "/3-minute-typing-test", "/learn", "/lessons", "/games", "/touch-typing", "/average-typing-speed", "/typing-class-for-coaching-centres", "/keyboard-lab", "/hindi-typing-test", "/gujarati-typing-test", "/marathi-typing-test", "/indian-language-typing-test", "/about", "/privacy", "/terms", "/contact"];
 // Full page text for the Hindi pages (English and /hi/), rendered into the static HTML for crawlers.
 const landingContent = JSON.parse(
   await readFile(path.join(root, "src", "domain", "indic", "landing", "content.json"), "utf8"),
@@ -35,6 +35,7 @@ const ROUTE_PAGES = {
   "/1-minute-typing-test": "src/pages/TimedTest.tsx",
   "/3-minute-typing-test": "src/pages/TimedTest.tsx",
   "/average-typing-speed": "src/pages/AverageTypingSpeed.tsx",
+  "/typing-class-for-coaching-centres": "src/pages/CoachingClass.tsx",
   "/learn": "src/pages/Learn.tsx",
   "/typing-practice": "src/pages/Learn.tsx",
   "/practice": "src/pages/Learn.tsx",
