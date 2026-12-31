@@ -35,7 +35,7 @@ import { getPreset } from '@/domain/indic/presets';
 import { finished as workDone } from '@/lib/finished';
 import { useTestStore } from '@/stores/test-store';
 import { useAuth } from '@/hooks/useAuth';
-import { useHindiPro } from '@/components/hindi/useEntitlement';
+import { PRO_OFFERED, useHindiPro } from '@/components/hindi/useEntitlement';
 import { FREE_HISTORY_LIMIT } from '@/domain/indic/plans';
 import { ProNote } from '@/components/hindi/ProNote';
 import '@/components/hindi/hindi.css';
@@ -330,9 +330,9 @@ export default function HindiTestPage() {
                     <button type="button" className="forge-button-secondary" onClick={() => exportHistory(history)}>
                       {locale === 'hi' ? 'इतिहास CSV में डाउनलोड करें' : 'Download history as CSV'}
                     </button>
-                  ) : (
+                  ) : PRO_OFFERED ? (
                     <ProNote feature="full-history" locale={locale} signedIn={signedIn} />
-                  )}
+                  ) : null}
                 </div>
               </section>
             ) : null}

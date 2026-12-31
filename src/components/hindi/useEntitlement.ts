@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { getEntitlement } from '@/services/hindi-api';
+import { isBackendConfigured } from '@/services/php-api';
+
+/** Pro is given to an account on the server. Without one nobody can get it, so the pages do not mention it. */
+export const PRO_OFFERED = isBackendConfigured;
 
 /**
  * Whether the signed-in account has Hindi Pro. Guests, frontend-only builds and offline visitors get
