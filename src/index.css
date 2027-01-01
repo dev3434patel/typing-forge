@@ -771,6 +771,11 @@ html[data-reduced-motion="true"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+/* Shortened to nothing, the slide of a fresh session would still jump by 8 px for one frame. */
+@media (prefers-reduced-motion: reduce) {
+  .forge-appear { animation: none; }
+}
+html[data-reduced-motion="true"] .forge-appear { animation: none; }
 html[data-theme="high-contrast"] :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 html[data-theme="high-contrast"] .panel,
 html[data-theme="high-contrast"] .forge-input,
