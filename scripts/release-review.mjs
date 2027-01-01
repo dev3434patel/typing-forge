@@ -7,10 +7,11 @@
  *
  *   --quick        only the change and the secrets, a few seconds
  *   --no-build     everything but the build and its size check
+ *   --browser      also the long browser tests (e2e), where a project has them
  *   --base <ref>   compare with something other than origin/main
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -66,11 +67,11 @@ const care = [
 export const careFor = (files) => care.map(([re, why]) => ({ why, files: files.filter((f) => re.test(f)) })).filter((x) => x.files.length)
 
 /** The checks of this project, from its package.json, in the order in which they fail soonest. */
-export function checksOf(scripts, { build = true } = {}) {
+export function checksOf(scripts, { build = true, browser = false } = {}) {
   const has = (...names) => names.filter((n) => scripts[n] !== undefined).slice(0, 1)
   return [
-    ...has('typecheck'), ...has('lint'), ...has('test:run', 'test'), ...has('test:php'), ...has('test:server'), ...has('check:docs'),
-    ...(build ? [...has('build'), ...has('check:dist', 'check:build', 'check:bundle'), ...has('validate')] : []),
+    ...has('typecheck'), ...has('lint'), ...has('test:run', 'test'), ...Object.keys(scripts).filter((n) => /^test:(.+-)?php$/.test(n)), ...has('test:server'), ...has('check:docs'),
+    ...(build ? [...has('build'), ...has('check:dist', 'check:build', 'check:bundle'), ...has('validate'), ...has('test:browser'), ...(browser ? has('e2e', 'test:e2e') : [])] : []),
   ]
 }
 
@@ -110,17 +111,29 @@ function main(args) {
     let found = null
     try { found = JSON.parse(r.stdout).metadata.vulnerabilities } catch { /* No internet, or a registry without this list. */ }
     if (!found) say(null, 'packages', 'could not ask npm for known holes')
-    else { const bad = found.moderate + found.high + found.critical; say(bad === 0, 'packages', bad ? `${found.critical} critical, ${found.high} high, ${found.moderate} moderate. Try "npm audit fix".` : 'no known holes') }
+    else { const bad = found.info + found.low + found.moderate + found.high + found.critical; say(bad === 0, 'packages', bad ? `${found.critical} critical, ${found.high} high, ${found.moderate} moderate, ${found.low + found.info} low. Try "npm audit fix".` : 'no known holes') }
   }
 
   // 4. The checks of the project.
-  if (!quick) for (const name of checksOf(JSON.parse(readFileSync('package.json', 'utf8')).scripts ?? {}, { build })) {
+  const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts ?? {}, browser = args.includes('--browser')
+  if (!quick) for (const name of checksOf(scripts, { build, browser })) {
+    // Some PHP tests write their report into the project: afterwards the project looks as it did before.
+    const edited = () => list(git('diff', '-z', '--name-only')), unknown = () => list(git('ls-files', '-z', '--others', '--exclude-standard', '--', 'audit'))
+    const before = new Set([...edited(), ...unknown()])
     const t = Date.now(), log = join(logs, `${name.replace(/\W/g, '-')}.log`)
     const r = spawnSync('npm', ['run', name], { encoding: 'utf8', maxBuffer: 1 << 29, shell: process.platform === 'win32', env: { ...process.env, CI: '1' } })
     const text = `${r.stdout ?? ''}${r.stderr ?? ''}`
     writeFileSync(log, text)
+    if (/php$/.test(name)) {
+      for (const file of edited()) if (!before.has(file)) git('checkout', '--', file)
+      for (const file of unknown()) if (!before.has(file)) rmSync(file)
+    }
     say(r.status === 0, name, `${Math.round((Date.now() - t) / 1000)} s${r.status === 0 ? '' : `, all of it in ${log}\n${text.trimEnd().split('\n').slice(-15).map((l) => `      ${l}`).join('\n')}`}`)
   }
+
+  // The long browser tests only on request, but never silently left out.
+  const long = ['e2e', 'test:e2e'].find((n) => scripts[n] !== undefined)
+  if (long && !(build && browser)) say(null, long, 'the long browser tests did not run. Add --browser before a release.')
 
   const failed = results.filter((r) => r.ok === false)
   console.log(failed.length ? `\nNot ready: ${failed.map((r) => r.name).join(', ')}` : `\nReady for a person to look at${quick ? ' (only the quick part ran)' : ''}. Nothing was put live.`)

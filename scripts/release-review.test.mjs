@@ -26,6 +26,9 @@ describe('the release review', () => {
   })
   it('runs the checks a project has, each once', () => {
     expect(checksOf({ dev: '', test: 'vitest', 'test:run': 'vitest run', lint: '', build: '', 'check:bundle': '' })).toEqual(['lint', 'test:run', 'build', 'check:bundle'])
+    expect(checksOf({ 'test:php': '', 'test:race-php': '', 'test:php-http': '' })).toEqual(['test:php', 'test:race-php'])
+    expect(checksOf({ build: '', e2e: '', 'test:browser': '' })).toEqual(['build', 'test:browser'])
+    expect(checksOf({ build: '', e2e: '', 'test:browser': '' }, { browser: true })).toEqual(['build', 'test:browser', 'e2e'])
     expect(checksOf({ typecheck: '', test: '', build: '' }, { build: false })).toEqual(['typecheck', 'test'])
   })
 })
