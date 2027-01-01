@@ -142,15 +142,22 @@ async function expectMeasuredCaret(page: Page) {
       }),
     )
     .toBe(true);
-  const caret = (await viewport
-    .locator(":scope > .forge-caret")
-    .boundingBox())!;
-  const frame = (await viewport.boundingBox())!;
-  return {
-    ...caret,
-    relativeX: caret.x - frame.x,
-    relativeY: caret.y - frame.y,
-  };
+  // Both boxes come from one moment: a fresh session slides in by 8 px, and
+  // two separate reads would count that movement as a caret off its line.
+  return viewport.evaluate((element) => {
+    const frame = element.getBoundingClientRect();
+    const caret = element
+      .querySelector(":scope > .forge-caret")!
+      .getBoundingClientRect();
+    return {
+      x: caret.x,
+      y: caret.y,
+      width: caret.width,
+      height: caret.height,
+      relativeX: caret.x - frame.x,
+      relativeY: caret.y - frame.y,
+    };
+  });
 }
 
 async function inspectTypingAndRestart(page: Page) {
