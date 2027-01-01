@@ -19,7 +19,7 @@ jobs:
     steps:
       - if: env.HAS_CLAUDE_TOKEN != 'true'
         run: echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; skipping Claude."
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: env.HAS_CLAUDE_TOKEN == 'true'
         with:
           fetch-depth: 0

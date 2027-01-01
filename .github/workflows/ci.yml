@@ -13,8 +13,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -25,7 +25,7 @@ jobs:
       - run: npm run check:docs
       - run: npm run test:coverage
       - run: npm run test:database
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - run: npm run test:content
@@ -36,7 +36,7 @@ jobs:
       - run: npm run test:e2e -- --workers=1
         env:
           PLAYWRIGHT_BROWSERS: all
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -45,8 +45,8 @@ jobs:
   toolkit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -82,8 +82,8 @@ jobs:
         run: |
           echo "SPAROWTYPE_COURSE_TEST_REPORT=$RUNNER_TEMP/php-course-assessment.json" >> "$GITHUB_ENV"
           echo "SPAROWTYPE_COURSE_HTTP_REPORT=$RUNNER_TEMP/php-course-lifecycle.json" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -116,7 +116,7 @@ jobs:
           node --experimental-transform-types backend/tests/data-lifecycle.mjs
           node --experimental-transform-types backend/tests/race-lifecycle.mjs
           SPAROWTYPE_COURSE_HTTP_ACCEPTANCE=1 npm run test:course-http
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: native-course-receipts
@@ -128,7 +128,7 @@ jobs:
   legacy-edge-reference:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
