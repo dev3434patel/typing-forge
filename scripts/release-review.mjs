@@ -66,14 +66,18 @@ const care = [
 ]
 export const careFor = (files) => care.map(([re, why]) => ({ why, files: files.filter((f) => re.test(f)) })).filter((x) => x.files.length)
 
-/** The checks of this project, from its package.json, in the order in which they fail soonest. */
+/** Long browser tests. Not the window of Playwright, and not the paid links, which need a build of their own. */
+const LONG = /^(e2e(:.+)?|test:(e2e|layout|contacts))$/
+/** The checks of this project, from its package.json. The build comes before the tests, because some tests read the built pages. */
 export function checksOf(scripts, { build = true, browser = false } = {}) {
-  const has = (...names) => names.filter((n) => scripts[n] !== undefined).slice(0, 1)
+  const has = (...names) => names.filter((n) => scripts[n] !== undefined).slice(0, 1), all = (re) => Object.keys(scripts).filter((n) => re.test(n))
   return [
-    ...has('typecheck'), ...has('lint'), ...has('test:run', 'test'), ...Object.keys(scripts).filter((n) => /^test:(.+-)?php$/.test(n)), ...has('test:server'), ...has('check:docs'),
-    ...(build ? [...has('build'), ...has('check:dist', 'check:build', 'check:bundle'), ...has('validate'), ...has('test:browser'), ...(browser ? has('e2e', 'test:e2e') : [])] : []),
+    ...has('typecheck'), ...has('lint'), ...(build ? has('build') : []), ...has('test:run', 'test'), ...all(/^test:(.+-)?php$/), ...has('test:server'), ...has('check:docs'),
+    ...(build ? [...has('check:dist', 'check:build', 'check:bundle'), ...has('validate'), ...has('test:browser'), ...(browser ? all(LONG) : [])] : []),
   ]
 }
+/** Tests and checks of this project that a run leaves out, so that nobody believes they passed. */
+export const leftOut = (scripts, ran) => Object.keys(scripts).filter((n) => /^(test|e2e|check)(:|$)/.test(n) && !ran.includes(n) && !/^check$|:ui$|coverage/.test(n) && !(n === 'test' && ran.includes('test:run')))
 
 const git = (...args) => { const r = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 29 }); return r.status === 0 ? r.stdout : null }
 const list = (text) => (text ?? '').split('\0').filter(Boolean)
@@ -131,9 +135,8 @@ function main(args) {
     say(r.status === 0, name, `${Math.round((Date.now() - t) / 1000)} s${r.status === 0 ? '' : `, all of it in ${log}\n${text.trimEnd().split('\n').slice(-15).map((l) => `      ${l}`).join('\n')}`}`)
   }
 
-  // The long browser tests only on request, but never silently left out.
-  const long = ['e2e', 'test:e2e'].find((n) => scripts[n] !== undefined)
-  if (long && !(build && browser)) say(null, long, 'the long browser tests did not run. Add --browser before a release.')
+  const rest = leftOut(scripts, quick ? [] : checksOf(scripts, { build, browser }))
+  if (!quick && rest.length) say(null, 'not run', `${rest.join(', ')}${!browser && rest.some((n) => LONG.test(n)) ? '. Add --browser for the long browser tests.' : ''}`)
 
   const failed = results.filter((r) => r.ok === false)
   console.log(failed.length ? `\nNot ready: ${failed.map((r) => r.name).join(', ')}` : `\nReady for a person to look at${quick ? ' (only the quick part ran)' : ''}. Nothing was put live.`)

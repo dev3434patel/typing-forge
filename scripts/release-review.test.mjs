@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { added, careFor, checksOf, secretsIn } from './release-review.mjs'
+import { added, careFor, checksOf, leftOut, secretsIn } from './release-review.mjs'
 
 describe('the release review', () => {
   // Put together here, so that the review does not find them in its own test.
@@ -25,10 +25,13 @@ describe('the release review', () => {
     expect(careFor(['db/migrations/007.sql', 'public/.htaccess', 'src/app/api/links/route.ts']).map((c) => c.files[0])).toEqual(['db/migrations/007.sql', 'src/app/api/links/route.ts', 'public/.htaccess'])
   })
   it('runs the checks a project has, each once', () => {
-    expect(checksOf({ dev: '', test: 'vitest', 'test:run': 'vitest run', lint: '', build: '', 'check:bundle': '' })).toEqual(['lint', 'test:run', 'build', 'check:bundle'])
+    expect(checksOf({ dev: '', test: 'vitest', 'test:run': 'vitest run', lint: '', build: '', 'check:bundle': '' })).toEqual(['lint', 'build', 'test:run', 'check:bundle'])
     expect(checksOf({ 'test:php': '', 'test:race-php': '', 'test:php-http': '' })).toEqual(['test:php', 'test:race-php'])
     expect(checksOf({ build: '', e2e: '', 'test:browser': '' })).toEqual(['build', 'test:browser'])
     expect(checksOf({ build: '', e2e: '', 'test:browser': '' }, { browser: true })).toEqual(['build', 'test:browser', 'e2e'])
+    const invite = { build: '', test: '', 'test:browser': '', 'test:layout': '', 'test:paid': '', 'test:ui': '' }
+    expect(leftOut(invite, checksOf(invite))).toEqual(['test:layout', 'test:paid'])
+    expect(leftOut(invite, checksOf(invite, { browser: true }))).toEqual(['test:paid'])
     expect(checksOf({ typecheck: '', test: '', build: '' }, { build: false })).toEqual(['typecheck', 'test'])
   })
 })

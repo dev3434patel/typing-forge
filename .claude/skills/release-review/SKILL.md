@@ -5,7 +5,7 @@ description: Review a change before it goes live. Checks the diff, secrets, know
 
 # Release review
 
-1. Run `git fetch origin main`, then `npm run review`. It takes a few minutes. `npm run review -- --quick` only looks at the change and at secrets. Before a release add `-- --browser`: it also runs the long browser tests of a project.
+1. Run `git fetch origin main`, then `npm run review`. It takes a few minutes. `npm run review -- --quick` only looks at the change and at secrets. Before a release add `-- --browser`: it also runs the long browser tests. The line "not run" names what is still left out.
 2. Read the change yourself: `git diff origin/main...`. The command cannot judge these:
    - **Other people's data.** Every place that reads or changes a record asks whose it is. Try it in your head as person B with the address of person A's record.
    - **Counting under load.** A limit, a stock or a balance that is read first and written later lets many requests through at once. It needs a lock or one single statement.
